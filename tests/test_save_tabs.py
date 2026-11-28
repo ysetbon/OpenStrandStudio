@@ -40,8 +40,17 @@ def app_window(tmp_path_factory):
     import sound_manager
     app = QApplication.instance() or QApplication([])
     tmp_path = tmp_path_factory.mktemp("save_tabs")
-    previous_appdata = os.environ.get("APPDATA")
+    # The app's settings must be this run's own: the person's saved language
+    # would change the texts checked here, and closing the window writes the
+    # settings back. Windows and Linux find them through APPDATA; macOS looks
+    # in ~/Library/Application Support whatever APPDATA says, so there the
+    # home folder itself is pointed at the test folder.
+    previous = {name: os.environ.get(name) for name in ("APPDATA", "HOME")}
     os.environ["APPDATA"] = str(tmp_path / "appdata")
+    if sys.platform == "darwin":
+        home = tmp_path / "home"
+        (home / "Library" / "Application Support").mkdir(parents=True)
+        os.environ["HOME"] = str(home)
     # No sounds: what is checked here is the files and the tabs
     real_play = sound_manager.play
     sound_manager.play = lambda cue: None
@@ -56,6 +65,7 @@ def app_window(tmp_path_factory):
     states = tmp_path / "temp_states"
     states.mkdir()
     w.layer_panel.undo_redo_manager.temp_dir = str(states)
+    assert w.language_code == "en", "the window picked up settings that are not this run's"
     w.resize(1400, 900)
     w.show()
     app.processEvents()
@@ -63,10 +73,11 @@ def app_window(tmp_path_factory):
     w._confirm_close_with_dirty_tabs = lambda *a, **k: True
     w.close()
     sound_manager.play = real_play
-    if previous_appdata is None:
-        os.environ.pop("APPDATA", None)
-    else:
-        os.environ["APPDATA"] = previous_appdata
+    for name, value in previous.items():
+        if value is None:
+            os.environ.pop(name, None)
+        else:
+            os.environ[name] = value
 
 
 @pytest.fixture()
@@ -180,6 +191,26 @@ def test_a_failed_write_leaves_the_existing_file_alone(tmp_path):
     assert write_json(str(tmp_path / "no_such_folder" / "x.json"), {}) is False
 
 
+def test_a_write_cut_short_leaves_the_existing_file_whole(tmp_path, monkeypatch):
+    """A full disk in the middle of a save: the file is written beside the old
+    one and only then takes its place, so the last good copy survives."""
+    import tab_session_file
+    target = tmp_path / "session.json"
+    target.write_text('{"tabs": ["the last good save"]}', encoding="utf-8")
+
+    def disk_full(*args):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(tab_session_file.os, "fsync", disk_full)
+    assert tab_session_file.write_json(str(target), {"tabs": ["new"]}) is False
+    assert target.read_text(encoding="utf-8") == '{"tabs": ["the last good save"]}'
+    assert [p.name for p in tmp_path.iterdir()] == ["session.json"], "a temporary file was left behind"
+
+    monkeypatch.undo()
+    assert tab_session_file.write_json(str(target), {"tabs": ["new"]}) is True
+    assert json.loads(target.read_text(encoding="utf-8")) == {"tabs": ["new"]}
+    assert [p.name for p in tmp_path.iterdir()] == ["session.json"]
+
+
 # ------------------------------------------------------ save, then load
 
 def test_save_writes_every_tab_and_load_brings_them_back(window, tmp_path, monkeypatch):
@@ -246,6 +277,55 @@ def test_only_the_ticked_tabs_are_saved(window, tmp_path, monkeypatch):
     assert saved["active_index"] == 0, "the active tab was left out, so the first one shows"
     assert [t.dirty for t in tm.tabs] == [False, True, False], "only the saved tabs are clean"
     assert [tm.title_for(t) for t in tm.tabs] == ["three_strand_braid", "woven_heart", "overhand_knot"]
+
+
+def test_a_tab_left_out_of_the_file_that_held_it_is_unsaved_again(window, tmp_path, monkeypatch):
+    """Save A, B and C into one file, then A and C over the same file: B is no
+    longer in it. B must not go on looking saved, or closing it would drop the
+    only copy without a word."""
+    tm = window.tab_manager
+    open_three_tabs(window)
+    target = tmp_path / "session.json"
+    answer_dialogs(monkeypatch, window, save_as=target)
+    assert window.save_tabs() is True
+    assert not any(t.dirty for t in tm.tabs)
+
+    answer_dialogs(monkeypatch, window, ticked={"three_strand_braid", "overhand_knot"}, save_as=target)
+    assert window.save_tabs() is True
+    saved = json.loads(target.read_text(encoding="utf-8"))
+    assert [t["title"] for t in saved["tabs"]] == ["three_strand_braid", "overhand_knot"]
+    assert [t.dirty for t in tm.tabs] == [False, True, False], "the tab dropped from the file still looks saved"
+
+    # Saved into another file instead, the first file still holds it: no change
+    answer_dialogs(monkeypatch, window, save_as=target)
+    assert window.save_tabs() is True
+    answer_dialogs(monkeypatch, window, ticked={"three_strand_braid", "overhand_knot"},
+                   save_as=tmp_path / "other.json")
+    assert window.save_tabs() is True
+    assert [t.dirty for t in tm.tabs] == [False, False, False]
+
+
+def test_a_single_tab_saved_over_a_session_file_unsaves_the_others(window, tmp_path, monkeypatch):
+    tm = window.tab_manager
+    open_three_tabs(window)
+    target = tmp_path / "session.json"
+    answer_dialogs(monkeypatch, window, save_as=target)
+    assert window.save_tabs() is True
+    # Loaded back from the file, the tabs depend on it just the same
+    assert window.load_project_file(str(target)) is True
+    pump()
+    assert not any(t.dirty for t in tm.tabs)
+
+    assert window.export_tab(tm.tabs[0].id) is True      # a background tab, over the session file
+    from tab_session_file import is_session_file
+    assert not is_session_file(json.loads(target.read_text(encoding="utf-8")))
+    assert [t.dirty for t in tm.tabs] == [False, True, True]
+
+    # The same when it is the active tab that Save writes over the session file
+    assert window.save_tabs() is True                    # all three back into the file
+    assert not any(t.dirty for t in tm.tabs)
+    assert window.save_project() is True
+    assert [t.dirty for t in tm.tabs] == [True, False, True]
 
 
 def test_one_ticked_tab_is_saved_as_an_ordinary_project(window, tmp_path, monkeypatch):
@@ -321,6 +401,35 @@ def test_export_writes_a_background_tab_without_switching_to_it(window, tmp_path
     assert window.load_project_file(str(target)) is True
     pump()
     assert layer_names(window) == names["three_strand_braid"]
+
+
+def test_export_of_an_empty_background_tab_does_not_switch_to_it(window, tmp_path, monkeypatch):
+    """A tab with nothing captured behind it (its entry in a session file was
+    unreadable) is exported as an empty design, from where the user is."""
+    tm = window.tab_manager
+    heart = json.loads(HEART.read_text(encoding="utf-8"))
+    assert window.load_session({"type": "OpenStrandStudioSession", "version": 1, "active_index": 0,
+                                "tabs": [{"title": "good", "project": heart},
+                                         {"title": "broken", "project": 5}]}) is True
+    pump()
+    showing = layer_names(window)
+    broken = tm.tabs[1]
+    assert broken.history_payload is None and broken.project_state is None
+
+    answer_dialogs(monkeypatch, window, save_as=None)             # the file dialog is cancelled
+    assert window.export_tab(broken.id) is False
+    assert tm.title_for(tm.get_active()) == "good" and layer_names(window) == showing
+
+    target = tmp_path / "empty.json"
+    answer_dialogs(monkeypatch, window, save_as=target)
+    assert window.export_tab(broken.id) is True
+    assert tm.title_for(tm.get_active()) == "good" and layer_names(window) == showing
+    assert tm.title_for(broken) == "empty" and not broken.dirty
+
+    tm.new_tab()
+    assert window.load_project_file(str(target)) is True, "the empty design does not open"
+    pump()
+    assert layer_names(window) == []
 
 
 def test_export_of_the_active_tab_is_save(window, tmp_path, monkeypatch):

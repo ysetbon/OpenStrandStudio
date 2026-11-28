@@ -17,6 +17,8 @@ single-tab files are untouched by any of this.
 """
 
 import json
+import os
+import tempfile
 
 from project_settings import PROJECT_SETTINGS_KEY, read_project_settings
 from save_load_manager import SafeJSONEncoder
@@ -47,6 +49,34 @@ def tab_project_data(history_payload, project_state, project_settings):
     if project_settings is not None:
         data[PROJECT_SETTINGS_KEY] = project_settings
     return data
+
+
+def empty_project_data(project_settings=None):
+    """The project file of a tab with nothing on it and nothing captured (a
+    tab whose entry in a session file could not be read, say): it saves, and
+    opens again, as an empty design."""
+    data = {
+        "strands": [],
+        "groups": {},
+        "strand_colors": {},
+        "selected_strand_name": None,
+        "locked_layers": [],
+        "lock_mode": False,
+        "show_control_points": False,
+        "shadow_overrides": {},
+    }
+    if project_settings is not None:
+        data[PROJECT_SETTINGS_KEY] = project_settings
+    return data
+
+
+def same_file(path_a, path_b):
+    """True when two paths name the same file (neither has to exist)."""
+    if not path_a or not path_b:
+        return False
+    def normal(path):
+        return os.path.normcase(os.path.abspath(path))
+    return normal(path_a) == normal(path_b)
 
 
 def split_project_data(project):
@@ -90,16 +120,43 @@ def layer_count(history_payload, project_state):
 
 
 def write_json(path, data):
-    """Write ``data`` to ``path``; True on success. The JSON is built in full
-    before the file is opened, so data that cannot be saved never truncates an
-    existing file."""
+    """Write ``data`` to ``path``; True on success.
+
+    A save that fails leaves the file that was there untouched: the JSON goes
+    to a temporary file beside it, which takes the file's place only once it
+    is complete on disk. Writing straight into the file would empty it first,
+    so a full disk in the middle of a save would destroy the last good copy
+    of every tab in it."""
     try:
         text = json.dumps(data, indent=2, cls=SafeJSONEncoder)
     except Exception:
         return False
+    temporary = None
     try:
-        with open(path, "w", encoding="utf-8") as out:
+        folder = os.path.dirname(os.path.abspath(path))
+        handle, temporary = tempfile.mkstemp(prefix='.' + os.path.basename(path) + '.', suffix='.tmp', dir=folder)
+        with os.fdopen(handle, "w", encoding="utf-8") as out:
             out.write(text)
+            out.flush()
+            os.fsync(out.fileno())
+        # mkstemp makes the file private to the user; give it the permissions
+        # an ordinary save would have (the old file's, when there is one).
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except OSError:
+            umask = os.umask(0)
+            os.umask(umask)
+            mode = 0o666 & ~umask
+        try:
+            os.chmod(temporary, mode)
+        except OSError:
+            pass
+        os.replace(temporary, path)
         return True
     except Exception:
+        if temporary is not None:
+            try:
+                os.remove(temporary)
+            except OSError:
+                pass
         return False

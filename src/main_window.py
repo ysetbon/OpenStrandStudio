@@ -3215,7 +3215,7 @@ class MainWindow(QMainWindow):
             if not go_on:
                 return False
 
-        if not tm.replace_with_session(data):
+        if not tm.replace_with_session(data, filename):
             return False
         if filename:
             self._session_path = filename
@@ -3257,7 +3257,9 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, _['save_tabs_title'], _['save_failed'])
             return False
         self._session_path = filename
-        tm.mark_tabs_saved(chosen)
+        # Tabs left out of a file that held them are unsaved again (see
+        # TabManager.file_written): their dot comes back on the tab.
+        tm.mark_tabs_saved(chosen, filename)
         sound_manager.play('save_done')
         return True
 
@@ -3273,11 +3275,6 @@ class MainWindow(QMainWindow):
         if session is None:
             return False
         data = tm.tab_file_data(tab_id)
-        if data is None:
-            # Nothing was ever captured for it: save it the way Save does
-            if not tm.switch_to_tab(tab_id):
-                return False
-            return self.save_project()
         _ = translations[self.language_code]
         filename = self._ask_json_filename(_['export_tab'], tm.title_for(session))
         if not filename:
@@ -3285,6 +3282,8 @@ class MainWindow(QMainWindow):
         if not write_json(filename, data):
             QMessageBox.warning(self, _['export_tab'], _['save_failed'])
             return False
+        # Written over a session file: the other tabs it held are unsaved again
+        tm.file_written(filename)
         tm.mark_tab_saved(tab_id, filename)
         sound_manager.play('save_done')
         return True
@@ -3324,6 +3323,8 @@ class MainWindow(QMainWindow):
 
         # Tabs feature: the active tab is now saved (clean) and titled after the file.
         if saved and hasattr(self, 'tab_manager'):
+            # Written over a session file: the other tabs it held are unsaved again
+            self.tab_manager.file_written(filename)
             self.tab_manager.mark_active_saved(filename)
         if saved:
             sound_manager.play('save_done')

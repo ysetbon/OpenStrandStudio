@@ -16,8 +16,8 @@ from PyQt5.QtWidgets import QMessageBox
 
 from save_load_manager import serialize_project_state, apply_project_state
 from project_settings import capture_project_settings, apply_project_settings
-from tab_session_file import (build_session, layer_count, split_project_data,
-                              tab_project_data)
+from tab_session_file import (build_session, empty_project_data, layer_count,
+                              same_file, split_project_data, tab_project_data)
 from translations import translations
 
 
@@ -41,6 +41,10 @@ class TabSession:
     # the one showing last) are still there for the History page after the
     # app closes. None for a tab never shown yet: it gets a new id.
     undo_session_id: Optional[str] = None
+    # The session file (several tabs in one file) this tab was last saved in
+    # or loaded from. Overwriting that file without this tab removes its saved
+    # copy, and the tab is then unsaved again (see TabManager.file_written).
+    session_path: Optional[str] = None
 
 
 class TabManager(QObject):
@@ -556,6 +560,7 @@ class TabManager(QObject):
         if session is not None:
             session.dirty = False
             if file_path:
+                session.session_path = None  # its saved copy is this file now
                 session.file_path = file_path
                 # Use the file name (without extension) as the tab title; it is no
                 # longer an auto-translated "Untitled N" tab.
@@ -563,16 +568,41 @@ class TabManager(QObject):
                 session.untitled_index = None
             self.changed.emit()
 
-    def mark_tabs_saved(self, tab_ids):
-        """These tabs were written into a session file: clean, names kept."""
+    def mark_tabs_saved(self, tab_ids, session_path=None):
+        """These tabs were written into the session file ``session_path``:
+        clean, names kept."""
+        if session_path:
+            self.file_written(session_path, kept=tab_ids)
         changed = False
         for tab_id in tab_ids:
             session = self.find(tab_id)
-            if session is not None and session.dirty:
+            if session is None:
+                continue
+            if session_path:
+                session.session_path = session_path
+            if session.dirty:
                 session.dirty = False
                 changed = True
         if changed:
             self.changed.emit()
+
+    def file_written(self, path, kept=()):
+        """``path`` has just been overwritten. A tab whose saved copy was in
+        that file, as part of a session, and which is not among the ``kept``
+        tab ids written into it this time, has no saved copy any more: it is
+        unsaved again, so closing it asks first. Returns those tabs.
+
+        Without this, saving tabs A and C over the file that holds A, B and C
+        would drop B from the file while B still looked saved."""
+        kept = set(kept)
+        lost = [t for t in self.tabs
+                if t.id not in kept and same_file(t.session_path, path)]
+        for session in lost:
+            session.session_path = None
+            session.dirty = True
+        if lost:
+            self.changed.emit()
+        return lost
 
     # ------------------------------------------------- saving several tabs
     def capture_for_save(self):
@@ -582,13 +612,17 @@ class TabManager(QObject):
 
     def tab_file_data(self, tab_id):
         """What Save writes for this tab alone, from its snapshot in memory
-        (call capture_for_save first when the tab is the active one). None
-        for an unknown tab or one with nothing captured."""
+        (call capture_for_save first when the tab is the active one). A tab
+        with nothing captured (never shown, and nothing readable behind it)
+        is an empty design. None for an unknown tab."""
         session = self.find(tab_id)
         if session is None:
             return None
-        return tab_project_data(session.history_payload, session.project_state,
+        data = tab_project_data(session.history_payload, session.project_state,
                                 session.project_settings)
+        if data is None:
+            data = empty_project_data(session.project_settings)
+        return data
 
     def tab_layer_count(self, tab_id):
         """How many layers the tab holds, or None when that is not known."""
@@ -613,10 +647,11 @@ class TabManager(QObject):
             [(self.title_for(t), self.tab_file_data(t.id)) for t in chosen],
             active_index)
 
-    def replace_with_session(self, data):
+    def replace_with_session(self, data, session_path=None):
         """Close the open tabs and open the ones in a session file (the parsed
-        JSON), showing the tab that was active when it was saved. Returns False,
-        changing nothing, when the file holds no tab.
+        JSON, read from ``session_path``), showing the tab that was active when
+        it was saved. Returns False, changing nothing, when the file holds no
+        tab.
 
         The caller asks about unsaved changes first: nothing is asked here."""
         entries = [e for e in data.get("tabs", []) if isinstance(e, dict)]
@@ -632,6 +667,7 @@ class TabManager(QObject):
                 session = self._make_untitled_session()
             (session.history_payload, session.project_state,
              session.project_settings) = split_project_data(entry.get("project"))
+            session.session_path = session_path
             sessions.append(session)
         try:
             index = int(data.get("active_index", 0))

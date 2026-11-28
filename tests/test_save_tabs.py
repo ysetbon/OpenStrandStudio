@@ -372,6 +372,48 @@ def test_a_write_that_fails_says_so_and_keeps_the_tabs_unsaved(window, tmp_path,
     assert tm.tabs[0].dirty
 
 
+def test_a_failed_save_of_one_tab_leaves_the_file_it_was_saving_over(window, tmp_path, monkeypatch):
+    """Save of the active tab over a session file, failing part-way: the
+    session file keeps every tab, and no tab's saved state changes."""
+    import main_window
+    tm = window.tab_manager
+    open_three_tabs(window)
+    target = tmp_path / "session.json"
+    answer_dialogs(monkeypatch, window, save_as=target)
+    assert window.save_tabs() is True
+    before = target.read_text(encoding="utf-8")
+
+    def cut_short(path, project_settings=None):
+        with open(path, "w", encoding="utf-8") as out:
+            out.write('{"type": "OpenStrandStudioHistory", "states": [')   # then the disk fills up
+        return False
+
+    def cannot_write(*args, **kwargs):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(window.layer_panel.undo_redo_manager, "export_history", cut_short)
+    monkeypatch.setattr(main_window, "save_strands", cannot_write)
+    assert window.save_project() is False
+    assert target.read_text(encoding="utf-8") == before, "the failed save damaged the session file"
+    assert [p.name for p in tmp_path.iterdir() if p.is_file()] == ["session.json"], "a temporary file was left behind"
+    assert not any(t.dirty for t in tm.tabs)
+    assert [tm.title_for(t) for t in tm.tabs] == ["three_strand_braid", "woven_heart", "overhand_knot"]
+
+
+def test_the_same_file_through_a_linked_folder_is_the_same_file(tmp_path):
+    from tab_session_file import same_file
+    real = tmp_path / "designs"
+    real.mkdir()
+    assert same_file(str(real / "a.json"), str(real / "." / "a.json"))
+    assert not same_file(str(real / "a.json"), str(real / "b.json"))
+    assert not same_file("", str(real / "a.json")) and not same_file(None, None)
+    link = tmp_path / "shortcut"
+    try:
+        os.symlink(str(real), str(link), target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("this system cannot make a folder link here")
+    assert same_file(str(real / "a.json"), str(link / "a.json"))
+
+
 def test_with_one_tab_save_is_what_it_always_was(window, tmp_path, monkeypatch):
     assert window.load_project_file(str(BRAID))
     target = tmp_path / "alone.json"

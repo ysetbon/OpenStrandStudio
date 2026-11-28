@@ -75,7 +75,9 @@ def same_file(path_a, path_b):
     if not path_a or not path_b:
         return False
     def normal(path):
-        return os.path.normcase(os.path.abspath(path))
+        # realpath, not abspath: a file reached through a symlinked folder
+        # and through the real folder is one file
+        return os.path.normcase(os.path.realpath(path))
     return normal(path_a) == normal(path_b)
 
 
@@ -119,26 +121,24 @@ def layer_count(history_payload, project_state):
     return None
 
 
-def write_json(path, data):
-    """Write ``data`` to ``path``; True on success.
+def write_then_replace(path, write):
+    """Save to ``path`` without ever leaving it half-written.
 
-    A save that fails leaves the file that was there untouched: the JSON goes
-    to a temporary file beside it, which takes the file's place only once it
-    is complete on disk. Writing straight into the file would empty it first,
-    so a full disk in the middle of a save would destroy the last good copy
-    of every tab in it."""
-    try:
-        text = json.dumps(data, indent=2, cls=SafeJSONEncoder)
-    except Exception:
-        return False
+    ``write(temporary_path)`` writes the whole file to a temporary path beside
+    ``path`` and returns True when it did; only then does that file take the
+    place of ``path``. A save that fails (returns False or raises) leaves the
+    file that was there untouched and no temporary file behind. Writing
+    straight into the file would empty it first, so a full disk in the middle
+    of a save would destroy the last good copy of everything in it.
+
+    Returns True only when ``path`` now holds the new file."""
     temporary = None
     try:
         folder = os.path.dirname(os.path.abspath(path))
         handle, temporary = tempfile.mkstemp(prefix='.' + os.path.basename(path) + '.', suffix='.tmp', dir=folder)
-        with os.fdopen(handle, "w", encoding="utf-8") as out:
-            out.write(text)
-            out.flush()
-            os.fsync(out.fileno())
+        os.close(handle)
+        if not write(temporary):
+            raise OSError("the file was not written")
         # mkstemp makes the file private to the user; give it the permissions
         # an ordinary save would have (the old file's, when there is one).
         try:
@@ -160,3 +160,20 @@ def write_json(path, data):
             except OSError:
                 pass
         return False
+
+
+def write_json(path, data):
+    """Write ``data`` to ``path`` as JSON; True on success. A failed save
+    leaves the file that was there untouched (see write_then_replace)."""
+    try:
+        text = json.dumps(data, indent=2, cls=SafeJSONEncoder)
+    except Exception:
+        return False
+
+    def write(temporary):
+        with open(temporary, "w", encoding="utf-8") as out:
+            out.write(text)
+            out.flush()
+            os.fsync(out.fileno())
+        return True
+    return write_then_replace(path, write)

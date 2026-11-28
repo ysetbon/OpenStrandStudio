@@ -26,7 +26,7 @@ import agent_settings
 from agent_bridge import AppBridge
 from agent_panel import AgentButton, AgentPanel
 from project_settings import capture_project_settings, read_project_settings, apply_project_settings
-from tab_session_file import is_session_file, write_json
+from tab_session_file import is_session_file, write_json, write_then_replace
 from mask_mode import MaskMode
 from group_layers import GroupLayerManager, StrandAngleEditDialog
 from settings_dialog import SettingsDialog
@@ -3308,18 +3308,23 @@ class MainWindow(QMainWindow):
         undo_mgr = getattr(self.layer_panel, 'undo_redo_manager', None)
         # The drawing settings go into the file so it opens looking the same.
         project_settings = capture_project_settings(self.canvas, self.settings_dialog)
-        saved = False
-        if undo_mgr and undo_mgr.export_history(filename, project_settings=project_settings):
-            saved = True
-        else:
+
+        def write(target):
+            if undo_mgr and undo_mgr.export_history(target, project_settings=project_settings):
+                return True
             # Fallback: save only the current snapshot
             try:
                 groups = self.group_layer_manager.get_group_data()
-                save_strands(self.canvas.strands, groups, filename, self.canvas,
+                save_strands(self.canvas.strands, groups, target, self.canvas,
                              project_settings=project_settings)
-                saved = True
+                return True
             except Exception:
-                saved = False
+                return False
+
+        # Written beside the chosen file, which it replaces only once complete:
+        # a save that fails part-way must not empty a file that held good work
+        # (a session file's other tabs included).
+        saved = write_then_replace(filename, write)
 
         # Tabs feature: the active tab is now saved (clean) and titled after the file.
         if saved and hasattr(self, 'tab_manager'):

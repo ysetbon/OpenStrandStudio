@@ -415,7 +415,10 @@ def test_the_agent_is_told_when_to_draw_steps():
     assert "draw_steps" not in agent.PLAN_TOOLS  # plan mode builds nothing
     text = agent.INSTRUCTIONS
     assert "in ONE draw_steps call, never one draw_design per picture" in text
-    assert "never cords\n  drawn to look like them" in text
+    # No small range of steps to aim for: the moves decide, up to what draw_steps takes.
+    assert "Three to six" not in text and "three to six" not in agent.DRAWING.read_text(encoding="utf-8")
+    assert "The moves decide how many steps there are" in text and f"up to {storyboard.MAX_STEPS}" in text
+    assert "never cords drawn to look like them" in text
     assert "A slip knot is not an overhand knot" in text and "would slip free" in text
     assert "not knotted on its own" in text  # what identify says with the hook in the picture
     assert "every crochet and knitting stitch" in text and 'fix only the steps that are off with "replace"' in text

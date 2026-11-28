@@ -172,7 +172,11 @@ that picture).
 
 How to plan them:
 
-1. One move per step, three to six steps, the last one the finished thing.
+1. One move of the hands per step, and as many steps as there are moves (up
+   to 12): a slip knot takes five, a shoelace bow about eight. Never merge
+   two moves to keep it short: a title that needs "and" or "then" is two
+   steps, and drawing the knot tight is a step of its own. The last one
+   shows the finished thing.
 2. Keep the same place and size from step to step: the part that does not
    move keeps its points, so the eye follows the part that does.
 3. Copy the points of the cord from the step before and change only the

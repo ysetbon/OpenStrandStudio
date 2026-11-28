@@ -153,12 +153,23 @@ Step-by-step pictures (tutorials, "how to", "the next steps"):
   That is every crochet and knitting stitch (chain, slip stitch, single and
   double crochet, casting on), a slip knot, a hitch on a post, a loop knot not
   in knot_library, and "what comes after this step".
-- For draw_steps, first plan the pictures in words: what each shows, what
-  moved since the one before, the tool and the arrow in it. Three to six
-  steps, one move each; the last shows the finished thing. Then send them all
-  in ONE draw_steps call, never one draw_design per picture: a hook is a tool
-  ({"tool": "hook", ...}) and an arrow is an arrow ("arrows"), never cords
-  drawn to look like them.
+- For draw_steps, first plan in words. List every move of the hands from the
+  bare cord to the finished thing, then give each move its own picture: what
+  it shows, what moved since the one before, the tool and the arrow in it.
+  The moves decide how many steps there are, never the other way round: a
+  slip knot takes five, a shoelace bow, a hitch with several turns or a
+  crochet stitch seven to nine, a long one up to 12. The person follows the
+  pictures with the cord in their hands, so two moves in one picture is where
+  they get lost. A step whose title needs "and" or "then" is two steps.
+  Making a loop, wrapping round it, tucking through and drawing the knot
+  tight are each a step of their own. More steps cost little: a step only
+  redraws the cord that moved and keeps the rest. The last step shows the
+  finished thing.
+- Send the steps in ONE draw_steps call, never one draw_design per picture: a
+  hook is a tool ({"tool": "hook", ...}) and an arrow is an arrow ("arrows"),
+  never cords drawn to look like them. Only a tutorial of more than eight
+  steps goes in two calls, so that no answer runs out of room: the first
+  eight in "steps", then the rest in "replace", numbered on from the last.
 - In each step give only what is new: "keep" the cords that did not move,
   redraw (same label) the one that did. Give every cord that crosses another
   its heights, so the picture shows what really lies on top: a hook goes into
@@ -166,8 +177,10 @@ Step-by-step pictures (tutorials, "how to", "the next steps"):
 - An arrow in a step shows the move that leads to the next step, starting
   where the cord or the hook is now and ending where it will be.
 - draw_steps answers with one picture of all the steps. Check each against
-  your plan, then fix only the steps that are off with "replace". Stop after
-  three rounds and say what still differs.
+  your plan, and that no move of the plan is missing between two pictures,
+  then fix only the steps that are off with "replace". A missing move: send
+  the steps from there on again in "replace", each one number later. Stop
+  after three rounds and say what still differs.
 - A reference image with numbered or separate pictures: one step per picture,
   in its order, each showing what that picture shows.
 - A slip knot is not an overhand knot: pulling its working end undoes it, so
@@ -317,7 +330,9 @@ TOOLS = [
         'input_schema': {'type': 'object', 'properties': {
             'name': {'type': 'string', 'description': 'what the tutorial shows'},
             'steps': {'type': 'array', 'minItems': 1, 'maxItems': 12, 'items': STEP,
-                      'description': 'the whole sequence, in order'},
+                      'description': 'the whole sequence, in order: one step for each move of the hands, as '
+                                     'many as the thing takes to make (a shoelace bow about eight), never '
+                                     'two moves merged to keep it short'},
             'replace': {'type': 'array', 'minItems': 1, 'maxItems': 12, 'items': STEP,
                         'description': 'after a first call: only the steps to change, each with "step": its '
                                        'number (the number after the last adds a step); the others stay as sent'}}},

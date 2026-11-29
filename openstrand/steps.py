@@ -17,7 +17,7 @@ Also used by scripts/build_knot_spinner.py for the agent's working-line knot.
 import copy
 
 ATTACHED_ONLY = ('attached_to', 'attachment_side', 'angle', 'length')
-MAX_STEPS = 12
+MAX_STEPS = 20
 
 
 class StepsError(ValueError):

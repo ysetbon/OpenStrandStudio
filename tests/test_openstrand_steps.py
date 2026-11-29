@@ -201,7 +201,7 @@ def test_a_step_keeps_redraws_and_adds_cords_by_label():
     (lambda s: s[1].update(cords=[HOOK, HOOK]), 'step 2 has two cords labelled "Hook"'),
     (lambda s: s[1].update(keep=[], cords=[]), "step 2 has no cords"),
     (lambda s: s[1].update(keep=3), '"keep" lists the labels'),
-    (lambda s: s.extend([s[1]] * 12), "1 to 12 steps"),
+    (lambda s: s.extend([s[1]] * storyboard.MAX_STEPS), f"1 to {storyboard.MAX_STEPS} steps"),
 ])
 def test_steps_that_cannot_be_resolved_name_the_step(change, message):
     story = two_steps()
@@ -333,6 +333,7 @@ def test_the_draw_steps_command_writes_each_step_and_one_picture_of_all(tmp_path
 
 def test_the_sheet_lays_steps_out_in_reading_order():
     assert [storyboard.columns_for(n) for n in (1, 2, 3, 4, 5, 6, 9, 10, 12)] == [1, 2, 3, 2, 3, 3, 3, 4, 4]
+    assert [storyboard.columns_for(n) for n in (13, 16, 17, 20)] == [4, 4, 4, 4]  # the longest: five rows of four
 
 
 # ------------------------------------------------------------------ agent
@@ -415,7 +416,15 @@ def test_the_agent_is_told_when_to_draw_steps():
     assert "draw_steps" not in agent.PLAN_TOOLS  # plan mode builds nothing
     text = agent.INSTRUCTIONS
     assert "in ONE draw_steps call, never one draw_design per picture" in text
-    assert "never cords\n  drawn to look like them" in text
+    # No small range of steps to aim for: the moves decide, up to what draw_steps takes.
+    assert "Three to six" not in text and "three to six" not in agent.DRAWING.read_text(encoding="utf-8")
+    assert "The moves decide how many steps there are" in text and f"up to {storyboard.MAX_STEPS}" in text
+    assert storyboard.MAX_STEPS == steps.MAX_STEPS == 20
+    schema = {t["name"]: t["input_schema"]["properties"] for t in agent.TOOLS}
+    assert schema["draw_steps"]["steps"]["maxItems"] == schema["draw_steps"]["replace"]["maxItems"] == 20
+    assert schema["make_steps"]["count"]["maximum"] == 20
+    assert f"Up to {storyboard.MAX_STEPS} steps" in agent.DRAWING.read_text(encoding="utf-8")
+    assert "never cords drawn to look like them" in text
     assert "A slip knot is not an overhand knot" in text and "would slip free" in text
     assert "not knotted on its own" in text  # what identify says with the hook in the picture
     assert "every crochet and knitting stitch" in text and 'fix only the steps that are off with "replace"' in text

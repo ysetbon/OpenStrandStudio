@@ -757,8 +757,9 @@ def test_the_panel_shows_the_skills_the_agent_read(window, tmp_path, monkeypatch
                   {"type": "tool_end", "name": "draw_design", "ok": True, "summary": "Read first: drawing"}]:
         panel.handle_event(event)
     shown = unfolded(panel)
-    assert "Skill: step-tutorials, crochet" in shown and "Skill: Skills: palette" in shown
-    assert shown.count("palette") == 1 and "Read first: drawing" in shown
+    rows = [" ".join(line.replace("\ufffc", "").split()) for line in shown.splitlines()]
+    assert "Skill step-tutorials, crochet" in rows and "Skill Skills: palette" in rows
+    assert shown.count("palette") == 1 and "New Strand Read first: drawing" in rows
     panel.new_session()
 
 
@@ -1252,6 +1253,8 @@ FAKE_REPLIES = [
 
 FAKE_DRAWING = [
     {"content": [{"type": "thinking", "thinking": "Two overlapping circles link like a chain.", "signature": "s"},
+                 # It reads the skill a drawing waits for in the same answer (openstrand/skills.py).
+                 {"type": "tool_use", "id": "toolu_0", "name": "load_skill", "input": {"names": ["drawing"]}},
                  {"type": "tool_use", "id": "toolu_1", "name": "draw_design", "input": {
                      "name": "linked rings", "cords": [
                          {"shape": "circle", "center": [480, 400], "radius": 180, "color": "teal",
@@ -1270,7 +1273,9 @@ FIGURE_8 = {"name": "figure 8 knot", "cords": [{"label": "Figure 8", "color": "c
 STEP_TITLES = ["Step 1 · the tail", "Step 2 · first loop", "Step 3 · up and over",
                "Step 4 · through the top loop", "Step 5 · the figure 8"]
 FAKE_STEPS = [
-    {"content": [{"type": "tool_use", "id": "toolu_1", "name": "draw_design", "input": FIGURE_8}],
+    {"content": [{"type": "tool_use", "id": "toolu_0", "name": "load_skill",
+                  "input": {"names": ["drawing", "step-tutorials"]}},  # the skills its two tools wait for
+                 {"type": "tool_use", "id": "toolu_1", "name": "draw_design", "input": FIGURE_8}],
      "stop_reason": "tool_use"},
     {"content": [{"type": "tool_use", "id": "toolu_2", "name": "make_steps", "input": {"count": 5}}],
      "stop_reason": "tool_use"},
@@ -1429,6 +1434,7 @@ def test_a_drawing_by_agent_opens_with_its_groups_in_the_layer_panel(window, fak
     assert {"Left ring", "Right ring"} <= set(window.group_layer_manager.get_group_data())
     shown = unfolded(panel)
     assert "New Strand" in shown and "Two linked rings" in shown
+    assert "Skills: drawing" in shown  # the skill it read has a row of its own
 
 
 @pytest.mark.parametrize("package, expected", [
@@ -2821,7 +2827,9 @@ def test_agent_remembers_the_session_until_a_new_one(window, fake_api, monkeypat
         asked = [r for r in fake_api if "tools" in r["body"]][-1]  # not the suggestion's call after it
         return asked["body"]["messages"][0]["content"][-1]["text"]
     first = ask("make a paracord figure 8 knot with open ends")
-    assert first == "make a paracord figure 8 knot with open ends"  # nothing earlier yet
+    # Nothing earlier yet. The request says "knot", so that skill comes with it (openstrand/skills.py).
+    assert first.startswith("make a paracord figure 8 knot with open ends\n\nSkills read for this request:")
+    assert "=== skill: knots ===" in first and "Earlier in this conversation" not in first
     second = ask("now add a tab for each step")
     assert second.startswith("Earlier in this conversation")
     assert "make a paracord figure 8 knot with open ends" in second and "A crimson figure 8 with open ends." in second

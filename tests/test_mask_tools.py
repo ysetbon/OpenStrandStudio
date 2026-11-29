@@ -631,7 +631,10 @@ def test_agent_checks_and_fixes_masks_then_ties_a_tight_knot(tmp_path, monkeypat
     from a design with a planted problem: check_masks, a preview, the fix, the
     check again; then tie_knot, a refused edit, a preview and a render."""
     script = [
-        use("t1", "check_masks"),
+        # It reads the skill edit_mask waits for, in the same answer as its first check.
+        {"content": [{"type": "tool_use", "id": "t0", "name": "load_skill", "input": {"names": ["mask-repair"]}},
+                     {"type": "tool_use", "id": "t1", "name": "check_masks", "input": {}}],
+         "stop_reason": "tool_use"},
         use("t2", "edit_mask", op="erase", mask="1_1_2_1", at=[600, 400], preview=True),
         use("t3", "edit_mask", op="erase", mask="1_1_2_1", covers="3_1"),
         use("t4", "check_masks"),
@@ -660,8 +663,10 @@ def test_agent_checks_and_fixes_masks_then_ties_a_tight_knot(tmp_path, monkeypat
     # The mask tools were offered, with the instructions to use them.
     offered = {t["name"] for t in api.requests[0]["tools"]}
     assert {"check_masks", "edit_mask", "tie_knot"} <= offered
+    # With skills, the instructions name the skill and the skill holds the rules.
     system = api.requests[0]["system"][0]["text"]
-    assert "After tie_knot (and after drawing or loading anything crowded), call" in system
+    assert "\n- mask-repair: " in system and "load_skill" in offered
+    assert "After tie_knot (and after drawing or loading anything crowded), call" in api.result(1)
     # check_masks found the planted problem, with its place and its fix.
     checked = api.result(1)
     assert "3 masks:" in checked and "mask 1_1_2_1 paints over strand 3_1" in checked
@@ -688,7 +693,8 @@ def test_agent_checks_and_fixes_masks_then_ties_a_tight_knot(tmp_path, monkeypat
     assert masks.Design(final).mask("1_3_1_6").deletion_rectangles
     assert knot(final) == "trefoil"
     ends = [(e["name"], e["ok"]) for e in events if e["type"] == "tool_end"]
-    assert ends == [("check_masks", True), ("edit_mask", True), ("edit_mask", True), ("check_masks", True),
+    assert ends == [("load_skill", True),
+                    ("check_masks", True), ("edit_mask", True), ("edit_mask", True), ("check_masks", True),
                     ("tie_knot", True), ("check_masks", True), ("edit_mask", False), ("edit_mask", True),
                     ("render", True)]
 

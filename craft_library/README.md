@@ -4,11 +4,13 @@ Ready-made designs by craft (boondoggle, macrame, Chinese knotting, knitting,
 crochet, knots, knot theory), found by any name people use for them. `catalog.json` is the
 whole library: one entry per design.
 
-**This is a backend library.** Only the `openstrand` command and the agent read
-it (`openstrand/library.py`). Nothing here appears on the Samples page of the
-app's settings, and the folder is not part of the app's installers, so the
-library can grow without the Samples page growing with it.
-`tests/test_craft_library.py` fails if either stops being true.
+**The app never reads this folder.** The `openstrand` command and the agent
+read it (`openstrand/library.py`). The Samples page of the app's settings shows
+the whole library too, but from `src/samples/library/`, which
+`scripts/build_samples_library.py` makes from it: every design made ahead of
+time, gzipped, with its picture and its steps. This folder is not part of the
+app's installers; `src/samples/library/` is.
+`tests/test_samples_library_page.py` fails when the two drift apart.
 
 ```
 python -m openstrand samples boondoggle
@@ -117,4 +119,5 @@ over and its core is a granny knot) and the slipped reef knot or half bow (one l
 2. Check it: `validate`, `masks`, `identify`, and look at the render beside a
    picture of the real thing.
 3. Add its entry to `catalog.json`. A file with no entry is not in the library.
-4. Do not add it to `SettingsDialog.SAMPLES` or `src/samples/`.
+4. Run `python scripts/build_samples_library.py` so the app's Samples page
+   has it. Do not add it to `SettingsDialog.SAMPLES` (the app's own samples).

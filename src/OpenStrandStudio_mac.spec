@@ -12,6 +12,7 @@ a = Analysis(
         ('layer_panel_icons/*.png', 'layer_panel_icons/'),  # Include layer-panel button icons
         ('guide_images/levels_masks/*.png', 'guide_images/levels_masks/'),  # Settings > Levels & Masks pictures
         ('samples/*.json', 'samples/'),  # Include sample JSON files
+        ('samples/library', 'samples/library'),  # the Samples page library
         ('images/*.svg', 'images/'),  # Include SVG images
         ('images/*.png', 'images/'),  # the assistant's Image button picture
         ('sounds/*.wav', 'sounds/')  # UI sound effects

@@ -53,7 +53,7 @@ Source: "{#SourcePath}\flags\*.png"; DestDir: "{app}\flags"; Flags: ignoreversio
 Source: "{#SourcePath}\layer_panel_icons\*.png"; DestDir: "{app}\layer_panel_icons"; Flags: ignoreversion recursesubdirs
 Source: "{#SourcePath}\guide_images\levels_masks\*.png"; DestDir: "{app}\guide_images\levels_masks"; Flags: ignoreversion recursesubdirs
 Source: "{#SourcePath}\mp4\*.mp4"; DestDir: "{app}\mp4"; Flags: ignoreversion recursesubdirs
-Source: "{#SourcePath}\samples\*.json"; DestDir: "{app}\samples"; Flags: ignoreversion recursesubdirs
+Source: "{#SourcePath}\samples\*"; DestDir: "{app}\samples"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#SourcePath}\images\*.svg"; DestDir: "{app}\images"; Flags: ignoreversion recursesubdirs
 
 [Icons]

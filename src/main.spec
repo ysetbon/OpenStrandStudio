@@ -14,6 +14,7 @@ a = Analysis(
         ('guide_images/levels_masks/*.png', 'guide_images/levels_masks/'),
         ('mp4', 'mp4'),
         ('samples/*.json', 'samples/'),
+        ('samples/library', 'samples/library'),  # the Samples page library
         ('sounds/*.wav', 'sounds/')
     ],
     hiddenimports=[],

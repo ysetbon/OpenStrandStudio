@@ -2253,6 +2253,57 @@ class MainWindow(QMainWindow):
             self.fit_design_in_view()
         return loaded
 
+    def open_samples_in_tabs(self, entries):
+        """Open designs from the Samples page: each (path, title) in a tab of its own,
+        titled, unchanged since opened and fitted to the view. Only an "Untitled" tab
+        with an empty canvas is used for one; any other work stays in its tab. With several
+        entries (the steps of a tutorial) the first one shows at the end. Returns the
+        number of tabs opened."""
+        from samples_library_page import local_copy
+        tabs = getattr(self, 'tab_manager', None)
+        opened, failed = [], []
+        for path, title in entries:
+            local = local_copy(path)
+            if local is None:
+                failed.append(title)
+                continue
+            if tabs is not None:
+                active = tabs.get_active()
+                # An "Untitled" tab with nothing on its canvas has nothing to lose
+                untouched = (active is not None and active.untitled_index is not None
+                             and not self.canvas.strands)
+                if not untouched:
+                    before = tabs.active_tab_id
+                    tabs.new_tab()
+                    if tabs.active_tab_id == before:
+                        break  # the current tab could not be kept: open nothing over it
+            if not self.load_project_file(local):
+                failed.append(title)
+                continue
+            self.fit_design_in_view()
+            if tabs is not None:
+                session = tabs.get_active()
+                session.title = title
+                session.untitled_index = None
+                session.file_path = None  # a sample is not a file of yours: Save asks where
+                session.dirty = False
+                opened.append(session.id)
+                tabs.changed.emit()
+            else:
+                opened.append(title)
+        if tabs is not None and len(opened) > 1:
+            tabs.switch_to_tab(opened[0])
+        # A sample that went into a tab of its own is only findable with the tabs showing.
+        if (tabs is not None and opened and len(tabs.tabs) > 1 and hasattr(self, 'tab_edge')
+                and not self.tab_edge.isVisible()):
+            self.toggle_tabs_edge()
+        if failed:
+            _ = translations[self.language_code]
+            QMessageBox.warning(self, _.get('samples', 'Samples'),
+                                _.get('samples_open_failed', 'This sample could not be opened: {titles}')
+                                .format(titles=', '.join(failed)))
+        return len(opened)
+
     def fit_design_in_view(self):
         """Zoom out until the whole design shows (never in), then center it as
         the home button does."""

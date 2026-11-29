@@ -1,9 +1,9 @@
-"""The craft library: every entry can be found and made, and none of it reaches
-the app's own Samples page.
+"""The craft library: every entry can be found and made.
 
-craft_library/ is a backend library for the openstrand command and the agent.
-The Samples page of the settings dialog stays the short list it is however
-large the library grows.
+craft_library/ is the source of the library for the openstrand command and the
+agent. The app's Samples page shows it too, but from src/samples/library/, which
+scripts/build_samples_library.py makes from it (see test_samples_library_page.py):
+the app itself never reads craft_library/.
 """
 import ast
 import os
@@ -367,17 +367,12 @@ def test_the_samples_command_gives_a_knot_of_the_table(capsys, tmp_path):
 
 
 # ------------------------------------------- never on the app's Samples page
-def test_the_samples_page_lists_nothing_from_the_library():
+def test_the_samples_page_files_stay_where_they_are():
+    """src/samples/*.json are the app's own samples, the first shelf of the Samples page;
+    the library's designs are in src/samples/library/, gzipped."""
     on_page = dialog_samples()
-    assert len(on_page) == 18, ("the Samples page changed: a design for the agent's craft library goes in "
-                                "craft_library/catalog.json, not in SettingsDialog.SAMPLES")
     folder = ROOT / "src" / "samples"
-    assert sorted(p.name for p in folder.glob("**/*.json")) == sorted(on_page), \
-        "src/samples/ holds exactly the Samples page's files: library designs go in craft_library/"
-    for entry in LISTED:
-        if "file" in entry["build"]:
-            path = library.path_of(entry)
-            assert folder.resolve() not in path.parents or path.name in on_page, entry["name"]
+    assert sorted(p.name for p in folder.glob("**/*.json")) == sorted(on_page + ["index.json"])
 
 
 def test_the_library_is_not_part_of_the_app():

@@ -14,6 +14,7 @@ from PyQt5.QtMultimedia import QMediaPlayer, QMediaContent
 from PyQt5.QtMultimediaWidgets import QVideoWidget
 from translations import translations
 from agent_panel import AgentSettingsPage, icon_path
+from samples_library_page import SamplesLibraryPage
 from save_load_manager import load_strands, apply_loaded_strands
 from project_settings import capture_project_settings, read_project_settings, apply_project_settings
 # Reads the provenance recorded with each undo/redo state, for the History page.
@@ -3561,52 +3562,12 @@ class SettingsDialog(QDialog):
 
         self.stacked_widget.addWidget(self.whats_new_widget)
 
-        # Samples Page (second to last, before About)
-        self.samples_widget = QWidget()
-        samples_layout = QVBoxLayout(self.samples_widget)
-
-        # Store labels as instance attributes so they can be updated on language change
-        self.samples_header_label = QLabel((_['samples_header'] if 'samples_header' in _ else 'Sample projects'))
-        self.samples_header_label.setAlignment(Qt.AlignCenter)
-        self.samples_header_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
-
-        self.samples_sub_label = QLabel((_['samples_sub'] if 'samples_sub' in _ else 'Choose a sample to load and learn from. The dialog will close and the sample will be loaded.'))
-        self.samples_sub_label.setWordWrap(True)
-        self.samples_sub_label.setAlignment(Qt.AlignCenter)
-        self.samples_sub_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
-
-        samples_layout.addWidget(self.samples_header_label)
-        samples_layout.addWidget(self.samples_sub_label)
-
-        # Build sample buttons for the curated samples (static, not scanning folder)
+        # Samples Page (second to last, before About): the whole sample library,
+        # crafts on the left, pictures in the middle, the picked design on the right.
         self.sample_buttons = []
-        # Use proper path resolution for samples directory
-        if getattr(sys, 'frozen', False):
-            # Running as compiled executable
-            if sys.platform.startswith('darwin'):
-                # For macOS .app bundles
-                base_path = os.path.join(os.path.dirname(sys.executable), '..', 'Resources')
-            else:
-                # For Windows/Linux executables
-                base_path = sys._MEIPASS
-        else:
-            # Running as script
-            base_path = os.path.dirname(__file__)
-        
-        samples_dir = os.path.join(base_path, 'samples')
-
-        # Two buttons per row; the settings page scrolls for larger collections.
-        samples_grid = QGridLayout()
-        for index, (attribute, key, name, file_name) in enumerate(self.SAMPLES):
-            button = QPushButton(_[key] if key in _ else name)
-            sample_path = os.path.join(samples_dir, file_name)
-            button.clicked.connect(lambda _, p=sample_path: self.on_sample_button_clicked(p))
-            samples_grid.addWidget(button, index // 2, index % 2)
-            setattr(self, attribute, button)
-            self.sample_buttons.append(button)
-        samples_layout.addLayout(samples_grid)
-
-        samples_layout.addStretch()
+        self.samples_widget = SamplesLibraryPage(
+            lambda: translations.get(self.current_language, translations['en']), self)
+        self.samples_widget.open_requested.connect(self.open_samples)
         self.stacked_widget.addWidget(self.samples_widget)
 
 
@@ -3952,6 +3913,8 @@ class SettingsDialog(QDialog):
         self.current_theme = theme_name
         if hasattr(self, 'agent_settings_page'):
             self.agent_settings_page.apply_theme(theme_name)  # its own look, in this theme
+        if hasattr(self, 'samples_widget'):
+            self.samples_widget.apply_theme(theme_name)
         is_rtl = self.is_rtl_language(self.current_language)
         dropdown_arrow_css = self.get_dropdown_arrow_css(is_rtl)
         
@@ -5406,22 +5369,14 @@ class SettingsDialog(QDialog):
         # Update about text browser instead of label
         self.about_text_browser.setHtml(_['about_info'])
         
-        # Update samples page labels
-        if hasattr(self, 'samples_header_label'):
-            self.samples_header_label.setText((_['samples_header'] if 'samples_header' in _ else 'Sample projects'))
-            self.samples_header_label.setAlignment(Qt.AlignCenter)
-        if hasattr(self, 'samples_sub_label'):
-            self.samples_sub_label.setText((_['samples_sub'] if 'samples_sub' in _ else 'Choose a sample to load and learn from. The dialog will close and the sample will be loaded.'))
-            self.samples_sub_label.setAlignment(Qt.AlignCenter)
         # Update theme combobox items
         self.theme_combobox.setItemText(0, _['default'])
         self.theme_combobox.setItemText(1, _['light'])
         self.theme_combobox.setItemText(2, _['dark'])
         
-        # Update sample buttons' text
-        for attribute, key, name, _file_name in self.SAMPLES:
-            if hasattr(self, attribute):
-                getattr(self, attribute).setText(_[key] if key in _ else name)
+        # The Samples page: craft names, buttons and the app samples' names
+        if hasattr(self, 'samples_widget'):
+            self.samples_widget.retranslate()
 
         # Completely rebuild the language combobox to ensure proper translation
         current_data = self.current_language
@@ -5519,13 +5474,6 @@ class SettingsDialog(QDialog):
         
         # Update alignment for all labels
         for widget in self.findChildren(QLabel):
-            # Keep samples header/subtitle centered regardless of language direction
-            if hasattr(self, 'samples_header_label') and widget is self.samples_header_label:
-                widget.setAlignment(Qt.AlignCenter)
-                continue
-            if hasattr(self, 'samples_sub_label') and widget is self.samples_sub_label:
-                widget.setAlignment(Qt.AlignCenter)
-                continue
             # Skip labels within specific layouts where alignment might be handled differently
             # or where center alignment is intended (like category items)
             parent_layout = widget.parentWidget().layout() if widget.parentWidget() else None
@@ -7652,137 +7600,20 @@ class SettingsDialog(QDialog):
             pass
             
 
-    # --- Samples helpers ---
-    def find_sample_files(self, limit=12):
-        """Locate sample JSON files from common sample directories.
-        Returns a list of absolute file paths, newest first.
-        """
-        candidates = []
-        
-        # Determine base path based on whether app is frozen or not
-        if getattr(sys, 'frozen', False):
-            # Running as compiled executable
-            if sys.platform.startswith('darwin'):
-                # For macOS .app bundles, resources are in a different location
-                base_path = os.path.join(os.path.dirname(sys.executable), '..', 'Resources')
-            else:
-                # For Windows/Linux executables
-                base_path = sys._MEIPASS
-        else:
-            # Running as script - samples is in the same directory as this file
-            base_path = os.path.dirname(os.path.abspath(__file__))
-
-        # Common locations that can contain prepared samples
-        sample_dirs = [
-            os.path.join(base_path, 'samples'),                 # samples folder
-        ]
-
-        seen = set()
-        for d in sample_dirs:
-            if os.path.isdir(d):
-                try:
-                    # Walk recursively to include JSONs inside subfolders such as versioned dirs
-                    for root, _, files in os.walk(d):
-                        for name in files:
-                            if name.lower().endswith('.json'):
-                                full = os.path.join(root, name)
-                                if full not in seen:
-                                    seen.add(full)
-                                    candidates.append(full)
-                except Exception:
-                    continue
-
-        # Sort by modified time, newest first
-        try:
-            candidates.sort(key=lambda p: os.path.getmtime(p) if os.path.exists(p) else 0, reverse=True)
-        except Exception:
-            pass
-        if limit and limit > 0:
-            candidates = candidates[:limit]
-        return candidates
-
+    # --- Samples ---
     def on_sample_button_clicked(self, file_path):
-        """Close the dialog and then load the selected sample JSON into the canvas."""
-        # Close the dialog first, then load after the event loop processes close
+        """Open one sample file (kept for callers of the old Samples buttons)."""
+        self.open_samples([(file_path, os.path.splitext(os.path.basename(file_path))[0])])
+
+    def open_samples(self, entries):
+        """Close the dialog, then open each (path, tab title) in a new tab, in order:
+        one design, or every step of a tutorial. The work on the canvas stays as it is."""
         self.close()
+        parent = self.parent_window if hasattr(self, 'parent_window') else self.parent()
+        if parent is None or not hasattr(parent, 'open_samples_in_tabs'):
+            return
+        QTimer.singleShot(0, lambda: parent.open_samples_in_tabs(list(entries)))
 
-        def _load():
-            try:
-                parent = self.parent_window if hasattr(self, 'parent_window') else self.parent()
-                if not parent:
-                    return
-
-                # A sample saved with drawing settings opens with them, like an opened project.
-                try:
-                    with open(file_path, 'r', encoding='utf-8') as f:
-                        sample_settings = read_project_settings(json.load(f))
-                except Exception:
-                    sample_settings = None
-                if sample_settings is not None:
-                    apply_project_settings(parent.canvas, sample_settings, self)
-
-                # Try to import full history first if available
-                undo_mgr = getattr(getattr(parent, 'layer_panel', None), 'undo_redo_manager', None)
-                history_loaded = False
-                if undo_mgr:
-                    try:
-                        history_loaded = undo_mgr.import_history(file_path)
-                    except Exception as e:
-                        history_loaded = False
-
-                if history_loaded:
-                    if hasattr(parent.canvas, 'layer_panel'):
-                        parent.canvas.layer_panel.refresh()
-                    parent.canvas.update()
-                    return
-
-                # Fallback: simple snapshot
-                strands, groups, selected_strand_name, locked_layers, lock_mode, shadow_enabled, show_control_points, shadow_overrides = load_strands(file_path, parent.canvas)
-
-                # Clear existing canvas state
-                parent.canvas.strands = []
-                parent.canvas.groups = {}
-
-                # Clear group panel UI/state for clean reload
-                if hasattr(parent.canvas, 'group_layer_manager') and hasattr(parent.canvas.group_layer_manager, 'group_panel'):
-                    group_panel = parent.canvas.group_layer_manager.group_panel
-                    group_panel.clear_all()
-                    group_panel.groups_loaded_from_json = False
-
-                # Apply loaded data
-                apply_loaded_strands(parent.canvas, strands, groups, shadow_overrides)
-
-                # Restore UI button states
-                if hasattr(parent, 'toggle_control_points_button'):
-                    parent.toggle_control_points_button.setChecked(show_control_points)
-                parent.canvas.show_control_points = show_control_points
-
-                if hasattr(parent, 'toggle_shadow_button'):
-                    parent.toggle_shadow_button.setChecked(shadow_enabled)
-                parent.canvas.shadow_enabled = shadow_enabled
-
-                # Update layer panel and canvas
-                if hasattr(parent.canvas, 'layer_panel'):
-                    parent.canvas.layer_panel.refresh()
-                parent.canvas.update()
-
-
-                # Reset undo history since snapshot load discards previous history
-                if undo_mgr:
-                    try:
-                        undo_mgr.clear_history(save_current=True)
-                    except Exception:
-                        pass
-                # Save initial state
-                if hasattr(parent, 'layer_state_manager'):
-                    try:
-                        parent.layer_state_manager.save_initial_state()
-                    except Exception:
-                        pass
-            except Exception as e:
-                pass
-
-        QTimer.singleShot(0, _load)
 class VideoPlayerDialog(QDialog):
     def __init__(self, video_path, parent=None):
         super(VideoPlayerDialog, self).__init__(parent)

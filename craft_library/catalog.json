@@ -172,6 +172,40 @@
         {"file": "craft_library/chinese_knotting/steps/pipa_knot/step_6.json",
          "caption": "Cross the neck, go behind the ear's legs a last time, come down over the neck and through the middle, and out at the back under the loops. Ease the loops close round each other, then melt and glue the end at the back."}
       ]}
+    },
+    {
+      "name": "shoelace_bow",
+      "craft": "knots",
+      "title": "Shoelace bow",
+      "also": ["shoelace knot", "shoelace", "shoe lace knot", "shoelaces", "bow knot", "bowknot", "bow", "tie shoes", "tying shoelaces", "standard shoelace knot", "double slipped reef knot", "double slipped square knot", "ribbon bow"],
+      "about": "The standard shoelace knot, or bow knot: a half knot, then one lace folded into a loop and the other taken round it and pushed through as a second loop, which makes a square knot with both ends slipped. Drawn after Wikipedia's diagram of it (File:Shoelace_knot.svg), every one of its 13 crossings as there, in twelve steps from the two laces to the finished bow; pulling either end undoes it.",
+      "patterns": ["UOUOOOOUOUOUO", "UUOUUUUOUUOOO"],
+      "build": {"steps": [
+        {"file": "craft_library/knots/steps/shoelace_bow/step_1.json",
+         "caption": "Hold one lace in each hand: the left lace comes in from the left, the right lace from the right."},
+        {"file": "craft_library/knots/steps/shoelace_bow/step_2.json",
+         "caption": "Cross the left lace over the right one."},
+        {"file": "craft_library/knots/steps/shoelace_bow/step_3.json",
+         "caption": "Tuck the left lace under the right one and bring it up through the gap, so that the two ends swap sides."},
+        {"file": "craft_library/knots/steps/shoelace_bow/step_4.json",
+         "caption": "Pull both ends: the first half knot. The left lace now points up on the right, the right lace up on the left."},
+        {"file": "craft_library/knots/steps/shoelace_bow/step_5.json",
+         "caption": "Fold the right lace into a loop standing up to the right; its end runs back over the knot and hangs down on the left."},
+        {"file": "craft_library/knots/steps/shoelace_bow/step_6.json",
+         "caption": "Bring the left lace up in front of both legs of the loop and over the top of the knot."},
+        {"file": "craft_library/knots/steps/shoelace_bow/step_7.json",
+         "caption": "Take it down behind the loop, where the loop leaves the knot, and out over the knot to the upper left: it has gone once round the loop."},
+        {"file": "craft_library/knots/steps/shoelace_bow/step_8.json",
+         "caption": "Fold its end back into a small loop and push it across the middle of the knot and out under the turn you just made, on the right."},
+        {"file": "craft_library/knots/steps/shoelace_bow/step_9.json",
+         "caption": "Draw the new loop out to the upper left, as big as the first one."},
+        {"file": "craft_library/knots/steps/shoelace_bow/step_10.json",
+         "caption": "Hold both loops and pull them apart: the knot starts to close."},
+        {"file": "craft_library/knots/steps/shoelace_bow/step_11.json",
+         "caption": "Keep pulling the loops apart: the knot comes down into the middle."},
+        {"file": "craft_library/knots/steps/shoelace_bow/step_12.json",
+         "caption": "Pull tight: the finished bow, two loops standing up and two ends hanging down."}
+      ]}
     }
   ]
 }

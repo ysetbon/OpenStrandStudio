@@ -111,7 +111,22 @@ def test_a_tutorial_drawn_step_by_step_gives_every_step(entry, tmp_path):
     assert [title for title, _ in workspace.steps] == [caption for caption, _ in steps]
     assert workspace.data == steps[-1][1] and f"{len(steps)} steps" in summary
     assert main(["make", "sample", entry["name"], "--out-dir", str(tmp_path / "cli")]) in (0, None)
-    assert sorted(p.name for p in (tmp_path / "cli").iterdir()) == [f"step_{k}.json" for k in range(1, len(steps) + 1)]
+    assert {p.name for p in (tmp_path / "cli").iterdir()} == {f"step_{k}.json" for k in range(1, len(steps) + 1)}
+
+
+def test_the_shoelace_bow_is_a_square_knot_with_both_ends_slipped():
+    """The bow is drawn after Wikipedia's diagram (scripts/build_shoelace_bow_steps.py): with both
+    loops pulled out straight it is a square knot, not a granny, and pulling either end undoes it."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    try:
+        import build_shoelace_bow_steps as bow
+    finally:
+        sys.path.remove(str(ROOT / "scripts"))
+    from openstrand import draw
+    core, _ = draw.build(bow.core())
+    assert identify.summary(core).startswith("Square knot (reef knot): all 6 crossings go as in")
+    steps = library.steps_of(BY_NAME["shoelace_bow"])
+    assert len(steps) == 12 and "not knotted on its own" in identify.summary(steps[-1][1], unknown=True)
 
 
 # ------------------------------------------------------------- the recipes
@@ -198,6 +213,9 @@ def test_a_step_can_stop_after_a_number_of_crossings():
     ("flemish bend", "figure_eight_bend"),
     ("figure eight on a bight", "figure_eight_loop"),
     ("round turn and two half hitches", "round_turn_and_two_half_hitches"),
+    ("shoelace", "shoelace_bow"),
+    ("how to tie a shoelace knot", "shoelace_bow"),
+    ("bow knot", "shoelace_bow"),
     ("alternating square knots", "alternating_square_knots"),
     ("scoubidou start", "box_stitch_start"),
     ("chinese cross knot", "cross_knot"),

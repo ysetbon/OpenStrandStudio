@@ -91,6 +91,12 @@ pulled out; the knot shaped. The pipa knot (琵琶结) comes from
 round behind the ear's legs and down over everything, each loop inside the
 last, the end out at the back.
 
+The shoelace bow (`knots/`) comes from `scripts/build_shoelace_bow_steps.py`, drawn after
+Wikipedia's diagram of the standard shoelace knot (File:Shoelace_knot.svg): its last step is
+that diagram's two paths, over and under at all 13 crossings as there, and each earlier step
+is the same pieces of lace before they were made. With both loops pulled out straight it is a
+square knot, which the tests check.
+
 ## Adding a design
 
 1. Build it with the `openstrand` command, never by hand: keep the drawing

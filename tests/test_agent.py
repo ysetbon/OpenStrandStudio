@@ -3163,11 +3163,20 @@ def test_the_message_shows_the_images_sent_with_it(window, tmp_path):
 def test_a_search_row_shows_what_it_found_side_by_side(tmp_path):
     runner = agent.Agent(SimpleNamespace(), tmp_path, app=SimpleNamespace(call=None))
     runner.workspace.run("search_samples", {"text": "link"})
-    assert len(runner.workspace.found) >= 2  # published files with their pictures
-    sheet = runner.tool_image("search_samples", {"text": "link"})
+    found = list(runner.workspace.found)
+    # The published files with their pictures, after whatever the craft library says of links.
+    assert {"hopf_link.png", "six_link_necklace.png"} <= {p.name for p in found}
     from PIL import Image
-    with Image.open(sheet) as picture:
-        assert picture.width == 2 * picture.height  # two matches, side by side
+
+    def sheet_size():
+        with Image.open(runner.tool_image("search_samples", {"text": "link"})) as picture:
+            return picture.size
+
+    shown = min(len(found), 4)  # the first four: side by side, or two rows of two
+    columns, rows = (2, 2) if shown == 4 else (shown, 1)
+    assert sheet_size() == (columns * 320, rows * 320)
+    runner.workspace.found = found[-2:]
+    assert sheet_size() == (640, 320)  # two matches, side by side
     runner.workspace.run("search_samples", {"text": "zzzz"})
     assert runner.tool_image("search_samples", {"text": "zzzz"}) is None  # nothing found: no picture
     runner.app = None  # the command line: nobody shows pictures

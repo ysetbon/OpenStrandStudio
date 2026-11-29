@@ -158,7 +158,7 @@ Step-by-step pictures (tutorials, "how to", "the next steps"):
   it shows, what moved since the one before, the tool and the arrow in it.
   The moves decide how many steps there are, never the other way round: a
   slip knot takes five, a shoelace bow, a hitch with several turns or a
-  crochet stitch seven to nine, a long one up to 12. The person follows the
+  crochet stitch seven to nine, a long one up to 20. The person follows the
   pictures with the cord in their hands, so two moves in one picture is where
   they get lost. A step whose title needs "and" or "then" is two steps.
   Making a loop, wrapping round it, tucking through and drawing the knot
@@ -168,8 +168,9 @@ Step-by-step pictures (tutorials, "how to", "the next steps"):
 - Send the steps in ONE draw_steps call, never one draw_design per picture: a
   hook is a tool ({"tool": "hook", ...}) and an arrow is an arrow ("arrows"),
   never cords drawn to look like them. Only a tutorial of more than eight
-  steps goes in two calls, so that no answer runs out of room: the first
-  eight in "steps", then the rest in "replace", numbered on from the last.
+  steps goes in more calls, so that no answer runs out of room: the first
+  eight in "steps", then the rest in "replace", eight at a time, numbered on
+  from the last.
 - In each step give only what is new: "keep" the cords that did not move,
   redraw (same label) the one that did. Give every cord that crosses another
   its heights, so the picture shows what really lies on top: a hook goes into
@@ -329,11 +330,11 @@ TOOLS = [
                         'the guide.'),
         'input_schema': {'type': 'object', 'properties': {
             'name': {'type': 'string', 'description': 'what the tutorial shows'},
-            'steps': {'type': 'array', 'minItems': 1, 'maxItems': 12, 'items': STEP,
+            'steps': {'type': 'array', 'minItems': 1, 'maxItems': 20, 'items': STEP,
                       'description': 'the whole sequence, in order: one step for each move of the hands, as '
                                      'many as the thing takes to make (a shoelace bow about eight), never '
                                      'two moves merged to keep it short'},
-            'replace': {'type': 'array', 'minItems': 1, 'maxItems': 12, 'items': STEP,
+            'replace': {'type': 'array', 'minItems': 1, 'maxItems': 20, 'items': STEP,
                         'description': 'after a first call: only the steps to change, each with "step": its '
                                        'number (the number after the last adds a step); the others stay as sent'}}},
     },
@@ -472,7 +473,7 @@ TOOLS = [
                         'each step shows: how much of each cord, and where the working end is. Default: one '
                         'step per strand, at most six.'),
         'input_schema': {'type': 'object', 'properties': {
-            'count': {'type': 'integer', 'minimum': 2, 'maximum': 12, 'description': 'how many steps'},
+            'count': {'type': 'integer', 'minimum': 2, 'maximum': 20, 'description': 'how many steps'},
             'arrows': {'type': 'boolean', 'description': 'arrow on the working end (default true)'},
         }},
     },

@@ -164,7 +164,7 @@ that picture).
   cord redrawn: it moved. Anything neither kept nor redrawn is gone.
 - `arrows`: the move that leads to the next step. They belong to their step
   only.
-- Up to 12 steps. Each step's masks are checked and the safe fixes made; the
+- Up to 20 steps. Each step's masks are checked and the safe fixes made; the
   report says what is left.
 - To change steps after a first call, the agent sends only those in
   `"replace": [{"step": 3, "title": ..., "cords": ...}]`; the number after the
@@ -173,7 +173,7 @@ that picture).
 How to plan them:
 
 1. One move of the hands per step, and as many steps as there are moves (up
-   to 12): a slip knot takes five, a shoelace bow about eight. Never merge
+   to 20): a slip knot takes five, a shoelace bow about eight. Never merge
    two moves to keep it short: a title that needs "and" or "then" is two
    steps, and drawing the knot tight is a step of its own. The last one
    shows the finished thing.

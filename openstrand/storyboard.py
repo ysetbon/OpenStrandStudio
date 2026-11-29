@@ -30,7 +30,7 @@ import math
 
 from .draw import DrawError, tool_of
 
-MAX_STEPS = 12
+MAX_STEPS = 20
 
 
 class StepsError(DrawError):

@@ -346,7 +346,8 @@ def test_the_agent_gives_a_knot_of_the_table_closed_not_tied_in_a_rope(tmp_path)
         workspace.run("load_sample", {"name": "prime_knot_6_1"})
         assert "closed, 6 crossings with itself: stevedore knot (6_1)" in identify.summary(workspace.data)
         _, rope = workspace.run("search_samples", {"text": "stevedore"})
-        assert rope.splitlines()[1].startswith("stevedore knot · knots") and "stevedore_6_1" in rope
+        assert rope.splitlines()[1].startswith("stevedore knot · knots")  # by its rope name: the rope knot first
+        assert rope.splitlines()[2].startswith("prime_knot_6_1 · knot theory") and "Published files" not in rope
         _, listed = workspace.run("knot_library", {})
         assert 'search_samples "6_1"' in listed.splitlines()[0]
     finally:

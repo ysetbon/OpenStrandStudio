@@ -342,7 +342,7 @@ def test_the_agent_gives_a_knot_of_the_table_closed_not_tied_in_a_rope(tmp_path)
         assert summary == '"6_1" · 1 sample: Knot 6_1'
         assert 'get it: load_sample name="prime_knot_6_1"' in found and "rusik" not in found
         assert "Published files" not in found and workspace.match_count == 1  # its file is not listed again
-        assert [p.name for p in workspace.found] == ["stevedore_6_1.png"]
+        assert [p.name for p in workspace.found] == ["prime_knot_6_1.png"]
         workspace.run("load_sample", {"name": "prime_knot_6_1"})
         assert "closed, 6 crossings with itself: stevedore knot (6_1)" in identify.summary(workspace.data)
         _, rope = workspace.run("search_samples", {"text": "stevedore"})

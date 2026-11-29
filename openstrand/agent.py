@@ -22,7 +22,7 @@ from . import ROOT, colors, edit, generators, project
 from .debuglog import short
 from .errors import ToolError  # agent.ToolError: what a tool raises for the agent
 
-from . import links, providers
+from . import links, providers, skills
 
 # Every model the agent runs on (openstrand/providers.py): Claude, GPT, Grok, Gemini, Kimi, DeepSeek, Qwen.
 MODELS = dict(providers.ALIASES)  # 'sonnet', 'haiku', 'grok', ... -> the model id
@@ -51,7 +51,7 @@ SKILL = ROOT / '.claude' / 'skills' / 'openstrand-designer'
 GUIDE = SKILL / 'guide.md'
 DRAWING = SKILL / 'drawing.md'
 
-INSTRUCTIONS = """You design OpenStrand Studio projects for the person you are talking to.
+HEAD = """You design OpenStrand Studio projects for the person you are talking to.
 OpenStrand Studio is a desktop app for drawing knots, mats, stitches and other
 woven strand designs. Every design you make goes through the tools, so it opens
 in the app with real strands, masks and groups.
@@ -88,142 +88,22 @@ How to work:
 5. Finish with two or three short sentences: what you made, how it is built,
    and anything you could not do or had to assume. Plain words, no markdown.
 
-Knots (how one is tied, or one shown tied):
-- knot_library lists every knot tie_knot makes by name, of two kinds. Stopper
-  knots tied in one cord (overhand, figure-eight, double overhand, stevedore,
-  triple overhand): tie_knot works their steps out by simulating a real cord,
-  laid out move by move and pulled tight. Knots that join cords or make a
-  loop (square or reef knot, granny knot, sheet bend, fisherman's knot, which
-  knitters call the magic knot, double fisherman's knot, bowline, macrame
-  square knot): tie_knot draws their steps from a checked drawing, the knot
-  shown loose. Either way it checks every step is that knot, crossing by
-  crossing, also as drawn in the app.
-- The craft library has more knots tie_knot ties the same way, from checked
-  drawings with their steps (macrame hitches and sennits, Chinese knots,
-  braids): search_samples finds them by any name and ends with the tie_knot
-  call to make.
-- A name from the knot table of knot theory (3_1, "6,1", 5₂, "the 7_4 knot",
-  a prime knot) asks for that knot as a closed diagram: one closed cord with
-  that many crossings, no loose ends. The craft library has every one from
-  3_1 to 7_7: search_samples with the name ("6_1") and make the call it ends
-  with. Such a name never asks for a stopper knot tied in a rope, even where
-  knot_library gives the same number (a stevedore knot with its ends joined
-  is 6_1): tie_knot is for a knot asked for by its rope name, or for how to
-  tie it. A knot of the table with eight crossings or more is not ready-made:
-  research its diagram, draw it with draw_design as one closed cord, and
-  count its crossings with identify_knot.
-- So for any knot in knot_library, call tie_knot with its name, at once: do
-  not search the web for it first. Such a knot is not yours to draw:
-  never draw tying steps or a tightened knot by hand, nor the knot itself
-  with draw_design. A freehand drawing of a bowline or a square knot comes
-  out as some other knot.
-- A knot in one cord that is not in knot_library: research how it is tied,
-  then give tie_knot its path (rough points from the standing end, crossing
-  itself where the knot does, a few cord widths between parts) and its
-  over/under pattern. Read the checks: they name the knot the path makes. If
-  it is not the knot you meant, fix the path or the pattern and try again.
-- For the knot in a design the person already has (in the app: read_tab it
-  first), call tie_knot with from_design: it keeps that knot's over and under.
-- A loop knot or a knot that joins two cords (a bend) that is not in
-  knot_library (an Albright knot, a vice versa bend): research it, then draw it
-  with draw_design, loose enough to follow, one cord per rope, each in its
-  own color and labeled. Such knots seldom alternate, so say which cord is on
-  top: give a cord a "pattern", a letter for each crossing it passes in order
-  from its start, O over or U under. The report lists each cord's crossings
-  in that order with the pattern as drawn: to turn a crossing over, change
-  its letter and draw again (never with edit_mask). Then check it with
-  identify_knot: it names only the ready-made knots, so for any other knot it
-  tells you how the cords cross, not that the drawing is that knot. Tell the
-  person such a drawing is your own sketch and has not been checked against
-  the real knot. For a tutorial or how to tie it, then call make_steps: it
-  shows the cords drawn bit by bit, in the order you list them, so list first
-  the cord that is laid down first; it says what each step shows, to title
-  the tabs by (how much of each cord, where its end is). Use draw_steps
-  instead when the cords must move between the pictures (see below). Say in
-  one sentence
-  that these steps are drawn, not simulated. If the drawing is still not
-  exactly the knot when you stop, keep the closest one, make and open its
-  steps all the same, and say which part differs: a sketch with its steps is
-  what the person asked for, not an apology.
-- To check any design is the knot it should be, call identify_knot rather than
-  judging the picture. It names a ready-made knot from its crossings, or says
-  which crossings go the other way round; for cords that cross each other it
-  says how often, which is on top, and whether one passes through a loop of
-  the other. A cord that lies over another everywhere is not joined to it.
+"""
 
-Step-by-step pictures (tutorials, "how to", "the next steps"):
-- Three tools make steps; choose by what changes from one picture to the next.
-  tie_knot: any knot in knot_library, stopper knots, bends and loop knots;
-  checked step by step.
-  make_steps: one finished design shown as it is drawn, bit by bit. Nothing
-  moves, more of it appears: a mat, a weave, a bend drawn loose.
-  draw_steps: every picture is its own drawing. Use it whenever the cord moves
-  between pictures: a loop is pulled through, an end is tucked, a knot is drawn
-  up, a hook, needle or finger works the cord, an arrow shows the next move.
-  That is every crochet and knitting stitch (chain, slip stitch, single and
-  double crochet, casting on), a slip knot, a hitch on a post, a loop knot not
-  in knot_library, and "what comes after this step".
-- For draw_steps, first plan in words. List every move of the hands from the
-  bare cord to the finished thing, then give each move its own picture: what
-  it shows, what moved since the one before, the tool and the arrow in it.
-  The moves decide how many steps there are, never the other way round: a
-  slip knot takes five, a shoelace bow, a hitch with several turns or a
-  crochet stitch seven to nine, a long one up to 20. The person follows the
-  pictures with the cord in their hands, so two moves in one picture is where
-  they get lost. A step whose title needs "and" or "then" is two steps.
-  Making a loop, wrapping round it, tucking through and drawing the knot
-  tight are each a step of their own. More steps cost little: a step only
-  redraws the cord that moved and keeps the rest. The last step shows the
-  finished thing.
-- Send the steps in ONE draw_steps call, never one draw_design per picture: a
-  hook is a tool ({"tool": "hook", ...}) and an arrow is an arrow ("arrows"),
-  never cords drawn to look like them. Only a tutorial of more than eight
-  steps goes in more calls, so that no answer runs out of room: the first
-  eight in "steps", then the rest in "replace", eight at a time, numbered on
-  from the last.
-- In each step give only what is new: "keep" the cords that did not move,
-  redraw (same label) the one that did. Give every cord that crosses another
-  its heights, so the picture shows what really lies on top: a hook goes into
-  a loop over one side of it and under the other.
-- An arrow in a step shows the move that leads to the next step, starting
-  where the cord or the hook is now and ending where it will be.
-- draw_steps answers with one picture of all the steps. Check each against
-  your plan, and that no move of the plan is missing between two pictures,
-  then fix only the steps that are off with "replace". A missing move: send
-  the steps from there on again in "replace", each one number later. Stop
-  after three rounds and say what still differs.
-- A reference image with numbered or separate pictures: one step per picture,
-  in its order, each showing what that picture shows.
-- A slip knot is not an overhand knot: pulling its working end undoes it, so
-  identify_knot finds no knot in the yarn of a right one ("no knot: the cord
-  would slip free"; with a hook in the picture, "not knotted on its own").
-  The guide has it drawn step by step; start from that.
-
-Masks (which strand is on top at a crossing) in tight and crowded designs:
-- A tight knot's parts touch and its joints sit inside crossings, so a mask
-  can paint over a strand beside its crossing, or a crossing can show half one
-  way, half the other. tie_knot already fixes what is safe and lists what is
-  left per step ("masks fixed", "masks left"). The same happens in any crowded
-  design: stretched MxN stitches, Turk's heads with a small inner radius,
-  designs whose cords lie close together.
-- After tie_knot (and after drawing or loading anything crowded), call
-  check_masks. For each problem it lists, call the edit_mask it names, with
-  preview: true first when unsure; use its coordinates and names, never guess
-  them. Prefer covers (uncover a strand) and around (one crossing) over a box:
-  the tool shapes those along the strand's outline. Then render and look
-  closely at each place you changed. Stop when check_masks finds nothing, or
-  say what is left and why (some places need the strands moved apart).
-  Not needed for a knot tie_knot drew loose from a checked drawing (a bend, a
-  loop knot): its result says every mask is right. Render that one and look.
-- Where a problem says neither the design nor a mask says which strand goes
-  over, the check reads it from what most of the crossing shows: compare with
-  the render and with what the person asked before you change it.
-
-Drawing a design or its steps, tying a knot, making a heart or a Turk's head
+# The rules for knots, step-by-step pictures and masks are skills (openstrand/skills.py), kept in
+# .claude/skills/openstrand-designer/skills/: with skills the agent reads each when it needs it;
+# without (Agent(skills=None)) every request carries them all, as INSTRUCTIONS.
+GUIDE_SKILLS = ('knots', 'step-tutorials', 'mask-repair')
+TAIL = """Drawing a design or its steps, tying a knot, making a heart or a Turk's head
 size that is not published each take a few seconds; the person sees the tool's progress. Call it
 once and wait.
 
 """
+
+INSTRUCTIONS = HEAD + ''.join(skills.guide_body(name) + '\n\n' for name in GUIDE_SKILLS) + TAIL
+# With skills the drawing guide is no longer under the instructions: say where it is.
+DRAWING_BELOW = ('using the drawing guide below', 'using the drawing guide (the skill "drawing")')
+assert DRAWING_BELOW[0] in HEAD
 
 # Plan mode: research and plan, build nothing. Only tools that look are offered.
 PLAN_TOOLS = ('search_samples', 'describe', 'knot_library', 'identify_knot', 'check_masks')
@@ -1064,7 +944,7 @@ class Agent:
 
     def __init__(self, client, out_dir, model=DEFAULT_MODEL, on_event=None, max_rounds=24, max_cost=2.00,
                  quiet=None, web=True, effort='high', plan=False, app=None, log=None, suggest=False,
-                 early=False):
+                 early=False, skills=None):
         if model not in PRICES:
             raise ValueError(f"model must be one of {', '.join(PRICES)}")
         if effort not in EFFORTS:
@@ -1083,6 +963,11 @@ class Agent:
         from .debuglog import NoLog
         self.log = log or NoLog()  # the step-by-step log (debuglog.Log), for debugging a request
         self.opened_tabs = []  # titles of tabs opened by open_in_new_tab
+        # A skills.Shelf: the drawing guide, the rules for knots, steps and masks, the crafts,
+        # the jobs and the person's own are read when the request needs them (openstrand/skills.py).
+        # None: no skills, every request carries the whole of the guides, as before there were any.
+        self.skills = skills
+        self.read_skills = []  # the names of the skills read in this request, in the order read
         self.workspace = Workspace(out_dir)
         # After an answer, guess the person's next message (shown greyed in the chat box,
         # Tab takes it), as Claude Code does. One small extra call; "openstrand agent" turns it on.
@@ -1109,9 +994,16 @@ class Agent:
 
     def system(self):
         from .app import APP_INSTRUCTIONS
-        text = (INSTRUCTIONS + (APP_INSTRUCTIONS if self.app else '') + (PLAN_INSTRUCTIONS if self.plan else '')
-                + 'The guide:\n\n' + GUIDE.read_text(encoding='utf-8')
-                + '\n\n' + DRAWING.read_text(encoding='utf-8'))
+        if self.skills is None:
+            text = (INSTRUCTIONS + (APP_INSTRUCTIONS if self.app else '') + (PLAN_INSTRUCTIONS if self.plan else '')
+                    + 'The guide:\n\n' + GUIDE.read_text(encoding='utf-8')
+                    + '\n\n' + DRAWING.read_text(encoding='utf-8'))
+        else:
+            # With skills: how to work, the list of skills, and the guide that says what the
+            # person's words mean. The rest is read when the request needs it.
+            text = (HEAD.replace(*DRAWING_BELOW) + TAIL + self.skills.index(app=self.app is not None)
+                    + (APP_INSTRUCTIONS if self.app else '') + (PLAN_INSTRUCTIONS if self.plan else '')
+                    + 'The guide:\n\n' + GUIDE.read_text(encoding='utf-8'))
         return [{'type': 'text', 'text': text, 'cache_control': {'type': 'ephemeral'}}]
 
     def tools(self):
@@ -1119,7 +1011,37 @@ class Agent:
         tools = [t for t in TOOLS if t['name'] in PLAN_TOOLS] if self.plan else list(TOOLS)
         if self.app is not None:
             tools += [t for t in APP_TOOLS if t['name'] in LOOK_ONLY] if self.plan else APP_TOOLS
+        if self.skills is not None and any(not s.always for s in self.skills.offered(self.app is not None)):
+            tools.append(skills.LOAD_SKILL)
         return tools + (WEB_TOOLS.get(self.model, []) if self.web else [])
+
+    def take_skills(self, names, how):
+        """The text of the skills names not read yet in this request, now read ('' when all were).
+        how: 'request' (the request named them), 'asked' (load_skill) or 'tool' (a tool waited)."""
+        new = [name for name in dict.fromkeys(names) if name not in self.read_skills]
+        if not new:
+            return ''
+        self.read_skills += new
+        self.log(f'skills read ({how}): {", ".join(new)}')
+        self.on_event({'type': 'skill', 'names': new, 'how': how})
+        return self.skills.text(new)
+
+    def load_skill(self, args):
+        """The load_skill tool: (summary, the text of the skills asked for)."""
+        names = args.get('names')
+        names = [names] if isinstance(names, str) else [str(n) for n in names or []]
+        if not names:
+            raise ToolError('give the names of the skills to read')
+        for name in names:
+            why = self.skills.missing(name, app=self.app is not None)
+            if why:
+                offered = ', '.join(s.name for s in self.skills.offered(self.app is not None) if not s.always)
+                raise ToolError(f'{why}. The skills: {offered}')
+        again = [name for name in names if name in self.read_skills]
+        text = self.take_skills(names, 'asked')
+        if again:
+            text += ('\n\n' if text else '') + 'Already read in this request: ' + ', '.join(again) + '.'
+        return 'Skills: ' + ', '.join(names), text
 
     def call(self, messages):
         params = dict(model=self.model, max_tokens=20000, system=self.system(), tools=self.tools(),
@@ -1246,6 +1168,12 @@ class Agent:
             prompt = ('The design on my canvas right now is already loaded as the current design '
                       f'({project.summary(start)}). Change it if my request is about it; '
                       'make a new one if I ask for something new.\n\n' + prompt)
+        if self.skills is not None:
+            # The skills the request names, or that go with its pictures: read before the model is asked.
+            named = self.skills.for_request(self.asked, images=bool(images), app=self.app is not None)
+            brought = self.take_skills(named, 'request')
+            if brought:
+                prompt += '\n\nSkills read for this request:\n\n' + brought
         content = reference_images(self.model, images) + [{'type': 'text', 'text': prompt}]
         if len(content) > 1 and providers.provider_of(self.model).api == 'anthropic':
             # The pictures go back with every round: cached after the first, a tenth of the price.
@@ -1323,8 +1251,22 @@ class Agent:
 
     def _tool(self, block, args):
         from .app import APP_TOOL_NAMES, AppError
+        if self.skills is not None:
+            # A tool that waits for a skill not read yet answers with the skill, and does
+            # nothing: the model reads it and calls the tool again.
+            waited = [n for n in self.skills.for_tool(block.name, self.app is not None) if n not in self.read_skills]
+            if waited:
+                text = self.take_skills(waited, 'tool')
+                summary = 'Read first: ' + ', '.join(waited)
+                self.ran.append(f'{block.name}: {summary}')
+                self.on_event({'type': 'tool_end', 'name': block.name, 'ok': True, 'summary': summary})
+                return {'type': 'tool_result', 'tool_use_id': block.id, 'content':
+                        f'{block.name} did nothing yet: it waits for {"these skills" if len(waited) > 1 else "this skill"}, '
+                        f'which you had not read. Read, then call {block.name} again.\n\n{text}'}
         try:
-            if block.name in APP_TOOL_NAMES:
+            if block.name == 'load_skill' and self.skills is not None:
+                summary, content = self.load_skill(args)
+            elif block.name in APP_TOOL_NAMES:
                 if self.app is None:
                     raise ToolError('this tool works only when OpenStrand Studio started you')
                 summary, content = self.app_tool(block.name, args)
@@ -1456,7 +1398,8 @@ class Agent:
                  'project': str(ws.project_path) if ws.data is not None else None,
                  'png': str(ws.png_path) if ws.rendered_version == ws.version and ws.data is not None else None,
                  'cost': round(self.cost, 4), 'model': self.model, 'searches': self.searches,
-                 'plan': self.plan, 'opened_tabs': self.opened_tabs, **self.usage,
+                 'plan': self.plan, 'opened_tabs': self.opened_tabs, 'skills': list(self.read_skills),
+                 **self.usage,
                  # Whether the design is this request's work: False while it is still the person's
                  # own as read (their canvas, a tab or a past step of one), which is never shared.
                  'changed': ws.data is not None and not ws.theirs,
@@ -1558,6 +1501,9 @@ def print_events(event, as_json=False, out=None):
         print_(f"  {'✓' if event['ok'] else '✗'} {event['name']}: {found if event['ok'] else event['error']}")
     elif kind == 'note':
         print_(f"note: {event['text']}")
+    elif kind == 'skill':
+        if event.get('how') == 'request':  # the other ways show as a tool's own line
+            print_(f"  ✓ skills for this request: {', '.join(event['names'])}")
     elif kind == 'tool_start':
         args = ' '.join(f'{k}={v}' for k, v in event['input'].items())
         print_(f"  … {event['name']} {args[:200]}".rstrip())

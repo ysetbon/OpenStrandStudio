@@ -367,6 +367,7 @@ def test_settings_keep_the_key_private_and_the_model_known(tmp_path, monkeypatch
                                       "max_cost": 2.0, "spent": 0.0, "spent_since": "",
                                       "effort": "high", "session_limit": 10.0, "mode": "auto",
                                       "share": None, "gallery": None, "models_on": True, "allow_china": False,
+                                      "skills_off": [],
                                       "panel": {"height": 170, "left": 0, "right": 0}, "keys_hint": False}
     agent_settings.save(api_key="  sk-ant-test-1234567890  ", model="claude-haiku-5-5", web=False, max_cost=5)
     assert agent_settings.load() == {"api_key": "sk-ant-test-1234567890",
@@ -375,6 +376,7 @@ def test_settings_keep_the_key_private_and_the_model_known(tmp_path, monkeypatch
                                       "web": False, "max_cost": 5.0, "spent": 0.0, "spent_since": "",
                                       "effort": "high", "session_limit": 10.0, "mode": "auto", "share": None,
                                       "gallery": None, "models_on": True, "allow_china": False,
+                                      "skills_off": [],
                                       "panel": {"height": 170, "left": 0, "right": 0}, "keys_hint": False}
     # Every provider has its key; the model can be any provider's.
     agent_settings.save(provider_key=("xai", " xai-test-123456789 "), model="grok-4.7")
@@ -740,6 +742,24 @@ def test_the_panel_turns_events_into_a_transcript_and_opens_the_result(window, t
     shown = unfolded(panel)
     assert "Two linked rings." in shown and "hopf_link" in shown
     assert panel.status_label.text().startswith("this request $0.012")
+
+
+def test_the_panel_shows_the_skills_the_agent_read(window, tmp_path, monkeypatch):
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    panel = window.agent_panel
+    panel.new_session()
+    for event in [{"type": "skill", "names": ["step-tutorials", "crochet"], "how": "request"},  # came with the request
+                  {"type": "tool_start", "name": "load_skill", "input": {"names": ["palette"]}},
+                  {"type": "skill", "names": ["palette"], "how": "asked"},                        # its tool's own row
+                  {"type": "tool_end", "name": "load_skill", "ok": True, "summary": "Skills: palette"},
+                  {"type": "tool_start", "name": "draw_design", "input": {}},
+                  {"type": "skill", "names": ["drawing"], "how": "tool"},
+                  {"type": "tool_end", "name": "draw_design", "ok": True, "summary": "Read first: drawing"}]:
+        panel.handle_event(event)
+    shown = unfolded(panel)
+    assert "Skill: step-tutorials, crochet" in shown and "Skill: Skills: palette" in shown
+    assert shown.count("palette") == 1 and "Read first: drawing" in shown
+    panel.new_session()
 
 
 def test_sharing_with_the_developer_is_asked_once_and_only_a_yes_sends_it_sealed(window, monkeypatch, tmp_path):

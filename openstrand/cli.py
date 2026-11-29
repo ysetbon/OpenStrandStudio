@@ -501,8 +501,16 @@ def cmd_agent(args):
         from .app import AppClient
         args.json_events = True
         app = AppClient(lambda e: agent.print_events(e, True, out=events), log=log)
+    shelf = None
+    if not args.no_skills:
+        from . import skills
+        shelf = skills.saved_shelf()  # the built-in skills, the person's own, less those switched off
+        log(f'skills: {", ".join(s.name for s in shelf.offered(app is not None))}'
+            + (f'; off: {", ".join(sorted(shelf.off))}' if shelf.off else ''))
+        for problem in shelf.problems:
+            log(f'skill left out: {problem}')
     runner = agent.Agent(client, out_dir, model=model, max_cost=args.max_cost, web=not args.no_web,
-                         effort=args.effort, plan=args.plan, app=app, suggest=not args.no_suggest,
+                         effort=args.effort, plan=args.plan, app=app, suggest=not args.no_suggest, skills=shelf,
                          # Guesses while it works too, for a program showing them (the app's chat box).
                          early=args.json_events,
                          on_event=lambda e: agent.print_events(e, args.json_events, out=events),
@@ -528,6 +536,45 @@ def cmd_agent(args):
 
     if not result['ok']:
         raise SystemExit(1)  # the 'done' event already said why
+
+
+def cmd_skills(args):
+    """The agent's skills: the built-in ones, the person's own and which are switched off."""
+    from . import skills
+    shelf = skills.saved_shelf()
+    if args.name:
+        skill = shelf.skills.get(args.name)
+        if skill is None:
+            raise ValueError(f'no skill "{args.name}": there are {", ".join(sorted(shelf.skills))}')
+        print(skill.text())
+        return
+    rows = shelf.all()
+    if args.json:
+        print(json.dumps({'skills': [{'name': s.name, 'kind': s.kind, 'on': shelf.on(s.name), 'app': s.app,
+                                      'always': s.always, 'characters': len(s.text()), 'tools': list(s.tools),
+                                      'words': list(s.words), 'with_image': s.image,
+                                      'description': s.description, 'file': str(s.path)} for s in rows],
+                          'folder': str(skills.own_folder() or ''), 'problems': shelf.problems}, indent=1))
+        return
+    for kind in skills.KINDS:
+        of_kind = [s for s in rows if s.kind == kind]
+        if not of_kind:
+            continue
+        print({'guide': 'Guides (always offered)', 'craft': 'Crafts', 'job': 'Jobs', 'own': 'Your own'}[kind] + ':')
+        for s in of_kind:
+            marks = [f'{len(s.text()):,} characters']
+            marks += ['with every request'] if s.always else []
+            marks += ['only in the app'] if s.app else []
+            marks += ['comes with a picture'] if s.image else []
+            marks += [f'needed by {", ".join(s.tools)}'] if s.tools else []
+            marks += [] if shelf.on(s.name) else ['OFF']
+            print(f'  {s.name} · {" · ".join(marks)}')
+            print(f'      {s.description}')
+    folder = skills.own_folder()
+    if folder is not None:
+        print(f'Your own skills: one .md file each in {folder}')
+    for problem in shelf.problems:
+        print(f'left out: {problem}')
 
 
 def build_parser():
@@ -671,8 +718,16 @@ def build_parser():
     agent_cmd.add_argument('--plan', action='store_true',
                            help='plan mode: research and write a plan, build nothing')
     agent_cmd.add_argument('--json-events', action='store_true', help='print one JSON event per line (for the app)')
+    agent_cmd.add_argument('--no-skills', action='store_true',
+                           help='send the whole of the guides with every request, as before there were skills '
+                                '(see: openstrand skills)')
     agent_cmd.add_argument('--log', action='store_true',
                            help="print the step-by-step log on stderr (it is always in the folder's agent.log)")
+
+    skills_cmd = command('skills', "list the agent's skills, or print one (your own go in the folder it names)",
+                         cmd_skills)
+    skills_cmd.add_argument('name', nargs='?', help='a skill to print in full')
+    skills_cmd.add_argument('--json', action='store_true', help='print the list as JSON')
 
     render = command('render', "draw a project to PNG with the app's real canvas", cmd_render)
     render.add_argument('file')

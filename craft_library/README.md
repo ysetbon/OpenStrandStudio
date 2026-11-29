@@ -95,7 +95,9 @@ The shoelace bow (`knots/`) comes from `scripts/build_shoelace_bow_steps.py`, dr
 Wikipedia's diagram of the standard shoelace knot (File:Shoelace_knot.svg): its last step is
 that diagram's two paths, over and under at all 13 crossings as there, and each earlier step
 is the same pieces of lace before they were made. With both loops pulled out straight it is a
-square knot, which the tests check.
+square knot, which the tests check. The same script makes two knots Wikipedia describes beside it:
+the granny bow (the wrap taken the other way round, so every crossing of the second half is turned
+over and its core is a granny knot) and the slipped reef knot or half bow (one loop only).
 
 ## Adding a design
 

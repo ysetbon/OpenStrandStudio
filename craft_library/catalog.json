@@ -206,6 +206,68 @@
         {"file": "craft_library/knots/steps/shoelace_bow/step_12.json",
          "caption": "Pull tight: the finished bow, two loops standing up and two ends hanging down."}
       ]}
+    },
+    {
+      "name": "granny_bow",
+      "craft": "knots",
+      "title": "Granny bow",
+      "also": ["granny shoelace knot", "granny shoelace bow", "crooked bow", "wrong shoelace knot", "double slipped granny knot", "slipped granny bow"],
+      "about": "The shoelace bow with its second half tied the wrong way round: the left lace goes behind the loop first, then in front. Both halves then turn the same way, so it is a granny knot with both ends slipped: a real one twists to lie along the shoe and works loose. Drawn like the shoelace bow, after Wikipedia's diagram, with that half turned over, so the two can be compared crossing by crossing.",
+      "patterns": ["UOUOUUUOUOUOO", "UUOUOOOUOOUUO"],
+      "build": {"steps": [
+        {"file": "craft_library/knots/steps/granny_bow/step_1.json",
+         "caption": "Hold one lace in each hand: the left lace comes in from the left, the right lace from the right."},
+        {"file": "craft_library/knots/steps/granny_bow/step_2.json",
+         "caption": "Cross the left lace over the right one."},
+        {"file": "craft_library/knots/steps/granny_bow/step_3.json",
+         "caption": "Tuck the left lace under the right one and bring it up through the gap, so that the two ends swap sides."},
+        {"file": "craft_library/knots/steps/granny_bow/step_4.json",
+         "caption": "Pull both ends: the first half knot. The left lace now points up on the right, the right lace up on the left."},
+        {"file": "craft_library/knots/steps/granny_bow/step_5.json",
+         "caption": "Fold the right lace into a loop standing up to the right; its end runs back under the knot and hangs down on the left, and the left lace lies behind the loop."},
+        {"file": "craft_library/knots/steps/granny_bow/step_6.json",
+         "caption": "Bring the left lace up behind both legs of the loop, to the top of the knot."},
+        {"file": "craft_library/knots/steps/granny_bow/step_7.json",
+         "caption": "Take it down in front of the loop, where the loop leaves the knot, and out under the knot to the upper left: it has gone once round the loop, the other way from the shoelace bow."},
+        {"file": "craft_library/knots/steps/granny_bow/step_8.json",
+         "caption": "Fold its end back into a small loop and push it under the middle of the knot and out over the turn you just made, on the right."},
+        {"file": "craft_library/knots/steps/granny_bow/step_9.json",
+         "caption": "Draw the new loop out to the upper left, as big as the first one."},
+        {"file": "craft_library/knots/steps/granny_bow/step_10.json",
+         "caption": "Hold both loops and pull them apart: the knot starts to close."},
+        {"file": "craft_library/knots/steps/granny_bow/step_11.json",
+         "caption": "Keep pulling the loops apart: the knot comes down into the middle."},
+        {"file": "craft_library/knots/steps/granny_bow/step_12.json",
+         "caption": "Pull tight: the granny bow. Its two halves turn the same way, so a real one twists to lie along the shoe and works loose; tie the bow the other way round instead."}
+      ]}
+    },
+    {
+      "name": "slipped_reef_knot",
+      "craft": "knots",
+      "title": "Slipped reef knot",
+      "also": ["slipped square knot", "half bow", "single bow", "single slipped reef knot", "quick release reef knot", "half bow knot", "slipped reef"],
+      "about": "A square knot with one end slipped, the half bow: one lace folded into a loop, the other taken once round it and out to the side it came from. Pulling the loop's end undoes it, which is why sashes, sail ties and bags are tied this way. Drawn from Wikipedia's diagram of the shoelace bow, without its second loop.",
+      "patterns": ["UOUOOOUO", "UOUUUOUUOO"],
+      "build": {"steps": [
+        {"file": "craft_library/knots/steps/slipped_reef_knot/step_1.json",
+         "caption": "Hold one lace in each hand: the left lace comes in from the left, the right lace from the right."},
+        {"file": "craft_library/knots/steps/slipped_reef_knot/step_2.json",
+         "caption": "Cross the left lace over the right one."},
+        {"file": "craft_library/knots/steps/slipped_reef_knot/step_3.json",
+         "caption": "Tuck the left lace under the right one and bring it up through the gap, so that the two ends swap sides."},
+        {"file": "craft_library/knots/steps/slipped_reef_knot/step_4.json",
+         "caption": "Pull both ends: the first half knot. The left lace now points up on the right, the right lace up on the left."},
+        {"file": "craft_library/knots/steps/slipped_reef_knot/step_5.json",
+         "caption": "Fold the right lace into a loop standing up to the right; its end runs back over the knot and hangs down on the left."},
+        {"file": "craft_library/knots/steps/slipped_reef_knot/step_6.json",
+         "caption": "Bring the left lace up in front of both legs of the loop and over the top of the knot."},
+        {"file": "craft_library/knots/steps/slipped_reef_knot/step_7.json",
+         "caption": "Take it down behind the loop, where the loop leaves the knot, and out over the knot to the left: it has gone once round the loop."},
+        {"file": "craft_library/knots/steps/slipped_reef_knot/step_8.json",
+         "caption": "Draw the end out to the left."},
+        {"file": "craft_library/knots/steps/slipped_reef_knot/step_9.json",
+         "caption": "Pull the loop and the end: the half bow, a square knot with one end slipped. Pull the loop's end to undo it."}
+      ]}
     }
   ]
 }

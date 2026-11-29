@@ -1,6 +1,7 @@
-"""Make the craft library's shoelace bow, step by step.
+"""Make the craft library's shoelace bow, and the granny bow and slipped reef knot, step by step.
 
-Run from any directory: python scripts/build_shoelace_bow_steps.py [--spec-only] [--out DIR]
+Run from any directory:
+    python scripts/build_shoelace_bow_steps.py [--knot NAME] [--spec-only] [--out DIR]
 
 The standard shoelace knot (bow knot), drawn after Wikipedia's diagram of it,
 File:Shoelace_knot.svg (https://commons.wikimedia.org/wiki/File:Shoelace_knot.svg):
@@ -23,6 +24,19 @@ parts again on top; each earlier step is the same pieces of lace before they
 were made, so a crossing never turns over from one step to the next. With both
 loops pulled out straight the knot is a square knot, not a granny
 (tests/test_craft_library.py checks it with identify).
+
+Two knots Wikipedia's articles on the shoelace knot and the reef knot describe
+beside it are made from the same diagram:
+
+- The granny bow: the left lace goes round the loop the other way, behind it
+  first and then in front. That is the second half knot turned over: every
+  crossing above the first half knot (the part of the diagram from just above
+  its bottom crossings up) is the other way round, so with both loops pulled out
+  it is a granny knot. It sits crooked and comes undone; shown to tell it apart.
+- The slipped reef knot (half bow): only the right lace makes a loop. Once
+  the left lace has gone round it and out to the left over the knot (step 7 of
+  the bow) it is already a square knot with one end slipped; the bow's last
+  move, a loop of the left lace pushed through the hole, is left out.
 """
 import argparse
 import json
@@ -34,7 +48,6 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / 'craft_library' / 'knots'
-NAME = 'shoelace_bow'
 COLORS = {'Left lace': '#e8a33d', 'Right lace': '#2e7d1f'}
 WIDTH = 20
 
@@ -128,6 +141,13 @@ OVER = {frozenset(['Ystand', 'Gring']): 'Ystand', frozenset(['Yring', 'Gring']):
         frozenset(['GlegB', 'Gring']): 'GlegB', frozenset(['Ytail', 'Gstand']): 'Ytail',
         frozenset(['Gtail', 'YlegB']): 'Gtail', frozenset(['Gtail', 'Ystand']): 'Gtail',
         frozenset(['Yloop', 'Gtail']): 'Gtail', frozenset(['Ycross', 'Gcross']): 'Ycross'}
+HALF_KNOT = {'Ycross', 'Gcross', 'Yend', 'Gend'}  # pieces of the steps before the first half knot is done
+SECOND_HALF_FROM = 300  # the diagram's y above which everything belongs to the second half knot
+
+
+def granny(raw, pa, pb):
+    """The granny bow turns over every crossing of the second half knot and its loops."""
+    return raw[1] > SECOND_HALF_FROM and not {pa, pb} & HALF_KNOT
 
 
 # ---- from the diagram's units to the canvas ----
@@ -167,17 +187,20 @@ def crossing(a, b, c, d):
     return (t, u) if 0 <= t < 1 and 0 <= u < 1 else None
 
 
-def cords(laces, s=1.0, step=11.0):
+def cords(laces, s=1.0, step=11.0, flip=None):
     """laces: {label: [(piece, points), ...]} in the diagram's units -> draw cords, every
-    crossing given heights from OVER. Returns (cords, count of crossings)."""
-    flat = {}
+    crossing given heights from OVER, turned the other way round where flip(place in the
+    diagram, piece, piece) says so. Returns (cords, count of crossings)."""
+    flat, where = {}, {}
     for label, pieces in laces.items():
-        pts, names = [], []
+        pts, names, raws = [], [], []
         for name, raw in pieces:
             q = [canvas(p, s) for p in raw]
+            r = list(raw)
             if pts and math.dist(pts[-1], q[0]) < 1e-6:
-                q = q[1:]
+                q, r = q[1:], r[1:]
             pts += q
+            raws += r
             names += [name] * len(q)
         keep, run = [0], 0.0
         for i in range(1, len(pts)):
@@ -186,6 +209,7 @@ def cords(laces, s=1.0, step=11.0):
                 keep.append(i)
                 run = 0.0
         flat[label] = ([pts[i] for i in keep], [names[i] for i in keep])
+        where[label] = [raws[i] for i in keep]
     heights = {label: [0] * len(flat[label][0]) for label in flat}
     count = 0
     labels = list(flat)
@@ -203,6 +227,8 @@ def cords(laces, s=1.0, step=11.0):
                     top = OVER.get(frozenset([pa, pb]))
                     if top is None:
                         raise SystemExit(f'no rule for {pa} crossing {pb} at {A[a]}')
+                    if flip and flip(where[l1][a], pa, pb):
+                        top = pb if top == pa else pa if top == pb else top
                     count += 1
                     for label, at, h in ((l1, a, 20 if pa == top else -20), (l2, b, 20 if pb == top else -20)):
                         for k in range(max(0, at - 1), min(len(heights[label]), at + 3)):
@@ -232,7 +258,7 @@ HALF = {'Left lace': [('Ystand', Y_STAND), ('Yring', Y_RING_BOT), ('Yend', Y_END
 PULL = [[(200, 640), (130, 700), (60, 760)], [(1590, 700), (1660, 760), (1730, 820)]]
 
 # (title, laces, how loose the knot is drawn, arrows in the diagram's units)
-STEPS = [
+BOW = [
     ('Hold one lace in each hand',
      {'Left lace': [('Ycross', smooth([(66.6, 273.2), (500, 273.2), (700, 300), (800, 380), (830, 480)]))],
       'Right lace': [('Gcross', smooth([(1721.3, 273.2), (1288, 273.2), (1088, 300), (988, 380), (958, 480)]))]},
@@ -267,47 +293,74 @@ STEPS = [
     ('Pull tight: the finished bow', FINISHED, 1.0, []),
 ]
 
+# The slipped reef knot: after going round the loop the left lace's end runs out to the left over
+# the knot (step 7 of the bow), which is already the square knot's second half; it is drawn out
+# and pulled tight with the right lace's loop. Only that lace is slipped.
+SLIP_END = cut(Y_LEG_A, upto=(752.5, 426.8)) + smooth([(752.5, 426.8), (600, 426.8), (460, 418), (330, 398)])[1:]
+SLIPPED = {'Left lace': [('Ystand', Y_STAND), ('Yring', Y_RING_BOT), ('Yring', Y_RING_TOP), ('YlegA', SLIP_END)],
+           'Right lace': LOOPED}
+PULL_ONE = [[(320, 396), (220, 378), (120, 360)], [(1590, 700), (1660, 760), (1730, 820)]]
+SLIPPED_REEF = BOW[:6] + [
+    ('Round behind the loop, out to the left',) + BOW[6][1:3]
+    + ([[(495, 630), (430, 540), (390, 450), (290, 420)]],),
+    ('Draw the end out to the left', SLIPPED, 1.3, PULL_ONE),
+    ('Pull the loop and the end: the half bow', SLIPPED, 1.0, []),
+]
 
-def design():
+# The granny bow: the same pictures with the second half turned over, so the wrap goes the other way.
+GRANNY = [(title, laces, s, arrows) for title, laces, s, arrows in BOW]
+GRANNY[5] = ('Bring the left lace up behind the loop',) + GRANNY[5][1:]
+GRANNY[6] = ('Take it round in front of the loop',) + GRANNY[6][1:]
+GRANNY[11] = ('Pull tight: the granny bow',) + GRANNY[11][1:]
+
+KNOTS = {'shoelace_bow': ('Shoelace bow', BOW, None),
+         'granny_bow': ('Granny bow', GRANNY, granny),
+         'slipped_reef_knot': ('Slipped reef knot', SLIPPED_REEF, None)}
+
+
+def design(name='shoelace_bow'):
+    title, plan, flip = KNOTS[name]
     steps = []
-    for k, (title, laces, s, arrows) in enumerate(STEPS):
-        made, count = cords(laces, s)
-        step = {'title': title, 'cords': made}
+    for k, (step_title, laces, s, arrows) in enumerate(plan):
+        made, count = cords(laces, s, flip=flip)
+        step = {'title': step_title, 'cords': made}
         if arrows:
             step['arrows'] = [{'points': [list(canvas(p, s)) for p in a]} for a in arrows]
         steps.append(step)
-        print(f'  step {k + 1}: {count} crossings')
-    return {'name': 'Shoelace bow', 'steps': steps}
+        print(f'  {name} step {k + 1}: {count} crossings')
+    return {'name': title, 'steps': steps}
 
 
-def core():
-    """The finished knot with both loops pulled out straight: it must be a square knot."""
+def core(name='shoelace_bow'):
+    """The finished knot with its loops pulled out straight: a square knot, or for the granny
+    bow a granny knot."""
     laces = {'Left lace': [('Ystand', Y_STAND), ('Yring', Y_RING_BOT), ('Yring', Y_RING_TOP),
                            ('YlegA', smooth([(823.2, 426.8), (620, 426.8), (420, 426.8)]))],
              'Right lace': [('Gstand', G_STAND), ('Gring', G_RING_BOT), ('Gring', G_RING_TOP),
                             ('GlegA', smooth([(964.6, 426.8), (1170, 426.8), (1370, 426.8)]))]}
-    return {'name': 'Shoelace bow, loops pulled out', 'cords': cords(laces)[0]}
+    return {'name': f'{KNOTS[name][0]}, loops pulled out', 'cords': cords(laces, flip=KNOTS[name][2])[0]}
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--spec-only', action='store_true', help='write the design, do not draw it')
+    parser.add_argument('--knot', choices=sorted(KNOTS), action='append', help='only this knot (may repeat)')
+    parser.add_argument('--spec-only', action='store_true', help='write the designs, do not draw them')
     parser.add_argument('--out', help='folder for the drawn steps instead of the library (to try them)')
     args = parser.parse_args(argv)
-    spec = design()
-    spec_path = FOLDER / 'spec' / f'{NAME}.json'
-    spec_path.parent.mkdir(parents=True, exist_ok=True)
-    spec_path.write_text(json.dumps(spec) + '\n', encoding='utf-8')
-    if args.spec_only:
-        return
-    out = Path(args.out) / NAME if args.out else FOLDER / 'steps' / NAME
-    subprocess.run([sys.executable, '-m', 'openstrand', 'draw-steps', str(spec_path), '--out-dir', str(out)],
-                   cwd=ROOT, check=True)
-    if not args.out:
-        for picture in out.glob('step_*.png'):
-            picture.unlink()
-        (FOLDER / 'images').mkdir(exist_ok=True)
-        (out / 'steps.png').replace(FOLDER / 'images' / f'{NAME}_steps.png')
+    for name in args.knot or list(KNOTS):
+        spec_path = FOLDER / 'spec' / f'{name}.json'
+        spec_path.parent.mkdir(parents=True, exist_ok=True)
+        spec_path.write_text(json.dumps(design(name)) + '\n', encoding='utf-8')
+        if args.spec_only:
+            continue
+        out = Path(args.out) / name if args.out else FOLDER / 'steps' / name
+        subprocess.run([sys.executable, '-m', 'openstrand', 'draw-steps', str(spec_path), '--out-dir', str(out)],
+                       cwd=ROOT, check=True)
+        if not args.out:
+            for picture in out.glob('step_*.png'):
+                picture.unlink()
+            (FOLDER / 'images').mkdir(exist_ok=True)
+            (out / 'steps.png').replace(FOLDER / 'images' / f'{name}_steps.png')
 
 
 if __name__ == '__main__':

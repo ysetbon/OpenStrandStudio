@@ -114,19 +114,26 @@ def test_a_tutorial_drawn_step_by_step_gives_every_step(entry, tmp_path):
     assert {p.name for p in (tmp_path / "cli").iterdir()} == {f"step_{k}.json" for k in range(1, len(steps) + 1)}
 
 
-def test_the_shoelace_bow_is_a_square_knot_with_both_ends_slipped():
-    """The bow is drawn after Wikipedia's diagram (scripts/build_shoelace_bow_steps.py): with both
-    loops pulled out straight it is a square knot, not a granny, and pulling either end undoes it."""
+@pytest.mark.parametrize("name, core, steps", [
+    ("shoelace_bow", "Square knot (reef knot): all 6 crossings", 12),
+    ("granny_bow", "Granny knot: all 6 crossings", 12),
+    ("slipped_reef_knot", "Square knot (reef knot): all 6 crossings", 9),
+])
+def test_the_bows_are_the_knots_they_say(name, core, steps):
+    """The bows are drawn after Wikipedia's diagram of the shoelace knot
+    (scripts/build_shoelace_bow_steps.py). With their loops pulled out straight the shoelace bow
+    and the half bow are square knots and the granny bow a granny knot; each cord on its own is
+    not knotted, so pulling the ends undoes them."""
     sys.path.insert(0, str(ROOT / "scripts"))
     try:
         import build_shoelace_bow_steps as bow
     finally:
         sys.path.remove(str(ROOT / "scripts"))
     from openstrand import draw
-    core, _ = draw.build(bow.core())
-    assert identify.summary(core).startswith("Square knot (reef knot): all 6 crossings go as in")
-    steps = library.steps_of(BY_NAME["shoelace_bow"])
-    assert len(steps) == 12 and "not knotted on its own" in identify.summary(steps[-1][1], unknown=True)
+    data, _ = draw.build(bow.core(name))
+    assert identify.summary(data).startswith(core)
+    made = library.steps_of(BY_NAME[name])
+    assert len(made) == steps and "not knotted on its own" in identify.summary(made[-1][1], unknown=True)
 
 
 # ------------------------------------------------------------- the recipes
@@ -216,6 +223,11 @@ def test_a_step_can_stop_after_a_number_of_crossings():
     ("shoelace", "shoelace_bow"),
     ("how to tie a shoelace knot", "shoelace_bow"),
     ("bow knot", "shoelace_bow"),
+    ("granny bow", "granny_bow"),
+    ("half bow", "slipped_reef_knot"),
+    ("slipped reef knot", "slipped_reef_knot"),
+    ("reef knot", "square knot"),
+    ("granny knot", "granny knot"),
     ("alternating square knots", "alternating_square_knots"),
     ("scoubidou start", "box_stitch_start"),
     ("chinese cross knot", "cross_knot"),

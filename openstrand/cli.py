@@ -356,7 +356,9 @@ def cmd_samples(args):
     entries = library.search(args.filter) if args.filter else library.entries()
     for entry in entries:
         print(library.line(entry, cli=True))
-    names = [n for n in generators.samples() if not args.filter or args.filter.lower() in n.lower()]
+    given = {e['build'].get('sample') for e in entries} if args.filter else set()  # listed above, by its entry
+    names = [n for n in generators.samples()
+             if (not args.filter or args.filter.lower() in n.lower()) and n not in given]
     for n in names:
         print(n)
     print(f'{len(entries) + len(names)} samples', file=sys.stderr)

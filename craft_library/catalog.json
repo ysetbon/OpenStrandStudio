@@ -5,7 +5,8 @@
     "chinese knotting": "Decorative knots tied in one cord, laid flat.",
     "knitting": "Loops of one yarn pulled through the loops of the row below.",
     "crochet": "Loops of one yarn pulled through each other with a hook.",
-    "knots": "Rope knots, each with its tying steps."
+    "knots": "Rope knots, each with its tying steps.",
+    "knot theory": "The knots of the knot table, from the trefoil to the seven-crossing knots, each drawn as one closed cord woven over and under: diagrams, not knots tied in a rope."
   },
   "entries": [
     {
@@ -268,6 +269,118 @@
         {"file": "craft_library/knots/steps/slipped_reef_knot/step_9.json",
          "caption": "Pull the loop and the end: the half bow, a square knot with one end slipped. Pull the loop's end to undo it."}
       ]}
+    },
+    {
+      "name": "prime_knot_3_1",
+      "craft": "knot theory",
+      "title": "Knot 3_1",
+      "also": ["3_1", "3₁", "prime knot 3_1", "trefoil", "trefoil knot"],
+      "about": "The trefoil knot, 3_1 in the knot table, as a closed diagram: one closed cord with three crossings, over and under in turn. The simplest knot there is; an overhand knot with its ends joined.",
+      "build": {"sample": "trefoil_3_1"}
+    },
+    {
+      "name": "prime_knot_4_1",
+      "craft": "knot theory",
+      "title": "Knot 4_1",
+      "also": ["4_1", "4₁", "prime knot 4_1", "figure-eight knot (mathematics)", "Listing's knot"],
+      "about": "The figure-eight knot of knot theory, 4_1 in the knot table, as a closed diagram: one closed cord with four crossings, over and under in turn. A figure-eight knot with its ends joined. For the stopper knot tied in a rope, with its tying steps, use tie_knot.",
+      "build": {"sample": "figure_eight_4_1"}
+    },
+    {
+      "name": "prime_knot_5_1",
+      "craft": "knot theory",
+      "title": "Knot 5_1",
+      "also": ["5_1", "5₁", "prime knot 5_1", "cinquefoil", "cinquefoil knot", "pentafoil knot", "Solomon's seal knot"],
+      "about": "The cinquefoil knot, 5_1 in the knot table, as a closed diagram: one closed cord with five crossings, over and under in turn. A five-pointed star; a double overhand knot with its ends joined.",
+      "build": {"sample": "cinquefoil_5_1"}
+    },
+    {
+      "name": "prime_knot_5_2",
+      "craft": "knot theory",
+      "title": "Knot 5_2",
+      "also": ["5_2", "5₂", "prime knot 5_2", "three-twist knot", "three twist knot"],
+      "about": "The three-twist knot, 5_2 in the knot table, as a closed diagram: one closed cord with five crossings, over and under in turn. A twist knot: a clasp closed by three half twists.",
+      "build": {"sample": "three_twist_5_2"}
+    },
+    {
+      "name": "prime_knot_6_1",
+      "craft": "knot theory",
+      "title": "Knot 6_1",
+      "also": ["6_1", "6₁", "prime knot 6_1", "stevedore knot (mathematics)"],
+      "about": "The stevedore knot of knot theory, 6_1 in the knot table, as a closed diagram: one closed cord with six crossings, over and under in turn. A twist knot: a clasp closed by four half twists, a stevedore knot with its ends joined. For the stopper knot tied in a rope, with its tying steps, use tie_knot.",
+      "build": {"sample": "stevedore_6_1"}
+    },
+    {
+      "name": "prime_knot_6_2",
+      "craft": "knot theory",
+      "title": "Knot 6_2",
+      "also": ["6_2", "6₂", "prime knot 6_2", "Miller Institute knot"],
+      "about": "The knot 6_2 in the knot table, as a closed diagram: one closed cord with six crossings, over and under in turn.",
+      "build": {"sample": "knot_6_2"}
+    },
+    {
+      "name": "prime_knot_6_3",
+      "craft": "knot theory",
+      "title": "Knot 6_3",
+      "also": ["6_3", "6₃", "prime knot 6_3"],
+      "about": "The knot 6_3 in the knot table, as a closed diagram: one closed cord with six crossings, over and under in turn. It is its own mirror image.",
+      "build": {"sample": "knot_6_3"}
+    },
+    {
+      "name": "prime_knot_7_1",
+      "craft": "knot theory",
+      "title": "Knot 7_1",
+      "also": ["7_1", "7₁", "prime knot 7_1", "septafoil", "septafoil knot", "heptafoil knot"],
+      "about": "The septafoil knot, 7_1 in the knot table, as a closed diagram: one closed cord with seven crossings, over and under in turn. A seven-pointed star; a triple overhand knot with its ends joined.",
+      "build": {"sample": "septafoil_7_1"}
+    },
+    {
+      "name": "prime_knot_7_2",
+      "craft": "knot theory",
+      "title": "Knot 7_2",
+      "also": ["7_2", "7₂", "prime knot 7_2"],
+      "about": "The knot 7_2 in the knot table, as a closed diagram: one closed cord with seven crossings, over and under in turn. A twist knot: a clasp closed by five half twists.",
+      "build": {"sample": "knot_7_2"}
+    },
+    {
+      "name": "prime_knot_7_3",
+      "craft": "knot theory",
+      "title": "Knot 7_3",
+      "also": ["7_3", "7₃", "prime knot 7_3"],
+      "about": "The knot 7_3 in the knot table, as a closed diagram: one closed cord with seven crossings, over and under in turn.",
+      "build": {"sample": "knot_7_3"}
+    },
+    {
+      "name": "prime_knot_7_4",
+      "craft": "knot theory",
+      "title": "Knot 7_4",
+      "also": ["7_4", "7₄", "prime knot 7_4"],
+      "about": "The knot 7_4 in the knot table, as a closed diagram: one closed cord with seven crossings, over and under in turn.",
+      "build": {"sample": "knot_7_4"}
+    },
+    {
+      "name": "prime_knot_7_5",
+      "craft": "knot theory",
+      "title": "Knot 7_5",
+      "also": ["7_5", "7₅", "prime knot 7_5"],
+      "about": "The knot 7_5 in the knot table, as a closed diagram: one closed cord with seven crossings, over and under in turn.",
+      "build": {"sample": "knot_7_5"}
+    },
+    {
+      "name": "prime_knot_7_6",
+      "craft": "knot theory",
+      "title": "Knot 7_6",
+      "also": ["7_6", "7₆", "prime knot 7_6"],
+      "about": "The knot 7_6 in the knot table, as a closed diagram: one closed cord with seven crossings, over and under in turn.",
+      "build": {"sample": "knot_7_6"}
+    },
+    {
+      "name": "prime_knot_7_7",
+      "craft": "knot theory",
+      "title": "Knot 7_7",
+      "also": ["7_7", "7₇", "prime knot 7_7"],
+      "about": "The knot 7_7 in the knot table, as a closed diagram: one closed cord with seven crossings, over and under in turn.",
+      "build": {"sample": "knot_7_7"}
     }
   ]
 }

@@ -231,6 +231,14 @@ def test_a_step_can_stop_after_a_number_of_crossings():
     ("alternating square knots", "alternating_square_knots"),
     ("scoubidou start", "box_stitch_start"),
     ("chinese cross knot", "cross_knot"),
+    ("6_1", "prime_knot_6_1"),
+    ("6,1 knot theory", "prime_knot_6_1"),
+    ("6₁", "prime_knot_6_1"),
+    ("the 7 4 knot", "prime_knot_7_4"),
+    ("trefoil", "prime_knot_3_1"),
+    ("three-twist knot", "prime_knot_5_2"),
+    ("stevedore", "stevedore knot"),               # by its rope name: the knot tied in a rope
+    ("figure eight knot", "figure-eight knot"),
 ])
 def test_search_finds_a_design_by_the_names_people_use(asked, name):
     assert library.search(asked)[0]["name"] == name
@@ -284,6 +292,77 @@ def test_the_agent_looks_designs_up_in_the_library(tmp_path):
     assert "nothing matches" in nothing
     workspace.run("load_sample", {"name": "chinese_cloverleaf"})
     assert workspace.data["strands"]
+
+
+# ------------------------------------------------------------- the knot table
+KNOT_TABLE = [e for e in LISTED if e["craft"] == "knot theory"]
+NUMBERS = ["3_1", "4_1", "5_1", "5_2", "6_1", "6_2", "6_3", "7_1", "7_2", "7_3", "7_4", "7_5", "7_6", "7_7"]
+
+
+def test_the_knot_table_is_whole_to_seven_crossings():
+    assert [e["title"] for e in KNOT_TABLE] == [f"Knot {number}" for number in NUMBERS]
+    for entry, number in zip(KNOT_TABLE, NUMBERS):
+        assert entry["name"] == f"prime_knot_{number}" and number in entry["also"]
+        assert entry["build"]["sample"].endswith(number)
+
+
+@pytest.mark.parametrize("number", NUMBERS)
+def test_a_knot_of_the_table_is_that_knot_drawn_closed(number):
+    """One closed cord with as many crossings as the knot has, and the knot its number says
+    (by its Alexander polynomial: no two knots of the table up to seven crossings share one)."""
+    data, _, source = generators.sample(number.replace("_", ","))  # however the number is written
+    assert source == library.find(number)["build"]["sample"]
+    assert check.problems(data) == [] and masks.check(data)["problems"] == []
+    summary = identify.summary(data)
+    assert summary.startswith("cord 1:") and "cord 2" not in summary
+    assert f"closed, {number[0]} crossings with itself" in summary
+    assert number in summary.split("with itself:")[1]
+
+
+def test_a_number_finds_only_that_number():
+    """Asked for the knot 6_1, the search answered with the Prusik knot and the taut-line
+    hitch: the 6 and the 1 were each found inside "ABOK #1763". A number is a whole word,
+    and numbers written together are one name."""
+    assert [e["name"] for e in library.search("6_1")] == ["prime_knot_6_1"]
+    assert [e["name"] for e in library.search("make a 6,1 knot theory knot")] == ["prime_knot_6_1"]
+    assert [e["name"] for e in library.search("7_7")] == ["prime_knot_7_7"]
+    assert library.search("1_6") == [] and library.search("17") == []
+    assert library.search("1763")[0]["name"] == "prusik_knot"
+    assert library.search("3 strand braid")[0]["name"] == "three_strand_braid"
+    assert {e["name"] for e in library.search("knot theory")} == {f"prime_knot_{number}" for number in NUMBERS}
+
+
+def test_the_agent_gives_a_knot_of_the_table_closed_not_tied_in_a_rope(tmp_path):
+    """"make a 6,1 knot theory knot": the agent looked up 6_1, found the stevedore stopper
+    knot in knot_library and nothing else. The table's own knots are in the library now, and
+    the instructions say which of the two such a name asks for."""
+    workspace = agent.Workspace(tmp_path)
+    try:
+        summary, found = workspace.run("search_samples", {"text": "6_1"})
+        assert summary == '"6_1" · 1 sample: Knot 6_1'
+        assert 'get it: load_sample name="prime_knot_6_1"' in found and "rusik" not in found
+        assert "Published files" not in found and workspace.match_count == 1  # its file is not listed again
+        assert [p.name for p in workspace.found] == ["stevedore_6_1.png"]
+        workspace.run("load_sample", {"name": "prime_knot_6_1"})
+        assert "closed, 6 crossings with itself: stevedore knot (6_1)" in identify.summary(workspace.data)
+        _, rope = workspace.run("search_samples", {"text": "stevedore"})
+        assert rope.splitlines()[1].startswith("stevedore knot · knots") and "stevedore_6_1" in rope
+        _, listed = workspace.run("knot_library", {})
+        assert 'search_samples "6_1"' in listed.splitlines()[0]
+    finally:
+        workspace.close()
+    table = agent.INSTRUCTIONS[agent.INSTRUCTIONS.index("A name from the knot table"):]
+    assert "one closed cord" in table[:300] and "search_samples with the name" in table[:400]
+    assert "never asks for a stopper knot tied in a rope" in table[:600]
+
+
+def test_the_samples_command_gives_a_knot_of_the_table(capsys, tmp_path):
+    assert main(["samples", "6_1"]) in (0, None)
+    out = capsys.readouterr().out.splitlines()
+    assert len(out) == 1 and out[0].endswith("get it: make sample prime_knot_6_1")
+    assert main(["make", "sample", "6_1", "--out", str(tmp_path / "knot.json")]) in (0, None)
+    assert (tmp_path / "knot.json").read_text(encoding="utf-8") == \
+        (ROOT / "knot_samples/knots/json/stevedore_6_1.json").read_text(encoding="utf-8")
 
 
 # ------------------------------------------- never on the app's Samples page

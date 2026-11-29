@@ -94,6 +94,29 @@ def _names(entry):
     return [words(n) for n in [entry['name'], entry['title']] + list(entry.get('also', ()))]
 
 
+def _matches(asked, word):
+    """Whether a word of the request finds a word of an entry: as part of it, or holding it.
+    A number finds only the same number: the 6 and 1 of "6_1" are not in "ABOK #1763"."""
+    if asked.isdigit():
+        return asked == word
+    return asked in word or (len(word) > 3 and word in asked)
+
+
+def _numbers(asked):
+    """The numbers written together in a request, each run as a list: "knot 6_1" -> [[6, 1]]."""
+    runs = [[]]
+    for word in asked:
+        if word.isdigit():
+            runs[-1].append(word)
+        elif runs[-1]:
+            runs.append([])
+    return [run for run in runs if len(run) > 1]
+
+
+def _holds(name, run):
+    return any(name[k:k + len(run)] == run for k in range(len(name) - len(run) + 1))
+
+
 def search(text):
     """Entries that match every telling word of text, best first: one whose name is
     what was asked, then names before other names before descriptions. Empty text
@@ -102,13 +125,16 @@ def search(text):
     telling = [w for w in asked if w not in _COMMON] or asked
     if not telling:
         return entries()
+    together = _numbers(asked)
     found = []
     for position, entry in enumerate(entries()):
+        # "7_7" is that knot of the knot table, not every design with a 7 in a name.
+        if not all(any(_holds(name, run) for name in _names(entry)) for run in together):
+            continue
         groups = _texts(entry)
         score = 0
         for word in telling:
-            weights = [weight for weight, group in zip((4, 3, 1), groups)
-                       if any(word in w or (len(w) > 3 and w in word) for w in group)]
+            weights = [weight for weight, group in zip((4, 3, 1), groups) if any(_matches(word, w) for w in group)]
             if not weights:
                 break
             score += max(weights)

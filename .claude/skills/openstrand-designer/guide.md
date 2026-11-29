@@ -124,6 +124,7 @@ steps, every step checked to be that knot, crossing by crossing.
 | mat, round mat, ring, coaster, sailor's knot | `make turks_head` |
 | trefoil, three-lobed knot | `make turks_head --leads 2 --bights 3` |
 | Carrick mat | `make turks_head --leads 3 --bights 4` |
+| 6_1, "6,1", 5₂, knot theory, knot table, prime knot | `make sample 6_1`: that knot of the table (3_1 to 7_7) as one closed cord, not a stopper knot tied in rope |
 | stitch, weave, bracelet weave, braid, basket weave | `make mxn` |
 | boondoggle, scoubidou, gimp, lanyard, plastic lace | `samples boondoggle`, then `make mxn` |
 | box stitch, square stitch | `make mxn --m 1 --n 1` |

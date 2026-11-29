@@ -1,7 +1,7 @@
 # Craft library
 
 Ready-made designs by craft (boondoggle, macrame, Chinese knotting, knitting,
-crochet, knots), found by any name people use for them. `catalog.json` is the
+crochet, knots, knot theory), found by any name people use for them. `catalog.json` is the
 whole library: one entry per design.
 
 **This is a backend library.** Only the `openstrand` command and the agent read
@@ -55,6 +55,14 @@ the tool call the match ends with.
     `{"turks_head": {"leads": 3, "bights": 4}}`: a generator with its sizes.
   - `{"tie": "bowline"}`: a knot `openstrand tie` makes, with its tying steps.
   - `{"make": "mxn"}`: a whole family; the size comes from the request.
+
+The craft "knot theory" is the knot table, 3_1 to 7_7: each entry is the
+closed diagram in `knot_samples/knots/`, found by its number however it is
+written (`6_1`, `6,1`, `6 1`, `6₁`). A number in a request finds only that
+number, and numbers written together only a name that has them together, so
+`6_1` is never the 6 and the 1 of some other name. Their common names
+(stevedore, figure-eight) are other names here, not titles: asked for by
+those, the rope knots `tie` makes come first.
 
 The knots `tie` makes are listed from their own libraries
 (`openstrand/tying.py`, `openstrand/bends.py`); they need no entry here unless

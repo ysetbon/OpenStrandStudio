@@ -102,6 +102,16 @@ Knots (how one is tied, or one shown tied):
   drawings with their steps (macrame hitches and sennits, Chinese knots,
   braids): search_samples finds them by any name and ends with the tie_knot
   call to make.
+- A name from the knot table of knot theory (3_1, "6,1", 5₂, "the 7_4 knot",
+  a prime knot) asks for that knot as a closed diagram: one closed cord with
+  that many crossings, no loose ends. The craft library has every one from
+  3_1 to 7_7: search_samples with the name ("6_1") and make the call it ends
+  with. Such a name never asks for a stopper knot tied in a rope, even where
+  knot_library gives the same number (a stevedore knot with its ends joined
+  is 6_1): tie_knot is for a knot asked for by its rope name, or for how to
+  tie it. A knot of the table with eight crossings or more is not ready-made:
+  research its diagram, draw it with draw_design as one closed cord, and
+  count its crossings with identify_knot.
 - So for any knot in knot_library, call tie_knot with its name, at once: do
   not search the web for it first. Such a knot is not yours to draw:
   never draw tying steps or a tightened knot by hand, nor the knot itself
@@ -247,7 +257,8 @@ TOOLS = [
         'name': 'search_samples',
         'description': 'Look up ready-made designs. First the craft library, found by any name people use '
                        '(boondoggle, scoubidou, box stitch, macrame, cobra knot, Chinese knotting, mystic knot, '
-                       'knitting, magic knot, crochet, any knot by name): each match says what it is and the '
+                       'knitting, magic knot, crochet, any knot by name, a knot of the knot table by its number '
+                       'such as 6_1): each match says what it is and the '
                        'exact tool call that makes it. Then the published files whose names contain the text '
                        '(knots, Turk\'s heads, links, MxN stitches). Empty text lists the crafts and all files.',
         'input_schema': {'type': 'object', 'properties': {
@@ -786,7 +797,8 @@ class Workspace:
             lines.append('Craft library, by craft (search a craft or a name to see its designs):')
             lines += [f'{craft}: {about}' for craft, about in library.crafts().items()]
         files = generators.samples()
-        names = [n for n in files if text.lower() in n.lower()]
+        given = {e['build'].get('sample') for e in entries}  # the files the entries found are made from
+        names = [n for n in files if text.lower() in n.lower() and n not in given]
         # Every match, for the panel's list (the row opens to show them, a click loads one).
         everything = ([{'name': e['name'], 'title': e['title']} for e in entries]
                       + [{'name': n, 'title': n} for n in names])
@@ -801,7 +813,7 @@ class Workspace:
         asked = f'"{text}"' if text else 'all'
         if not entries and not names:
             return f'{asked} · 0 samples', ('nothing matches; try one word of the name, or a craft (boondoggle, '
-                                            'macrame, chinese knotting, knitting, crochet, knots)')
+                                            'macrame, chinese knotting, knitting, crochet, knots, knot theory)')
         if not text:
             return f'{asked} · {len(library.crafts())} crafts, {len(names)} files', '\n'.join(lines)
         return f'{asked} · {found_text([e["title"] for e in entries] + names)}', '\n'.join(lines)
@@ -911,7 +923,9 @@ class Workspace:
             return self.edit_mask(args)
         if name == 'knot_library':
             from . import bends, tying
-            lines = ['Stopper knots, tied in one cord (tie_knot simulates the cord, laid out and pulled tight):']
+            lines = ['Stopper knots, tied in one cord (tie_knot simulates the cord, laid out and pulled tight). '
+                     'The number after each (3_1, 6_1) is the knot of the knot table it becomes with its ends '
+                     'joined; that closed knot itself is in the craft library (search_samples "6_1"):']
             lines += [f'{title} ("{key}"): {crossings} crossings, {kind}; also called {", ".join(aliases)}. {about}'
                       for key, title, crossings, kind, aliases, about in tying.library()]
             lines.append('Knots that join cords or make a loop (tie_knot draws them from a checked drawing, '

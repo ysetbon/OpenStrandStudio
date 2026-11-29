@@ -1,10 +1,10 @@
 # Knot and link samples
 
-Fifteen classical knots and links as editable OpenStrandStudio projects, each with a picture of it on the real canvas (shadows included). They have nothing to do with the MxN stitches; each design is a smooth closed cord, or several, woven so that every cord alternates over and under along its whole length.
+Twenty-five classical knots and links as editable OpenStrandStudio projects, each with a picture of it on the real canvas (shadows included). They have nothing to do with the MxN stitches; each design is a smooth closed cord, or several, woven so that every cord alternates over and under along its whole length.
 
 ```
 knot_samples/
-├── knots/         single knots (5)
+├── knots/         single knots (15)
 ├── turks_heads/   ring knots (4)
 └── links/         several linked rings (6)
 ```
@@ -19,6 +19,16 @@ Each folder has a `json/` folder with the projects and an `images/` folder with 
 | `figure_eight_4_1` | Figure-eight, 4₁ | 4 |
 | `cinquefoil_5_1` | Cinquefoil, 5₁ | 5 |
 | `septafoil_7_1` | Septafoil, 7₁ | 7 |
+| `three_twist_5_2` | Three-twist, 5₂ | 5 |
+| `stevedore_6_1` | Stevedore, 6₁ | 6 |
+| `knot_6_2` | 6₂ | 6 |
+| `knot_6_3` | 6₃ | 6 |
+| `knot_7_2` | 7₂ | 7 |
+| `knot_7_3` | 7₃ | 7 |
+| `knot_7_4` | 7₄ | 7 |
+| `knot_7_5` | 7₅ | 7 |
+| `knot_7_6` | 7₆ | 7 |
+| `knot_7_7` | 7₇ | 7 |
 | `triquetra` | Celtic triquetra: a trefoil threaded by a ring | 9 |
 
 ## Turk's heads (`turks_heads/`)
@@ -51,4 +61,4 @@ Ring knots woven in a round. Leads are the turns a cord makes around the ring an
 python scripts/generate_knot_samples.py
 ```
 
-The rosette knots follow `r = mean + swing · cos(B·θ / L)` for `L` turns, which is why a single formula covers the trefoil, cinquefoil, septafoil, figure-eight and the Turk's heads. The weave solver reported no conflicts for any of the fifteen designs. The triquetra has one minor warning, a short overlap between its ring and a lobe that is not a crossing.
+The rosette knots follow `r = mean + swing · cos(B·θ / L)` for `L` turns, which is why a single formula covers the trefoil, cinquefoil, septafoil, figure-eight and the Turk's heads. The other ten knots of the table, 5₂ to 7₇, are smooth curves through control points traced from the usual (Rolfsen) table pictures and then evened out so the crossings are far apart and close to square; all ten are alternating knots, so the curve woven over and under is the knot. 7₃ is redrawn as a band of four twists arched over a column of three, and 7₄ keeps the half-turn symmetry of its picture. The weave solver reported no conflicts for any of the twenty-five designs. The triquetra has one minor warning, a short overlap between its ring and a lobe that is not a crossing.

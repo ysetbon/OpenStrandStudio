@@ -399,7 +399,8 @@ class Scene:
             for b in range(a, len(self.cords)):
                 second = self.cords[b]
                 gap = int(first['width']/(arc_lengths(first['poly'])[-1]/(len(first['poly'])-1)))
-                for u, v, point in polyline_crossings(first['poly'], second['poly'], same=a == b, gap=gap):
+                for u, v, point in polyline_crossings(first['poly'], second['poly'], same=a == b, gap=gap,
+                                                        closed=first['closed']):
                     hits.append(dict(point=point, cords=(a, b), positions=(u, v)))
         return hits
 
@@ -500,7 +501,8 @@ class Scene:
                 same = other is cord
                 heading = tangents(other['poly'], other['closed'])
                 own = tangents(poly, cord['closed'])
-                for u, v, _ in polyline_crossings(poly, other['poly'], same=same, gap=int(width/spacing)):
+                for u, v, _ in polyline_crossings(poly, other['poly'], same=same, gap=int(width/spacing),
+                                                   closed=cord['closed']):
                     # Overlapping strokes reach further along both strands at a
                     # shallow crossing; keep joins clear of the whole overlap.
                     a, b = own[int(u)], heading[int(v)]

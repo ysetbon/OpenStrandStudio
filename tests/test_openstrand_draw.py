@@ -97,6 +97,30 @@ def test_a_closed_cord_that_crosses_nothing_is_named():
             {"shape": "circle", "center": [900, 400], "radius": 100, "label": "Lonely"}]})
 
 
+@pytest.mark.parametrize("q", [3, 5, 7, 9])
+def test_a_closed_curve_draws_from_wherever_its_parameter_starts(q):
+    # The (2, q) torus knot from t0 = 0. The q = 5 curve was refused as "runs
+    # along itself" at its own start: rounding left its last sample 4.5e-13 px
+    # past its first, and the two ends were taken for a crossing at 0 degrees.
+    data, report = draw.build({"cords": [{
+        "x": f"600 + (200 + 80*cos({q}*t))*cos(2*t)", "y": f"400 + (200 + 80*cos({q}*t))*sin(2*t)",
+        "t0": 0, "t1": "2*pi", "closed": True}]})
+    assert f"{q} crossings in all" in report and "conflicts: 0" in report
+    assert len(data["design_crossings"]) == q
+    assert check.problems(data) == []
+
+
+def test_the_two_ends_of_a_closed_curve_are_neighbours_not_a_crossing():
+    from sample_geometry import polyline_crossings
+    poly, closed = draw.centerline({
+        "x": "600 + (200 + 80*cos(5*t))*cos(2*t)", "y": "400 + (200 + 80*cos(5*t))*sin(2*t)",
+        "t0": 0, "t1": "2*pi", "closed": True}, 0)
+    assert closed and poly[-1] == poly[0]       # sampled, the curve still ends exactly where it starts
+    # Even an end a hair past the start (as a closed spline's can be) is no crossing.
+    ajar = poly[:-1] + [(poly[0][0], poly[0][1] + 4.5e-13)]
+    assert len(polyline_crossings(ajar, ajar, same=True, gap=6, closed=True)) == 5
+
+
 def test_drawn_rings_link_and_load_cleanly():
     data, report = draw.build({"cords": [
         {"shape": "circle", "center": [480, 400], "radius": 180, "color": "teal", "label": "Left ring"},

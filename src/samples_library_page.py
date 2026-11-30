@@ -22,11 +22,12 @@ import shutil
 import tempfile
 import unicodedata
 
-from PyQt5.QtCore import Qt, QSize, pyqtSignal, QRectF
+from PyQt5.QtCore import Qt, QEvent, QRect, QSize, QTimer, pyqtSignal, QRectF
 from PyQt5.QtGui import QColor, QFont, QFontMetrics, QIcon, QPainter, QPainterPath, QPixmap
-from PyQt5.QtWidgets import (QAbstractItemView, QButtonGroup, QFrame, QHBoxLayout, QLabel,
-                             QLineEdit, QListView, QListWidget, QListWidgetItem, QPushButton,
-                             QSizePolicy, QSlider, QVBoxLayout, QWidget)
+from PyQt5.QtWidgets import (QAbstractItemView, QApplication, QButtonGroup, QFrame, QHBoxLayout,
+                             QLabel, QLineEdit, QListView, QListWidget, QListWidgetItem,
+                             QPushButton, QSizePolicy, QSlider, QStyle, QStyledItemDelegate,
+                             QStyleOptionViewItem, QVBoxLayout, QWidget)
 
 from shrinkable_dialog import scroll_area
 
@@ -70,6 +71,22 @@ ENGLISH = {
 
 ID_ROLE = Qt.UserRole
 SHELF_ROLE = Qt.UserRole + 1
+COUNT_ROLE = Qt.UserRole + 2
+
+CRAFTS_MIN, CRAFTS_MAX = 150, 250
+
+# The settings dialog's buttons, per theme (settings_dialog.py: apply_dialog_theme and
+# style_color_swatch_button): at rest, hovered, pressed and checked, each its own colour.
+# In the dark theme the dialog's buttons rest on #2C2C2C, so pressed goes darker
+# still (#1C1C1C): the dialog's own #2D2D2D could not be told from rest.
+BUTTONS = {
+    'dark': dict(fg='white', bg='#2C2C2C', line='#505050', hover='#4D4D4D', hover_line='#7A7A7A',
+                 pressed='#1C1C1C', checked='#505050', checked_line='#808080'),
+    'light': dict(fg='black', bg='#F0F0F0', line='#CCCCCC', hover='#E0E0E0', hover_line='#AFAFAF',
+                  pressed='#D0D0D0', checked='#E0E0E0', checked_line='#A0A0A0'),
+    'default': dict(fg='black', bg='#E8E8E8', line='#CCCCCC', hover='#DADADA', hover_line='#A8A8A8',
+                    pressed='#C8C8C8', checked='#D0D0D0', checked_line='#A0A0A0'),
+}   # a longer craft name wraps onto a second line
 
 
 def words(text):
@@ -201,6 +218,115 @@ def tile_pixmap(path, size, ratio=1.0):
     return pixmap
 
 
+class CraftDelegate(QStyledItemDelegate):
+    """A craft: its name, and how many designs it has in a quieter colour at the far
+    end. A name too long for the list wraps onto the next line: it is never cut off
+    with an ellipsis, in any language or font size."""
+    PAD_X, PAD_Y, GAP = 10, 7, 10
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.text, self.muted, self.selected_text = QColor('white'), QColor('#a9a9a9'), QColor('white')
+        self.colors = None  # the dialog's button colours (BUTTONS), for the pressed row
+
+    def _layout(self, rect, font, name, count, rtl):
+        """The name's rectangle and the count's, inside the item's rectangle."""
+        fm = QFontMetrics(font)
+        inner = rect.adjusted(self.PAD_X, self.PAD_Y, -self.PAD_X, -self.PAD_Y)
+        count_w = fm.horizontalAdvance(count) if count else 0
+        name_w = max(10, inner.width() - count_w - (self.GAP if count else 0))
+        if rtl:
+            count_rect = QRect(inner.left(), inner.top(), count_w, inner.height())
+            name_rect = QRect(inner.right() - name_w + 1, inner.top(), name_w, inner.height())
+        else:
+            name_rect = QRect(inner.left(), inner.top(), name_w, inner.height())
+            count_rect = QRect(inner.right() - count_w + 1, inner.top(), count_w, inner.height())
+        return name_rect, count_rect
+
+    @staticmethod
+    def _parts(index):
+        count = index.data(COUNT_ROLE)
+        return index.data(Qt.DisplayRole) or '', ('' if count is None else str(count))
+
+    def sizeHint(self, option, index):
+        name, count = self._parts(index)
+        view = self.parent()
+        width = view.viewport().width() if view is not None else option.rect.width()
+        rect = QRect(0, 0, max(width, 60), 10000)
+        name_rect, _ = self._layout(rect, option.font, name, count, False)
+        height = QFontMetrics(option.font).boundingRect(
+            QRect(0, 0, name_rect.width(), 10000), Qt.TextWordWrap, name).height()
+        return QSize(width, height + 2 * self.PAD_Y)
+
+    def paint(self, painter, option, index):
+        opt = QStyleOptionViewItem(paint_pressed(painter, option, index, self.colors, 3))
+        self.initStyleOption(opt, index)
+        opt.text = ''
+        opt.state &= ~QStyle.State_HasFocus  # no dotted focus frame around the craft
+        style = opt.widget.style() if opt.widget is not None else QApplication.style()
+        style.drawControl(QStyle.CE_ItemViewItem, opt, painter, opt.widget)  # the background
+        name, count = self._parts(index)
+        rtl = opt.direction == Qt.RightToLeft
+        name_rect, count_rect = self._layout(opt.rect, opt.font, name, count, rtl)
+        selected = bool(opt.state & QStyle.State_Selected)
+        side = Qt.AlignRight if rtl else Qt.AlignLeft
+        painter.save()
+        painter.setFont(opt.font)
+        painter.setPen(self.selected_text if selected else self.text)
+        painter.drawText(name_rect, side | Qt.AlignVCenter | Qt.TextWordWrap, name)
+        if count:
+            painter.setPen(self.muted)
+            painter.drawText(count_rect, side | Qt.AlignVCenter, count)
+        painter.restore()
+
+
+def paint_pressed(painter, option, index, colors, radius):
+    """Qt style sheets have no :pressed for list items: while the mouse is held on
+    one (its view's pressed_row), paint the dialog's pressed colour and return the
+    option without hover and selection, so the style sheet draws no other background."""
+    view = option.widget
+    if view is None or getattr(view, 'pressed_row', None) != index.row() or not colors:
+        return option
+    painter.save()
+    painter.setRenderHint(QPainter.Antialiasing)
+    path = QPainterPath()
+    path.addRoundedRect(QRectF(option.rect).adjusted(0.5, 0.5, -0.5, -0.5), radius, radius)
+    painter.fillPath(path, QColor(colors['pressed']))
+    painter.setPen(QColor(colors['hover_line']))
+    painter.drawPath(path)
+    painter.restore()
+    opt = QStyleOptionViewItem(option)
+    opt.state &= ~(QStyle.State_Selected | QStyle.State_MouseOver)
+    return opt
+
+
+def name_height(font_metrics, text, width=ICON):
+    """The height of a design's name wrapped under its picture."""
+    return font_metrics.boundingRect(QRect(0, 0, width, 10000),
+                                     Qt.TextWordWrap | Qt.AlignHCenter, text).height()
+
+
+class DesignDelegate(QStyledItemDelegate):
+    """A card in the grid: tall enough for its whole name. Qt measures the wrapped name
+    wider than it then paints it (the style sheet's padding and border), and cut the
+    last line off with an ellipsis: "Good luck knot, tied by ..."."""
+    colors = None  # the dialog's button colours (BUTTONS), for the pressed card
+
+    def paint(self, painter, option, index):
+        option = QStyleOptionViewItem(paint_pressed(painter, option, index, self.colors, 5))
+        option.state &= ~QStyle.State_HasFocus
+        super().paint(painter, option, index)
+
+    def sizeHint(self, option, index):
+        size = super().sizeHint(option, index)
+        view = self.parent()
+        cell = view.gridSize() if view is not None else QSize()
+        text = index.data(Qt.DisplayRole) or ''
+        height = ICON + 18 + name_height(QFontMetrics(option.font), text)
+        width = min(size.width(), cell.width()) if cell.isValid() else size.width()
+        return QSize(width, height)
+
+
 class MxnBuilder(QFrame):
     """M and N from 1 to 8, the hand and loose or stretched: one of the 256 stitches."""
     open_requested = pyqtSignal(str, str)  # path, tab title
@@ -249,7 +375,7 @@ class MxnBuilder(QFrame):
         controls.addLayout(sizes)
         for group in (self.hand_buttons, self.kind_buttons):
             row = QHBoxLayout()
-            row.setSpacing(0)
+            row.setSpacing(4)
             for button in group.buttons():
                 row.addWidget(button)
             row.addStretch()
@@ -333,6 +459,10 @@ class SamplesLibraryPage(QWidget):
         self.crafts = QListWidget()
         self.crafts.setObjectName('samplesCrafts')
         self.crafts.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.crafts.setTextElideMode(Qt.ElideNone)
+        self.crafts.setWordWrap(True)
+        self.crafts_delegate = CraftDelegate(self.crafts)
+        self.crafts.setItemDelegate(self.crafts_delegate)
         self.crafts.currentRowChanged.connect(self._craft_chosen)
 
         self.mxn = MxnBuilder(self.library, self.tr)
@@ -345,7 +475,9 @@ class SamplesLibraryPage(QWidget):
         self.grid.setWrapping(True)
         self.grid.setWordWrap(True)
         self.grid.setIconSize(QSize(ICON, ICON))
-        self.grid.setGridSize(QSize(ICON + 18, ICON + 44))
+        self.grid.setGridSize(QSize(ICON + 22, ICON + 44))  # fitted to the names: fit_grid
+        self.grid_delegate = DesignDelegate(self.grid)
+        self.grid.setItemDelegate(self.grid_delegate)
         self.grid.setSpacing(2)
         self.grid.setSelectionMode(QAbstractItemView.SingleSelection)
         self.grid.setTextElideMode(Qt.ElideNone)
@@ -362,6 +494,21 @@ class SamplesLibraryPage(QWidget):
         middle.addWidget(self.empty, 1)
 
         self.detail = self._build_detail()
+
+        # Every width and height that follows a text is measured again when the font
+        # really used is known: the app's style sheet sets it after the page is built,
+        # and the theme or the language can change it later.
+        self._fit_timer = QTimer(self)
+        self._fit_timer.setSingleShot(True)
+        self._fit_timer.setInterval(0)
+        self._fit_timer.timeout.connect(self.fit_to_text)
+        for widget in (self, self.crafts, self.grid, self.open_button, self.steps_button):
+            widget.installEventFilter(self)
+        # the row under a held mouse button, painted in the dialog's pressed colour
+        self._views = {self.crafts.viewport(): self.crafts, self.grid.viewport(): self.grid}
+        for viewport, view in self._views.items():
+            view.pressed_row = None
+            viewport.installEventFilter(self)
 
         body = QHBoxLayout()
         body.addWidget(self.crafts)
@@ -449,27 +596,91 @@ class SamplesLibraryPage(QWidget):
         current = self.shelf_key
         self.crafts.blockSignals(True)
         self.crafts.clear()
-        bold = QFont(self.crafts.font())
-        bold.setBold(True)
-        widest = 0
         for key in self.library.shelves:
-            text = '%s  (%d)' % (self.tr('samples_shelf_' + key), len(self.library.shelf(key)))
-            entry = QListWidgetItem(text)
+            name, count = self.tr('samples_shelf_' + key), len(self.library.shelf(key))
+            entry = QListWidgetItem(name)
             entry.setData(SHELF_ROLE, key)
+            entry.setData(COUNT_ROLE, count)
+            entry.setToolTip('%s  (%d)' % (name, count))
             self.crafts.addItem(entry)
-            widest = max(widest, QFontMetrics(bold).horizontalAdvance(text))
-        # As wide as the longest craft in this language, never cut off
-        self.crafts.setFixedWidth(max(150, widest + 30))
+        self.fit_crafts()
         if current in self.library.shelves:
             self.crafts.setCurrentRow(self.library.shelves.index(current))
         self.crafts.blockSignals(False)
         self.mxn.retranslate()
         self.fill_grid()
 
+    # ------------------------------------------------------------ fitting
+    def eventFilter(self, watched, event):
+        view = self._views.get(watched) if hasattr(self, '_views') else None
+        if view is not None:
+            kind = event.type()
+            if kind == QEvent.MouseButtonPress and event.button() == Qt.LeftButton:
+                index = view.indexAt(event.pos())
+                view.pressed_row = index.row() if index.isValid() else None
+                watched.update()
+            elif kind in (QEvent.MouseButtonRelease, QEvent.Leave) and view.pressed_row is not None:
+                view.pressed_row = None
+                watched.update()
+            return False
+        if event.type() in (QEvent.FontChange, QEvent.StyleChange, QEvent.Polish, QEvent.Show):
+            self._fit_timer.start()
+        return super().eventFilter(watched, event)
+
+    def fit_to_text(self):
+        self.fit_crafts()
+        self.fit_grid()
+        self.fit_detail()
+
+    def fit_crafts(self):
+        """As wide as the longest craft and its count in the font really used, within
+        CRAFTS_MIN and CRAFTS_MAX; a longer name wraps instead of being cut off."""
+        self.crafts.ensurePolished()
+        fm = self.crafts.fontMetrics()
+        pad, gap = CraftDelegate.PAD_X, CraftDelegate.GAP
+        widest = 0
+        for row in range(self.crafts.count()):
+            entry = self.crafts.item(row)
+            widest = max(widest, fm.horizontalAdvance(entry.text()) + gap
+                         + fm.horizontalAdvance(str(entry.data(COUNT_ROLE))))
+        frame = 2 * self.crafts.frameWidth() + 4
+        if self.crafts.count() * (fm.height() + 2 * CraftDelegate.PAD_Y) > self.crafts.viewport().height():
+            frame += self.crafts.verticalScrollBar().sizeHint().width()
+        width = max(CRAFTS_MIN, min(CRAFTS_MAX, widest + 2 * pad + frame))
+        if width != self.crafts.width() or self.crafts.minimumWidth() != width:
+            self.crafts.setFixedWidth(width)
+        self.crafts.doItemsLayout()  # the heights follow the new width
+
+    def fit_grid(self):
+        """Cells tall enough for every name on the shelf, wrapped under the picture:
+        no name loses its last words."""
+        self.grid.ensurePolished()
+        fm = self.grid.fontMetrics()
+        tallest = max([name_height(fm, self.grid.item(row).text()) for row in range(self.grid.count())]
+                      or [fm.lineSpacing()])
+        size = QSize(ICON + 22, ICON + 22 + tallest)
+        if self.grid.gridSize() != size:
+            self.grid.setGridSize(size)
+        else:
+            self.grid.doItemsLayout()  # the font changed: the cards are measured again
+
+    def fit_detail(self):
+        """The detail panel widens for an Open button that would not fit its words."""
+        need = DETAIL + 34
+        for button in (self.open_button, self.steps_button):
+            if button.text() and not button.isHidden():
+                button.ensurePolished()
+                need = max(need, button.sizeHint().width() + 12)
+        if self.detail.width() != need or self.detail.minimumWidth() != need:
+            self.detail.setFixedWidth(need)
+
     # ------------------------------------------------------------ filling
     def icon(self, item):
         if item['id'] not in self._icons:
-            self._icons[item['id']] = QIcon(tile_pixmap(item['thumb_path'], ICON, self.devicePixelRatioF()))
+            picture = tile_pixmap(item['thumb_path'], ICON, self.devicePixelRatioF())
+            icon = QIcon(picture)
+            icon.addPixmap(picture, QIcon.Selected)  # not tinted blue when picked
+            self._icons[item['id']] = icon
         return self._icons[item['id']]
 
     def _craft_chosen(self, row):
@@ -522,6 +733,7 @@ class SamplesLibraryPage(QWidget):
             self.empty.setText(self.tr('samples_missing'))
         else:
             self.empty.setText(self.tr('samples_no_match').format(text=text))
+        self.fit_grid()
         self.grid.setVisible(bool(items))
         self.empty.setVisible(not items)
         self._design_chosen(current)
@@ -564,6 +776,7 @@ class SamplesLibraryPage(QWidget):
         if steps:
             hint += ' ' + self.tr('samples_steps_hint')
         self.hint.setText(hint)
+        self.fit_detail()
 
     # ------------------------------------------------------------- opening
     def open_selected(self):
@@ -582,32 +795,45 @@ class SamplesLibraryPage(QWidget):
 
     # --------------------------------------------------------------- theme
     def apply_theme(self, theme):
+        """The page's own colours. Its buttons are the settings dialog's buttons (OK,
+        Reset, ...) in every theme: the same rest, hover, pressed and checked colours
+        (BUTTONS); the Open buttons only add bold text."""
         dark = theme == 'dark'
         accent = '#2f7fc4'
         muted = '#a9a9a9' if dark else '#666666'
         frame = '#505050' if dark else '#c9c9c9'
         field = '#3D3D3D' if dark else '#ffffff'
-        hover = 'rgba(47,127,196,0.16)'
-        toggle = '#3d3d3d' if dark else '#ececec'
+        text = 'white' if dark else 'black'
+        b = BUTTONS.get(theme, BUTTONS['default'])
+        self.crafts_delegate.text = QColor(text)
+        self.crafts_delegate.selected_text = QColor(b['fg'])
+        self.crafts_delegate.muted = QColor(muted)
+        self.crafts_delegate.colors = self.grid_delegate.colors = b
+        self.crafts.viewport().update()
         self.setStyleSheet(f"""
             QLabel#samplesMuted {{ color: {muted}; }}
             QLineEdit#samplesSearch {{ background: {field}; border: 1px solid {frame}; border-radius: 4px;
-                padding: 5px 8px; color: {'white' if dark else 'black'}; }}
+                padding: 5px 8px; color: {text}; }}
             QLineEdit#samplesSearch:focus {{ border-color: {accent}; }}
-            QListWidget#samplesCrafts::item {{ padding: 5px 8px; border-radius: 3px; }}
-            QListWidget#samplesCrafts::item:selected {{ background: {accent}; color: white; }}
-            QListWidget#samplesGrid {{ padding: 4px; }}
+            QListWidget#samplesCrafts {{ outline: 0; }}
+            QListWidget#samplesCrafts::item {{ border: 1px solid transparent; border-radius: 3px; }}
+            QListWidget#samplesCrafts::item:hover {{ background: {b['hover']}; border-color: {b['hover_line']}; }}
+            QListWidget#samplesCrafts::item:selected {{ background: {b['checked']}; border-color: {b['checked_line']};
+                color: {b['fg']}; }}
+            QListWidget#samplesGrid {{ padding: 4px; outline: 0; }}
             QListWidget#samplesGrid::item {{ padding: 2px; border: 1px solid transparent; border-radius: 5px; }}
-            QListWidget#samplesGrid::item:hover {{ background: {hover}; }}
-            QListWidget#samplesGrid::item:selected {{ background: rgba(47,127,196,0.22); border: 1px solid {accent};
-                color: {'white' if dark else 'black'}; }}
+            QListWidget#samplesGrid::item:hover {{ background: {b['hover']}; border-color: {b['hover_line']}; }}
+            QListWidget#samplesGrid::item:selected {{ background: {b['checked']}; border-color: {b['checked_line']};
+                color: {b['fg']}; }}
             QFrame#samplesMxn {{ border: 1px dashed {frame}; border-radius: 6px; background: {field}; }}
             QFrame#samplesMxn QLabel {{ background: transparent; border: none; }}
-            QPushButton#samplesPrimary {{ background: {accent}; color: white; border: 1px solid {accent};
-                border-radius: 4px; padding: 6px 12px; font-weight: bold; min-width: 0px; }}
-            QPushButton#samplesPrimary:hover {{ background: #3a8fd6; }}
-            QPushButton#samplesPrimary:pressed {{ background: #276ba6; }}
-            QPushButton#samplesToggle {{ background: {toggle}; border: 1px solid {frame}; border-radius: 0px;
-                padding: 2px 8px; min-width: 0px; min-height: 0px; }}
-            QPushButton#samplesToggle:checked {{ background: {accent}; border-color: {accent}; color: white; }}
+            QPushButton {{ background-color: {b['bg']}; color: {b['fg']}; border: 1px solid {b['line']};
+                border-radius: 4px; padding: 6px 16px; min-width: 0px; }}
+            QPushButton:hover {{ background-color: {b['hover']}; border-color: {b['hover_line']}; }}
+            QPushButton:pressed {{ background-color: {b['pressed']}; border-color: {b['hover_line']}; }}
+            QPushButton:checked {{ background-color: {b['checked']}; border: 2px solid {b['checked_line']}; }}
+            QPushButton:checked:hover {{ background-color: {b['hover']}; }}
+            QPushButton#samplesPrimary {{ font-weight: bold; }}
+            QPushButton#samplesToggle {{ padding: 2px 10px; min-height: 0px; }}
         """)
+        self._fit_timer.start()  # the buttons' padding and the fonts may have changed

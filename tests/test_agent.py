@@ -367,6 +367,7 @@ def test_settings_keep_the_key_private_and_the_model_known(tmp_path, monkeypatch
                                       "max_cost": 2.0, "spent": 0.0, "spent_since": "",
                                       "effort": "high", "session_limit": 10.0, "mode": "auto",
                                       "share": None, "gallery": None, "models_on": True, "allow_china": False,
+                                      "skills_off": [],
                                       "panel": {"height": 170, "left": 0, "right": 0}, "keys_hint": False}
     agent_settings.save(api_key="  sk-ant-test-1234567890  ", model="claude-haiku-5-5", web=False, max_cost=5)
     assert agent_settings.load() == {"api_key": "sk-ant-test-1234567890",
@@ -375,6 +376,7 @@ def test_settings_keep_the_key_private_and_the_model_known(tmp_path, monkeypatch
                                       "web": False, "max_cost": 5.0, "spent": 0.0, "spent_since": "",
                                       "effort": "high", "session_limit": 10.0, "mode": "auto", "share": None,
                                       "gallery": None, "models_on": True, "allow_china": False,
+                                      "skills_off": [],
                                       "panel": {"height": 170, "left": 0, "right": 0}, "keys_hint": False}
     # Every provider has its key; the model can be any provider's.
     agent_settings.save(provider_key=("xai", " xai-test-123456789 "), model="grok-4.7")
@@ -740,6 +742,25 @@ def test_the_panel_turns_events_into_a_transcript_and_opens_the_result(window, t
     shown = unfolded(panel)
     assert "Two linked rings." in shown and "hopf_link" in shown
     assert panel.status_label.text().startswith("this request $0.012")
+
+
+def test_the_panel_shows_the_skills_the_agent_read(window, tmp_path, monkeypatch):
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    panel = window.agent_panel
+    panel.new_session()
+    for event in [{"type": "skill", "names": ["step-tutorials", "crochet"], "how": "request"},  # came with the request
+                  {"type": "tool_start", "name": "load_skill", "input": {"names": ["palette"]}},
+                  {"type": "skill", "names": ["palette"], "how": "asked"},                        # its tool's own row
+                  {"type": "tool_end", "name": "load_skill", "ok": True, "summary": "Skills: palette"},
+                  {"type": "tool_start", "name": "draw_design", "input": {}},
+                  {"type": "skill", "names": ["drawing"], "how": "tool"},
+                  {"type": "tool_end", "name": "draw_design", "ok": True, "summary": "Read first: drawing"}]:
+        panel.handle_event(event)
+    shown = unfolded(panel)
+    rows = [" ".join(line.replace("\ufffc", "").split()) for line in shown.splitlines()]
+    assert "Skill step-tutorials, crochet" in rows and "Skill Skills: palette" in rows
+    assert shown.count("palette") == 1 and "New Strand Read first: drawing" in rows
+    panel.new_session()
 
 
 def test_sharing_with_the_developer_is_asked_once_and_only_a_yes_sends_it_sealed(window, monkeypatch, tmp_path):
@@ -1232,6 +1253,8 @@ FAKE_REPLIES = [
 
 FAKE_DRAWING = [
     {"content": [{"type": "thinking", "thinking": "Two overlapping circles link like a chain.", "signature": "s"},
+                 # It reads the skill a drawing waits for in the same answer (openstrand/skills.py).
+                 {"type": "tool_use", "id": "toolu_0", "name": "load_skill", "input": {"names": ["drawing"]}},
                  {"type": "tool_use", "id": "toolu_1", "name": "draw_design", "input": {
                      "name": "linked rings", "cords": [
                          {"shape": "circle", "center": [480, 400], "radius": 180, "color": "teal",
@@ -1250,7 +1273,9 @@ FIGURE_8 = {"name": "figure 8 knot", "cords": [{"label": "Figure 8", "color": "c
 STEP_TITLES = ["Step 1 · the tail", "Step 2 · first loop", "Step 3 · up and over",
                "Step 4 · through the top loop", "Step 5 · the figure 8"]
 FAKE_STEPS = [
-    {"content": [{"type": "tool_use", "id": "toolu_1", "name": "draw_design", "input": FIGURE_8}],
+    {"content": [{"type": "tool_use", "id": "toolu_0", "name": "load_skill",
+                  "input": {"names": ["drawing", "step-tutorials"]}},  # the skills its two tools wait for
+                 {"type": "tool_use", "id": "toolu_1", "name": "draw_design", "input": FIGURE_8}],
      "stop_reason": "tool_use"},
     {"content": [{"type": "tool_use", "id": "toolu_2", "name": "make_steps", "input": {"count": 5}}],
      "stop_reason": "tool_use"},
@@ -1409,6 +1434,7 @@ def test_a_drawing_by_agent_opens_with_its_groups_in_the_layer_panel(window, fak
     assert {"Left ring", "Right ring"} <= set(window.group_layer_manager.get_group_data())
     shown = unfolded(panel)
     assert "New Strand" in shown and "Two linked rings" in shown
+    assert "Skills: drawing" in shown  # the skill it read has a row of its own
 
 
 @pytest.mark.parametrize("package, expected", [
@@ -2801,7 +2827,9 @@ def test_agent_remembers_the_session_until_a_new_one(window, fake_api, monkeypat
         asked = [r for r in fake_api if "tools" in r["body"]][-1]  # not the suggestion's call after it
         return asked["body"]["messages"][0]["content"][-1]["text"]
     first = ask("make a paracord figure 8 knot with open ends")
-    assert first == "make a paracord figure 8 knot with open ends"  # nothing earlier yet
+    # Nothing earlier yet. The request says "knot", so that skill comes with it (openstrand/skills.py).
+    assert first.startswith("make a paracord figure 8 knot with open ends\n\nSkills read for this request:")
+    assert "=== skill: knots ===" in first and "Earlier in this conversation" not in first
     second = ask("now add a tab for each step")
     assert second.startswith("Earlier in this conversation")
     assert "make a paracord figure 8 knot with open ends" in second and "A crimson figure 8 with open ends." in second

@@ -73,6 +73,8 @@ TOOL_CHIPS = {
     'edit_mask': ('agent_tool_edit_mask', '#d4d4d4', '#1a1a1a'),
     'identify_knot': ('agent_tool_identify_knot', '#d4d4d4', '#1a1a1a'),
     'knot_library': ('agent_tool_knot_library', '#d4d4d4', '#1a1a1a'),
+    # A skill the agent read (openstrand/skills.py): by its own call, or with the request.
+    'load_skill': ('agent_tool_skill', '#d4d4d4', '#1a1a1a'),
 }
 OTHER_CHIP = ('#d4d4d4', '#1a1a1a')
 USER_IMAGE_HEIGHT = 48  # the reference images under the person's message, in pixels
@@ -2630,6 +2632,13 @@ class AgentPanel(QWidget):
                 self.prompt_edit.suggest(event.get('suggestions') or event.get('suggestion') or '')
         elif kind == 'note':
             self.add_note(event.get('text', ''))
+        elif kind == 'skill':
+            # Skills that came with the request (it named them, or has a picture): a finished row,
+            # like the one a load_skill call leaves. The other ways show in a tool's own row.
+            if event.get('how') == 'request' and event.get('names'):
+                self.step_keys += 1
+                self.add_step({'kind': 'tool', 'name': 'load_skill', 'running': False, 'ok': True,
+                               'summary': ', '.join(map(str, event['names'])), 'key': self.step_keys, 'input': {}})
         elif kind == 'tool_start':
             self.step_keys += 1
             step = {'kind': 'tool', 'name': event.get('name', ''), 'running': True, 'ok': None, 'summary': '',
@@ -3202,6 +3211,29 @@ def resource_path(name):
     return os.path.join(base, name)
 
 
+def _openstrand_skills():
+    """openstrand/skills.py, or None where the openstrand package is not beside the app."""
+    try:
+        if REPO_ROOT not in sys.path:
+            sys.path.append(REPO_ROOT)
+        from openstrand import skills
+        return skills
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def skill_shelf():
+    """The agent's skills as saved (the built-in ones, the person's own, which are off), or None."""
+    skills = _openstrand_skills()
+    try:
+        return skills.saved_shelf() if skills is not None else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+SKILL_TEMPLATE = getattr(_openstrand_skills(), 'TEMPLATE', '')
+
+
 class AgentSettingsPage(QWidget):
     """Settings > Models: the switch that turns the agent on or off, each provider's API
     key, the model, web search, the spending limit and what the agent has cost."""
@@ -3380,6 +3412,28 @@ class AgentSettingsPage(QWidget):
         self.gallery_hint.setStyleSheet('color: gray;')
         layout.addWidget(self.gallery_hint)
 
+        # The agent's skills (openstrand/skills.py) on one row: a button whose menu lists the
+        # crafts, the jobs and the person's own, each with a tick the person can take away (the
+        # guides the agent cannot work without are not listed), and the folder of their own.
+        skills_row = QHBoxLayout()
+        self.skills_label = QLabel(self)
+        self.skills_label.setStyleSheet('font-weight: bold;')
+        self.skills_button = QPushButton(self)
+        self.skills_menu = QMenu(self.skills_button)
+        self.skills_menu.setToolTipsVisible(True)
+        self.skills_button.setMenu(self.skills_menu)
+        self.skills_folder_button = QPushButton(self)
+        self.skills_folder_button.clicked.connect(self.open_skills_folder)
+        skills_row.addWidget(self.skills_label)
+        skills_row.addWidget(self.skills_button)
+        skills_row.addWidget(self.skills_folder_button)
+        skills_row.addStretch()
+        layout.addLayout(skills_row)
+        self.skills_hint = QLabel(self)
+        self.skills_hint.setWordWrap(True)
+        self.skills_hint.setStyleSheet('color: gray;')
+        layout.addWidget(self.skills_hint)
+
         self.storage = QLabel(self)
         self.storage.setWordWrap(True)
         self.storage.setStyleSheet('color: gray;')
@@ -3433,6 +3487,10 @@ class AgentSettingsPage(QWidget):
         self.show_spending()
         self.show_share()
         self.show_switches()
+        self.skills_label.setText(t('models_skills_label'))
+        self.skills_hint.setText(t('models_skills_hint'))
+        self.skills_folder_button.setText(t('models_skills_folder'))
+        self.show_skills()
         self.setLayoutDirection(Qt.RightToLeft if language_code == 'he' else Qt.LeftToRight)
 
     # The dialog's own look: its buttons' colors, border and hover and pressed states are kept
@@ -3570,6 +3628,52 @@ class AgentSettingsPage(QWidget):
     def set_share(self, on):
         agent_settings.save(share=on)
         self.show_share()  # the gallery box follows: it only counts while sharing is on
+
+    def show_skills(self):
+        """The skills the person can switch: crafts, jobs and their own, ticked unless switched
+        off; the button says how many are on. Hidden where the openstrand package is not there."""
+        shelf = skill_shelf()
+        for widget in (self.skills_label, self.skills_button, self.skills_hint, self.skills_folder_button):
+            widget.setVisible(shelf is not None)
+        self.skills_menu.clear()
+        if shelf is None:
+            return
+        listed = [s for s in shelf.all() if s.kind != 'guide']
+        for skill in listed:
+            own = f" ({_tr(self.language, 'models_skills_own')})" if skill.own else ''
+            # What it holds, in a few words: its description after the opening words that only name it.
+            name_part, stop, rest = skill.description.partition('. ')
+            about = rest if stop and len(name_part) < 60 and not skill.own else skill.description
+            about = about if len(about) <= 62 else about[:62].rsplit(' ', 1)[0] + '…'
+            action = self.skills_menu.addAction(f'{skill.name}{own} · {about}')
+            action.setToolTip(skill.description)
+            action.setCheckable(True)
+            action.setChecked(shelf.on(skill.name))
+            action.setData(skill.name)
+            action.toggled.connect(self.save_skills)
+        self.skills_button.setText(f'{sum(1 for s in listed if shelf.on(s.name))} / {len(listed)}')
+
+    def save_skills(self, _on=None):
+        """The unticked skills are the ones switched off; the agent's next request goes by it."""
+        actions = self.skills_menu.actions()
+        agent_settings.save(skills_off=[a.data() for a in actions if not a.isChecked()])
+        self.skills_button.setText(f'{sum(1 for a in actions if a.isChecked())} / {len(actions)}')
+
+    def open_skills_folder(self):
+        """The folder of the person's own skills, made when first opened, with a note in it that
+        says how to write one (a .txt: the agent reads only the .md files)."""
+        folder = agent_settings.skills_directory()
+        try:
+            os.makedirs(folder, exist_ok=True)
+            note = os.path.join(folder, 'how to write a skill.txt')
+            if not os.path.exists(note) and SKILL_TEMPLATE:
+                with open(note, 'w', encoding='utf-8') as f:
+                    f.write('Save a copy of this as a file ending in .md (my-style.md) and change it.\n\n'
+                            + SKILL_TEMPLATE)
+        except OSError:
+            return
+        QDesktopServices.openUrl(QUrl.fromLocalFile(folder))
+        self.show_skills()
 
 
     def provider(self):

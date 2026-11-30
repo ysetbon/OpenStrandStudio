@@ -141,6 +141,31 @@ mask where it would paint the wrong way. After each edit the command checks
 again and names the knot. Then render and look at each place you changed. A
 place reported as "no single mask edit fixes it" stays as it is: say so.
 
+## More to read, by craft and by job
+
+The folder `skills/` next to this file holds short guides for one craft or one
+kind of job each. Read the one that fits before you design; skip the rest.
+They are written for the OpenStrand agent too (`openstrand/skills.py`), so they
+name its tools: `draw_design` is `openstrand draw`, `draw_steps` is
+`draw-steps`, `tie_knot` is `tie`, `search_samples` is `samples`, `make_mxn`
+is `make mxn`, `check_masks` and `edit_mask` are `masks` and `edit-mask`,
+`identify_knot` is `identify`, `describe` is `info`.
+
+| The request is about | Read |
+| --- | --- |
+| macrame: a knot, a sennit, a wall hanging, a friendship bracelet | `skills/macrame.md` |
+| a crochet stitch or piece | `skills/crochet.md` |
+| a knitting stitch or fabric | `skills/knitting.md` |
+| a Chinese or decorative knot | `skills/chinese-knotting.md` |
+| boondoggle, scoubidou, a lanyard stitch | `skills/boondoggle.md` |
+| a reference picture to build from | `skills/read-a-photo.md` |
+| mostly colors: a palette, a recolor | `skills/palette.md` |
+| a knot by its number (6_1, 8_19), a torus or prime knot | `skills/knot-table.md` |
+| knots that are not ready-made, tutorials, masks | `skills/knots.md`, `skills/step-tutorials.md`, `skills/mask-repair.md` |
+
+`python -m openstrand skills` lists them all with what each is for, and
+`python -m openstrand skills crochet` prints one.
+
 ## When the command cannot do it
 
 Most shapes can be drawn with `openstrand draw`. If the request needs

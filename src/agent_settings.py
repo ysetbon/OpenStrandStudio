@@ -300,6 +300,17 @@ def settings_path():
     return os.path.join(settings_directory(), FILE_NAME)
 
 
+def skills_directory():
+    """The folder of the person's own skills for the agent (openstrand/skills.py): one
+    Markdown file each. It is made, with an example in it, when they first open it."""
+    return os.path.join(settings_directory(), 'skills')
+
+
+def _names(value):
+    """A saved list of names, cleaned: the skills switched off."""
+    return sorted({str(name) for name in value if str(name).strip()}) if isinstance(value, list) else []
+
+
 def _cost(value):
     return _range(value, MAX_COST_RANGE, DEFAULT_MAX_COST)
 
@@ -410,6 +421,8 @@ def load():
                'gallery': data.get('gallery') if data.get('gallery') in (True, False) else None,
                'models_on': _switched_on(data),
                'allow_china': data.get('allow_china') is True,
+               # The skills the person switched off: the agent is not told of them.
+               'skills_off': _names(data.get('skills_off')),
                'panel': _panel(data.get('panel')),
                # Whether the panel has pointed to Settings > Button Guide for its keys (once, ever).
                'keys_hint': data.get('keys_hint') is True}
@@ -422,14 +435,17 @@ def load():
 
 def save(api_key=None, model=None, web=None, max_cost=None, effort=None,
          session_limit=None, mode=None, provider_key=None, share=None,
-         models_on=None, allow_china=None, gallery=None, panel=None, keys_hint=None):
+         models_on=None, allow_china=None, gallery=None, panel=None, keys_hint=None, skills_off=None):
     """Update the saved settings given. api_key is Anthropic's; provider_key is
     (provider, key) for any provider. An empty key removes it. share, gallery (their new
     designs may be shown in the public gallery), models_on (False: the agent is off, and
     nothing is ever sent to a model) and allow_china (the providers based in China): True or False.
     panel: the agent panel's size, {'height', 'left', 'right'} in px (any of them).
-    keys_hint: True once the panel has said where its keys are explained."""
+    keys_hint: True once the panel has said where its keys are explained.
+    skills_off: the names of the skills the agent may not read (all of them, not a change)."""
     current = load()
+    if skills_off is not None:
+        current['skills_off'] = _names(list(skills_off))
     if models_on is not None:
         current['models_on'] = bool(models_on)
     if allow_china is not None:
@@ -513,6 +529,8 @@ def _write(current, removed=()):
         payload['catalog'] = current['catalog']
     if current.get('keys_hint'):
         payload['keys_hint'] = True
+    if current.get('skills_off'):
+        payload['skills_off'] = _names(current['skills_off'])
     # Each key in the password store, else (none, or it refused this one) in the file.
     store = keychain()
     stored, plain = [], {}

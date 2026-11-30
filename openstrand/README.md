@@ -205,6 +205,58 @@ python -m openstrand agent "make the gold ribbons red" --start designs/bracelet.
 - Results go to `--out-dir` (default `designs/`): `design.json` and `design.png`.
 - `--json-events` prints one JSON line per step; the app's agent panel reads
   these.
+- `--no-skills` sends the whole of the guides with every request (see Skills).
+
+### Skills
+
+What the agent knows beyond how to work is kept in skills (`openstrand/skills.py`): Markdown
+files it reads only when a request needs them. A request used to carry the whole of the
+guides, 35,361 characters; with skills it carries 15,438 and reads the rest when it needs it.
+`--no-skills` sends everything with every request, as before.
+
+```
+python -m openstrand skills            # all of them: what each is for, its size, on or off
+python -m openstrand skills crochet    # one, as the agent reads it
+```
+
+Four kinds, in `.claude/skills/openstrand-designer/skills/` (beside the guides Claude Code
+reads, so one shelf serves both) and in the person's own folder:
+
+- **Guides**, cut from what every request carried: `drawing` (`drawing.md` without its steps
+  part), `step-tutorials` (the rules for step-by-step pictures, and `drawing.md`'s "Steps
+  drawn one by one"), `knots` and `mask-repair`. `agent.INSTRUCTIONS` is still the whole
+  text, put together from these files. Always offered: they cannot be switched off.
+- **Crafts**: `macrame`, `crochet`, `knitting`, `chinese-knotting`, `boondoggle`: the
+  craft's words, how its pieces are built from cords, and its traps.
+- **Jobs**: `read-a-photo`, `fix-my-tab` (only inside the app), `palette`, `knot-table`.
+- **The person's own**: one `.md` file each in the `skills` folder of the OpenStrand
+  settings folder (Settings > Models opens it, with a note on how to write one). At most 30,
+  each at most 20,000 characters; one that cannot be read, or has a built-in skill's name,
+  is left out and `openstrand skills` says why.
+
+A skill file starts with a few lines between two `---` lines: `name`, `kind`,
+`description` (when to read it: this line is what the agent sees in its list), and any of
+`words` (a request that says one of them brings the skill), `with: image` (so does a
+request with a picture), `tools` (the tools that wait for it), `always: yes` (part of every
+request), `app: yes` (only inside the app).
+
+A skill reaches the model in three ways:
+
+1. **With the request**: it says one of the skill's words ("crochet", "knot", "tutorial"),
+   or has a picture. The skill's text goes after the request, before the model is asked.
+   Four at most.
+2. **Asked for**: the model calls `load_skill` with names from the list in its instructions.
+3. **Waited for**: `draw_design` and `draw_steps` wait for `drawing`, `draw_steps` and
+   `make_steps` for `step-tutorials`, `edit_mask` for `mask-repair`. Called before its skill
+   was read, such a tool does nothing and answers with the skill; the model calls it again.
+   So nothing is ever drawn without the drawing guide. The ready-made tools
+   (`search_samples`, `make_*`, `tie_knot`, `render`) never wait.
+
+Each skill read is a `skill` event (`names`, and `how`: `request`, `asked` or `tool`), and
+the `done` event lists them in `skills`. Settings > Models has a row for them: a menu of
+the crafts, the jobs and the person's own, each with a tick, and **Open my skills folder**.
+A skill without its tick is not in the agent's list and cannot be read
+(`claude.json`: `skills_off`).
 
 ### In the app
 
@@ -417,4 +469,4 @@ done with the canvas's own mask code (Reset Mask, `create_masked_layer`,
 `delete_masked_layer`, erase boxes by corners), one undo step, after Allow in
 ask mode.
 
-Tests: `python -m pytest tests/test_openstrand_cli.py tests/test_openstrand_draw.py tests/test_knot_tools.py tests/test_bends.py tests/test_agent.py tests/test_mask_tools.py`
+Tests: `python -m pytest tests/test_openstrand_cli.py tests/test_openstrand_draw.py tests/test_knot_tools.py tests/test_bends.py tests/test_agent.py tests/test_agent_skills.py tests/test_mask_tools.py`

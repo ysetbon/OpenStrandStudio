@@ -1770,3 +1770,67 @@ _MATCHES_AND_HINTS = {
 }
 for _language, _strings in _MATCHES_AND_HINTS.items():
     AGENT_TRANSLATIONS[_language].update(_strings)
+
+
+# Skills (openstrand/skills.py): the row of a skill the agent read, and their list in
+# Settings > Models, where the person switches one off or opens the folder of their own.
+_SKILLS = {
+    'en': {'agent_tool_skill': 'Skill', 'models_skills_label': 'Skills',
+           'models_skills_hint': 'Short guides the agent reads only when a request needs them. Untick one and the '
+                                 'agent is not told of it. Your own skills are Markdown files in your skills folder.',
+           'models_skills_folder': 'Open my skills folder', 'models_skills_own': 'yours'},
+    'fr': {'agent_tool_skill': 'Compétence', 'models_skills_label': 'Compétences',
+           'models_skills_hint': "De courts guides que l'agent lit seulement quand une demande en a besoin. "
+                                 "Décochez-en un et l'agent n'en saura rien. Vos propres compétences sont des "
+                                 'fichiers Markdown dans votre dossier de compétences.',
+           'models_skills_folder': 'Ouvrir mon dossier de compétences', 'models_skills_own': 'à vous'},
+    'de': {'agent_tool_skill': 'Fähigkeit', 'models_skills_label': 'Fähigkeiten',
+           'models_skills_hint': 'Kurze Anleitungen, die der Agent nur liest, wenn eine Anfrage sie braucht. Ohne '
+                                 'Häkchen erfährt der Agent nichts davon. Eigene Fähigkeiten sind Markdown-Dateien '
+                                 'in Ihrem Fähigkeiten-Ordner.',
+           'models_skills_folder': 'Meinen Fähigkeiten-Ordner öffnen', 'models_skills_own': 'eigene'},
+    'it': {'agent_tool_skill': 'Abilità', 'models_skills_label': 'Abilità',
+           'models_skills_hint': "Brevi guide che l'agente legge solo quando una richiesta ne ha bisogno. Togli la "
+                                 "spunta e l'agente non ne saprà nulla. Le tue abilità sono file Markdown nella tua "
+                                 'cartella delle abilità.',
+           'models_skills_folder': 'Apri la mia cartella delle abilità', 'models_skills_own': 'tua'},
+    'es': {'agent_tool_skill': 'Habilidad', 'models_skills_label': 'Habilidades',
+           'models_skills_hint': 'Guías breves que el agente lee solo cuando una petición las necesita. Desmarca una '
+                                 'y el agente no sabrá de ella. Tus propias habilidades son archivos Markdown en tu '
+                                 'carpeta de habilidades.',
+           'models_skills_folder': 'Abrir mi carpeta de habilidades', 'models_skills_own': 'tuya'},
+    'pt': {'agent_tool_skill': 'Habilidade', 'models_skills_label': 'Habilidades',
+           'models_skills_hint': 'Guias curtos que o agente lê apenas quando um pedido precisa deles. Desmarque um '
+                                 'e o agente não saberá dele. As suas próprias habilidades são ficheiros Markdown '
+                                 'na sua pasta de habilidades.',
+           'models_skills_folder': 'Abrir a minha pasta de habilidades', 'models_skills_own': 'sua'},
+    'he': {'agent_tool_skill': 'מיומנות', 'models_skills_label': 'מיומנויות',
+           'models_skills_hint': 'מדריכים קצרים שהסוכן קורא רק כשבקשה צריכה אותם. בטלו סימון של מיומנות והסוכן לא '
+                                 'יידע עליה. המיומנויות שלכם הן קובצי Markdown בתיקיית המיומנויות שלכם.',
+           'models_skills_folder': 'פתיחת תיקיית המיומנויות שלי', 'models_skills_own': 'שלך'},
+    'ru': {'agent_tool_skill': 'Навык', 'models_skills_label': 'Навыки',
+           'models_skills_hint': 'Короткие руководства, которые агент читает, только когда они нужны для запроса. '
+                                 'Снимите флажок, и агент о навыке не узнает. Ваши собственные навыки — файлы '
+                                 'Markdown в вашей папке навыков.',
+           'models_skills_folder': 'Открыть мою папку навыков', 'models_skills_own': 'ваш'},
+    'fi': {'agent_tool_skill': 'Taito', 'models_skills_label': 'Taidot',
+           'models_skills_hint': 'Lyhyitä ohjeita, jotka agentti lukee vain, kun pyyntö tarvitsee niitä. Poista '
+                                 'valinta, niin agentti ei saa tietää taidosta. Omat taitosi ovat Markdown-tiedostoja '
+                                 'taitokansiossasi.',
+           'models_skills_folder': 'Avaa oma taitokansioni', 'models_skills_own': 'oma'},
+    'sv': {'agent_tool_skill': 'Färdighet', 'models_skills_label': 'Färdigheter',
+           'models_skills_hint': 'Korta guider som agenten läser bara när en förfrågan behöver dem. Avmarkera en så '
+                                 'får agenten inte veta om den. Dina egna färdigheter är Markdown-filer i din '
+                                 'färdighetsmapp.',
+           'models_skills_folder': 'Öppna min färdighetsmapp', 'models_skills_own': 'egen'},
+    'ja': {'agent_tool_skill': 'スキル', 'models_skills_label': 'スキル',
+           'models_skills_hint': '依頼に必要なときだけエージェントが読む短いガイドです。チェックを外すと、エージェントには'
+                                 'そのスキルが知らされません。自分のスキルは、スキルフォルダー内の Markdown ファイルです。',
+           'models_skills_folder': '自分のスキルフォルダーを開く', 'models_skills_own': '自分用'},
+    'zh': {'agent_tool_skill': '技能', 'models_skills_label': '技能',
+           'models_skills_hint': '智能体仅在请求需要时才阅读的简短指南。取消勾选后，智能体不会得知该技能。'
+                                 '你自己的技能是技能文件夹中的 Markdown 文件。',
+           'models_skills_folder': '打开我的技能文件夹', 'models_skills_own': '自定义'},
+}
+for _language, _strings in _SKILLS.items():
+    AGENT_TRANSLATIONS[_language].update(_strings)

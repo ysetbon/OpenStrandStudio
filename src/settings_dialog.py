@@ -1836,6 +1836,10 @@ class SettingsDialog(QDialog):
         # Left side: categories list
         self.categories_list = QListWidget()
         self.categories_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        # A category never shows cut off as "Save/Loa...": if the column is ever too
+        # narrow for the font really used, the name wraps instead
+        self.categories_list.setTextElideMode(Qt.ElideNone)
+        self.categories_list.setWordWrap(True)
         # The page follows the highlighted category, also when a press slides to another
         # category or the arrow keys move the highlight
         self.categories_list.currentRowChanged.connect(self.show_category_page)
@@ -3635,7 +3639,8 @@ class SettingsDialog(QDialog):
         """Recalculate and apply the category list width based on current translations."""
         if not hasattr(self, 'categories_list'):
             return
-        font_metrics = QFontMetrics(self.categories_list.font())
+        self.categories_list.ensurePolished()  # the style sheet's font, not the default one
+        font_metrics = self.categories_list.fontMetrics()
         max_category_width = 0
         for i in range(self.categories_list.count()):
             text = self.categories_list.item(i).text()
@@ -3944,9 +3949,12 @@ class SettingsDialog(QDialog):
                 }}
                 QPushButton:hover {{
                     background-color: #4D4D4D;
+                    border-color: #7A7A7A;
                 }}
                 QPushButton:pressed {{
-                    background-color: #2D2D2D;
+                    /* darker than the #2C2C2C the buttons rest on (the QWidget rule below) */
+                    background-color: #1C1C1C;
+                    border-color: #7A7A7A;
                 }}
                 QPushButton:checked {{
                     background-color: #505050;
@@ -4087,9 +4095,11 @@ class SettingsDialog(QDialog):
                 }}
                 QPushButton:hover {{
                     background-color: #E0E0E0;
+                    border-color: #AFAFAF;
                 }}
                 QPushButton:pressed {{
                     background-color: #D0D0D0;
+                    border-color: #AFAFAF;
                 }}
                 QPushButton:checked {{
                     background-color: #E0E0E0;
@@ -4132,9 +4142,11 @@ class SettingsDialog(QDialog):
                 }}
                 QPushButton:hover {{
                     background-color: #DADADA;
+                    border-color: #A8A8A8;
                 }}
                 QPushButton:pressed {{
                     background-color: #C8C8C8;
+                    border-color: #A8A8A8;
                 }}
                 QPushButton:checked {{
                     background-color: #D0D0D0;

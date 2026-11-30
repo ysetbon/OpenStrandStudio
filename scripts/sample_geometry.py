@@ -53,6 +53,7 @@ def resample(poly, spacing):
             j += 1
         span = lengths[j+1]-lengths[j]
         out.append(lerp(poly[j], poly[j+1], (s-lengths[j])/span if span else 0))
+    out[-1] = poly[-1]      # exactly: rounding would leave a closed curve's end beside its start
     return out
 
 
@@ -127,8 +128,14 @@ def arc_lengths(poly):
     return out
 
 
-def polyline_crossings(a, b, same=False, gap=0):
-    """Centerline intersections as (index_a + fraction, index_b + fraction, point)."""
+def polyline_crossings(a, b, same=False, gap=0, closed=False):
+    """Centerline intersections as (index_a + fraction, index_b + fraction, point).
+
+    With same (a curve against itself), parts within gap samples of each other
+    along the curve are neighbours, never a crossing. On a closed curve that
+    holds across the seam too, where the last sample meets the first.
+    """
+    seam = len(a)-1-gap if same and closed else len(a)     # segments this far apart are neighbours again
     cell = 24.0
     grid = {}
     for j in range(len(b)-1):
@@ -144,7 +151,7 @@ def polyline_crossings(a, b, same=False, gap=0):
         for gx in range(int(min(p[0], q[0])//cell), int(max(p[0], q[0])//cell)+1):
             for gy in range(int(min(p[1], q[1])//cell), int(max(p[1], q[1])//cell)+1):
                 for j in grid.get((gx, gy), ()):
-                    if j in seen or (same and j <= i+gap):
+                    if j in seen or (same and (j <= i+gap or j-i >= seam)):
                         continue
                     seen.add(j)
                     r, s = b[j], b[j+1]

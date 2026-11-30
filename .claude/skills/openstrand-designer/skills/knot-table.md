@@ -24,8 +24,7 @@ Eight crossings or more are not ready-made:
    - A torus knot with two strands, T(2, n) with n odd (3_1, 5_1, 7_1, 9_1, 11_1): a
      formula. With p = 2 and q = n:
      x = 600 + (200 + 80*cos(q*t))*cos(p*t), y = 400 + (200 + 80*cos(q*t))*sin(p*t),
-     "t0": 0.3, "t1": "2*pi + 0.3", closed. It crosses itself n times, alternating.
-     Keep that start: from t0 = 0 the n = 5 curve is refused.
+     "t0": 0, "t1": "2*pi", closed. It crosses itself n times, alternating.
    - Any other knot: 10 to 20 points the cord passes through, crossing itself where the
      diagram does, crossings two cord widths apart or more.
 3. Over and under. An alternating knot (every prime knot up to seven crossings, and

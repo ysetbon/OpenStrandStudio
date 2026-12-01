@@ -1,4 +1,4 @@
-"""The Stretch Group dialog, on the real window, with a stand-in solver.
+"""The Stretch Group dialog, on the real window: with a stand-in solver, then a few runs with the real one.
 
 The physics has its own tests (test_stretch_group.py). Here stretch_group is
 replaced by a stand-in that shrinks the picked strands toward the middle, so
@@ -225,3 +225,117 @@ def test_hebrew_lays_out_right_to_left(scene):
     dialog = open_dialog(scene)
     assert dialog.layoutDirection() == Qt.RightToLeft
     assert dialog.windowTitle().startswith('מתיחת קבוצה')
+
+
+# ------------------------------------------------- with the real solver
+# A few runs end to end, the dialog and src/stretch_group.py together: what the
+# solver reports is what the dialog says, and what it pulls is what the canvas shows.
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+
+def crossing_list(project, names):
+    import stretch_group
+    found = stretch_group._Scene(project, names).found
+    return sorted((tuple(sorted(x['strands'])), x['strands'][x['over']]) for x in found)
+
+
+@pytest.fixture
+def real(request):
+    """The window with a design loaded and grouped, the real solver behind the dialog."""
+    sys.modules.pop('stretch_group', None) if getattr(sys.modules.get('stretch_group'), 'calls', None) is not None else None
+    import stretch_group
+    from main_window import MainWindow
+    from save_load_manager import apply_project_state, serialize_project_state
+    win = MainWindow()
+    win.show()
+    canvas = win.canvas
+    apply_project_state(canvas, request.param())
+    panel = win.layer_panel.group_layer_manager.group_panel
+    panel.create_group('stitch', list(canvas.strands))
+    pump()
+    names = [s.layer_name for s in canvas.strands if type(s).__name__ != 'MaskedStrand']
+    project = lambda: serialize_project_state(canvas.strands, getattr(canvas, 'groups', {}), canvas)
+    yield types.SimpleNamespace(win=win, canvas=canvas, panel=panel, solver=stretch_group, names=names, project=project)
+    dialog = getattr(panel, '_stretch_group_dialog', None)
+    if dialog is not None:
+        try:
+            dialog.reject()
+        except RuntimeError:
+            pass
+    win._confirm_close_with_dirty_tabs = lambda *a, **k: True
+    win.close()
+    win.deleteLater()
+    pump()
+
+
+def loose_overhand():
+    return json.loads((ROOT / "tests" / "stretch_group" / "overhand_loose.json").read_text(encoding="utf-8"))
+
+
+def stitch_with_a_crossing_that_holds_nothing():
+    from openstrand import project as project_files
+    data = project_files.read(ROOT / "mxn_samples" / "rh" / "starting" / "json" / "mxn_rh_1x1.json")
+    data["strands"].remove(next(s for s in data["strands"] if s["type"] == "MaskedStrand"))
+    for number, strand in enumerate(data["strands"]):       # the app's loader places strands by index
+        strand["index"] = number
+    return data
+
+
+def overhand_of_three_strands():
+    from openstrand import project as project_files
+    return project_files.read(ROOT / "src" / "samples" / "overhand_knot.json")
+
+
+def english(key):
+    from translations import translations
+    return translations['en'][key]
+
+
+def wait_for(test, seconds=15.0):
+    end = time.time() + seconds
+    while not test() and time.time() < end:
+        APP.processEvents()
+    return test()
+
+
+@pytest.mark.parametrize("real", [loose_overhand], indirect=True)
+def test_an_overhand_knot_is_named_pulled_tight_and_kept(real):
+    before = crossing_list(real.project(), real.names)
+    dialog = open_dialog(real)
+    assert dialog.status_title.text() == english('stretch_status_tight_title')
+    assert wait_for(lambda: 'overhand knot' in dialog.status_text.text())
+    was = positions(real.canvas)
+    preview(dialog)
+    assert len(dialog._frames) == 24 and dialog.slider.value() == dialog.slider.maximum()
+    assert english('stretch_reached').format(100) in dialog.status_text.text()
+    assert positions(real.canvas) != was
+    assert crossing_list(real.project(), real.names) == before             # on the canvas: the same knot
+    dialog._commit()
+    assert wait_for(lambda: not dialog.isVisible())
+    assert crossing_list(real.project(), real.names) == before
+    span = lambda at: max(max(v[0], v[2]) for v in at.values()) - min(min(v[0], v[2]) for v in at.values())
+    assert span(positions(real.canvas)) > 1.2 * span(was)                  # the ends went out as the knot closed
+
+
+@pytest.mark.parametrize("real", [stitch_with_a_crossing_that_holds_nothing], indirect=True)
+def test_crossings_that_hold_nothing_are_counted_and_ringed(real):
+    dialog = open_dialog(real)
+    assert wait_for(lambda: english('stretch_lets_go_note').format(2) in dialog.status_text.text())
+    going = [p for p in dialog._report['problems'] if p['kind'] == 'lets_go']
+    assert len(going) == 2 and all(p['point'] is not None for p in going)
+    assert not real.canvas.grab().isNull()                                 # the rings are painted without a slip
+    assert getattr(real.canvas, 'dialog_overlay', None) is not None
+
+
+@pytest.mark.parametrize("real", [overhand_of_three_strands], indirect=True)
+def test_strands_too_few_stop_part_way_and_the_dialog_says_why(real):
+    before = crossing_list(real.project(), real.names)
+    dialog = open_dialog(real)
+    preview(dialog)
+    assert dialog._final_report['stopped_by'] == 'strands'
+    assert english('stretch_stopped_strands') in dialog.status_text.text()
+    assert crossing_list(real.project(), real.names) == before             # what is shown is still the same knot
+    dialog.reject()
+    pump()
+    assert crossing_list(real.project(), real.names) == before

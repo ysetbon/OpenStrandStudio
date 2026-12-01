@@ -116,8 +116,8 @@ _PREPARER = None
 
 def _preparer():
     global _PREPARER
-    if _PREPARER is None:
-        _PREPARER = _PrepareWorker()
+    if _PREPARER is None or (_PREPARER.isFinished() and not _PrepareWorker.done_ok):
+        _PREPARER = _PrepareWorker()        # the first, or another go after one that failed
         _PREPARER.start()
     return _PREPARER
 

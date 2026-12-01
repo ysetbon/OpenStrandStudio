@@ -120,6 +120,7 @@ def scene(monkeypatch):
             dialog.reject()
         except RuntimeError:
             pass
+    win._confirm_close_with_dirty_tabs = lambda *a, **k: True  # no "save?" prompt
     win.close()
     win.deleteLater()
     pump()

@@ -1045,15 +1045,21 @@ class LayerPanel(StrandDataClipboardMixin, QWidget):
         self.delete_all_masks_button.clicked.connect(self.request_delete_all_masks)
         self._sync_mask_button_styles()
 
-        # UI sounds: anything new plays the "new" sound, anything removed the
-        # delete sound. New Strand plays from its clicked signal so the N key sounds too.
+        # UI sounds: each bottom button has its own sound; a button and its
+        # Masks tab twin share one. New Strand plays from its clicked signal so the N key sounds too.
         sound_manager.play_on_click(self.add_new_strand_button, 'new_strand')
         sound_manager.set_cue(self.new_mask_button, 'new_strand')
-        for button in (self.delete_strand_button, self.delete_all_button,
-                       self.delete_mask_button, self.delete_all_masks_button):
+        sound_manager.set_cue(self.draw_names_button, 'draw_names')
+        sound_manager.set_cue(self.lock_layers_button, 'lock_layers_{state}')
+        sound_manager.set_cue(self.deselect_all_button, 'deselect_all')
+        for button in (self.new_level_button, self.new_level_mask_button):
+            sound_manager.set_cue(button, 'new_level')
+        for button in (self.delete_strand_button, self.delete_mask_button):
             sound_manager.set_cue(button, 'delete')
+        for button in (self.delete_all_button, self.delete_all_masks_button):
+            sound_manager.set_cue(button, 'delete_all')
         for button in (self.strands_tab_button, self.masks_tab_button):
-            sound_manager.set_cue(button, 'tab_switch')
+            sound_manager.set_cue(button, 'layer_tab')
             sound_manager.set_hover_cue(button, 'hover_tab')
 
         # Ensure control buttons expand evenly and stay centered

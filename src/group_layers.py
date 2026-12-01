@@ -433,6 +433,16 @@ class CollapsibleGroupWidget(QWidget):
             edit_action.triggered.connect(lambda: self.group_panel.edit_strand_angles(self.group_name))
             context_menu.addAction(edit_action)
 
+            # Stretch group action
+            stretch_label = HoverLabel(_.get('stretch_group', 'Stretch Group') + '…', self, theme)
+            if is_rtl:
+                stretch_label.setLayoutDirection(Qt.RightToLeft)
+                stretch_label.setAlignment(Qt.AlignLeft)
+            stretch_action = QWidgetAction(self)
+            stretch_action.setDefaultWidget(stretch_label)
+            stretch_action.triggered.connect(lambda: self.group_panel.open_stretch_group(self.group_name))
+            context_menu.addAction(stretch_action)
+
             # Edit shadows action
             shadow_label = HoverLabel(menu_items[3], self, theme)
             if is_rtl:
@@ -1417,6 +1427,7 @@ class GroupPanel(QWidget):
                 t.get('move_group_strands', 'Move Group'),
                 t.get('rotate_group_strands', 'Rotate Group'),
                 t.get('edit_strand_angles', 'Edit Angles'),
+                t.get('stretch_group', 'Stretch Group') + '…',
                 t.get('edit_shadows', 'Edit Shadows'),
                 t.get('create_mask_grid', 'Create Mask Grid'),
                 t.get('duplicate_group', 'Duplicate Group'),
@@ -1444,6 +1455,7 @@ class GroupPanel(QWidget):
                 (t.get('move_group_strands', 'Move Group'), lambda: self.start_group_move(group_name)),
                 (t.get('rotate_group_strands', 'Rotate Group'), lambda: self.start_group_rotation(group_name)),
                 (t.get('edit_strand_angles', 'Edit Angles'), lambda: self.edit_strand_angles(group_name)),
+                (t.get('stretch_group', 'Stretch Group') + '…', lambda: self.open_stretch_group(group_name)),
                 (t.get('edit_shadows', 'Edit Shadows'), lambda: self.open_group_shadow_editor(group_name)),
                 (t.get('create_mask_grid', 'Create Mask Grid'), lambda: self.create_mask_grid(group_name)),
                 (t.get('duplicate_group', 'Duplicate Group'), lambda: self.duplicate_group(group_name)),
@@ -3732,6 +3744,31 @@ class GroupPanel(QWidget):
                 self.update_group_after_angle_edit(group_name)
             finally:
                 dialog.deleteLater()
+        except RuntimeError:
+            pass
+
+    def open_stretch_group(self, group_name):
+        """Open the Stretch Group dialog: pull the group's strands tight."""
+        try:
+            previous = getattr(self, '_stretch_group_dialog', None)
+            if previous is not None:
+                try:
+                    if previous.group_name == group_name:
+                        previous.raise_()
+                        previous.activateWindow()
+                        return
+                    previous.reject()  # one at a time: it puts its group back
+                except RuntimeError:
+                    pass
+            from stretch_group_dialog import StretchGroupDialog
+            dialog = StretchGroupDialog(self.canvas, group_name, parent=self.layer_panel or self)
+            if not dialog.strands:
+                dialog.deleteLater()
+                return
+            free_on_close(dialog)
+            dialog.finished.connect(lambda *_: self._forget_dialog('_stretch_group_dialog', dialog))
+            self._stretch_group_dialog = dialog
+            dialog.show()
         except RuntimeError:
             pass
 

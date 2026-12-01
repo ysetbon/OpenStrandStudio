@@ -73,6 +73,7 @@ MAX_STEPS = 600
 TIME_LIMIT = 2.4        # seconds of pulling, so a stretch stays quick
 FINISH = 30             # steps of the weak pull that ends a stretch
 FINISH_PULL = 0.1       # its strength (1: the full pull)
+FINISH_PIECES = 12      # pieces of cord those steps are enough for (twice the pieces, twice the steps)
 PROBE = 12              # steps of the weak pull that ask "is it tight already?" before a stretch
 PROBE_PULL = 0.5        # their strength
 PROBE_STILL = 0.2       # widths the cords may move in them and count as tight already
@@ -608,7 +609,9 @@ class _Scene:
         if not ring and long > 1e-6:
             off = np.abs((line[:, 0] - line[0, 0]) * chord[1] - (line[:, 1] - line[0, 1]) * chord[0]) / long
             straight = bool(off.max() < 0.5 and total - long < 0.5)
-        return dict(chain=c, a=a, b=b, ring=ring, line=line, length=total, strands=strands, straight=straight)
+        widths = [self.width.get(strand['name'], 0.0) for strand in strands]
+        return dict(chain=c, a=a, b=b, ring=ring, line=line, length=total, strands=strands, straight=straight,
+                    width=max(widths or [0.0]), widths=sorted(set(widths)))
 
     # --------------------------------------------------------------- analysis
     def code_rows(self):
@@ -635,11 +638,14 @@ class _Scene:
         out['free_ends'] = len(self.free)
         out['closed_cords'] = sum(1 for c in mine if (self.chains[c].ring or getattr(self.chains[c], 'was_ring', False))
                                   and all(self.chains[c].picked))
-        widths = {self.width[name] for name in self.movable}
-        if len(widths) > 1:
-            out['problems'].append(dict(kind='widths', point=None, strands=[],
-                                        detail=f'the picked strands differ in width ({min(widths):g} to '
-                                               f'{max(widths):g} px): all are pulled as {max(widths):g} px wide'))
+        # Strands of different widths each keep their own, piece by piece (a strand of a
+        # weave, a whole cord of a knot). Only a piece that mixes widths is pulled as its widest.
+        for piece in self.pieces:
+            if len(piece['widths']) > 1:
+                low, high = piece['widths'][0], piece['widths'][-1]
+                out['problems'].append(dict(kind='widths', point=None, strands=[t['name'] for t in piece['strands']],
+                                            detail=f'the strands of one cord differ in width ({low:g} to {high:g} px): '
+                                                   f'that cord is pulled as {high:g} px wide'))
 
         # Crossings the app shows no clear over and under for.
         unsure = False
@@ -723,6 +729,15 @@ class _Scene:
                 out['problems'].append(dict(kind='loose_cord', point=None,
                                             strands=[n for n, on in zip(self.chains[c].names, self.chains[c].picked) if on],
                                             detail='nothing holds this cord: pulled, it slides out and ends up straight'))
+        if out['status'] in ('tight', 'unreadable') and held:
+            # Crossings that hold nothing though the rest holds: a pull may undo them.
+            for k in sorted(set(gone)):
+                x = self.found[k]
+                if not any(x['picked']):
+                    continue
+                out['problems'].append(dict(kind='lets_go', point=_pt(x['point']), strands=sorted(set(x['strands'])),
+                                            detail=f"nothing holds the crossing of {x['strands'][0]} and "
+                                                   f"{x['strands'][1]}: pulled, it may come undone"))
         if out['status'] not in ('closed',) and out['closed_cords']:
             for c in mine:
                 if self.chains[c].ring or getattr(self.chains[c], 'was_ring', False):
@@ -926,6 +941,8 @@ def _rope_class():
                 self.free[lo:hi] = False
                 self.inv[lo:hi] = 0.0
             self.wall_seg = self.seg_cord >= m
+            shares = spec.get('shares')
+            self.seg_scale = None if shares is None else np.array(shares, dtype=float)[self.seg_cord]
             for c in range(m):
                 if not self.closed[c]:
                     for end in (0, 1):
@@ -1329,10 +1346,12 @@ def _rope_class():
             # The nearest piece of the hooked strand, fold by fold.
             order = np.lexsort((gap, which))
             lead = order[np.concatenate([[True], which[order][1:] != which[order][:-1]])]
-            lead = lead[(gap[lead] < 0.5 * w) & (gap[lead] > 1e-9)]
+            # Half the hooked strand's own width (the fold lies along its edge).
+            half = 0.5 * w if self.seg_scale is None else 0.5 * w * self.seg_scale[seg]
+            lead = lead[(gap[lead] < (half if self.seg_scale is None else half[lead])) & (gap[lead] > 1e-9)]
             if not len(lead):
                 return []
-            need = 0.5 * w - gap[lead]
+            need = (half if self.seg_scale is None else half[lead]) - gap[lead]
             normal = off[lead] / gap[lead][:, None]
             sa, sb = A[seg[lead]], B[seg[lead]]
             wa, wb = (1 - t[lead]) * self.inv[sa], t[lead] * self.inv[sb]
@@ -1588,8 +1607,12 @@ class _Pull:
         stiff = [m for m, p in enumerate(scene.pieces) if p['straight']]
         # Folded or straight strands are flat ribbons; a cord tied in a knot is round.
         thick = FLAT if (stiff or scene.ties) else 1.0
+        # Each cord's own width as a share of the widest (None when all are the same):
+        # two parts that touch keep half of each one's width between their centre lines.
+        shares = [min((p['width'] + scene.gap) / max(self.width, 1e-9), 1.5) for p in pieces]   # 1.5: within PAIR_REACH
+        shares = None if all(abs(share - 1.0) < 1e-9 for share in shares) else shares
         self.spec = dict(movable=len(scene.pieces), pins=pins, ties=scene.ties, pulls=pulls, runs=runs, stiff=stiff,
-                         thick=thick, links=[tuple(group) for group in scene.ties if len(group) == 2])
+                         thick=thick, links=[tuple(group) for group in scene.ties if len(group) == 2], shares=shares)
         self.closed = closed
         self.rope = _rope()(cords, self.width, closed, self.h, self.spec, [[] for _ in cords])
         lengths = self.rope.cord_lengths()
@@ -1799,7 +1822,10 @@ class _Pull:
                 elif not self.spec['pulls'] and longs[-1] > longs[-1 - PATIENCE] * (1 - SHORTER):
                     self.stopped_by = 'jammed'      # no end is drawn out: jammed once it gets no shorter
                     break
-            tell(min(0.95, max(steps / max_steps, (time.time() - began) / time_limit)), 'pulling')
+            # With a long time allowed the share of it used says little: steps count too
+            # (most designs jam within a few hundred), never reaching the end before it is one.
+            tell(min(0.95, max(steps / max_steps, (time.time() - began) / time_limit, 0.9 * steps / (steps + 150.0))),
+                 'pulling')
         # Finish with a pull too weak to press parts into each other: what the
         # full pull squeezed together comes apart again to a width, no further.
         if self.stopped_by != 'cancelled':
@@ -1817,7 +1843,10 @@ class _Pull:
             if not rope.calm:
                 rope.calm = True
                 rope.feel()
-            for k in range(1, (FINISH // 2 if self.every_straight else FINISH) + 1):
+            # A large design takes longer to come apart again (a push passes from
+            # part to part a step at a time): more steps the more pieces there are.
+            least = FINISH // 2 if self.every_straight else FINISH
+            for k in range(1, int(least * max(1.0, len(self.scene.pieces) / FINISH_PIECES)) + 1):
                 rope, ok = self._step(rope, FINISH_PULL, k, passes=COLLIDES)
                 if not ok:
                     rope = Rope(last[0], self.width, self.closed, self.h, self.spec, last[1])
@@ -1910,17 +1939,19 @@ class _Pull:
         state['path'] = path
         self.history.append(state)
 
-    def picks(self, count):
-        """count states evenly spaced along the way the cords moved, the last one the end."""
-        paths = np.array([s['path'] for s in self.history])
+    def picks(self, count, upto=None):
+        """count states evenly spaced along the way the cords moved, the last one
+        the end (or state number upto, when the strands can draw no further)."""
+        history = self.history if upto is None else self.history[:upto + 1]
+        paths = np.array([s['path'] for s in history])
         total = paths[-1]
         out = []
         for k in range(1, count + 1):
             if total <= 0:
-                out.append(self.history[-1])
+                out.append(history[-1])
                 continue
-            out.append(self.history[int(np.argmin(np.abs(paths - total * k / count)))])
-        out[-1] = self.history[-1]
+            out.append(history[int(np.argmin(np.abs(paths - total * k / count)))])
+        out[-1] = history[-1]
         return out
 
 
@@ -2177,7 +2208,8 @@ def analyse(project, picked, gap=0.0):
                     problems=[dict(kind='error', point=None, strands=[], detail=f'the design could not be read: {error}')])
 
 
-def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, frames=24, progress=None, cancel=None):
+def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, frames=24, progress=None, cancel=None,
+            time_limit=None):
     """Pull the picked strands tight. Returns dict(frames, report): frames
     from the shape now (frames[0]) to pulled tight (frames[-1]), evenly spaced
     along the way the cords move; report as analyse() gives it, plus
@@ -2185,7 +2217,9 @@ def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, fram
     reached        1.0: jammed everywhere; less: stopped on the way
     stopped_by     'jammed', 'straight' (nothing held: the cords are straight),
                    'time' and 'max_steps' (stopped on the way: stretch again to
-                   go on), 'cancelled', 'nothing', 'error'
+                   go on), 'strands' (the strands are too few to draw the cord
+                   any tighter: the frames end at the tightest they can draw
+                   with every crossing as it was), 'cancelled', 'nothing', 'error'
     fit_error      px: how far the strands as drawn stray from the pulled cord
     length_change  cord length after / before (1.0 with ends='keep_length')
     steps, seconds
@@ -2197,7 +2231,9 @@ def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, fram
     is (only when nothing holds the picked strands in place: no strand that
     is not picked touches them, no end is held). progress(share, stage) with
     stage 'reading', 'pulling', 'fitting', 'done'; cancel() is asked before
-    every step."""
+    every step. time_limit: seconds of pulling allowed (TIME_LIMIT when not
+    given, which keeps a call quick; a caller that shows progress and can
+    cancel may allow a large weave the half minute it needs)."""
     began = time.time()
     tell = progress or (lambda *a: None)
     count = max(2, int(frames or 2))
@@ -2221,7 +2257,12 @@ def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, fram
         return dict(frames=[copy.deepcopy(first) for _ in range(count)], report=report)
     try:
         pull = _Pull(scene, ends)
-        pull.run(lambda f, stage: tell(0.05 + 0.75 * f, stage), cancel)
+        if time_limit is None:
+            limits = {}
+        else:
+            seconds = max(0.1, float(time_limit))
+            limits = dict(time_limit=seconds, max_steps=max(MAX_STEPS, int(MAX_STEPS * seconds / TIME_LIMIT)))
+        pull.run(lambda f, stage: tell(0.05 + 0.75 * f, stage), cancel, **limits)
     except Exception as error:  # noqa: BLE001
         report.update(reached=0.0, stopped_by='error', seconds=time.time() - began)
         report['problems'].append(dict(kind='error', point=None, strands=[],
@@ -2232,26 +2273,72 @@ def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, fram
         tell(1.0, 'done')
         return dict(frames=[copy.deepcopy(first) for _ in range(count)], report=report)
     tell(0.8, 'fitting')
-    states = pull.picks(count - 1)
     shares = [k / (count - 1) for k in range(1, count)]
     fixed = bool(pull.spec['pins']) or bool(report['walls']) or not keep_centre
-    cores = all(state.get('core') is not None for state in [pull.history[0]] + states)
-    centre0 = _centre(pull.history[0], cores)
-    shifts = [np.zeros(2) if fixed else centre0 - _centre(state, cores) for state in states]
     fitter = _Fitter(scene, pull)
-    shapes = fitter.shapes(states, shares, shifts)
-    out = [first]
-    for shape in shapes:
-        shape.update(_masks(scene, first, shape))
-        out.append(shape)
+
+    def fit(states, shares):
+        """The frames of these states, masks and all."""
+        cores = all(state.get('core') is not None for state in [pull.history[0]] + states)
+        centre0 = _centre(pull.history[0], cores)
+        shifts = [np.zeros(2) if fixed else centre0 - _centre(state, cores) for state in states]
+        frames = fitter.shapes(states, shares, shifts)
+        for shape in frames:
+            shape.update(_masks(scene, first, shape))
+        return frames
+
+    def reads_right(state, shape):
+        """Drawn by the app, this frame has the crossings the cord had then."""
+        return not _check(scene, pull, shape, {k for row in state['now'] for k, _, _ in row})
+
+    states = pull.picks(count - 1)
+    out = [first] + fit(states, shares)
+    wrong = _check(scene, pull, out[-1])
+    limit = None
+    if wrong and len(pull.history) > 1:
+        # The strands are too few to draw the cord pulled tight (three strands cannot
+        # draw a jammed knot). So: the tightest the cord got that they can still draw,
+        # the same crossings and all. First the frame that goes wrong, then between
+        # it and the one before, state by state.
+        number = {id(state): n for n, state in enumerate(pull.history)}
+        bad = next((n for n, state in enumerate(states) if not reads_right(state, out[n + 1])), None)
+        if bad is not None:
+            low = number[id(states[bad - 1])] if bad else 0
+            high = number[id(states[bad])]
+            while high - low > 1:
+                middle = (low + high) // 2
+                if reads_right(pull.history[middle], fit([pull.history[middle]], [1.0])[0]):
+                    low = middle
+                else:
+                    high = middle
+            limit = low
+            while limit > 0:
+                states = pull.picks(count - 1, upto=limit)
+                out = [first] + fit(states, shares)
+                if reads_right(states[-1], out[-1]):
+                    break
+                limit -= max(1, limit // 8)         # not quite in order along the way: back a little
+            if limit <= 0:
+                limit, states, out = 0, [pull.history[0]] * (count - 1), [copy.deepcopy(first) for _ in range(count)]
     last = count - 2
-    worst = max([e for (n, _), e in fitter.errors.items() if n == last] or [0.0])
+    worst = max([e for (n, _), e in fitter.errors.items() if n == last] or [0.0]) if limit != 0 else 0.0
     before = float(pull.first['lengths'].sum())
+    end = pull.history[-1 if limit is None else limit]
     after = float(sum(_arc(np.vstack([c, c[:1]]) if p['ring'] else c)[-1]
-                      for c, p in zip(pull.history[-1]['cords'], scene.pieces)))
+                      for c, p in zip(end['cords'], scene.pieces)))
     report.update(reached=float(pull.reached), stopped_by=pull.stopped_by, fit_error=float(worst),
                   length_change=after / max(before, 1e-9), steps=int(pull.steps))
-    report['problems'] += _check(scene, pull, out[-1])
+    if limit is None:
+        report['problems'] += wrong
+    else:
+        way = float(pull.history[-1]['path'])
+        share = float(pull.history[limit]['path']) / way if way > 0 else 0.0
+        report.update(reached=float(np.clip(pull.reached * share, 0.0, 0.99)), stopped_by='strands')
+        report['problems'].append(dict(
+            kind='too_few_strands', point=None, strands=sorted({name for p in wrong for name in p['strands']}),
+            detail=f'these strands cannot bend any tighter: stopped {int(round(100 * report["reached"]))}% of the '
+                   'way, the tightest they can draw with every crossing as it was. Split the long strands of the '
+                   'knot into shorter ones to go further'))
     report['seconds'] = time.time() - began
     tell(1.0, 'done')
     return dict(frames=out, report=report)
@@ -2265,16 +2352,17 @@ def _centre(state, crossings=True):
     return (pts.min(0) + pts.max(0)) / 2
 
 
-def _check(scene, pull, shape):
+def _check(scene, pull, shape, kept=None):
     """Read the stretched design back the way the app draws it: every crossing
-    the cords kept must still be there, between the same strands, the same
-    one on top."""
+    the cords kept (kept: at the time of this shape; at the end when not
+    given) must still be there, between the same strands, the same one on top."""
     try:
         after = _Scene(applied(scene.project, shape), scene.movable, scene.gap)
     except Exception as error:  # noqa: BLE001
         return [dict(kind='check', point=None, strands=[], detail=f'the result could not be read back: {error}')]
     want = {}
-    kept = {k for row in pull.rope.reference for k, _ in row}
+    if kept is None:
+        kept = {k for row in pull.rope.reference for k, _ in row}
     for k, (sa, sb, top) in pull.owners.items():
         if k in kept:
             key = (tuple(sorted((sa, sb))), top)

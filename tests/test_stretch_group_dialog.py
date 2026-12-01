@@ -55,7 +55,7 @@ def stand_in():
                 'knots': [], 'walls': walls, 'problems': []}
 
     def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, frames=12,
-                progress=None, cancel=None):
+                progress=None, cancel=None, time_limit=None):
         module.calls.append(dict(picked=list(picked), gap=gap, ends=ends, keep_centre=keep_centre))
         points = [(s[k]['x'], s[k]['y']) for s in project['strands'] for k in ('start', 'end')]
         cx = sum(p[0] for p in points) / len(points)

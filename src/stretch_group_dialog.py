@@ -29,6 +29,8 @@ from translations import translations
 SLIDER_STEPS = 1000
 ANIMATE_MS = 1600
 ANALYSE_DELAY_MS = 120
+PULL_SECONDS = 60.0     # a large weave needs half a minute; the bar shows progress and Cancel stops it
+UNCLEAR_KINDS = ('self_crossing', 'conflicting_masks', 'partly_erased')   # crossings with no clear over/under
 
 STATUS_COLORS = {          # (accent, light background, dark background)
     'tight': ('#2e9d4f', '#e6f5ea', '#1f3a27'),
@@ -84,7 +86,7 @@ class _StretchWorker(QThread):
             import stretch_group
             result = stretch_group.stretch(self.project, self.picked,
                                            progress=lambda f, stage='': self.progressed.emit(float(f), str(stage)),
-                                           cancel=lambda: self._stop, **self.options)
+                                           cancel=lambda: self._stop, time_limit=PULL_SECONDS, **self.options)
         except Exception as error:  # the dialog shows it; the canvas is untouched
             if not self._stop:
                 self.failed.emit(f'{type(error).__name__}: {error}')
@@ -431,19 +433,24 @@ class StretchGroupDialog(QDialog):
             if status == 'tight':
                 body = body.format(report.get('free_ends', 0))
             elif status == 'unreadable':
-                count = sum(1 for p in report.get('problems', []) if p.get('point') is not None) or \
-                    len(report.get('problems', []))
+                count = sum(1 for p in report.get('problems', []) if p.get('kind') in UNCLEAR_KINDS) or 1
                 body = body.format(count)
             lines = [body]
             if report.get('knots'):
                 lines.append(_['stretch_status_knots'].format(', '.join(report['knots'])))
             if report.get('walls') and status != 'nothing':
                 lines.append(_['stretch_walls_note'].format(len(report['walls'])))
-            for problem in report.get('problems', [])[:4]:
+            others = [p for p in report.get('problems', []) if p.get('kind') not in ('lets_go', 'too_few_strands')]
+            for problem in others[:4]:
                 if problem.get('detail') and status != 'unreadable':
                     lines.append('• ' + problem['detail'])
+            lets_go = sum(1 for p in report.get('problems', []) if p.get('kind') == 'lets_go')
+            if lets_go:
+                lines.append(_['stretch_lets_go_note'].format(lets_go))
             if reached is not None:
                 lines.append(_['stretch_reached'].format(int(round(100 * reached))))
+            if report.get('stopped_by') == 'strands':
+                lines.append(_['stretch_stopped_strands'])
             text = '\n'.join(lines)
         self.status_title.setText(title)
         self.status_text.setText(text)
@@ -640,15 +647,16 @@ class StretchGroupDialog(QDialog):
             for s, side in _free_ends([by_name[n] for n in self.picked() if n in by_name]):
                 _end_mark(painter, s, side, hold)
 
-        # Crossings it can't read
-        ring = QPen(QColor(208, 69, 58), 4)
-        ring.setCosmetic(True)
-        painter.setPen(ring)
+        # Crossings that may come undone (orange), then the ones it can't read (red, on top)
         painter.setBrush(Qt.NoBrush)
-        for problem in report.get('problems', []):
-            point = problem.get('point')
-            if point is not None:
-                painter.drawEllipse(QPointF(point[0], point[1]), 34, 34)
+        for lets_go, color, radius in ((True, QColor(232, 140, 30), 28), (False, QColor(208, 69, 58), 34)):
+            ring = QPen(color, 4)
+            ring.setCosmetic(True)
+            painter.setPen(ring)
+            for problem in report.get('problems', []):
+                point = problem.get('point')
+                if point is not None and (problem.get('kind') == 'lets_go') == lets_go:
+                    painter.drawEllipse(QPointF(point[0], point[1]), radius, radius)
 
     # ------------------------------------------------------------------ theme
     def _theme(self):

@@ -614,3 +614,232 @@ def test_apply_writes_a_frame_onto_the_live_strands():
     whole = next(s for s in canvas.strands if s.layer_name == "3_3_2_2")
     assert whole.get_mask_path().contains(QPointF(last["3_3"]["start"][0], 560.0))
     del app
+
+
+# ------------------------------------------------ 11: other widths, and mixed
+def widened(data, factor, pick=lambda s: True):
+    """The design with the width of the picked strands times factor."""
+    data = copy.deepcopy(data)
+    for s in data["strands"]:
+        if pick(s):
+            s["width"] = round(s["width"] * factor)
+    return data
+
+
+def drawn_widths(data):
+    return {s["layer_name"]: s["width"] + 2 * s["stroke_width"] for s in data["strands"] if s["type"] != "MaskedStrand"}
+
+
+def ribbons(data, last, sets, axis):
+    """The legs of the given sets that run side by side, in order across them: (where, name)."""
+    return sorted((last[n]["start"][axis], n) for n in strands(data)
+                  if n.split("_")[0] in sets and not n.endswith("_1"))
+
+
+@pytest.mark.parametrize("factor", [0.5, 1.6])
+def test_a_knot_of_another_width_is_the_same_knot(factor):
+    data = widened(sample("overhand_loose"), factor)
+    result = stretch_group.stretch(data, strands(data))
+    report = result["report"]
+    after = stretch_group.applied(data, result["frames"][-1])
+    assert report["status"] == "tight" and report["stopped_by"] == "jammed" and report["problems"] == []
+    assert same_knot(data, after)
+    assert abs(report["length_change"] - 1) < 0.01
+    assert closest_parts(after) > 0.75 * width_of(after)        # tight for its own width, not through itself
+
+
+def test_a_thin_cord_ties_a_smaller_knot_than_a_thick_one():
+    spans = []
+    for factor in (0.5, 1.6):
+        data = widened(sample("overhand_loose"), factor)
+        result = stretch_group.stretch(data, strands(data))
+        spans.append(knot_span(stretch_group.applied(data, result["frames"][-1])))
+    assert spans[0] < 0.6 * spans[1]
+
+
+@pytest.mark.parametrize("factor", [0.5, 1.4])
+def test_a_weave_of_another_width_packs_to_that_width(factor):
+    data = widened(mxn("2x2"), factor)
+    width = width_of(data)
+    result = stretch_group.stretch(data, strands(data))
+    after = stretch_group.applied(data, result["frames"][-1])
+    assert result["report"]["stopped_by"] == "jammed" and result["report"]["problems"] == []
+    assert crossings(after) == crossings(data)
+    last = result["frames"][-1]
+    for sets, axis in (("34", 0), ("12", 1)):
+        at = np.array([x for x, _ in ribbons(data, last, sets, axis)])
+        assert np.allclose(np.diff(at), width, atol=2.5)
+    assert max(on_its_line(last[name]) for name in strands(data)) < 0.01
+
+
+def test_strands_of_different_widths_each_keep_their_own():
+    # sets 1 and 3 half as wide as sets 2 and 4, all in one stretch
+    data = widened(mxn("2x2"), 0.5, lambda s: s.get("set_number") in (1, 3))
+    wide = drawn_widths(data)
+    assert len(set(wide.values())) == 2
+    report = stretch_group.analyse(data, strands(data))
+    assert report["status"] == "tight" and not [p for p in report["problems"] if p["kind"] == "widths"]
+    result = stretch_group.stretch(data, strands(data))
+    assert result["report"]["stopped_by"] == "jammed" and result["report"]["problems"] == []
+    after = stretch_group.applied(data, result["frames"][-1])
+    assert crossings(after) == crossings(data)
+    last = result["frames"][-1]
+    for sets, axis in (("34", 0), ("12", 1)):
+        row = ribbons(data, last, sets, axis)
+        assert {wide[name] for _, name in row} == set(wide.values())          # thin and wide side by side
+        for (a, first), (b, second) in zip(row, row[1:]):
+            # two ribbons that touch: half of each one's width between their centre lines
+            assert abs((b - a) - (wide[first] + wide[second]) / 2) < 2.5
+    # so the thin ribbons take less room than they would pulled as wide ones
+    same = stretch_group.stretch(mxn("2x2"), strands(data))["frames"][-1]
+    span = lambda shape: np.ptp([x for x, _ in ribbons(data, shape, "34", 0)])
+    assert span(last) < 0.8 * span(same)
+
+
+def test_one_thin_strand_among_wide_ones():
+    data = widened(mxn("2x2"), 0.5, lambda s: s["layer_name"] == "3_2")
+    result = stretch_group.stretch(data, strands(data))
+    after = stretch_group.applied(data, result["frames"][-1])
+    assert result["report"]["stopped_by"] == "jammed"
+    assert not [p for p in result["report"]["problems"] if p["kind"] != "widths"]
+    assert crossings(after) == crossings(data)
+
+
+def test_two_cords_of_different_widths_tie_the_same_bend():
+    data = sample("square_knot_loose")
+    first = stretch_group._Scene(data, strands(data)).chains[0].names
+    thin = widened(data, 0.5, lambda s: s["layer_name"] in first)
+    assert len(set(drawn_widths(thin).values())) == 2
+    report = stretch_group.analyse(thin, strands(thin))
+    assert not [p for p in report["problems"] if p["kind"] == "widths"]       # each cord has one width
+    result = stretch_group.stretch(thin, strands(thin))
+    after = stretch_group.applied(thin, result["frames"][-1])
+    assert result["report"]["stopped_by"] == "jammed" and result["report"]["problems"] == []
+    assert same_knot(thin, after)
+    _, both_wide = stretched("square", data)
+    assert knot_span(after) < knot_span(both_wide)                            # the thin cord takes less of the knot
+
+
+def test_one_cord_of_mixed_widths_is_pulled_as_its_widest():
+    # every other strand of one cord half as wide: a round cord has one width, its widest
+    data = widened(sample("overhand_loose"), 0.5,
+                   lambda s: s["type"] != "MaskedStrand" and int(s["layer_name"].split("_")[1]) % 2 == 0)
+    report = stretch_group.analyse(data, strands(data))
+    problem = next(p for p in report["problems"] if p["kind"] == "widths")
+    assert sorted(problem["strands"]) == sorted(strands(data))
+    low, high = sorted(set(drawn_widths(data).values()))
+    assert f"{low:g}" in problem["detail"] and f"{high:g}" in problem["detail"]
+    result = stretch_group.stretch(data, strands(data))
+    after = stretch_group.applied(data, result["frames"][-1])
+    assert result["report"]["stopped_by"] == "jammed" and same_knot(data, after)
+    _, all_wide = stretched("overhand_loose", sample("overhand_loose"))
+    assert abs(knot_span(after) - knot_span(all_wide)) < 0.15 * knot_span(all_wide)
+
+
+# ------------------------------------------- 12: crossings that hold nothing
+def without_first_mask(data):
+    data = copy.deepcopy(data)
+    mask = next(s for s in data["strands"] if s["type"] == "MaskedStrand")
+    data["strands"].remove(mask)
+    return data
+
+
+def test_a_crossing_that_holds_nothing_is_said_to_let_go():
+    whole = mxn("1x1")
+    assert not [p for p in stretch_group.analyse(whole, strands(whole))["problems"] if p["kind"] == "lets_go"]
+    data = without_first_mask(whole)                    # one crossing the other way up: a fold has no hook
+    report = stretch_group.analyse(data, strands(data))
+    assert report["status"] == "tight"
+    going = [p for p in report["problems"] if p["kind"] == "lets_go"]
+    assert len(going) == 2
+    assert all(p["point"] is not None and len(p["strands"]) == 2 and "may come undone" in p["detail"] for p in going)
+    result = stretch_group.stretch(data, strands(data))
+    after = stretch_group.applied(data, result["frames"][-1])
+    before, left = crossings(data), crossings(after)
+    assert len(left) == len(before) - 2 and all(x in before for x in left)    # those two went, the rest are as they were
+    assert not [p for p in result["report"]["problems"] if p["kind"] == "changed_crossing"]
+
+
+def test_masks_both_ways_pull_as_the_upper_mask_alone():
+    # what the app draws is the upper mask: the same pull as with only that one
+    data = mxn("1x1")
+    mask = next(s for s in data["strands"] if s["type"] == "MaskedStrand")
+    top, under = stretch_group._Scene(data, strands(data)).mask_parts[mask["layer_name"]]
+    other = copy.deepcopy(mask)
+    other["layer_name"] = f"{under}_{top}"
+    both = copy.deepcopy(data)
+    both["strands"].append(other)
+    alone = copy.deepcopy(both)
+    alone["strands"].remove(next(s for s in alone["strands"] if s["layer_name"] == mask["layer_name"]))
+    kinds = {p["kind"] for p in stretch_group.analyse(both, strands(both))["problems"]}
+    assert kinds == {"conflicting_masks", "lets_go"}
+    a = stretch_group.stretch(both, strands(both))["frames"][-1]
+    b = stretch_group.stretch(alone, strands(alone))["frames"][-1]
+    for name in strands(both):
+        assert a[name]["start"] == pytest.approx(b[name]["start"]) and a[name]["end"] == pytest.approx(b[name]["end"])
+
+
+# ------------------------------------------------------- 13: the time allowed
+def test_a_short_time_limit_stops_on_the_way_and_a_second_stretch_goes_on():
+    data = mxn("4x4")
+    part = stretch_group.stretch(data, strands(data), time_limit=0.4)
+    assert part["report"]["stopped_by"] == "time" and part["report"]["reached"] < 1.0
+    half = stretch_group.applied(data, part["frames"][-1])
+    assert crossings(half) == crossings(data)                               # part way is a sound design too
+    rest = stretch_group.stretch(half, strands(half), time_limit=60)
+    assert rest["report"]["stopped_by"] == "jammed" and rest["report"]["reached"] == 1.0
+    last = rest["frames"][-1]
+    apart = np.diff([x for x, _ in ribbons(data, last, "5678", 0)])
+    # a width apart on the whole; each within a tenth of a width (picked up half way, less even than in one go)
+    assert abs(apart.mean() - width_of(data)) < 2.0 and np.allclose(apart, width_of(data), atol=0.1 * width_of(data))
+    assert crossings(stretch_group.applied(half, last)) == crossings(data)
+
+
+def test_given_the_time_a_large_weave_jams():
+    data = mxn("6x6")
+    result = stretch_group.stretch(data, strands(data), time_limit=120)
+    assert result["report"]["stopped_by"] == "jammed" and result["report"]["reached"] == 1.0
+    after = stretch_group.applied(data, result["frames"][-1])
+    assert crossings(after) == crossings(data)
+    assert result["report"]["fit_error"] < 0.01
+    apart = np.diff([x for x, _ in ribbons(data, result["frames"][-1], [str(k) for k in range(7, 13)], 0)])
+    assert abs(apart.mean() - width_of(data)) < 2.0 and apart.min() > 0.9 * width_of(data)   # not pressed into each other
+
+
+# --------------------------------------------- 14: strands too few for the knot
+SAMPLES_OF_THE_APP = ROOT / "src" / "samples"
+
+
+def test_strands_too_few_to_draw_the_tight_knot_stop_where_they_still_can():
+    # the app's own overhand sample is three strands: no three curves draw a jammed overhand
+    data = project_files.read(SAMPLES_OF_THE_APP / "overhand_knot.json")
+    assert len(strands(data)) == 3
+    result = stretch_group.stretch(data, strands(data))
+    report = result["report"]
+    assert report["stopped_by"] == "strands" and 0.0 < report["reached"] < 1.0
+    problem = next(p for p in report["problems"] if p["kind"] == "too_few_strands")
+    assert "Split the long strands" in problem["detail"]
+    assert not [p for p in report["problems"] if p["kind"] == "changed_crossing"]
+    was = crossings(data)
+    for frame in result["frames"]:                                          # every frame is the same knot
+        assert crossings(stretch_group.applied(data, frame)) == was
+    first, last = result["frames"][0], result["frames"][-1]
+    moved = max(math.dist(first[name][key], last[name][key]) for name in strands(data) for key in ("start", "end"))
+    assert moved > 5.0                                                      # and it did pull some of the way
+
+
+@pytest.mark.parametrize("name", ["box_stitch", "chinese_good_luck", "chinese_pan_chang", "three_strand_braid",
+                                  "plait", "woven_heart", "twisted_pairs"])
+def test_designs_of_the_app_keep_their_crossings(name):
+    data = project_files.read(SAMPLES_OF_THE_APP / f"{name}.json")
+    report = stretch_group.analyse(data, strands(data))
+    going = {tuple(p["strands"]) for p in report["problems"] if p["kind"] == "lets_go"}
+    result = stretch_group.stretch(data, strands(data), time_limit=30)
+    assert result["report"]["stopped_by"] in ("jammed", "strands")
+    assert not [p for p in result["report"]["problems"] if p["kind"] in ("changed_crossing", "check", "error")]
+    before, after = crossings(data), crossings(stretch_group.applied(data, result["frames"][-1]))
+    if not going:
+        assert after == before
+    else:                                               # only crossings that were said to hold nothing may go
+        assert all(x in before for x in after)
+        assert all(tuple(sorted(x[0])) in going for x in before if x not in after)

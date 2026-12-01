@@ -29,9 +29,9 @@ STRETCH_TRANSLATIONS = {
         'stretch_status_closed': ('These strands make closed loops, so there is nothing to pull. Stretch shrinks '
                                   'the loops instead, until the strands touch, keeping every crossing.'),
         'stretch_status_unreadable_title': 'Some crossings are unclear',
-        'stretch_status_unreadable': ('At {0} crossings it is not clear which strand is on top (ringed in red on '
-                                      'the canvas). Stretch keeps them as they are drawn now, which may not be '
-                                      'what you mean.'),
+        'stretch_status_unreadable': ('Unclear crossings: {0}. At each one (ringed in red on the canvas) it is '
+                                      'not clear which strand is on top. Stretch keeps them as they are drawn '
+                                      'now, which may not be what you mean.'),
         'stretch_status_nothing_title': 'Nothing to stretch',
         'stretch_status_nothing': 'Pick at least one strand that is not locked.',
         'stretch_walls_note': 'It stops against {0} strands you left out (outlined on the canvas).',

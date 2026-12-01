@@ -806,22 +806,103 @@
   },
   {
    "type": "MaskedStrand",
-   "layer_name": "1_2_1_7",
-   "deletion_rectangles": [],
+   "index": 1,
    "start": {
-    "x": 587.1773713292589,
-    "y": 414.2761929570622
-   },
-   "end": {
     "x": 622.240639251858,
     "y": 386.4922739273457
    },
-   "control_points": [
+   "end": {
+    "x": 692.4253120525614,
+    "y": 333.3309048490121
+   },
+   "width": 24.0,
+   "color": {
+    "r": 217,
+    "g": 119,
+    "b": 87,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    true,
+    true
+   ],
+   "layer_name": "1_2_1_7",
+   "set_number": 99,
+   "is_first_strand": false,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
     null,
     null
    ],
-   "control_point_center": null,
-   "set_number": 99
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "control_points": [
+    {
+     "x": 632.6262028566406,
+     "y": 360.92174730965377
+    },
+    {
+     "x": 659.5202463247947,
+     "y": 332.1267378791904
+    }
+   ],
+   "control_point_center": {
+    "x": 646.0732245907177,
+    "y": 346.52424259442205
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true,
+   "deletion_rectangles": [],
+   "first_selected_strand": "1_2",
+   "second_selected_strand": "1_7"
   }
  ],
  "groups": {

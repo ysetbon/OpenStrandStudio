@@ -41,9 +41,13 @@ def main():
     turned = scene.found[1]
     top = turned['strands'][turned['over']]
     under = turned['strands'][1 - turned['over']]
-    mask = dict(type='MaskedStrand', layer_name=f'{under}_{top}', deletion_rectangles=[],
-                start=data['strands'][0]['start'], end=data['strands'][0]['end'],
-                control_points=[None, None], control_point_center=None, set_number=99)
+    # A mask as the app saves one: the first strand's drawing fields, so the app can open it
+    first = next(s for s in data['strands'] if s['layer_name'] == under)
+    mask = copy.deepcopy(first)
+    for key in ('attached_to', 'attachment_side', 'angle', 'length', 'parent'):
+        mask.pop(key, None)
+    mask.update(type='MaskedStrand', layer_name=f'{under}_{top}', deletion_rectangles=[],
+                first_selected_strand=under, second_selected_strand=top, set_number=99)
     data['strands'].append(mask)
     save('lying_over', data)
 

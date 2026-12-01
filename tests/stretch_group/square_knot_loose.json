@@ -1,0 +1,2258 @@
+{
+ "strands": [
+  {
+   "type": "Strand",
+   "index": 0,
+   "start": {
+    "x": 1080.0,
+    "y": 365.0
+   },
+   "end": {
+    "x": 824.2372134338035,
+    "y": 366.32006291419447
+   },
+   "width": 24.0,
+   "color": {
+    "r": 229,
+    "g": 161,
+    "b": 59,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    false,
+    true
+   ],
+   "layer_name": "2_1",
+   "set_number": 2,
+   "is_first_strand": true,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "control_points": [
+    {
+     "x": 1023.9159446009667,
+     "y": 364.9513659210444
+    },
+    {
+     "x": 883.9627374983887,
+     "y": 364.9753870046662
+    }
+   ],
+   "control_point_center": {
+    "x": 953.9393410496778,
+    "y": 364.9633764628553
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true
+  },
+  {
+   "type": "AttachedStrand",
+   "index": 1,
+   "start": {
+    "x": 824.2372134338035,
+    "y": 366.32006291419447
+   },
+   "end": {
+    "x": 664.8703320380722,
+    "y": 359.7000730000906
+   },
+   "width": 24.0,
+   "color": {
+    "r": 229,
+    "g": 161,
+    "b": 59,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    true,
+    true
+   ],
+   "layer_name": "2_2",
+   "set_number": 2,
+   "is_first_strand": false,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "attached_to": "2_1",
+   "attachment_side": 1,
+   "angle": -177.62134049612717,
+   "length": 159.50431703331395,
+   "control_points": [
+    {
+     "x": 789.6051652541196,
+     "y": 367.0997778118735
+    },
+    {
+     "x": 701.0726482535244,
+     "y": 367.78049998328555
+    }
+   ],
+   "control_point_center": {
+    "x": 745.338906753822,
+    "y": 367.4401388975795
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true
+  },
+  {
+   "type": "Strand",
+   "index": 2,
+   "start": {
+    "x": 851.1965174925665,
+    "y": 494.12155265187147
+   },
+   "end": {
+    "x": 861.9382352441852,
+    "y": 311.1890401478699
+   },
+   "width": 24.0,
+   "color": {
+    "r": 37,
+    "g": 125,
+    "b": 152,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    true,
+    true
+   ],
+   "layer_name": "1_1",
+   "set_number": 1,
+   "is_first_strand": true,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "control_points": [
+    {
+     "x": 902.5655633020478,
+     "y": 471.0093557584725
+    },
+    {
+     "x": 917.4281064851656,
+     "y": 341.7066607355646
+    }
+   ],
+   "control_point_center": {
+    "x": 909.9968348936068,
+    "y": 406.3580082470186
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true
+  },
+  {
+   "type": "AttachedStrand",
+   "index": 3,
+   "start": {
+    "x": 851.1965174925665,
+    "y": 494.12155265187147
+   },
+   "end": {
+    "x": 662.7282863559191,
+    "y": 503.99959075072127
+   },
+   "width": 24.0,
+   "color": {
+    "r": 37,
+    "g": 125,
+    "b": 152,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    true,
+    true
+   ],
+   "layer_name": "1_6",
+   "set_number": 1,
+   "is_first_strand": false,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "attached_to": "1_1",
+   "attachment_side": 0,
+   "angle": 176.99974635191157,
+   "length": 188.72691854756462,
+   "control_points": [
+    {
+     "x": 810.7567349307988,
+     "y": 512.3164052555246
+    },
+    {
+     "x": 707.9166894008861,
+     "y": 514.6940143494454
+    }
+   ],
+   "control_point_center": {
+    "x": 759.3367121658424,
+    "y": 513.5052098024851
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true
+  },
+  {
+   "type": "AttachedStrand",
+   "index": 4,
+   "start": {
+    "x": 662.7282863559191,
+    "y": 503.99959075072127
+   },
+   "end": {
+    "x": 535.1296679619276,
+    "y": 440.2999269999095
+   },
+   "width": 24.0,
+   "color": {
+    "r": 37,
+    "g": 125,
+    "b": 152,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    true,
+    true
+   ],
+   "layer_name": "1_7",
+   "set_number": 1,
+   "is_first_strand": false,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "attached_to": "1_6",
+   "attachment_side": 1,
+   "angle": -153.47075514628952,
+   "length": 142.61505733274433,
+   "control_points": [
+    {
+     "x": 630.4532484363373,
+     "y": 496.3612830452372
+    },
+    {
+     "x": 568.7755266384908,
+     "y": 447.8097477170388
+    }
+   ],
+   "control_point_center": {
+    "x": 599.614387537414,
+    "y": 472.085515381138
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true
+  },
+  {
+   "type": "AttachedStrand",
+   "index": 5,
+   "start": {
+    "x": 535.1296679619276,
+    "y": 440.2999269999095
+   },
+   "end": {
+    "x": 375.76278656619644,
+    "y": 433.67993708580553
+   },
+   "width": 24.0,
+   "color": {
+    "r": 37,
+    "g": 125,
+    "b": 152,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    true,
+    true
+   ],
+   "layer_name": "1_8",
+   "set_number": 1,
+   "is_first_strand": false,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "attached_to": "1_7",
+   "attachment_side": 1,
+   "angle": -177.62134049612715,
+   "length": 159.50431703331378,
+   "control_points": [
+    {
+     "x": 501.11766411930927,
+     "y": 432.70838197370693
+    },
+    {
+     "x": 412.67041056913666,
+     "y": 432.848989284979
+    }
+   ],
+   "control_point_center": {
+    "x": 456.89403734422297,
+    "y": 432.77868562934293
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true
+  },
+  {
+   "type": "AttachedStrand",
+   "index": 6,
+   "start": {
+    "x": 861.9382352441852,
+    "y": 311.1890401478699
+   },
+   "end": {
+    "x": 658.8434961072871,
+    "y": 296.9516924490506
+   },
+   "width": 24.0,
+   "color": {
+    "r": 37,
+    "g": 125,
+    "b": 152,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    true,
+    true
+   ],
+   "layer_name": "1_2",
+   "set_number": 1,
+   "is_first_strand": false,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "attached_to": "1_1",
+   "attachment_side": 1,
+   "angle": -175.9900113448641,
+   "length": 203.5931608246744,
+   "control_points": [
+    {
+     "x": 820.6917814374644,
+     "y": 288.50483490985573
+    },
+    {
+     "x": 706.345715230196,
+     "y": 284.70685451877256
+    }
+   ],
+   "control_point_center": {
+    "x": 763.5187483338302,
+    "y": 286.6058447143141
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true
+  },
+  {
+   "type": "AttachedStrand",
+   "index": 7,
+   "start": {
+    "x": 658.8434961072871,
+    "y": 296.9516924490506
+   },
+   "end": {
+    "x": 531.2199844427477,
+    "y": 360.5300030879392
+   },
+   "width": 24.0,
+   "color": {
+    "r": 37,
+    "g": 125,
+    "b": 152,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    true,
+    true
+   ],
+   "layer_name": "1_3",
+   "set_number": 1,
+   "is_first_strand": false,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "attached_to": "1_2",
+   "attachment_side": 1,
+   "angle": 153.51885316390238,
+   "length": 142.58317682420972,
+   "control_points": [
+    {
+     "x": 627.5573348359221,
+     "y": 305.01645197611975
+    },
+    {
+     "x": 566.5291286562529,
+     "y": 353.4054344101153
+    }
+   ],
+   "control_point_center": {
+    "x": 597.0432317460875,
+    "y": 329.2109431931175
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true
+  },
+  {
+   "type": "AttachedStrand",
+   "index": 8,
+   "start": {
+    "x": 531.2199844427477,
+    "y": 360.5300030879392
+   },
+   "end": {
+    "x": 371.7673455559696,
+    "y": 366.22994020025965
+   },
+   "width": 24.0,
+   "color": {
+    "r": 37,
+    "g": 125,
+    "b": 152,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    true,
+    true
+   ],
+   "layer_name": "1_4",
+   "set_number": 1,
+   "is_first_strand": false,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "attached_to": "1_3",
+   "attachment_side": 1,
+   "angle": 177.95272538523326,
+   "length": 159.5544838951311,
+   "control_points": [
+    {
+     "x": 496.9382067859808,
+     "y": 367.44727295538917
+    },
+    {
+     "x": 408.8150453338648,
+     "y": 367.064559176721
+    }
+   ],
+   "control_point_center": {
+    "x": 452.87662605992284,
+    "y": 367.2559160660551
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true
+  },
+  {
+   "type": "AttachedStrand",
+   "index": 9,
+   "start": {
+    "x": 664.8703320380722,
+    "y": 359.7000730000906
+   },
+   "end": {
+    "x": 537.2717136440807,
+    "y": 296.0004092492787
+   },
+   "width": 24.0,
+   "color": {
+    "r": 229,
+    "g": 161,
+    "b": 59,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    true,
+    true
+   ],
+   "layer_name": "2_3",
+   "set_number": 2,
+   "is_first_strand": false,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "attached_to": "2_2",
+   "attachment_side": 1,
+   "angle": -153.47075514628946,
+   "length": 142.61505733274439,
+   "control_points": [
+    {
+     "x": 632.9013580934893,
+     "y": 352.5645361977076
+    },
+    {
+     "x": 571.3759029389306,
+     "y": 304.07160942971586
+    }
+   ],
+   "control_point_center": {
+    "x": 602.13863051621,
+    "y": 328.31807281371175
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true
+  },
+  {
+   "type": "AttachedStrand",
+   "index": 10,
+   "start": {
+    "x": 537.2717136440807,
+    "y": 296.0004092492787
+   },
+   "end": {
+    "x": 348.80348250743396,
+    "y": 305.8784473481283
+   },
+   "width": 24.0,
+   "color": {
+    "r": 229,
+    "g": 161,
+    "b": 59,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    true,
+    true
+   ],
+   "layer_name": "2_4",
+   "set_number": 2,
+   "is_first_strand": false,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "attached_to": "2_3",
+   "attachment_side": 1,
+   "angle": 176.99974635191163,
+   "length": 188.7269185475639,
+   "control_points": [
+    {
+     "x": 495.1752209777351,
+     "y": 286.0377264754152
+    },
+    {
+     "x": 391.9474825581055,
+     "y": 286.4669007985154
+    }
+   ],
+   "control_point_center": {
+    "x": 443.5613517679203,
+    "y": 286.25231363696525
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true
+  },
+  {
+   "type": "AttachedStrand",
+   "index": 11,
+   "start": {
+    "x": 348.80348250743396,
+    "y": 305.8784473481283
+   },
+   "end": {
+    "x": 338.06176475581515,
+    "y": 488.8109598521303
+   },
+   "width": 24.0,
+   "color": {
+    "r": 229,
+    "g": 161,
+    "b": 59,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    true,
+    true
+   ],
+   "layer_name": "2_5",
+   "set_number": 2,
+   "is_first_strand": false,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "attached_to": "2_4",
+   "attachment_side": 1,
+   "angle": 93.36052450592966,
+   "length": 183.2476156223657,
+   "control_points": [
+    {
+     "x": 297.4344366979528,
+     "y": 328.99064424152743
+    },
+    {
+     "x": 282.57189351482765,
+     "y": 458.2933392644319
+    }
+   ],
+   "control_point_center": {
+    "x": 290.0031651063902,
+    "y": 393.64199175297966
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true
+  },
+  {
+   "type": "AttachedStrand",
+   "index": 12,
+   "start": {
+    "x": 375.76278656619644,
+    "y": 433.67993708580553
+   },
+   "end": {
+    "x": 120.0,
+    "y": 435.0
+   },
+   "width": 24.0,
+   "color": {
+    "r": 37,
+    "g": 125,
+    "b": 152,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    true,
+    false
+   ],
+   "layer_name": "1_9",
+   "set_number": 1,
+   "is_first_strand": false,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "attached_to": "1_8",
+   "attachment_side": 1,
+   "angle": 179.7042831637024,
+   "length": 255.76619314953098,
+   "control_points": [
+    {
+     "x": 319.68786618905983,
+     "y": 434.9424223589078
+    },
+    {
+     "x": 179.73185733590248,
+     "y": 435.0823807724
+    }
+   ],
+   "control_point_center": {
+    "x": 249.70986176248115,
+    "y": 435.0124015656539
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true
+  },
+  {
+   "type": "AttachedStrand",
+   "index": 13,
+   "start": {
+    "x": 371.7673455559696,
+    "y": 366.22994020025965
+   },
+   "end": {
+    "x": 120.00000000000001,
+    "y": 365.0
+   },
+   "width": 24.0,
+   "color": {
+    "r": 37,
+    "g": 125,
+    "b": 152,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    true,
+    false
+   ],
+   "layer_name": "1_5",
+   "set_number": 1,
+   "is_first_strand": false,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "attached_to": "1_4",
+   "attachment_side": 1,
+   "angle": -179.72009943633134,
+   "length": 251.7703498055226,
+   "control_points": [
+    {
+     "x": 316.5727986282267,
+     "y": 364.98650493871156
+    },
+    {
+     "x": 178.79420403268225,
+     "y": 364.96678502321623
+    }
+   ],
+   "control_point_center": {
+    "x": 247.68350133045448,
+    "y": 364.9766449809639
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true
+  },
+  {
+   "type": "AttachedStrand",
+   "index": 14,
+   "start": {
+    "x": 338.06176475581515,
+    "y": 488.8109598521303
+   },
+   "end": {
+    "x": 541.1565038927149,
+    "y": 503.048307550949
+   },
+   "width": 24.0,
+   "color": {
+    "r": 229,
+    "g": 161,
+    "b": 59,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    true,
+    true
+   ],
+   "layer_name": "2_6",
+   "set_number": 2,
+   "is_first_strand": false,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "attached_to": "2_5",
+   "attachment_side": 1,
+   "angle": 4.009988655135708,
+   "length": 203.5931608246761,
+   "control_points": [
+    {
+     "x": 379.3082185624898,
+     "y": 511.4951650901189
+    },
+    {
+     "x": 493.6542847696476,
+     "y": 515.2931454812683
+    }
+   ],
+   "control_point_center": {
+    "x": 436.4812516660687,
+    "y": 513.3941552856936
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true
+  },
+  {
+   "type": "AttachedStrand",
+   "index": 15,
+   "start": {
+    "x": 541.1565038927149,
+    "y": 503.048307550949
+   },
+   "end": {
+    "x": 668.7800155572523,
+    "y": 439.4699969120608
+   },
+   "width": 24.0,
+   "color": {
+    "r": 229,
+    "g": 161,
+    "b": 59,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    true,
+    true
+   ],
+   "layer_name": "2_7",
+   "set_number": 2,
+   "is_first_strand": false,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "attached_to": "2_6",
+   "attachment_side": 1,
+   "angle": -26.481146836097874,
+   "length": 142.58317682420773,
+   "control_points": [
+    {
+     "x": 572.4426651645248,
+     "y": 494.9835480237649
+    },
+    {
+     "x": 633.4708713436759,
+     "y": 446.5945655898987
+    }
+   ],
+   "control_point_center": {
+    "x": 602.9567682541003,
+    "y": 470.7890568068318
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true
+  },
+  {
+   "type": "AttachedStrand",
+   "index": 16,
+   "start": {
+    "x": 668.7800155572523,
+    "y": 439.4699969120608
+   },
+   "end": {
+    "x": 828.2326544440306,
+    "y": 433.77005979974035
+   },
+   "width": 24.0,
+   "color": {
+    "r": 229,
+    "g": 161,
+    "b": 59,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    true,
+    true
+   ],
+   "layer_name": "2_8",
+   "set_number": 2,
+   "is_first_strand": false,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "attached_to": "2_7",
+   "attachment_side": 1,
+   "angle": -2.0472746147667285,
+   "length": 159.55448389513128,
+   "control_points": [
+    {
+     "x": 703.0617932139992,
+     "y": 432.5527270446153
+    },
+    {
+     "x": 791.1849546664749,
+     "y": 432.9354408232864
+    }
+   ],
+   "control_point_center": {
+    "x": 747.1233739402371,
+    "y": 432.74408393395083
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true
+  },
+  {
+   "type": "AttachedStrand",
+   "index": 17,
+   "start": {
+    "x": 828.2326544440306,
+    "y": 433.77005979974035
+   },
+   "end": {
+    "x": 1080.0,
+    "y": 435.00000000000006
+   },
+   "width": 24.0,
+   "color": {
+    "r": 229,
+    "g": 161,
+    "b": 59,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    true,
+    false
+   ],
+   "layer_name": "2_9",
+   "set_number": 2,
+   "is_first_strand": false,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 0
+   },
+   "attached_to": "2_8",
+   "attachment_side": 1,
+   "angle": 0.27990056366868254,
+   "length": 251.77034980552244,
+   "control_points": [
+    {
+     "x": 883.427201371572,
+     "y": 435.01349506128423
+    },
+    {
+     "x": 1021.2057959689353,
+     "y": 435.0332149767872
+    }
+   ],
+   "control_point_center": {
+    "x": 952.3164986702536,
+    "y": 435.0233550190357
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": true,
+   "control_point2_shown": true,
+   "control_point2_activated": true
+  },
+  {
+   "type": "MaskedStrand",
+   "index": 18,
+   "start": {
+    "x": 851.1965174925665,
+    "y": 494.12155265187147
+   },
+   "end": {
+    "x": 861.9382352441852,
+    "y": 311.1890401478699
+   },
+   "width": 24.0,
+   "color": {
+    "r": 37,
+    "g": 125,
+    "b": 152,
+    "a": 255
+   },
+   "stroke_color": {
+    "r": 38,
+    "g": 52,
+    "b": 70,
+    "a": 255
+   },
+   "stroke_width": 2,
+   "width_in_grid_units": null,
+   "elliptical_end_caps": false,
+   "has_circles": [
+    false,
+    false
+   ],
+   "layer_name": "1_1_2_9",
+   "set_number": 12,
+   "is_first_strand": true,
+   "is_start_side": true,
+   "start_line_visible": true,
+   "end_line_visible": true,
+   "end_styles": [
+    null,
+    null
+   ],
+   "is_hidden": false,
+   "start_extension_visible": false,
+   "end_extension_visible": false,
+   "start_arrow_visible": false,
+   "end_arrow_visible": false,
+   "full_arrow_visible": false,
+   "shadow_only": false,
+   "hide_shadow": false,
+   "closed_connections": [
+    false,
+    false
+   ],
+   "arrow_color": null,
+   "arrow_transparency": 100,
+   "arrow_texture": "none",
+   "arrow_shaft_style": "solid",
+   "arrow_head_visible": true,
+   "arrow_casts_shadow": false,
+   "knot_connections": {},
+   "circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 255
+   },
+   "start_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 255
+   },
+   "end_circle_stroke_color": {
+    "r": 0,
+    "g": 0,
+    "b": 0,
+    "a": 255
+   },
+   "control_points": [
+    null,
+    null
+   ],
+   "control_point_center": {
+    "x": 903.3617318310734,
+    "y": 435.0985552093074
+   },
+   "control_point_center_locked": false,
+   "triangle_has_moved": false,
+   "control_point2_shown": false,
+   "control_point2_activated": false,
+   "deletion_rectangles": []
+  }
+ ],
+ "groups": {
+  "First cord": {
+   "layers": [
+    "1_9",
+    "1_8",
+    "1_7",
+    "1_6",
+    "1_1",
+    "1_2",
+    "1_3",
+    "1_4",
+    "1_5"
+   ],
+   "main_strands": [
+    "1_1"
+   ],
+   "strands": [
+    "1_9",
+    "1_8",
+    "1_7",
+    "1_6",
+    "1_1",
+    "1_2",
+    "1_3",
+    "1_4",
+    "1_5"
+   ],
+   "control_points": {
+    "1_9": {
+     "control_point1": {
+      "x": 319.68786618905983,
+      "y": 434.9424223589078
+     },
+     "control_point2": {
+      "x": 179.73185733590248,
+      "y": 435.0823807724
+     },
+     "control_point_center": null,
+     "control_point_center_locked": false
+    },
+    "1_8": {
+     "control_point1": {
+      "x": 501.11766411930927,
+      "y": 432.70838197370693
+     },
+     "control_point2": {
+      "x": 412.67041056913666,
+      "y": 432.848989284979
+     },
+     "control_point_center": null,
+     "control_point_center_locked": false
+    },
+    "1_7": {
+     "control_point1": {
+      "x": 630.4532484363373,
+      "y": 496.3612830452372
+     },
+     "control_point2": {
+      "x": 568.7755266384908,
+      "y": 447.8097477170388
+     },
+     "control_point_center": null,
+     "control_point_center_locked": false
+    },
+    "1_6": {
+     "control_point1": {
+      "x": 810.7567349307988,
+      "y": 512.3164052555246
+     },
+     "control_point2": {
+      "x": 707.9166894008861,
+      "y": 514.6940143494454
+     },
+     "control_point_center": null,
+     "control_point_center_locked": false
+    },
+    "1_1": {
+     "control_point1": {
+      "x": 902.5655633020478,
+      "y": 471.0093557584725
+     },
+     "control_point2": {
+      "x": 917.4281064851656,
+      "y": 341.7066607355646
+     },
+     "control_point_center": null,
+     "control_point_center_locked": false
+    },
+    "1_2": {
+     "control_point1": {
+      "x": 820.6917814374644,
+      "y": 288.50483490985573
+     },
+     "control_point2": {
+      "x": 706.345715230196,
+      "y": 284.70685451877256
+     },
+     "control_point_center": null,
+     "control_point_center_locked": false
+    },
+    "1_3": {
+     "control_point1": {
+      "x": 627.5573348359221,
+      "y": 305.01645197611975
+     },
+     "control_point2": {
+      "x": 566.5291286562529,
+      "y": 353.4054344101153
+     },
+     "control_point_center": null,
+     "control_point_center_locked": false
+    },
+    "1_4": {
+     "control_point1": {
+      "x": 496.9382067859808,
+      "y": 367.44727295538917
+     },
+     "control_point2": {
+      "x": 408.8150453338648,
+      "y": 367.064559176721
+     },
+     "control_point_center": null,
+     "control_point_center_locked": false
+    },
+    "1_5": {
+     "control_point1": {
+      "x": 316.5727986282267,
+      "y": 364.98650493871156
+     },
+     "control_point2": {
+      "x": 178.79420403268225,
+      "y": 364.96678502321623
+     },
+     "control_point_center": null,
+     "control_point_center_locked": false
+    }
+   }
+  },
+  "Second cord": {
+   "layers": [
+    "2_1",
+    "2_2",
+    "2_3",
+    "2_4",
+    "2_5",
+    "2_6",
+    "2_7",
+    "2_8",
+    "2_9"
+   ],
+   "main_strands": [
+    "2_1"
+   ],
+   "strands": [
+    "2_1",
+    "2_2",
+    "2_3",
+    "2_4",
+    "2_5",
+    "2_6",
+    "2_7",
+    "2_8",
+    "2_9"
+   ],
+   "control_points": {
+    "2_1": {
+     "control_point1": {
+      "x": 1023.9159446009667,
+      "y": 364.9513659210444
+     },
+     "control_point2": {
+      "x": 883.9627374983887,
+      "y": 364.9753870046662
+     },
+     "control_point_center": null,
+     "control_point_center_locked": false
+    },
+    "2_2": {
+     "control_point1": {
+      "x": 789.6051652541196,
+      "y": 367.0997778118735
+     },
+     "control_point2": {
+      "x": 701.0726482535244,
+      "y": 367.78049998328555
+     },
+     "control_point_center": null,
+     "control_point_center_locked": false
+    },
+    "2_3": {
+     "control_point1": {
+      "x": 632.9013580934893,
+      "y": 352.5645361977076
+     },
+     "control_point2": {
+      "x": 571.3759029389306,
+      "y": 304.07160942971586
+     },
+     "control_point_center": null,
+     "control_point_center_locked": false
+    },
+    "2_4": {
+     "control_point1": {
+      "x": 495.1752209777351,
+      "y": 286.0377264754152
+     },
+     "control_point2": {
+      "x": 391.9474825581055,
+      "y": 286.4669007985154
+     },
+     "control_point_center": null,
+     "control_point_center_locked": false
+    },
+    "2_5": {
+     "control_point1": {
+      "x": 297.4344366979528,
+      "y": 328.99064424152743
+     },
+     "control_point2": {
+      "x": 282.57189351482765,
+      "y": 458.2933392644319
+     },
+     "control_point_center": null,
+     "control_point_center_locked": false
+    },
+    "2_6": {
+     "control_point1": {
+      "x": 379.3082185624898,
+      "y": 511.4951650901189
+     },
+     "control_point2": {
+      "x": 493.6542847696476,
+      "y": 515.2931454812683
+     },
+     "control_point_center": null,
+     "control_point_center_locked": false
+    },
+    "2_7": {
+     "control_point1": {
+      "x": 572.4426651645248,
+      "y": 494.9835480237649
+     },
+     "control_point2": {
+      "x": 633.4708713436759,
+      "y": 446.5945655898987
+     },
+     "control_point_center": null,
+     "control_point_center_locked": false
+    },
+    "2_8": {
+     "control_point1": {
+      "x": 703.0617932139992,
+      "y": 432.5527270446153
+     },
+     "control_point2": {
+      "x": 791.1849546664749,
+      "y": 432.9354408232864
+     },
+     "control_point_center": null,
+     "control_point_center_locked": false
+    },
+    "2_9": {
+     "control_point1": {
+      "x": 883.427201371572,
+      "y": 435.01349506128423
+     },
+     "control_point2": {
+      "x": 1021.2057959689353,
+      "y": 435.0332149767872
+     },
+     "control_point_center": null,
+     "control_point_center_locked": false
+    }
+   }
+  }
+ },
+ "strand_colors": {
+  "2": {
+   "r": 229,
+   "g": 161,
+   "b": 59,
+   "a": 255
+  },
+  "1": {
+   "r": 37,
+   "g": 125,
+   "b": 152,
+   "a": 255
+  }
+ },
+ "selected_strand_name": null,
+ "locked_layers": [],
+ "lock_mode": false,
+ "shadow_enabled": true,
+ "show_control_points": false,
+ "shadow_overrides": {},
+ "project_settings": {
+  "version": 1,
+  "control_point_base_fraction": 1.0,
+  "distance_multiplier": 2.0,
+  "curve_response_exponent": 2.0
+ },
+ "design_crossings": [
+  {
+   "point": [
+    295.38,
+    434.83
+   ],
+   "over": "1_9",
+   "under": "2_5"
+  },
+  {
+   "point": [
+    600.45,
+    472.74
+   ],
+   "over": "2_7",
+   "under": "1_7"
+  },
+  {
+   "point": [
+    904.63,
+    365.2
+   ],
+   "over": "1_1",
+   "under": "2_1"
+  },
+  {
+   "point": [
+    903.94,
+    434.85
+   ],
+   "over": "1_1",
+   "under": "2_9"
+  },
+  {
+   "point": [
+    600.15,
+    326.79
+   ],
+   "over": "2_3",
+   "under": "1_3"
+  },
+  {
+   "point": [
+    296.06,
+    365.15
+   ],
+   "over": "1_5",
+   "under": "2_5"
+  }
+ ]
+}

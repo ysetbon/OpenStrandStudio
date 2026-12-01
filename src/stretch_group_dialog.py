@@ -93,6 +93,33 @@ class _StretchWorker(QThread):
             self.succeeded.emit(result)
 
 
+class _PrepareWorker(QThread):
+    """Loads the ready-made knot library once, so bends get their names.
+    One per process, with no parent, so closing a dialog never destroys it mid-run."""
+    ready = pyqtSignal()
+    done_ok = False
+
+    def run(self):
+        try:
+            import stretch_group
+            _PrepareWorker.done_ok = bool(stretch_group.prepare())
+        except Exception:
+            _PrepareWorker.done_ok = False
+        if _PrepareWorker.done_ok:
+            self.ready.emit()
+
+
+_PREPARER = None
+
+
+def _preparer():
+    global _PREPARER
+    if _PREPARER is None:
+        _PREPARER = _PrepareWorker()
+        _PREPARER.start()
+    return _PREPARER
+
+
 class StretchGroupDialog(QDialog):
     def __init__(self, canvas, group_name, parent=None):
         super().__init__(parent)
@@ -126,6 +153,14 @@ class StretchGroupDialog(QDialog):
         self._apply_theme()
         self.canvas.dialog_overlay = self._paint_overlay
         self._schedule_analysis()
+        self._preparer = None
+        if not _PrepareWorker.done_ok:
+            self._preparer = _preparer()
+            self._preparer.ready.connect(self._on_names_ready)
+
+    def _on_names_ready(self):
+        if self._worker is None and self._frames is None:
+            self._schedule_analysis()
 
     # ----------------------------------------------------------------- strands
     def _group_strands(self):
@@ -356,7 +391,13 @@ class StretchGroupDialog(QDialog):
     # ---------------------------------------------------------------- analyse
     def _project(self):
         from save_load_manager import serialize_project_state
-        return serialize_project_state(self.canvas.strands, getattr(self.canvas, 'groups', {}), self.canvas)
+        project = serialize_project_state(self.canvas.strands, getattr(self.canvas, 'groups', {}), self.canvas)
+        try:  # the curve settings, so the solver fits the app's own curve
+            from project_settings import capture_project_settings
+            project['project_settings'] = capture_project_settings(self.canvas)
+        except Exception:
+            pass
+        return project
 
     def _options(self):
         return dict(gap=float(self.gap_spin.value()),
@@ -526,6 +567,11 @@ class StretchGroupDialog(QDialog):
         self._animation.stop()
         self._show(self._at(self.slider.value() / SLIDER_STEPS))
         self._committed = True
+        if hasattr(self.canvas, 'refresh_group_data'):
+            try:
+                self.canvas.refresh_group_data(self.group_name)
+            except Exception:
+                pass
         self._save_undo()
         self.accept()
 
@@ -549,6 +595,12 @@ class StretchGroupDialog(QDialog):
             self._worker.stop()
             self._worker.wait(2000)
             self._worker = None
+        preparer = getattr(self, '_preparer', None)
+        if preparer is not None:
+            try:
+                preparer.ready.disconnect(self._on_names_ready)
+            except TypeError:
+                pass
         if not self._committed:
             try:
                 self._show(self._original)

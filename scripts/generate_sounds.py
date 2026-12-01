@@ -63,7 +63,8 @@ CUES = [
     ("hover_toolbar", 30, -26, HOVER_PROMPT),
     ("hover_panel_top", 30, -26, HOVER_PROMPT),
     ("hover_layer", 30, -26, HOVER_PROMPT),
-    ("hover_panel_bottom", 30, -26, HOVER_PROMPT),
+    # The layer panel's bottom buttons have their own hover (take C2)
+    ("hover_panel_bottom", 30, -19, "An extremely faint tiny touch of a fingertip on a soft sponge, almost silent, very short"),
     ("hover_group", 30, -26, HOVER_PROMPT),
     ("hover_dialog", 30, -26, HOVER_PROMPT),
     ("hover_menu", 30, -26, HOVER_PROMPT),
@@ -116,9 +117,20 @@ CUES = [
     # Attaching: a new strand pulled from an end and fixed on, the signature moment
     ("attach_start", 150, -17, "Two small magnets gently drawing together, a soft muted tick with a tiny pull before it, round and quiet"),
     ("attach_complete", 150, -12, "Two plastic connector pieces pressed together until they lock, a firm satisfying snap with a tiny bright plink after it"),
-    ("new_strand", 200, -14, "A tiny cheerful magical sparkle, a quick bright glint of something brand new appearing, a soft pop followed by a short shimmering rising chime"),
+    # New Strand / New Mask: take B2 (the sparkle pop before it)
+    ("new_strand", 200, -13, "A single water droplet falling into a small bowl of water, one round bright bloop, short"),
     # Feedback
-    ("delete", 150, -18, "A small crumpled plastic wrapper dropped into a small empty plastic trash bin, one soft hollow plunk at the bottom, muffled, no hiss"),
+    # The layer panel's bottom buttons, each with its own material (picked takes in brackets).
+    # delete is Delete Strand / Delete Mask (C4); it was a plastic wrapper dropped in a bin before.
+    ("delete", 150, -16, "A thin dry twig snapped in two, one short soft snap"),
+    ("delete_all", 260, -15, "The last bit of water draining from a small basin, a short soft gurgle"),  # B1
+    ("layer_tab", 90, -13, "Two smooth river pebbles tapped together once, one short round stone click"),  # B3, Strands / Masks
+    # draw_names is also faded in over 6 ms after trimming (J2)
+    ("draw_names", 320, -17, "Three tiny soft rounded blips in quick succession, like letters of a word appearing one by one in a game text box, gentle and quiet"),
+    ("lock_layers_on", 110, -12, "A leather strap snap pressed shut, one soft muffled snap"),  # C1
+    ("lock_layers_off", 110, -12, "A leather strap snap pulled open, one soft muffled snap with a tiny lift"),  # C1
+    ("new_level", 220, -13, "A small harp brushed upward across a few strings, three quick soft rising plucks"),  # F1
+    ("deselect_all", 110, -12, "A tiny accordion bellows let go, one short soft airy exhale"),  # C2
     # undo and redo are built from bell_note retuned to exact notes (see TWO_NOTE)
     ("bell_note", 400, -15, "One single soft clear bell strike, a small toy glockenspiel bell struck once with a soft mallet, pure tone, short ring, one note only"),
     ("undo", 260, -15, "bell: C then E"),
@@ -163,7 +175,7 @@ CUES = [
 CUE_BY_ID = {cue[0]: cue for cue in CUES}
 
 # Low-pass cutoff (Hz) for cues whose takes come back too bright or hissy
-LOWPASS = {"hover_attach_point": 7000, "hover_move_point": 7000, "hover_rotate_point": 7000, "mode_move": 7000, "mode_rotate": 7000, "mode_view": 7000, "mode_select": 7000, "mode_attach": 7000, "delete": 4500, "attach_start": 6000, "drag_pickup": 6000, "drag_drop": 6000, "rotate_grab": 6000, "rotate_release": 6000, "dial_pin": 7000,
+LOWPASS = {"hover_attach_point": 7000, "hover_move_point": 7000, "hover_rotate_point": 7000, "mode_move": 7000, "mode_rotate": 7000, "mode_view": 7000, "mode_select": 7000, "mode_attach": 7000, "draw_names": 3500, "attach_start": 6000, "drag_pickup": 6000, "drag_drop": 6000, "rotate_grab": 6000, "rotate_release": 6000, "dial_pin": 7000,
            "tab_edge_grab": 6000, "tab_edge_snap": 6000, "tab_edge_drop": 6000, "tab_edge_dock": 6000}
 
 # Cues that should not sound like plastic get their own style line
@@ -177,7 +189,16 @@ STYLE_OVERRIDE = {
     "mode_attach": "soft and gentle, close-up, dry, no reverb, no music, no voice",
     "mode_select": "soft and gentle, close-up, dry, no reverb, no music, no voice",
     "mode_view": "soft and gentle, close-up, dry, no reverb, no music, no voice",
-    "new_strand": "playful and friendly, close-up, short, no music, no voice",
+    "new_strand": "warm and friendly, close-up, dry, short, no music, no voice",
+    "new_level": "warm and friendly, close-up, dry, short, no music, no voice",
+    "draw_names": "very soft and calm, quiet and mellow, close-up, dry, no reverb, no music, no voice",
+    "hover_panel_bottom": "extremely quiet and soft, close-up, dry, no reverb, no music, no voice",
+    "delete": "soft and gentle, close-up, dry, no reverb, no music, no voice",
+    "delete_all": "soft and gentle, close-up, dry, no reverb, no music, no voice",
+    "layer_tab": "soft and gentle, close-up, dry, no reverb, no music, no voice",
+    "lock_layers_on": "soft and gentle, close-up, dry, no reverb, no music, no voice",
+    "lock_layers_off": "soft and gentle, close-up, dry, no reverb, no music, no voice",
+    "deselect_all": "soft and gentle, close-up, dry, no reverb, no music, no voice",
     "attach_start": "very soft, gentle and warm, close-up, dry, no reverb, no music, no voice",
     "drag_pickup": "soft and gentle, close-up, dry, no reverb, no music, no voice",
     "drag_drop": "soft and gentle, close-up, dry, no reverb, no music, no voice",

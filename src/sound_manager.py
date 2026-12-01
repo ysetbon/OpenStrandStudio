@@ -61,6 +61,9 @@ CUES = {
     'attach_start': 60, 'attach_complete': 60,
     'new_strand': 80,
     'delete': 80,
+    # the layer panel's bottom buttons
+    'layer_tab': 60, 'draw_names': 80, 'lock_layers_on': 60, 'lock_layers_off': 60,
+    'new_level': 80, 'deselect_all': 60, 'delete_all': 120,
     'undo': 60, 'redo': 60,
     'save_done': 200,
     'denied': 150,

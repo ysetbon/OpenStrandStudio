@@ -591,10 +591,20 @@ def expected_main_cue(w, b, checked_after):
         return modes[id(b)]
     if b in (lp.add_new_strand_button, lp.new_mask_button):
         return "new_strand"
-    if b in (lp.delete_strand_button, lp.delete_all_button, lp.delete_mask_button, lp.delete_all_masks_button):
+    if b in (lp.delete_strand_button, lp.delete_mask_button):
         return "delete"
+    if b in (lp.delete_all_button, lp.delete_all_masks_button):
+        return "delete_all"
+    if b in (lp.new_level_button, lp.new_level_mask_button):
+        return "new_level"
+    if b is lp.draw_names_button:
+        return "draw_names"
+    if b is lp.deselect_all_button:
+        return "deselect_all"
+    if b is lp.lock_layers_button:
+        return "lock_layers_on" if checked_after else "lock_layers_off"
     if b in (lp.strands_tab_button, lp.masks_tab_button):
-        return "tab_switch"
+        return "layer_tab"
     if isinstance(b, LevelButton):
         # a level name cannot be selected on the Masks tab, so the click does nothing there
         return "level_select" if lp.level_selection_allowed() else None
@@ -659,7 +669,8 @@ def check_main_buttons(w, rec, tested):
         if b in (w.layer_panel.delete_all_button, w.layer_panel.delete_all_masks_button,
                  w.layer_panel.delete_strand_button, w.layer_panel.delete_mask_button):
             if b.isEnabled():
-                run_check(rec, "Main window", name, "click", lambda: click(b), "delete",
+                cue = "delete_all" if b in (w.layer_panel.delete_all_button, w.layer_panel.delete_all_masks_button) else "delete"
+                run_check(rec, "Main window", name, "click", lambda: click(b), cue,
                           note="any confirmation is dismissed by the test")
             else:
                 run_check(rec, "Main window", name + " (disabled right now)", "click", lambda: click(b), None,

@@ -1,8 +1,19 @@
 # -*- mode: python ; coding: utf-8 -*-
+import os
+
+# Stretch Group's solver (stretch_group.py) uses the knot tools beside src/: openstrand/ at the
+# repository root and scripts/sample_geometry.py, with numpy. It imports them inside a function,
+# so they are named here for PyInstaller to bundle.
+REPO = os.path.abspath(os.path.join(SPECPATH, '..'))
+KNOT_TOOLS = ['stretch_group', 'stretch_group_dialog', 'numpy', 'sample_geometry', 'openstrand',
+              'openstrand.bends', 'openstrand.colors', 'openstrand.draw', 'openstrand.identify',
+              'openstrand.invariants', 'openstrand.progress', 'openstrand.recipes', 'openstrand.simulate',
+              'openstrand.steps']
+
 
 a = Analysis(
     ['main.py'],
-    pathex=[],
+    pathex=[REPO, os.path.join(REPO, 'scripts')],
     binaries=[],
     datas=[
         ('box_stitch.icns', '.'), 
@@ -17,11 +28,11 @@ a = Analysis(
         ('images/*.png', 'images/'),  # the assistant's Image button picture
         ('sounds/*.wav', 'sounds/')  # UI sound effects
     ],
-    hiddenimports=['PyQt5', 'PyQt5.QtCore', 'PyQt5.QtGui', 'PyQt5.QtWidgets', 'PyQt5.QtSvg', 'PyQt5.QtMultimedia', 'PyQt5.QtMultimediaWidgets', 'PIL'],
+    hiddenimports=['PyQt5', 'PyQt5.QtCore', 'PyQt5.QtGui', 'PyQt5.QtWidgets', 'PyQt5.QtSvg', 'PyQt5.QtMultimedia', 'PyQt5.QtMultimediaWidgets', 'PIL'] + KNOT_TOOLS,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=['numpy'],
+    excludes=[],
     noarchive=False,
     optimize=0,
 )

@@ -1,9 +1,20 @@
 # -*- mode: python ; coding: utf-8 -*-
+import os
+
+# Stretch Group's solver (stretch_group.py) uses the knot tools beside src/: openstrand/ at the
+# repository root and scripts/sample_geometry.py, with numpy. It imports them inside a function,
+# so they are named here for PyInstaller to bundle.
+REPO = os.path.abspath(os.path.join(SPECPATH, '..'))
+KNOT_TOOLS = ['stretch_group', 'stretch_group_dialog', 'numpy', 'sample_geometry', 'openstrand',
+              'openstrand.bends', 'openstrand.colors', 'openstrand.draw', 'openstrand.identify',
+              'openstrand.invariants', 'openstrand.progress', 'openstrand.recipes', 'openstrand.simulate',
+              'openstrand.steps']
+
 
 
 a = Analysis(
     ['main.py'],
-    pathex=[],
+    pathex=[REPO, os.path.join(REPO, 'scripts')],
     binaries=[],
     datas=[
         ('box_stitch.ico', '.'), 
@@ -17,7 +28,7 @@ a = Analysis(
         ('samples/library', 'samples/library'),  # the Samples page library
         ('sounds/*.wav', 'sounds/')
     ],
-    hiddenimports=[],
+    hiddenimports=KNOT_TOOLS,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

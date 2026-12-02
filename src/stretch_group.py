@@ -2165,6 +2165,8 @@ class _Fitter:
                 got['ways'] = (-t1, -t0)
         return out
 
+    middle = True       # strands may have their middle control point placed (stretch's middle)
+
     def shapes(self, states, shares, shifts, plain_only=()):
         """The strand shapes of several states at once (one fit for all).
         plain_only: strands to draw with their two handles alone (True: all)."""
@@ -2217,7 +2219,7 @@ class _Fitter:
                 shape = self._shape(pts[0], curve[1], curve[2], pts[-1])
                 plain[n][name] = shape
                 self.errors[(n, name)] = float(error)
-                if not self.scene.settings['third'] or plain_only is True or name in plain_only:
+                if not (self.scene.settings['third'] and self.middle) or plain_only is True or name in plain_only:
                     continue
                 # Two handles draw one bend. Where the cord turns more than that within
                 # this strand, the middle control point is placed as well.
@@ -2362,7 +2364,7 @@ def analyse(project, picked, gap=0.0):
 
 
 def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, frames=24, progress=None, cancel=None,
-            time_limit=None):
+            time_limit=None, middle=True):
     """Pull the picked strands tight. Returns dict(frames, report): frames
     from the shape now (frames[0]) to pulled tight (frames[-1]), evenly spaced
     along the way the cords move; report as analyse() gives it, plus
@@ -2386,7 +2388,10 @@ def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, fram
     stage 'reading', 'pulling', 'fitting', 'done'; cancel() is asked before
     every step. time_limit: seconds of pulling allowed (TIME_LIMIT when not
     given, which keeps a call quick; a caller that shows progress and can
-    cancel may allow a large weave the half minute it needs)."""
+    cancel may allow a large weave the half minute it needs). middle: a
+    strand whose two handles cannot follow the cord may have its middle
+    (third) control point placed as well, where the project has the third
+    control point on; False keeps to the two handles."""
     began = time.time()
     tell = progress or (lambda *a: None)
     count = max(2, int(frames or 2))
@@ -2429,6 +2434,7 @@ def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, fram
     shares = [k / (count - 1) for k in range(1, count)]
     fixed = bool(pull.spec['pins']) or bool(report['walls']) or not keep_centre
     fitter = _Fitter(scene, pull)
+    fitter.middle = bool(middle)
 
     def reads_right(state, shape):
         """Drawn by the app, this frame has the crossings the cord had then."""

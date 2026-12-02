@@ -55,7 +55,7 @@ def stand_in():
                 'knots': [], 'walls': walls, 'problems': []}
 
     def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, frames=12,
-                progress=None, cancel=None, time_limit=None):
+                progress=None, cancel=None, time_limit=None, middle=True):
         module.calls.append(dict(picked=list(picked), gap=gap, ends=ends, keep_centre=keep_centre))
         points = [(s[k]['x'], s[k]['y']) for s in project['strands'] for k in ('start', 'end')]
         cx = sum(p[0] for p in points) / len(points)
@@ -140,9 +140,9 @@ def open_dialog(scene):
     return dialog
 
 
-def preview(dialog):
+def preview(dialog, seconds=10):
     dialog._pull()
-    end = time.time() + 10
+    end = time.time() + seconds
     while dialog._worker is not None and time.time() < end:
         APP.processEvents()
     pump()
@@ -282,9 +282,9 @@ def stitch_with_a_crossing_that_holds_nothing():
     return data
 
 
-def overhand_of_three_strands():
+def box_stitch_of_six_strands():
     from openstrand import project as project_files
-    return project_files.read(ROOT / "src" / "samples" / "overhand_knot.json")
+    return project_files.read(ROOT / "src" / "samples" / "box_stitch.json")
 
 
 def english(key):
@@ -328,14 +328,57 @@ def test_crossings_that_hold_nothing_are_counted_and_ringed(real):
     assert getattr(real.canvas, 'dialog_overlay', None) is not None
 
 
-@pytest.mark.parametrize("real", [overhand_of_three_strands], indirect=True)
+@pytest.mark.parametrize("real", [box_stitch_of_six_strands], indirect=True)
 def test_strands_too_few_stop_part_way_and_the_dialog_says_why(real):
     before = crossing_list(real.project(), real.names)
     dialog = open_dialog(real)
-    preview(dialog)
+    assert dialog.middle_check.isChecked()                                 # this project has the third control point on
+    preview(dialog, seconds=60)
     assert dialog._final_report['stopped_by'] == 'strands'
     assert english('stretch_stopped_strands') in dialog.status_text.text()
-    assert crossing_list(real.project(), real.names) == before             # what is shown is still the same knot
+    assert english('stretch_try_middle') not in dialog.status_text.text()  # it is in use already
+    assert crossing_list(real.project(), real.names) == before             # what is shown is still the same weave
     dialog.reject()
     pump()
+    assert crossing_list(real.project(), real.names) == before
+
+
+def middle_points(canvas):
+    return sorted(s.layer_name for s in canvas.strands
+                  if type(s).__name__ != 'MaskedStrand' and getattr(s, 'control_point_center_locked', False))
+
+
+@pytest.mark.parametrize("real", [loose_overhand], indirect=True)
+def test_the_middle_control_point_is_used_only_when_ticked_and_cancel_puts_the_setting_back(real):
+    real.canvas.enable_third_control_point = False          # as a fresh install has it
+    was = positions(real.canvas)
+    dialog = open_dialog(real)
+    assert not dialog.middle_check.isChecked()
+    preview(dialog, seconds=30)
+    assert middle_points(real.canvas) == []                 # two handles only
+    plain = dialog._final_report['fit_error']
+    dialog.middle_check.setChecked(True)                    # puts the preview back and turns the setting on
+    pump(0.3)
+    assert real.canvas.enable_third_control_point is True and positions(real.canvas) == was
+    preview(dialog, seconds=30)
+    assert middle_points(real.canvas)                       # some strands now have their middle point placed
+    assert dialog._final_report['fit_error'] < plain        # and follow the cord closer
+    dialog.reject()
+    pump()
+    assert real.canvas.enable_third_control_point is False  # cancelled: the project's setting is as it was
+    assert positions(real.canvas) == was and middle_points(real.canvas) == []
+
+
+@pytest.mark.parametrize("real", [loose_overhand], indirect=True)
+def test_stretching_with_the_middle_point_keeps_the_third_control_point_on(real):
+    real.canvas.enable_third_control_point = False
+    before = crossing_list(real.project(), real.names)
+    dialog = open_dialog(real)
+    dialog.middle_check.setChecked(True)
+    pump(0.3)
+    preview(dialog, seconds=30)
+    placed = middle_points(real.canvas)
+    dialog._commit()
+    assert wait_for(lambda: not dialog.isVisible())
+    assert real.canvas.enable_third_control_point is True and middle_points(real.canvas) == placed and placed
     assert crossing_list(real.project(), real.names) == before

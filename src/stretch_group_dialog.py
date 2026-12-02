@@ -298,6 +298,19 @@ class StretchGroupDialog(QDialog):
         root.addWidget(ends_hint)
         root.addWidget(self.hold_radio)
         root.addWidget(self.keep_centre_check)
+        # The middle control point: on already where the project uses the third control point
+        self._third_at_open = bool(getattr(self.canvas, 'enable_third_control_point', False))
+        self._locks_cleared = []
+        self.middle_check = QCheckBox(_['stretch_use_middle'])
+        self.middle_check.setChecked(self._third_at_open)
+        self.middle_check.toggled.connect(self._on_middle_toggled)
+        root.addWidget(self.middle_check)
+        middle_hint = QLabel(_['stretch_use_middle_hint'])
+        middle_hint.setObjectName('hint')
+        middle_hint.setWordWrap(True)
+        middle_hint.setContentsMargins(22, 0, 0, 0)
+        relax(middle_hint)
+        root.addWidget(middle_hint)
 
         self.progress = QProgressBar()
         self.progress.setRange(0, 100)
@@ -404,7 +417,40 @@ class StretchGroupDialog(QDialog):
     def _options(self):
         return dict(gap=float(self.gap_spin.value()),
                     ends='keep_length' if self.keep_length_radio.isChecked() else 'hold',
-                    keep_centre=self.keep_centre_check.isChecked())
+                    keep_centre=self.keep_centre_check.isChecked(), middle=self.middle_check.isChecked())
+
+    # ------------------------------------------------- the middle control point
+    def _settings_dialog(self):
+        window = self.parent()
+        while window is not None and not hasattr(window, 'settings_dialog'):
+            window = window.parent()
+        return getattr(window, 'settings_dialog', None) if window is not None else None
+
+    def _on_middle_toggled(self, on):
+        self._on_settings_changed()         # back to the design as it was, any preview dropped
+        self._set_third(on)
+        self.canvas.update()
+
+    def _set_third(self, on):
+        """Turn the project's third control point on for the stretch (or back off).
+        Middle points placed earlier were not drawn while it was off: they are let
+        go first, so every strand keeps the shape it has on the canvas."""
+        if self._third_at_open or bool(getattr(self.canvas, 'enable_third_control_point', False)) == bool(on):
+            return
+        from project_settings import apply_project_settings
+        if on:
+            self._locks_cleared = [s for s in self.canvas.strands if getattr(s, 'control_point_center_locked', False)]
+        for strand in self._locks_cleared:
+            strand.control_point_center_locked = not on
+            name = getattr(strand, 'layer_name', None)
+            if name in self._original and 'control_point_center_locked' in self._original[name]:
+                self._original[name]['control_point_center_locked'] = not on
+        if not on:
+            self._locks_cleared = []
+        apply_project_settings(self.canvas, {'enable_third_control_point': bool(on)}, self._settings_dialog())
+        for strand in self.canvas.strands:
+            if hasattr(strand, 'update_shape'):
+                strand.update_shape()
 
     def _schedule_analysis(self):
         self._analyse_timer.start(ANALYSE_DELAY_MS)
@@ -451,6 +497,8 @@ class StretchGroupDialog(QDialog):
                 lines.append(_['stretch_reached'].format(int(round(100 * reached))))
             if report.get('stopped_by') == 'strands':
                 lines.append(_['stretch_stopped_strands'])
+                if not self.middle_check.isChecked():
+                    lines.append(_['stretch_try_middle'])
             text = '\n'.join(lines)
         self.status_title.setText(title)
         self.status_text.setText(text)
@@ -611,6 +659,7 @@ class StretchGroupDialog(QDialog):
         if not self._committed:
             try:
                 self._show(self._original)
+                self._set_third(False)          # the project's setting as it was, if the stretch turned it on
             except Exception:
                 pass
         if getattr(self.canvas, 'dialog_overlay', None) == self._paint_overlay:

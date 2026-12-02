@@ -811,21 +811,76 @@ SAMPLES_OF_THE_APP = ROOT / "src" / "samples"
 
 
 def test_strands_too_few_to_draw_the_tight_knot_stop_where_they_still_can():
-    # the app's own overhand sample is three strands: no three curves draw a jammed overhand
-    data = project_files.read(SAMPLES_OF_THE_APP / "overhand_knot.json")
-    assert len(strands(data)) == 3
-    result = stretch_group.stretch(data, strands(data))
+    # the app's box stitch is six curved strands of three crossings each: even with their middle
+    # points placed they cannot draw it pulled all the way
+    data = project_files.read(SAMPLES_OF_THE_APP / "box_stitch.json")
+    assert len(strands(data)) == 6
+    result = stretch_group.stretch(data, strands(data), time_limit=60)
     report = result["report"]
-    assert report["stopped_by"] == "strands" and 0.0 < report["reached"] < 1.0
+    assert report["stopped_by"] == "strands" and 0.5 < report["reached"] < 1.0
     problem = next(p for p in report["problems"] if p["kind"] == "too_few_strands")
     assert "Split the long strands" in problem["detail"]
     assert not [p for p in report["problems"] if p["kind"] == "changed_crossing"]
     was = crossings(data)
-    for frame in result["frames"]:                                          # every frame is the same knot
+    for frame in result["frames"]:                                          # every frame is the same weave
         assert crossings(stretch_group.applied(data, frame)) == was
     first, last = result["frames"][0], result["frames"][-1]
     moved = max(math.dist(first[name][key], last[name][key]) for name in strands(data) for key in ("start", "end"))
-    assert moved > 5.0                                                      # and it did pull some of the way
+    assert moved > 5.0                                                      # and it did pull most of the way
+
+
+# ------------------------------------------------- 15: the middle control point
+def with_third(data, on):
+    data = copy.deepcopy(data)
+    data.setdefault("project_settings", {})["enable_third_control_point"] = on
+    return data
+
+
+def strays_most(data, result):
+    """How far the last frame's strands lie from the cord they were fitted to (px), as the report has it."""
+    return result["report"]["fit_error"]
+
+
+def test_the_middle_control_point_lets_a_strand_draw_two_bends():
+    # three strands for an overhand knot: with only their two handles they cannot draw it tight
+    data = project_files.read(SAMPLES_OF_THE_APP / "overhand_knot.json")
+    result = stretch_group.stretch(with_third(data, True), strands(data))
+    report = result["report"]
+    assert report["stopped_by"] == "jammed" and report["reached"] == 1.0 and report["problems"] == []
+    assert abs(report["length_change"] - 1) < 0.01 and report["fit_error"] < 6.0
+    last = result["frames"][-1]
+    assert any(last[name]["control_point_center_locked"] for name in strands(data))
+    was = crossings(with_third(data, True))
+    for frame in result["frames"]:
+        assert crossings(stretch_group.applied(with_third(data, True), frame)) == was
+
+
+def test_without_the_third_control_point_no_middle_point_is_placed():
+    data = with_third(sample("figure_eight_loose"), False)
+    result = stretch_group.stretch(data, strands(data))
+    assert result["report"]["stopped_by"] == "jammed"
+    assert not any(result["frames"][-1][name]["control_point_center_locked"] for name in strands(data))
+    assert same_knot(data, stretch_group.applied(data, result["frames"][-1]))
+
+
+@pytest.mark.parametrize("name, least", [("chinese_good_luck", 2.0), ("twisted_pairs", 1.8)])
+def test_with_the_middle_point_strands_follow_the_cord_closer(name, least):
+    data = project_files.read(SAMPLES_OF_THE_APP / f"{name}.json")
+    plain = stretch_group.stretch(with_third(data, False), strands(data), time_limit=60)
+    placed = stretch_group.stretch(with_third(data, True), strands(data), time_limit=60)
+    assert placed["report"]["stopped_by"] == "jammed"
+    assert placed["report"]["fit_error"] * least < plain["report"]["fit_error"]
+    assert placed["report"]["reached"] >= plain["report"]["reached"]
+
+
+def test_an_erase_box_between_crossings_never_lands_on_one():
+    # the app's overhand has erase boxes that sit on no crossing: pulled, they must not flip one
+    data = with_third(project_files.read(SAMPLES_OF_THE_APP / "overhand_knot.json"), True)
+    result = stretch_group.stretch(data, strands(data))
+    after = stretch_group.applied(data, result["frames"][-1])
+    scene = stretch_group._Scene(after, strands(after))
+    assert not [x for x in scene.found if x["doubt"]]
+    assert crossings(after) == crossings(data)
 
 
 @pytest.mark.parametrize("name", ["box_stitch", "chinese_good_luck", "chinese_pan_chang", "three_strand_braid",

@@ -41,11 +41,17 @@ def _curve(project):
                        settings['curve_response_exponent'])
 
 
-def _points(strand, curve, forward):
+def _points(strand, curve, forward, settings=None):
     p = lambda d: (float(d['x']), float(d['y']))
     cps = strand.get('control_points') or [strand['start'], strand['end']]
     c = (p(strand['start']), p(cps[0]), p(cps[1] if len(cps) > 1 else cps[0]), p(strand['end']))
-    pts = [curve.point(c, k / SAMPLES) for k in range(SAMPLES + 1)]
+    middle = strand.get('control_point_center')
+    if settings and settings.get('third') and strand.get('control_point_center_locked') and isinstance(middle, dict):
+        # Its middle control point was placed: the app draws it as two curves joined there.
+        from stretch_group import curve_points
+        pts = [(float(x), float(y)) for x, y in curve_points(settings, c[0], c[1], c[2], c[3], p(middle), SAMPLES)]
+    else:
+        pts = [curve.point(c, k / SAMPLES) for k in range(SAMPLES + 1)]
     return pts if forward else pts[::-1]
 
 
@@ -103,6 +109,10 @@ def drawing(project):
             boxes = [b for b in (_corners(r) for r in m.get('deletion_rectangles') or []) if b]
             erased[(parts[0], parts[1])] = erased[(parts[1], parts[0])] = boxes
     curve = _curve(project)
+    settings = None
+    if any(s.get('control_point_center_locked') for s in strands):
+        from stretch_group import curve_settings        # the app's curve with a placed middle point
+        settings = curve_settings(project)
     lines, owners, closed = [], [], []
     # Cords are numbered as their sets are (the first cord of a drawn design is
     # set 1), whichever strand lies lowest in the layers: the numbers the
@@ -110,7 +120,7 @@ def drawing(project):
     for chain in sorted(_chains(strands), key=lambda chain: min(set_of(strand) for strand, _ in chain)):
         pts, own = [], []
         for strand, forward in chain:
-            piece = _points(strand, curve, forward)
+            piece = _points(strand, curve, forward, settings)
             if pts and np.hypot(pts[-1][0] - piece[0][0], pts[-1][1] - piece[0][1]) < 1.0:
                 piece = piece[1:]
             pts += piece

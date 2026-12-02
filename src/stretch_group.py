@@ -65,6 +65,9 @@ CORNER = 60.0           # degrees: a joint that turns more than this is a fold
 STRAIGHT = 0.06         # widths a strand may bow and still be drawn straight
 JOINT_ROOM = 0.6        # widths a joint keeps from the crossings either side of it
 FIT_POINTS = 33         # points of the cord each strand is fitted to
+CENTRE_FROM = 0.08      # widths a strand fitted with its two handles may stray before its middle point is tried
+CENTRE_GAIN = 0.75      # the middle point is used only if the strand then strays less than this share of that
+CENTRE_KINK = 0.04      # how much a strand's ends are held to the cord's direction there (per length of strand)
 STRAIGHT_SPACING = 0.5  # points along the cords of a design of straight strands only, in widths
 MOMENTUM = 0.8          # share of a step's motion that straight strands carry into the next
 COLLIDES = 3            # contact passes a step before the smoothing, one after
@@ -148,6 +151,21 @@ def _arc(points):
     return np.concatenate([[0.0], np.cumsum(np.hypot(*(p[1:, :2] - p[:-1, :2]).T))])
 
 
+def curve_settings(project):
+    """How the app draws this project's strands: its three curve settings, and
+    whether the third (middle) control point is in use."""
+    out = dict(base=1.0, mult=2.0, exp=2.0, third=True)
+    block = project.get('project_settings') if isinstance(project, dict) else None
+    if isinstance(block, dict):
+        for key, name in (('base', 'control_point_base_fraction'), ('mult', 'distance_multiplier'),
+                          ('exp', 'curve_response_exponent')):
+            if isinstance(block.get(name), (int, float)) and not isinstance(block.get(name), bool):
+                out[key] = float(block[name])
+        if isinstance(block.get('enable_third_control_point'), bool):
+            out['third'] = block['enable_third_control_point']
+    return out
+
+
 def _fractions(settings, locked):
     """The app's two handle fractions (Strand._build_curve_profile)."""
     base, mult, exp = settings['base'], settings['mult'], settings['exp']
@@ -206,6 +224,85 @@ def _cross_points(a, b):
         out.append((a[i] + t[i, j] * ra, _unit(ra), _unit(rb), float(s[i] + t[i, j] * np.hypot(*ra))))
     out.sort(key=lambda c: c[3])
     return out
+
+
+def _along(points, count):
+    """count points evenly spaced along a polyline."""
+    points = np.asarray(points, dtype=float)
+    s = _arc(points)
+    at = np.linspace(0.0, s[-1], count)
+    return np.column_stack([np.interp(at, s, points[:, 0]), np.interp(at, s, points[:, 1])])
+
+
+def _strays(settings, shape, target, count=48):
+    """How far a strand drawn with this shape lies from the cord it should follow, at its worst (px)."""
+    centre = shape['control_point_center'] if shape.get('control_point_center_locked') and settings['third'] else None
+    got = curve_points(settings, shape['start'], shape['control_point1'], shape['control_point2'], shape['end'],
+                       centre, count=2 * count)
+    return float(np.hypot(*(_along(got, count) - _along(target, count)).T).max())
+
+
+def _fit_centre(settings, target, ways=(None, None), start=None, count=32, rounds=10):
+    """A strand through the points of target with its middle (third) control
+    point placed too: the app then draws it as two curves joined there, as if
+    it were split in two, so it can follow a cord with twice the turns.
+    Least squares over (first handle, middle point, second handle), the
+    curve's points taken evenly along it against the target's; ways: the
+    cord's direction at both ends, which the strand's ends are drawn toward
+    (no kink at a joint). Returns (handle 1, middle, handle 2) or None."""
+    target = np.asarray(target, dtype=float)
+    p0, p4 = target[0], target[-1]
+    want = _along(target, count)
+    long = float(_arc(target)[-1])
+    if long < 1e-6:
+        return None
+    held = [(way, 0, p0) if k == 0 else (-np.asarray(way), 4, p4)
+            for k, way in enumerate(ways) if way is not None and np.any(way)]
+
+    def residual(x):
+        got = curve_points(settings, p0, x[0:2], x[4:6], p4, x[2:4], count=2 * count)
+        out = [(_along(got, count) - want).ravel()]
+        for way, at, end in held:
+            arm = x[at:at + 2] - end
+            size = float(np.hypot(*arm))
+            if size > 1e-6:                 # the handle off the cord's line there, as a length
+                out.append(np.array([CENTRE_KINK * long * (arm[0] * way[1] - arm[1] * way[0]) / size]))
+            else:
+                out.append(np.zeros(1))
+        return np.concatenate(out)
+
+    if start is None:
+        n = len(target)
+        near = max(1, n // 12)
+        start = np.concatenate([p0 + _unit(target[near] - p0) * long * 0.2, target[n // 2],
+                                p4 + _unit(target[-1 - near] - p4) * long * 0.2])
+    x = np.asarray(start, dtype=float).copy()
+    r = residual(x)
+    cost, damp = float(r @ r), 1e-2
+    for _ in range(rounds):
+        J = np.empty((len(r), 6))
+        for k in range(6):
+            step = np.zeros(6)
+            step[k] = 0.5
+            J[:, k] = (residual(x + step) - r) * 2.0
+        A, g = J.T @ J, J.T @ r
+        better = False
+        for _ in range(5):
+            try:
+                move = np.linalg.solve(A + damp * np.diag(np.diag(A) + 1e-9), -g)
+            except np.linalg.LinAlgError:
+                damp *= 10
+                continue
+            tried = residual(x + move)
+            if float(tried @ tried) < cost:
+                x, r, cost, damp, better = x + move, tried, float(tried @ tried), max(damp * 0.3, 1e-6), True
+                break
+            damp *= 10
+        if not better or float(np.abs(move).max()) < 0.05:
+            break
+    if not np.all(np.isfinite(x)):
+        return None
+    return x[0:2], x[2:4], x[4:6]
 
 
 # -------------------------------------------------- crossings a cord gives up freely
@@ -410,16 +507,7 @@ class _Scene:
 
     # ------------------------------------------------------------ reading
     def _curve_settings(self):
-        out = dict(base=1.0, mult=2.0, exp=2.0, third=True)
-        block = self.project.get('project_settings')
-        if isinstance(block, dict):
-            for key, name in (('base', 'control_point_base_fraction'), ('mult', 'distance_multiplier'),
-                              ('exp', 'curve_response_exponent')):
-                if isinstance(block.get(name), (int, float)) and not isinstance(block.get(name), bool):
-                    out[key] = float(block[name])
-            if isinstance(block.get('enable_third_control_point'), bool):
-                out['third'] = block['enable_third_control_point']
-        return out
+        return curve_settings(self.project)
 
     def _handles(self, strand):
         start, end = _xy(strand['start']), _xy(strand['end'])
@@ -2077,8 +2165,10 @@ class _Fitter:
                 got['ways'] = (-t1, -t0)
         return out
 
-    def shapes(self, states, shares, shifts):
-        """The strand shapes of several states at once (one fit for all)."""
+    def shapes(self, states, shares, shifts, plain_only=()):
+        """The strand shapes of several states at once (one fit for all).
+        plain_only: strands to draw with their two handles alone (True: all)."""
+        self.centred = [set() for _ in states]      # per state: the strands drawn with their middle point
         jobs, plain = [], []
         tolerance = max(1.0, STRAIGHT * self.width)
         for n, (state, share, shift) in enumerate(zip(states, shares, shifts)):
@@ -2109,7 +2199,8 @@ class _Fitter:
             way = lambda v: tuple(float(x) for x in v) if np.any(v) else None
             led = self.curve.fit_spans(P, m, [way(job[3][0]) for job in jobs], [way(job[3][1]) for job in jobs])
             loose = self.curve.fit_spans(P, m, [None] * len(jobs), [None] * len(jobs))
-            for (n, name, pts, _), a, b in zip(jobs, led, loose):
+            centred = {}                        # strands drawn with their middle point: where it was a frame ago
+            for (n, name, pts, ways), a, b in zip(jobs, led, loose):
                 pick = a
                 # With the cord's own direction at both ends where it can (no kink at
                 # a joint); ends left free only where that strays much further.
@@ -2123,8 +2214,39 @@ class _Fitter:
                     error = float(np.abs((pts[:, 0] - start[0]) * chord[1] - (pts[:, 1] - start[1]) * chord[0]).max() / length)
                 else:
                     curve, error = pick[0], pick[1]
-                plain[n][name] = self._shape(pts[0], curve[1], curve[2], pts[-1])
+                shape = self._shape(pts[0], curve[1], curve[2], pts[-1])
+                plain[n][name] = shape
                 self.errors[(n, name)] = float(error)
+                if not self.scene.settings['third'] or plain_only is True or name in plain_only:
+                    continue
+                # Two handles draw one bend. Where the cord turns more than that within
+                # this strand, the middle control point is placed as well.
+                settings = self.scene.settings
+                strays = _strays(settings, shape, pts)
+                before = centred.get(name)
+                if before is None and strays <= max(1.5, CENTRE_FROM * self.width):
+                    continue
+                starts = [before] if before is not None else []
+                starts += [None, np.concatenate([curve[1], np.asarray(_along(curve_points(
+                    settings, pts[0], curve[1], curve[2], pts[-1]), 3)[1]), curve[2]])]
+                best = None
+                for start in starts:
+                    found = _fit_centre(settings, pts, ways, start)
+                    if found is None:
+                        continue
+                    with_centre = {'start': _pt(pts[0]), 'end': _pt(pts[-1]), 'control_point1': _pt(found[0]),
+                                   'control_point2': _pt(found[2]), 'control_point_center': _pt(found[1]),
+                                   'control_point_center_locked': True}
+                    far = _strays(settings, with_centre, pts)
+                    if best is None or far < best[0]:
+                        best = (far, with_centre, np.concatenate(found))
+                    if before is not None and start is before and far <= max(1.5, CENTRE_FROM * self.width):
+                        break                   # the place it had a frame ago still fits: no need to look further
+                if best is not None and (best[0] < CENTRE_GAIN * strays or (before is not None and best[0] <= strays)):
+                    plain[n][name] = best[1]
+                    self.errors[(n, name)] = float(best[0])
+                    centred[name] = best[2]
+                    self.centred[n].add(name)
         return plain
 
     @staticmethod
@@ -2153,6 +2275,9 @@ def _masks(scene, first, shape):
                  'deletion_rectangles': copy.deepcopy(was['deletion_rectangles'])}
         if a in scene.by_name and b in scene.by_name and (entry['deletion_rectangles'] or lead or b in shape):
             before = scene.crossings_of(a, b)
+            # where the two strands' ends were (a strand that is not picked is in no frame)
+            ends = {n: first[n] if n in first else {end: _pt(_xy(scene.by_name[n][end])) for end in ('start', 'end')}
+                    for n in (a, b)}
             after_a, after_b = scene.drawn(a, shape), scene.drawn(b, shape)
             after = _cross_points(after_a, after_b)
             if after and before and isinstance(was['control_point_center'], tuple):
@@ -2165,7 +2290,35 @@ def _masks(scene, first, shape):
                 if not corners:
                     continue
                 middle = np.mean(np.array(corners), axis=0)
-                if before and len(after) == len(before):
+                # A box on the joint of its two strands (it keeps the mask off the place
+                # where one is attached to the other) goes with that joint, not with a crossing.
+                joint = None
+                for end_a in ('start', 'end'):
+                    for end_b in ('start', 'end'):
+                        was_a, was_b = np.array(ends[a][end_a]), np.array(ends[b][end_b])
+                        if np.hypot(*(was_a - was_b)) < 1.5:
+                            away = float(np.hypot(*(was_a - middle)))
+                            if joint is None or away < joint[0]:
+                                joint = (away, was_a, np.array((shape.get(a) or ends[a])[end_a]))
+                nearest = min((float(np.hypot(*(c[0] - middle))) for c in before), default=math.inf)
+                on = [k for k, c in enumerate(before) if identify._inside(c[0], corners)]
+                if joint is not None and joint[0] < nearest:
+                    shift = joint[2] - joint[1]
+                    move = lambda p: _pt(np.asarray(p, dtype=float) + shift)
+                elif before and len(after) == len(before) and not on:
+                    # A box on no crossing (it tidies the mask somewhere between them) drifts
+                    # with the crossings around it, the nearer the more, and is made smaller
+                    # if that would put it on a crossing: it erased none, and must erase none.
+                    weight = np.array([1.0 / (np.hypot(*(c[0] - middle)) + 1.0) for c in before])
+                    shift = sum(w * (c1[0] - c0[0]) for w, c0, c1 in zip(weight, before, after)) / weight.sum()
+                    centre, size = middle + shift, 1.0
+                    moved = lambda p, size: centre + (np.asarray(p, dtype=float) - middle) * size
+                    for _ in range(12):
+                        if not any(identify._inside(c[0], [moved(p, size) for p in corners]) for c in after):
+                            break
+                        size *= 0.8
+                    move = lambda p, size=size: _pt(moved(p, size))
+                elif before and len(after) == len(before):
                     k = int(np.argmin([np.hypot(*(c[0] - middle)) for c in before]))
                     (c0, a0, b0, _), (c1, a1, b1, _) = before[k], after[k]
                     det = a1[0] * b1[1] - a1[1] * b1[0]
@@ -2277,19 +2430,41 @@ def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, fram
     fixed = bool(pull.spec['pins']) or bool(report['walls']) or not keep_centre
     fitter = _Fitter(scene, pull)
 
+    def reads_right(state, shape):
+        """Drawn by the app, this frame has the crossings the cord had then."""
+        return not _check(scene, pull, shape, {k for row in state['now'] for k, _, _ in row})
+
     def fit(states, shares):
         """The frames of these states, masks and all."""
         cores = all(state.get('core') is not None for state in [pull.history[0]] + states)
         centre0 = _centre(pull.history[0], cores)
         shifts = [np.zeros(2) if fixed else centre0 - _centre(state, cores) for state in states]
         frames = fitter.shapes(states, shares, shifts)
+        used = [set(names) for names in fitter.centred]
         for shape in frames:
             shape.update(_masks(scene, first, shape))
+        # A strand drawn with its middle point can come out with a small loop at a joint
+        # (a crossing too many). Such a frame goes back to two handles: first the strands
+        # at the wrong crossings, then all, and stays as it was if that reads no better.
+        for n, state in enumerate(states):
+            if not used[n]:
+                continue
+            wrong = _check(scene, pull, frames[n], {k for row in state['now'] for k, _, _ in row})
+            if not wrong:
+                continue
+            kept_errors = dict(fitter.errors)
+            for plain_only in ({name for p in wrong for name in p['strands']} & used[n], True):
+                if not plain_only:
+                    continue
+                other = fitter.shapes([state], [shares[n]], [shifts[n]], plain_only)[0]
+                other.update(_masks(scene, first, other))
+                errors = {name: e for (k, name), e in fitter.errors.items() if k == 0}
+                fitter.errors = dict(kept_errors)
+                if reads_right(state, other):
+                    frames[n] = other
+                    fitter.errors.update({(n, name): e for name, e in errors.items()})
+                    break
         return frames
-
-    def reads_right(state, shape):
-        """Drawn by the app, this frame has the crossings the cord had then."""
-        return not _check(scene, pull, shape, {k for row in state['now'] for k, _, _ in row})
 
     states = pull.picks(count - 1)
     out = [first] + fit(states, shares)

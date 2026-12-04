@@ -811,18 +811,17 @@ SAMPLES_OF_THE_APP = ROOT / "src" / "samples"
 
 
 def test_strands_too_few_to_draw_the_tight_knot_stop_where_they_still_can():
-    # the app's box stitch is six curved strands of three crossings each: even with their middle
-    # points placed they cannot draw it pulled all the way
-    data = project_files.read(SAMPLES_OF_THE_APP / "box_stitch.json")
-    assert len(strands(data)) == 6
-    result = stretch_group.stretch(data, strands(data), time_limit=60)
+    # the app's good luck knot is long curved strands of several bends each: with their two handles
+    # alone they cannot draw it pulled all the way
+    data = project_files.read(SAMPLES_OF_THE_APP / "chinese_good_luck.json")
+    result = stretch_group.stretch(data, strands(data), time_limit=60, middle=False)
     report = result["report"]
     assert report["stopped_by"] == "strands" and 0.5 < report["reached"] < 1.0
     problem = next(p for p in report["problems"] if p["kind"] == "too_few_strands")
     assert "Split the long strands" in problem["detail"]
     assert not [p for p in report["problems"] if p["kind"] == "changed_crossing"]
     was = crossings(data)
-    for frame in result["frames"]:                                          # every frame is the same weave
+    for frame in result["frames"]:                                          # every frame is the same knot
         assert crossings(stretch_group.applied(data, frame)) == was
     first, last = result["frames"][0], result["frames"][-1]
     moved = max(math.dist(first[name][key], last[name][key]) for name in strands(data) for key in ("start", "end"))
@@ -847,7 +846,8 @@ def test_the_middle_control_point_lets_a_strand_draw_two_bends():
     result = stretch_group.stretch(with_third(data, True), strands(data))
     report = result["report"]
     assert report["stopped_by"] == "jammed" and report["reached"] == 1.0 and report["problems"] == []
-    assert abs(report["length_change"] - 1) < 0.01 and report["fit_error"] < 6.0
+    assert abs(report["length_change"] - 1) < 0.01
+    assert report["fit_error"] < 0.35 * width_of(data)      # a tail and a full turn of the knot in one strand
     last = result["frames"][-1]
     assert any(last[name]["control_point_center_locked"] for name in strands(data))
     was = crossings(with_third(data, True))
@@ -898,3 +898,98 @@ def test_designs_of_the_app_keep_their_crossings(name):
     else:                                               # only crossings that were said to hold nothing may go
         assert all(x in before for x in after)
         assert all(tuple(sorted(x[0])) in going for x in before if x not in after)
+
+
+
+# ------------------------------------ 16: round cords, and strands drawn curved
+def chain_of(data, name):
+    scene = stretch_group._Scene(data, strands(data))
+    return scene, next(c for c in scene.chains if name in c.names)
+
+
+def straight(shape, tolerance=0.5):
+    """A strand of a frame lies on the line between its two ends, its handles too."""
+    a, b = np.array(shape["start"], dtype=float), np.array(shape["end"], dtype=float)
+    long = float(np.hypot(*(b - a)))
+    off = lambda p: abs((p[0] - a[0]) * (b - a)[1] - (p[1] - a[1]) * (b - a)[0]) / long
+    return all(off(shape[key]) < tolerance for key in ("control_point1", "control_point2"))
+
+
+def test_a_sharp_joint_is_a_fold_only_between_straight_strands():
+    # a flat ribbon creases where two straight strands meet at a sharp angle; a strand drawn curved
+    # is a round cord, and its sharp joint is a bend that rounds off as the cord is pulled
+    stitch = mxn("1x1")
+    scene = stretch_group._Scene(stitch, strands(stitch))
+    folds = [(chain.names[j - 1], chain.names[j]) for chain in scene.chains for j in range(1, len(chain.names))
+             if chain.fold(j)]
+    assert len(folds) == 4 and len(scene.pieces) == 6                       # two Z ribbons: three pieces each
+
+    knot = project_files.read(SAMPLES_OF_THE_APP / "overhand_knot.json")
+    scene, chain = chain_of(knot, "1_1")
+    assert chain.names == ["1_2", "1_1", "1_3"] and not any(chain.straight)
+    assert all(chain.turn(j) > stretch_group.CORNER for j in (1, 2))        # both joints are sharp
+    assert not any(chain.fold(j) for j in (1, 2))                           # and neither is a crease
+
+
+def test_the_box_stitch_of_the_app_stretches_like_the_stitch_of_straight_strands():
+    data = project_files.read(SAMPLES_OF_THE_APP / "box_stitch.json")
+    result = stretch_group.stretch(data, strands(data), time_limit=60)
+    report = result["report"]
+    assert report["stopped_by"] == "jammed" and report["reached"] == 1.0 and report["problems"] == []
+    assert report["fit_error"] < 0.5 and abs(report["length_change"] - 1) < 0.01
+    last = result["frames"][-1]
+    assert all(straight(last[name]) for name in strands(data))              # six straight strands
+    assert not any(last[name]["control_point_center_locked"] for name in strands(data))
+    after = stretch_group.applied(data, last)
+    assert crossings(after) == crossings(data) and len(crossings(data)) == 9
+    for frame in result["frames"]:
+        assert crossings(stretch_group.applied(data, frame)) == crossings(data)
+    # each cord is the Z of the stretched 1x1 stitch: a short middle leg, its two tails running out opposite ways
+    for cord in ("1", "2"):
+        leg, one, other = (last[f"{cord}_{k}"] for k in (1, 2, 3))
+        assert math.dist(leg["start"], leg["end"]) < 3.2 * width_of(data)
+        out = [np.subtract(tail["end"], tail["start"]) for tail in (one, other)]
+        assert min(float(np.hypot(*v)) for v in out) > 6 * width_of(data)
+        assert float(np.dot(out[0], out[1]) / (np.hypot(*out[0]) * np.hypot(*out[1]))) < -0.98
+
+
+def test_the_overhand_of_the_app_pulls_to_a_small_knot():
+    data = with_third(project_files.read(SAMPLES_OF_THE_APP / "overhand_knot.json"), True)
+    result = stretch_group.stretch(data, strands(data))
+    report = result["report"]
+    assert report["stopped_by"] == "jammed" and report["reached"] == 1.0
+    after = stretch_group.applied(data, result["frames"][-1])
+    assert crossings(after) == crossings(data) and len(crossings(data)) == 4
+    spread = lambda d: np.ptp(np.array([x["point"] for x in stretch_group._Scene(d, strands(d)).found], dtype=float), axis=0)
+    assert float(np.hypot(*spread(after))) < 4.0 * width_of(data)           # the four crossings, in a knot
+    assert float(np.hypot(*spread(after))) < 0.5 * float(np.hypot(*spread(data)))
+    last = result["frames"][-1]
+    tips = np.array([last["1_2"]["end"], last["1_3"]["end"]], dtype=float)
+    assert float(np.hypot(*(tips[1] - tips[0]))) > 0.7 * cord_length(data)  # the tails run out, one each way
+    for frame in result["frames"]:                                          # on the way too: no crossing in doubt
+        scene = stretch_group._Scene(stretch_group.applied(data, frame), strands(data))
+        assert not [x for x in scene.found if x["doubt"]]
+        assert crossings(stretch_group.applied(data, frame)) == crossings(data)
+
+
+def test_strands_that_twist_round_each_other_are_not_drawn_straight():
+    # drawing a curved strand straight is only done where it reads as the same design
+    data = project_files.read(SAMPLES_OF_THE_APP / "twisted_pairs.json")
+    scene = stretch_group._Scene(data, strands(data))
+    assert stretch_group._straightened(scene, scene.shape_now()) is None
+    box = project_files.read(SAMPLES_OF_THE_APP / "box_stitch.json")
+    scene = stretch_group._Scene(box, strands(box))
+    made = stretch_group._straightened(scene, scene.shape_now())
+    assert made is not None and stretch_group._reads(made[1]) == stretch_group._reads(scene)
+
+
+def test_a_tight_stitch_stops_and_does_not_slide_on():
+    # cords have no friction here: pulled at a slant a tight stitch would go on sliding through itself
+    data = project_files.read(SAMPLES_OF_THE_APP / "box_stitch.json")
+    once = stretch_group.stretch(data, strands(data), time_limit=60)
+    assert once["report"]["stopped_by"] == "jammed" and once["report"]["steps"] < 200
+    again = stretch_group.stretch(stretch_group.applied(data, once["frames"][-1]), strands(data), time_limit=60)
+    assert again["report"]["stopped_by"] == "jammed"
+    first, last = again["frames"][0], again["frames"][-1]
+    moved = max(math.dist(first[name][key], last[name][key]) for name in strands(data) for key in ("start", "end"))
+    assert moved < 0.5 * width_of(data)                                     # stretched twice is stretched once

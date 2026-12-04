@@ -282,9 +282,9 @@ def stitch_with_a_crossing_that_holds_nothing():
     return data
 
 
-def box_stitch_of_six_strands():
+def good_luck_knot_of_long_strands():
     from openstrand import project as project_files
-    return project_files.read(ROOT / "src" / "samples" / "box_stitch.json")
+    return project_files.read(ROOT / "src" / "samples" / "chinese_good_luck.json")
 
 
 def english(key):
@@ -328,16 +328,17 @@ def test_crossings_that_hold_nothing_are_counted_and_ringed(real):
     assert getattr(real.canvas, 'dialog_overlay', None) is not None
 
 
-@pytest.mark.parametrize("real", [box_stitch_of_six_strands], indirect=True)
+@pytest.mark.parametrize("real", [good_luck_knot_of_long_strands], indirect=True)
 def test_strands_too_few_stop_part_way_and_the_dialog_says_why(real):
+    real.canvas.enable_third_control_point = False          # two handles a strand: too few for this knot pulled tight
     before = crossing_list(real.project(), real.names)
     dialog = open_dialog(real)
-    assert dialog.middle_check.isChecked()                                 # this project has the third control point on
-    preview(dialog, seconds=60)
+    assert not dialog.middle_check.isChecked()
+    preview(dialog, seconds=90)
     assert dialog._final_report['stopped_by'] == 'strands'
     assert english('stretch_stopped_strands') in dialog.status_text.text()
-    assert english('stretch_try_middle') not in dialog.status_text.text()  # it is in use already
-    assert crossing_list(real.project(), real.names) == before             # what is shown is still the same weave
+    assert english('stretch_try_middle') in dialog.status_text.text()      # and what would take it further
+    assert crossing_list(real.project(), real.names) == before             # what is shown is still the same knot
     dialog.reject()
     pump()
     assert crossing_list(real.project(), real.names) == before

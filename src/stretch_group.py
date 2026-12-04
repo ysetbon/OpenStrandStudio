@@ -24,12 +24,21 @@ Two kinds of strand, told apart by how the design is drawn:
 - a cord tied in a knot (smooth joints, no folds) is a round cord, as in
   openstrand.simulate: crossing parts keep a width between them in height,
   so a bight round a strand stops a width from that strand's centre line;
-- a joint that turns sharply (the folds of an MxN stitch) is a fold of a flat
-  strand: it stays a joint, its two legs may lie on each other, and it hooks
-  the strand its legs pass over and under, half a width past that strand's
-  centre line. A piece between two folds that is straight stays straight: it
-  is moved and turned as a whole. Flat strands that cross need only half a
-  width between them, so a weave closes up to a width between its ribbons.
+- a joint that turns sharply between two straight strands (the folds of an
+  MxN stitch) is a fold of a flat strand: it stays a joint, its two legs may
+  lie on each other, and it hooks the strand its legs pass over and under,
+  half a width past that strand's centre line. A piece between two folds that
+  is straight stays straight: it is moved and turned as a whole. Flat strands
+  that cross need only half a width between them, so a weave closes up to a
+  width between its ribbons. A sharp joint of a strand drawn curved is no
+  fold: it is a bend of a round cord, and rounds off as the cord is pulled.
+
+Curved strands that run from one sharp turn (or end of their cord) to the next
+are drawn straight before the pull, when the design then reads the same,
+crossing for crossing (the box stitch drawn with bowed strands is the stitch
+of straight strands, loose). And the pull ends when the cord between the
+crossings is no longer taken up: cords have no friction here, and a tight
+stitch pulled at a slant would otherwise go on sliding through itself.
 
     analyse(project, picked)      what pulling would do, quickly
     stretch(project, picked)      the frames from the shape now to pulled tight
@@ -61,7 +70,7 @@ import time
 import numpy as np
 
 SAMPLES = 24            # points read along each strand
-CORNER = 60.0           # degrees: a joint that turns more than this is a fold
+CORNER = 60.0           # degrees: a joint of straight strands that turns more than this is a fold
 STRAIGHT = 0.06         # widths a strand may bow and still be drawn straight
 JOINT_ROOM = 0.6        # widths a joint keeps from the crossings either side of it
 FIT_POINTS = 33         # points of the cord each strand is fitted to
@@ -376,6 +385,7 @@ class _Chain:
         self.s = _arc(self.line)
         self.at = self.s[self.joint]        # arc length at each joint
         self.picked = [False] * len(strands)
+        self.straight = [_is_straight(part) for part in parts]
 
     def turned(self, k):
         """The chain started at strand k instead (a ring cut somewhere else)."""
@@ -412,6 +422,27 @@ class _Chain:
         if not ahead.any() or not back.any():
             return 0.0
         return math.degrees(math.acos(max(-1.0, min(1.0, float(-(ahead @ back))))))
+
+    def fold(self, j):
+        """Whether joint j is a fold: a sharp turn between two straight
+        strands. A flat ribbon lies straight between its folds; a strand that
+        curves is a round cord, and a sharp turn in it is only a tight bend
+        that pulling rounds off."""
+        if self.turn(j) <= CORNER:
+            return False
+        n = len(self.names)
+        return self.straight[(j - 1) % n] and self.straight[j % n]
+
+
+def _is_straight(points):
+    """Whether a strand's points lie on the line from its first to its last."""
+    points = np.asarray(points, dtype=float)
+    chord = points[-1] - points[0]
+    long = float(np.hypot(*chord))
+    if long < 1e-6:
+        return True
+    off = np.abs((points[:, 0] - points[0, 0]) * chord[1] - (points[:, 1] - points[0, 1]) * chord[0]) / long
+    return bool(off.max() < 0.5 and _arc(points)[-1] - long < 0.5)
 
 
 class _Scene:
@@ -463,7 +494,7 @@ class _Scene:
                 cut = next(k for k in range(n) if not chain.picked[k])
             else:
                 welded = {j % n for (c1, j) in welds if c1 == c}
-                cut = next((k for k in range(n) if k in welded or chain.turn(k) > CORNER), None)
+                cut = next((k for k in range(n) if k in welded or chain.fold(k)), None)
             if cut is not None:
                 self.chains[c] = chain.turned(cut)
                 self.chains[c].ring = False
@@ -627,7 +658,7 @@ class _Scene:
                 else:
                     a = k
                     for j in range(k + 1, e + 1):
-                        if j == e or (c, j) in welded or chain.turn(j) > CORNER:
+                        if j == e or (c, j) in welded or chain.fold(j):
                             self.pieces.append(self._piece(c, a, j))
                             a = j
                 k = e
@@ -1672,7 +1703,10 @@ def _pull_ways(scene):
 class _Pull:
     """One stretch: the rope built from a scene and pulled until it jams."""
 
-    def __init__(self, scene, ends='keep_length'):
+    def __init__(self, scene, ends='keep_length', slack=None):
+        """slack: per run, cord it has besides what its pieces measure (strands
+        that were drawn curved and are pulled as the straight ribbons they are):
+        the free ends are drawn out by it too, so the cord keeps its length."""
         simulate = _tools()[0]
         self.scene, self.mode = scene, ends
         self.width = scene.reach
@@ -1704,8 +1738,8 @@ class _Pull:
         self.closed = closed
         self.rope = _rope()(cords, self.width, closed, self.h, self.spec, [[] for _ in cords])
         lengths = self.rope.cord_lengths()
-        for run in runs:
-            run['length'] = float(lengths[run['cords']].sum())
+        for r, run in enumerate(runs):
+            run['length'] = float(lengths[run['cords']].sum()) + float((slack or {}).get(r, 0.0))
         self.scale = [float(lengths[m]) / max(p['length'], 1e-9) for m, p in enumerate(pieces)]
         self.pieces = pieces
         self.problems = []
@@ -1806,6 +1840,7 @@ class _Pull:
         self._keep(rope, 0.0)
         sig = rope.signature()
         marks = [sig]
+        knots = [rope.gaps()]
         longs = [float(rope.cord_lengths()[:self.spec['movable']].sum())]
         path = 0.0
         good = (rope.cords(), copy.deepcopy(rope.reference), list(rope.removed), 0, 1)
@@ -1876,6 +1911,7 @@ class _Pull:
                 rope.code_matches()
                 del self.history[kept:]
                 del marks[kept:]
+                del knots[kept:]
                 del longs[kept:]
                 path = self.history[-1]['path']
                 gentle, calm = max(gentle * 0.5, 1 / 32), 0
@@ -1889,6 +1925,7 @@ class _Pull:
             sig = rope.signature()
             path += float(np.hypot(*(sig - marks[-1]).T).mean()) if len(sig) else 0.0
             marks.append(sig)
+            knots.append(rope.gaps())
             longs.append(float(rope.cord_lengths()[:self.spec['movable']].sum()))
             self._keep(rope, path)
             if steps % 10 == 0:
@@ -1898,13 +1935,19 @@ class _Pull:
                 # Still: nothing has changed shape (a jammed knot may yet creep as a whole).
                 change = sig - marks[-1 - PATIENCE]
                 moved = float(np.hypot(*(change - change.mean(0)).T).max())
+                # The knot itself is the cord between its crossings. Once none of that
+                # is taken up any more there is no room left between the strands: it is
+                # tight, though the cords may still slide through it or turn it round
+                # as a whole (pulled at a slant, a stitch has no place to rest).
+                knot, was = knots[-1], knots[-1 - PATIENCE]
+                tight = bool(len(knot)) and knot.shape == was.shape and float(np.abs(knot - was).sum()) < STILL * self.width
                 if calm_from is None:
                     # The quick pull has done what it can: finish calmly, so
                     # the knot comes to rest (see Rope.shorten_implicit).
-                    if moved < QUICK_STILL * self.width or steps >= QUICK_STEPS:
+                    if moved < QUICK_STILL * self.width or tight or steps >= QUICK_STEPS:
                         rope.calm, calm_from = True, len(marks) - 1
                         rope.feel()
-                elif moved < (STRAIGHT_STILL if self.every_straight else STILL) * self.width:
+                elif tight or moved < (STRAIGHT_STILL if self.every_straight else STILL) * self.width:
                     self.stopped_by = 'jammed'
                     break
                 elif not self.spec['pulls'] and longs[-1] > longs[-1 - PATIENCE] * (1 - SHORTER):
@@ -2304,22 +2347,16 @@ def _masks(scene, first, shape):
                                 joint = (away, was_a, np.array((shape.get(a) or ends[a])[end_a]))
                 nearest = min((float(np.hypot(*(c[0] - middle))) for c in before), default=math.inf)
                 on = [k for k, c in enumerate(before) if identify._inside(c[0], corners)]
+                room = 0.35 * max(scene.width.get(a, 0.0), scene.width.get(b, 0.0)) + 1.0
                 if joint is not None and joint[0] < nearest:
                     shift = joint[2] - joint[1]
                     move = lambda p: _pt(np.asarray(p, dtype=float) + shift)
                 elif before and len(after) == len(before) and not on:
                     # A box on no crossing (it tidies the mask somewhere between them) drifts
-                    # with the crossings around it, the nearer the more, and is made smaller
-                    # if that would put it on a crossing: it erased none, and must erase none.
+                    # with the crossings around it, the nearer the more.
                     weight = np.array([1.0 / (np.hypot(*(c[0] - middle)) + 1.0) for c in before])
                     shift = sum(w * (c1[0] - c0[0]) for w, c0, c1 in zip(weight, before, after)) / weight.sum()
-                    centre, size = middle + shift, 1.0
-                    moved = lambda p, size: centre + (np.asarray(p, dtype=float) - middle) * size
-                    for _ in range(12):
-                        if not any(identify._inside(c[0], [moved(p, size) for p in corners]) for c in after):
-                            break
-                        size *= 0.8
-                    move = lambda p, size=size: _pt(moved(p, size))
+                    move = lambda p: _pt(np.asarray(p, dtype=float) + shift)
                 elif before and len(after) == len(before):
                     k = int(np.argmin([np.hypot(*(c[0] - middle)) for c in before]))
                     (c0, a0, b0, _), (c1, a1, b1, _) = before[k], after[k]
@@ -2334,9 +2371,64 @@ def _masks(scene, first, shape):
                     k = int(np.argmin(np.hypot(*(old_a - middle).T)))
                     shift = after_a[k] - old_a[k]
                     move = lambda p: _pt(np.asarray(p, dtype=float) + shift)
+                if before and len(after) == len(before):
+                    wide = (scene.width.get(a, 0.0), scene.width.get(b, 0.0))
+                    move = _kept_clear(corners, move, [c[0] for c in before], after, on, room, wide)
                 _move_box(rect, move)
         out[name] = entry
     return out
+
+
+def _kept_clear(corners, move, before, after, on, room, wide):
+    """A moved erase box must erase what it erased: the crossings it was on (on:
+    their numbers) stay inside it, the others of its two strands stay outside,
+    and none comes nearer its edge than room (there the app's drawing and the
+    reading of it are in doubt) unless it was so before. In a knot pulled
+    small a box of the size it was drawn would cover the crossings next to its
+    own. So it is made smaller about its own crossings and brought over them
+    until it is clear again; failing that, a box on one crossing becomes the
+    patch where its two strands (wide: their widths) lie on each other there,
+    and a box on none a small one out of the crossings' way. after: the
+    crossings as (point, direction of the one strand, of the other, ...).
+    Returns the move to use."""
+    identify = _tools()[2]
+    points = [np.asarray(c[0], dtype=float) for c in after]
+
+    def amiss(box, crossings):
+        out = set()
+        for k, c in enumerate(crossings):
+            inside = identify._inside(c, box)
+            if inside != (k in on) or _edge_distance(c, box) < room:
+                out.add(k)
+        return out
+    allowed = amiss([np.asarray(p, dtype=float) for p in corners], before)
+    box = [np.asarray(move(p), dtype=float) for p in corners]
+    if amiss(box, points) <= allowed:
+        return move
+    centre = np.mean(box, axis=0)
+    anchor = np.mean([points[k] for k in on], axis=0) if on else centre
+    tries = []
+    for n in range(1, 13):
+        for over in ((0.0, 0.5, 1.0) if on else (0.0,)):
+            tries.append([anchor + (p + over * (anchor - centre) - anchor) * 0.8 ** n for p in box])
+    if len(on) == 1:
+        c, along, across = points[on[0]], np.asarray(after[on[0]][1], dtype=float), np.asarray(after[on[0]][2], dtype=float)
+        along, across = along / max(np.hypot(*along), 1e-9), across / max(np.hypot(*across), 1e-9)
+        lean = max(0.3, abs(along[0] * across[1] - along[1] * across[0]))
+        for more in (1.15, 1.0, 0.85, 0.7):
+            u, v = along * more * wide[1] / (2 * lean), across * more * wide[0] / (2 * lean)
+            tries.append([c - u - v, c + u - v, c + u + v, c - u + v])
+    elif not on:
+        for _ in range(3):
+            for c in points:
+                away = centre - c
+                if np.hypot(*away) < room + 4.0:
+                    centre = c + (away / np.hypot(*away) if np.hypot(*away) > 1e-6 else np.array([1.0, 0.0])) * (room + 4.0)
+        tries.append([centre + (p - anchor) * 3.0 / max(np.hypot(*(p - anchor)), 1e-9) for p in box])
+    best = min(tries, key=lambda made: len(amiss(made, points) - allowed))     # the first of the least amiss
+    to = {tuple(np.round(np.asarray(p, dtype=float), 6)): q for p, q in zip(corners, best)}
+    shift = np.mean(best, axis=0) - centre
+    return lambda p: _pt(to.get(tuple(np.round(np.asarray(p, dtype=float), 6)), np.asarray(move(p), dtype=float) + shift))
 
 
 def _move_box(rect, move):
@@ -2350,6 +2442,89 @@ def _move_box(rect, move):
     elif all(k in rect for k in ('x', 'y', 'width', 'height')):
         x, y = move((float(rect['x']) + float(rect['width']) / 2, float(rect['y']) + float(rect['height']) / 2))
         rect['x'], rect['y'] = x - float(rect['width']) / 2, y - float(rect['height']) / 2
+
+
+def _reads(scene):
+    """How the picked cords cross, cord by cord and in order: the two strands
+    of each crossing and the one on top."""
+    return [[(tuple(sorted(scene.found[k]['strands'])), scene.found[k]['strands'][scene.found[k]['over']])
+             for k, _ in row] for row in scene.code_rows()]
+
+
+def _straightened(scene, first):
+    """The design with the strands drawn straight that pulling straightens: a
+    curved strand that runs from one sharp turn (or end of its cord) to the
+    next is a flat ribbon between two folds, drawn loose. They are drawn
+    straight together, all those of the cords that hang together by their
+    crossings, and only when the cords then cross just as they did: the same
+    strands in the same order along every cord, the same one on top. (One
+    strand of a twisted pair drawn straight alone would keep its crossings
+    too, and be wrong.) Returns (project, scene), or None when nothing is
+    drawn straight."""
+    welded = {j for pair in scene.welds for j in pair}
+    group = list(range(len(scene.chains)))          # cords that cross or are glued to each other
+
+    def find(c):
+        while group[c] != c:
+            group[c] = group[group[c]]
+            c = group[c]
+        return c
+    for x in scene.found:
+        group[find(x['cords'][0])] = find(x['cords'][1])
+    for (c1, _), (c2, _) in scene.welds:
+        group[find(c1)] = find(c2)
+    wanted = {}
+    for c, chain in enumerate(scene.chains):
+        n = len(chain.names)
+
+        def sharp(j):
+            """A joint between two picked strands of this cord where it turns sharply."""
+            if (j in (0, n) and not chain.ring) or (c, j) in welded:
+                return False
+            return chain.picked[(j - 1) % n] and chain.picked[j % n] and chain.turn(j) > CORNER
+
+        def ends_here(j):
+            if (j in (0, n) and not chain.ring) or (c, j) in welded:
+                return True
+            return not (chain.picked[(j - 1) % n] and chain.picked[j % n]) or chain.turn(j) > CORNER
+        mine = {k for k in range(n) if chain.picked[k] and not chain.straight[k] and ends_here(k) and ends_here(k + 1)}
+        # Straight is only a strand whose sharp turns are then folds: the strand beyond each is straight too.
+        while True:
+            lone = {k for k in mine
+                    if any(sharp(j) and not (chain.straight[i % n] or i % n in mine) for j, i in ((k, k - 1), (k + 1, k + 1)))}
+            if not lone:
+                break
+            mine -= lone
+        if mine:
+            wanted.setdefault(find(c), []).extend(chain.names[k] for k in sorted(mine))
+    if not wanted:
+        return None
+    reads = _reads(scene)
+
+    def drawn_straight(names):
+        shape = copy.deepcopy(first)
+        for name in names:
+            g = shape[name]
+            g['control_point1'], g['control_point2'] = g['start'], g['end']
+            g['control_point_center'] = _pt((np.array(g['start']) + np.array(g['end'])) / 2)
+            g['control_point_center_locked'] = False
+        shape.update(_masks(scene, first, shape))
+        project = applied(scene.project, shape)
+        try:
+            made = _Scene(project, scene.movable, scene.gap)
+        except Exception:  # noqa: BLE001
+            return None
+        return (project, made) if _reads(made) == reads else None
+
+    every = [name for names in wanted.values() for name in names]
+    got = drawn_straight(every)
+    if got is None and len(wanted) > 1:
+        kept = []
+        for names in wanted.values():
+            if drawn_straight(kept + names) is not None:
+                kept += names
+        got = drawn_straight(kept) if kept else None
+    return got
 
 
 # ------------------------------------------------------------------------ the API
@@ -2413,8 +2588,22 @@ def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, fram
     if not scene.pieces:
         report['seconds'] = time.time() - began
         return dict(frames=[copy.deepcopy(first) for _ in range(count)], report=report)
+    # A ribbon drawn loose between its folds is pulled as the straight ribbon it is;
+    # the design as drawn stays frame 0, and its masks and erase boxes are carried from there.
+    drawn, slack = scene, {}
     try:
-        pull = _Pull(scene, ends)
+        straight = _straightened(scene, first)
+    except Exception:  # noqa: BLE001
+        straight = None
+    if straight is not None:
+        scene = straight[1]
+        long = {name: float(chain.at[k + 1] - chain.at[k]) for chain in drawn.chains for k, name in enumerate(chain.names)}
+        now = {name: float(chain.at[k + 1] - chain.at[k]) for chain in scene.chains for k, name in enumerate(chain.names)}
+        for r, run in enumerate(scene.runs):
+            names = [strand['name'] for m in run for strand in scene.pieces[m]['strands']]
+            slack[r] = max(0.0, sum(long.get(name, 0.0) - now.get(name, 0.0) for name in names))
+    try:
+        pull = _Pull(scene, ends, slack)
         if time_limit is None:
             limits = {}
         else:
@@ -2429,7 +2618,8 @@ def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, fram
     if pull.already:                    # tight as it is: nothing moves, not by a rounding
         report.update(reached=1.0, stopped_by='jammed', seconds=time.time() - began)
         tell(1.0, 'done')
-        return dict(frames=[copy.deepcopy(first) for _ in range(count)], report=report)
+        still = first if scene is drawn else scene.shape_now()      # but for the strands drawn straight
+        return dict(frames=[copy.deepcopy(first)] + [copy.deepcopy(still) for _ in range(count - 1)], report=report)
     tell(0.8, 'fitting')
     shares = [k / (count - 1) for k in range(1, count)]
     fixed = bool(pull.spec['pins']) or bool(report['walls']) or not keep_centre
@@ -2438,7 +2628,7 @@ def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, fram
 
     def reads_right(state, shape):
         """Drawn by the app, this frame has the crossings the cord had then."""
-        return not _check(scene, pull, shape, {k for row in state['now'] for k, _, _ in row})
+        return not _check(drawn, pull, shape, {k for row in state['now'] for k, _, _ in row})
 
     def fit(states, shares):
         """The frames of these states, masks and all."""
@@ -2448,14 +2638,14 @@ def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, fram
         frames = fitter.shapes(states, shares, shifts)
         used = [set(names) for names in fitter.centred]
         for shape in frames:
-            shape.update(_masks(scene, first, shape))
+            shape.update(_masks(drawn, first, shape))
         # A strand drawn with its middle point can come out with a small loop at a joint
         # (a crossing too many). Such a frame goes back to two handles: first the strands
         # at the wrong crossings, then all, and stays as it was if that reads no better.
         for n, state in enumerate(states):
             if not used[n]:
                 continue
-            wrong = _check(scene, pull, frames[n], {k for row in state['now'] for k, _, _ in row})
+            wrong = _check(drawn, pull, frames[n], {k for row in state['now'] for k, _, _ in row})
             if not wrong:
                 continue
             kept_errors = dict(fitter.errors)
@@ -2463,7 +2653,7 @@ def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, fram
                 if not plain_only:
                     continue
                 other = fitter.shapes([state], [shares[n]], [shifts[n]], plain_only)[0]
-                other.update(_masks(scene, first, other))
+                other.update(_masks(drawn, first, other))
                 errors = {name: e for (k, name), e in fitter.errors.items() if k == 0}
                 fitter.errors = dict(kept_errors)
                 if reads_right(state, other):
@@ -2474,7 +2664,7 @@ def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, fram
 
     states = pull.picks(count - 1)
     out = [first] + fit(states, shares)
-    wrong = _check(scene, pull, out[-1])
+    wrong = _check(drawn, pull, out[-1])
     limit = None
     if wrong and len(pull.history) > 1:
         # The strands are too few to draw the cord pulled tight (three strands cannot
@@ -2502,8 +2692,15 @@ def stretch(project, picked, gap=0.0, ends='keep_length', keep_centre=True, fram
             if limit <= 0:
                 limit, states, out = 0, [pull.history[0]] * (count - 1), [copy.deepcopy(first) for _ in range(count)]
     last = count - 2
+    # A frame on the way that the strands cannot draw with every crossing as the cord had it
+    # then is held as the frame before it (a frame they draw to the point needs no reading).
+    if limit != 0:
+        for n in range(last):
+            if max([e for (k, _), e in fitter.errors.items() if k == n] or [0.0]) > 1.0 \
+                    and not reads_right(states[n], out[n + 1]):
+                out[n + 1] = copy.deepcopy(out[n])
     worst = max([e for (n, _), e in fitter.errors.items() if n == last] or [0.0]) if limit != 0 else 0.0
-    before = float(pull.first['lengths'].sum())
+    before = float(pull.first['lengths'].sum()) + sum(slack.values())
     end = pull.history[-1 if limit is None else limit]
     after = float(sum(_arc(np.vstack([c, c[:1]]) if p['ring'] else c)[-1]
                       for c, p in zip(end['cords'], scene.pieces)))

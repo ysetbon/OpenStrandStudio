@@ -3062,6 +3062,19 @@ class StrandDrawingCanvas(QWidget):
                 finally:
                     painter.restore()
             # ---------------------------------------------------------
+
+            # A dialog's own marks on the canvas (Stretch Group: the ends it
+            # pulls, the strands it packs against, crossings it can't read),
+            # in canvas coordinates, on top of everything
+            overlay = getattr(self, 'dialog_overlay', None)
+            if overlay is not None:
+                painter.save()
+                try:
+                    overlay(painter)
+                except RuntimeError:
+                    self.dialog_overlay = None  # its dialog is gone
+                finally:
+                    painter.restore()
         finally:
             painter.restore()  # Restore zoom transformation
         # ---------------------------------------------------------

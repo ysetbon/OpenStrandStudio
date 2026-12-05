@@ -79,6 +79,7 @@ ACTIONS = {
     "group.rotate": "Rotated a group",
     "group.angle": "Edited group angles",
     "group.shadow": "Edited group shadow",
+    "group.stretch": "Stretched a group",
     "group.edit": "Edited a group",
 
     # System / bookkeeping

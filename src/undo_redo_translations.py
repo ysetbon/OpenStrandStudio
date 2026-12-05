@@ -41,6 +41,7 @@ group.move|Groupe déplacé|Gruppe verschoben|Spostato un gruppo|Grupo movido|Gr
 group.rotate|Groupe tourné|Gruppe gedreht|Ruotato un gruppo|Grupo girado|Grupo girado|סובבה קבוצה
 group.angle|Angles du groupe modifiés|Gruppenwinkel bearbeitet|Modificati gli angoli del gruppo|Ángulos del grupo editados|Ângulos do grupo editados|נערכו זוויות הקבוצה
 group.shadow|Ombre du groupe modifiée|Gruppenschatten bearbeitet|Modificata l’ombra del gruppo|Sombra del grupo editada|Sombra do grupo editada|נערך צל הקבוצה
+group.stretch|Groupe étiré|Gruppe gestrafft|Teso un gruppo|Grupo estirado|Grupo esticado|נמתחה קבוצה
 group.edit|Groupe modifié|Gruppe bearbeitet|Modificato un gruppo|Grupo editado|Grupo editado|נערכה קבוצה
 system.load|Document chargé|Dokument geladen|Caricato un documento|Documento cargado|Documento carregado|נטען מסמך
 system.new|Nouveau document|Neues Dokument|Nuovo documento|Documento nuevo|Novo documento|מסמך חדש

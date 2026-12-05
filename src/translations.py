@@ -9024,3 +9024,8 @@ ESC で終了''',
 from agent_translations import AGENT_TRANSLATIONS as _AGENT_TRANSLATIONS
 for _language, _strings in _AGENT_TRANSLATIONS.items():
     translations.setdefault(_language, {}).update(_strings)
+
+# The Stretch Group menu item and dialog strings live in their own file too.
+from stretch_translations import STRETCH_TRANSLATIONS as _STRETCH_TRANSLATIONS
+for _language, _strings in _STRETCH_TRANSLATIONS.items():
+    translations.setdefault(_language, {}).update(_strings)

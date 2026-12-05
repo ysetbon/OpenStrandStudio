@@ -121,13 +121,16 @@ def profile(s, at, levels, width):
 
 def _intersect(P, A, B, i, j):
     """Which segment pairs (i, j) cross in the picture, and where along each (t, u)."""
-    p, r = P[A[i], :2], P[B[i], :2] - P[A[i], :2]
-    q, d = P[A[j], :2], P[B[j], :2] - P[A[j], :2]
-    denom = r[:, 0] * d[:, 1] - r[:, 1] * d[:, 0]
-    qp = q - p
+    # Each segment's start and direction once, then picked out per pair, x and y apart:
+    # the same numbers as working them out per pair, several times as quick on long lists.
+    ax, ay = P[A, 0], P[A, 1]
+    rx, ry = P[B, 0] - ax, P[B, 1] - ay
+    rxi, ryi, dx, dy = rx[i], ry[i], rx[j], ry[j]
+    denom = rxi * dy - ryi * dx
+    qpx, qpy = ax[j] - ax[i], ay[j] - ay[i]
     with np.errstate(divide='ignore', invalid='ignore'):
-        t = (qp[:, 0] * d[:, 1] - qp[:, 1] * d[:, 0]) / denom
-        u = (qp[:, 0] * r[:, 1] - qp[:, 1] * r[:, 0]) / denom
+        t = (qpx * dy - qpy * dx) / denom
+        u = (qpx * ryi - qpy * rxi) / denom
     hit = (np.abs(denom) > 1e-12) & (t >= 0) & (t < 1) & (u >= 0) & (u < 1)
     return hit, np.where(hit, t, 0.0), np.where(hit, u, 0.0)
 
@@ -437,6 +440,12 @@ class Rope:
             raise SimulationError('the crossings no longer match the knot')
         plan, P, w, A, B = self._plan, self.P, self.width, self.A, self.B
         parts = []                       # (i, j, s, t, normal, depth)
+        # Cords of different widths (seg_scale: each segment's width as a share of
+        # self.width): two parts keep half of each one's width between them.
+        scale = getattr(self, 'seg_scale', None)
+
+        def between(i, j):
+            return w if scale is None else w * 0.5 * (scale[i] + scale[j])
 
         # Crossings: the over part a width above the under part.
         ci, cj, c_over = plan['ci'], plan['cj'], plan['c_over']
@@ -445,7 +454,7 @@ class Rope:
             za = P[A[ci], 2] + t * (P[B[ci], 2] - P[A[ci], 2])
             zb = P[A[cj], 2] + u * (P[B[cj], 2] - P[A[cj], 2])
             sign = np.where(c_over, 1.0, -1.0)
-            depth = w - sign * (za - zb)
+            depth = between(ci, cj) - sign * (za - zb)
             deep = depth > 0
             if deep.any():
                 normal = np.zeros((int(deep.sum()), 3))
@@ -455,28 +464,34 @@ class Rope:
         # Near a crossing: in 3D, the over side kept on top.
         ni, nj, n_over = plan['ni'], plan['nj'], plan['n_over']
         if len(ni):
-            s, t, c1, c2 = _closest(P[A[ni]], P[B[ni]], P[A[nj]], P[B[nj]])
+            # take() picks rows out several times as quickly as P[A[ni]], with the same result
+            PA, PB = P.take(A, axis=0), P.take(B, axis=0)
+            s, t, c1, c2 = _closest(PA.take(ni, axis=0), PB.take(ni, axis=0), PA.take(nj, axis=0), PB.take(nj, axis=0))
             diff = c1 - c2
             sign = np.where(n_over, 1.0, -1.0)
             diff[:, 2] = sign * np.abs(diff[:, 2])
-            dist = np.sqrt((diff * diff).sum(1))
-            deep = dist < w
+            dist = np.sqrt(_dot(diff, diff))
+            apart = between(ni, nj)
+            deep = dist < apart
             if deep.any():
                 d, dd = diff[deep], dist[deep]
                 normal = d / np.maximum(dd, 1e-9)[:, None]
                 tiny = dd <= 1e-9
                 normal[tiny] = 0.0
                 normal[tiny, 2] = sign[deep][tiny]
-                parts.append((ni[deep], nj[deep], s[deep], t[deep], normal, w - dd))
+                parts.append((ni[deep], nj[deep], s[deep], t[deep], normal, (apart if scale is None else apart[deep]) - dd))
 
         # Everywhere else: a width apart in the picture, side by side.
         oi, oj = plan['oi'], plan['oj']
         if len(oi):
-            p1, q1 = P[A[oi], :2], P[B[oi], :2]
-            s, t, c1, c2 = _closest(p1, q1, P[A[oj], :2], P[B[oj], :2])
+            flat = np.ascontiguousarray(P[:, :2])
+            FA, FB = flat.take(A, axis=0), flat.take(B, axis=0)
+            p1, q1 = FA.take(oi, axis=0), FB.take(oi, axis=0)
+            s, t, c1, c2 = _closest(p1, q1, FA.take(oj, axis=0), FB.take(oj, axis=0))
             diff = c1 - c2
-            dist = np.sqrt((diff * diff).sum(1))
-            deep = dist < w
+            dist = np.sqrt(_dot(diff, diff))
+            apart = between(oi, oj)
+            deep = dist < apart
             if deep.any():
                 d, dd = diff[deep], dist[deep]
                 normal = np.zeros((len(dd), 3))
@@ -486,7 +501,7 @@ class Rope:
                     seg = (q1 - p1)[deep][tiny]
                     side = np.column_stack([-seg[:, 1], seg[:, 0]])
                     normal[tiny, :2] = side / (np.sqrt((side * side).sum(1))[:, None] + 1e-12)
-                parts.append((oi[deep], oj[deep], s[deep], t[deep], normal, w - dd))
+                parts.append((oi[deep], oj[deep], s[deep], t[deep], normal, (apart if scale is None else apart[deep]) - dd))
 
         if not parts:
             return 0.0
@@ -656,21 +671,36 @@ def _smooth_chain(x, fixed, lam):
     return y
 
 
+def _dot(x, y):
+    """Row by row dot product of two (n, 2) or (n, 3) arrays. Column by column:
+    the same numbers as (x * y).sum(1), about twice as quick on long lists."""
+    out = x[:, 0] * y[:, 0]
+    for k in range(1, x.shape[1]):
+        out += x[:, k] * y[:, k]
+    return out
+
+
+def _unit_range(v):
+    """v held to 0..1 (np.clip gives the same, more slowly)."""
+    return np.minimum(np.maximum(v, 0), 1)
+
+
 def _closest(p1, q1, p2, q2):
     """Closest points between segments p1-q1 and p2-q2 (vectorised)."""
     d1, d2, r = q1 - p1, q2 - p2, p1 - p2
-    a = (d1 * d1).sum(1)
-    e = (d2 * d2).sum(1)
-    f = (d2 * r).sum(1)
-    c = (d1 * r).sum(1)
-    b = (d1 * d2).sum(1)
+    a = _dot(d1, d1)
+    e = _dot(d2, d2)
+    f = _dot(d2, r)
+    c = _dot(d1, r)
+    b = _dot(d1, d2)
     denom = a * e - b * b
-    s = np.where(denom > 1e-12, np.clip((b * f - c * e) / np.maximum(denom, 1e-12), 0, 1), 0.0)
+    s = np.where(denom > 1e-12, _unit_range((b * f - c * e) / np.maximum(denom, 1e-12)), 0.0)
     t = (b * s + f) / np.maximum(e, 1e-12)
     low, high = t < 0, t > 1
-    t = np.clip(t, 0, 1)
-    s = np.where(low, np.clip(-c / np.maximum(a, 1e-12), 0, 1), s)
-    s = np.where(high, np.clip((b - c) / np.maximum(a, 1e-12), 0, 1), s)
+    t = _unit_range(t)
+    long = np.maximum(a, 1e-12)
+    s = np.where(low, _unit_range(-c / long), s)
+    s = np.where(high, _unit_range((b - c) / long), s)
     return s, t, p1 + d1 * s[:, None], p2 + d2 * t[:, None]
 
 

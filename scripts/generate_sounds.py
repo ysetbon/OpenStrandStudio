@@ -142,6 +142,12 @@ CUES = [
     ("dialog_close", 100, -19, "A small soft plastic lid gently closing, a quick soft downward tap shut"),
     ("menu_open", 60, -20, "A tiny soft flick of a small plastic card being fanned out, very quick and light"),
     ("stepper_tick", 45, -17, "A small firm tick of a plastic toy counter clicking forward one step, short and precise"),
+    # The AI prompt bar's buttons: their own hover, four candidate prompts. The chosen take is
+    # copied to src/sounds/hover_agent.wav by hand (the app plays only hover_agent)
+    ("hover_agent_a", 30, -26, "An extremely faint tiny tick of a sharp pencil tip touching a sheet of drawing paper, airy, almost silent, very short"),
+    ("hover_agent_b", 30, -26, "An extremely faint tiny glassy tick of a fingernail touching a small glass bead, airy, almost silent, very short"),
+    ("hover_agent_c", 30, -26, "An extremely faint tiny pluck of a fingertip brushing a taut thin lacing cord, airy, almost silent, very short"),
+    ("hover_agent_d", 30, -26, "An extremely faint tiny hollow tap of a fingertip on a small round wooden bead, airy, almost silent, very short"),
     # Dropdown lists (the language list of flags): skimming past small plastic cards, then setting one down
     ("hover_dropdown", 30, -26, "An extremely faint tiny tick of a fingertip skimming past the edge of a small plastic card in a stack, airy, almost silent, very short"),
     ("dropdown_pick", 50, -15, "One small soft snap of a little plastic card pressed down into a slot, short crisp tap with no tail"),
@@ -269,7 +275,7 @@ FINAL_PEAKS = {
     "hover_level": -20.3, "hover_level_fold": -19.2, "hover_group": -20, "hover_tab": -22,
     "hover_tab_button": -23.8, "hover_dialog": -22, "hover_settings": -20, "hover_menu": -21,
     "hover_menu_group": -21, "hover_menu_level": -21, "hover_combo": -20.9, "hover_dropdown": -20,
-    "hover_strand": -20, "hover_attach_point": -22, "hover_move_point": -22, "hover_rotate_point": -15,
+    "hover_strand": -20, "hover_agent": -19, "hover_attach_point": -22, "hover_move_point": -22, "hover_rotate_point": -15,
     "dial_pin": -20, "dial_pin_quarter": -20, "snap_grid": -21, "menu_open": -17, "menu_open_level": -17.8,
     "dialog_open": -17, "dialog_close": -18, "save_done": -13, "denied": -14, "ui_click": -11,
     "right_click": -15, "ui_toggle_on": -12, "ui_toggle_off": -12, "toggle_blue_on": -13.5,

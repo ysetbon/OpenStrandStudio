@@ -143,7 +143,7 @@ CUES = [
     ("menu_open", 60, -20, "A tiny soft flick of a small plastic card being fanned out, very quick and light"),
     ("stepper_tick", 45, -17, "A small firm tick of a plastic toy counter clicking forward one step, short and precise"),
     # The AI prompt bar's buttons: their own hover, four candidate prompts. The chosen take is
-    # copied to src/sounds/hover_agent.wav by hand (the app plays only hover_agent)
+    # copied to src/sounds/hover_agent.wav by hand (the app plays only hover_agent): take 2 of hover_agent_d
     ("hover_agent_a", 30, -26, "An extremely faint tiny tick of a sharp pencil tip touching a sheet of drawing paper, airy, almost silent, very short"),
     ("hover_agent_b", 30, -26, "An extremely faint tiny glassy tick of a fingernail touching a small glass bead, airy, almost silent, very short"),
     ("hover_agent_c", 30, -26, "An extremely faint tiny pluck of a fingertip brushing a taut thin lacing cord, airy, almost silent, very short"),

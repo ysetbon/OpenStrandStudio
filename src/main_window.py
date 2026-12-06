@@ -169,6 +169,17 @@ class MainWindow(QMainWindow):
             sound_manager.set_hover_area(area, 'hover_panel_top')
         sound_manager.set_hover_area(panel.delete_strand_button.parentWidget(), 'hover_panel_bottom')
         sound_manager.set_hover_area(panel.right_panel, 'hover_group')
+        # The AI prompt bar's buttons have their own hover (without it they fall back to the toolbar's)
+        sound_manager.set_hover_area(self.agent_panel, 'hover_agent')
+        # ...and their own clicks, from the same wooden bead
+        agent = self.agent_panel
+        for button in (agent.attach_button, agent.new_button, agent.mode_button, agent.mode_key):
+            sound_manager.set_cue(button, 'agent_click')
+        sound_manager.set_cue(agent.send_button, 'agent_send')
+        sound_manager.set_cue(agent.use_canvas_check, 'agent_toggle_{state}')
+        for menu in (agent.provider_menu, agent.model_menu, agent.effort_menu):
+            menu.setProperty('soundOpen', 'agent_menu_open')
+            menu.setProperty('soundPick', 'agent_click')
         # Mode buttons work out their own sound, so leaving View, Select or Attach can play
         # that mode's off sound first
         mode_cues = {

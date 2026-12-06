@@ -148,6 +148,14 @@ CUES = [
     ("hover_agent_b", 30, -26, "An extremely faint tiny glassy tick of a fingernail touching a small glass bead, airy, almost silent, very short"),
     ("hover_agent_c", 30, -26, "An extremely faint tiny pluck of a fingertip brushing a taut thin lacing cord, airy, almost silent, very short"),
     ("hover_agent_d", 30, -26, "An extremely faint tiny hollow tap of a fingertip on a small round wooden bead, airy, almost silent, very short"),
+    # The AI prompt bar's clicks: the same wooden bead as its hover (hover_agent_d), so the bar
+    # sounds like one object. agent_click is every plain button and a pick from its three
+    # drop-downs, agent_send is Send (and Stop), the toggle pair is "Start from the canvas"
+    ("agent_click", 50, -14, "One small soft click of a little round wooden bead pressed down onto a wooden table, short warm tap with no tail"),
+    ("agent_send", 120, -14, "A small round wooden bead flicked so it slides quickly along a taut lacing cord and stops with a soft wooden tock, short and lively"),
+    ("agent_toggle_on", 80, -15, "Two small wooden beads clicking together on a cord, two quick light wooden taps going up in pitch, warm and tidy"),
+    ("agent_toggle_off", 80, -15, "Two small wooden beads clicking together on a cord, two quick light wooden taps going down in pitch, a little softer and duller"),
+    ("agent_menu_open", 60, -20, "The small lid of a little wooden box tipped open, one tiny soft hollow wooden flick, very quick and light"),
     # Dropdown lists (the language list of flags): skimming past small plastic cards, then setting one down
     ("hover_dropdown", 30, -26, "An extremely faint tiny tick of a fingertip skimming past the edge of a small plastic card in a stack, airy, almost silent, very short"),
     ("dropdown_pick", 50, -15, "One small soft snap of a little plastic card pressed down into a slot, short crisp tap with no tail"),
@@ -199,6 +207,11 @@ STYLE_OVERRIDE = {
     "new_level": "warm and friendly, close-up, dry, short, no music, no voice",
     "draw_names": "very soft and calm, quiet and mellow, close-up, dry, no reverb, no music, no voice",
     "hover_panel_bottom": "extremely quiet and soft, close-up, dry, no reverb, no music, no voice",
+    "agent_click": "warm and soft, close-up, dry, no reverb, no music, no voice",
+    "agent_send": "warm and soft, close-up, dry, no reverb, no music, no voice",
+    "agent_toggle_on": "warm and soft, close-up, dry, no reverb, no music, no voice",
+    "agent_toggle_off": "warm and soft, close-up, dry, no reverb, no music, no voice",
+    "agent_menu_open": "warm and soft, close-up, dry, no reverb, no music, no voice",
     "delete": "soft and gentle, close-up, dry, no reverb, no music, no voice",
     "delete_all": "soft and gentle, close-up, dry, no reverb, no music, no voice",
     "layer_tab": "soft and gentle, close-up, dry, no reverb, no music, no voice",
@@ -275,7 +288,7 @@ FINAL_PEAKS = {
     "hover_level": -20.3, "hover_level_fold": -19.2, "hover_group": -20, "hover_tab": -22,
     "hover_tab_button": -23.8, "hover_dialog": -22, "hover_settings": -20, "hover_menu": -21,
     "hover_menu_group": -21, "hover_menu_level": -21, "hover_combo": -20.9, "hover_dropdown": -20,
-    "hover_strand": -20, "hover_agent": -19, "hover_attach_point": -22, "hover_move_point": -22, "hover_rotate_point": -15,
+    "hover_strand": -20, "hover_agent": -19, "agent_click": -11, "agent_send": -12, "agent_toggle_on": -12, "agent_toggle_off": -12, "agent_menu_open": -17, "hover_attach_point": -22, "hover_move_point": -22, "hover_rotate_point": -15,
     "dial_pin": -20, "dial_pin_quarter": -20, "snap_grid": -21, "menu_open": -17, "menu_open_level": -17.8,
     "dialog_open": -17, "dialog_close": -18, "save_done": -13, "denied": -14, "ui_click": -11,
     "right_click": -15, "ui_toggle_on": -12, "ui_toggle_off": -12, "toggle_blue_on": -13.5,

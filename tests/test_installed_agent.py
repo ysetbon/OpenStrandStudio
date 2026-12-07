@@ -99,6 +99,9 @@ def test_the_build_packs_only_what_the_agent_reads():
     assert any(name.startswith(".claude/skills/openstrand-designer/skills/") for name in files)
     assert any(name.startswith("mxn_samples/lh/starting/json/") for name in files)
     assert any(name.startswith("knot_samples/") for name in files)
+    # The pictures the agent's searches show (openstrand.agent.sample_picture).
+    assert "mxn_samples/lh/k1_continuation/images/mxn_lh_1x1_k1_continuation.png" in files
+    assert "knot_samples/knots/images/figure_eight_4_1.png" in files
     # The app sample the library builds one entry from.
     assert "src/samples/chinese_cloverleaf.json" in files
     for name, path in files.items():
@@ -106,7 +109,13 @@ def test_the_build_packs_only_what_the_agent_reads():
         top = name.split("/")[0]
         assert top in ("craft_library", ".claude", "knot_samples", "mxn_samples", "src"), name
         if top in ("knot_samples", "mxn_samples"):
-            assert name.endswith(".json") and "/json/" in name, name
+            # A published sample, and the picture a search shows of it: nothing else.
+            if name.endswith(".png"):
+                assert "/images/" in name, name
+                json_name = name.replace("/images/", "/json/")[:-len(".png")] + ".json"
+                assert json_name in files, name
+            else:
+                assert name.endswith(".json") and "/json/" in name, name
         assert not any(part.startswith(".") for part in name.split("/")[3 if top == ".claude" else 0:]), name
     assert not any(name.startswith(".claude/") and not name.startswith(".claude/skills/openstrand-designer/")
                    for name in files)

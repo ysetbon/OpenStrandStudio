@@ -67,7 +67,7 @@ To have an installer for both, build once on each.
 
 - Only PyQt5, numpy and the OpenStrand agent's packages (anthropic, keyring,
   Pillow) are in the app, besides Python itself. The agent's craft library,
-  samples and guides (about 80 MB) are in the app's `agent_data` folder.
+  samples and guides (about 90 MB) are in the app's `agent_data` folder.
 - **Not in the app** (listed under `EXCLUDES` in `OpenStrandStudio_mac.spec`):
   - cryptography: it only seals what is shared with the developer, which is
     not set up yet.

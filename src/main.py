@@ -11,18 +11,23 @@ AGENT_WORKER_FLAG = '--openstrand-agent'
 
 
 def _run_agent_worker(args):
-    """Run "openstrand agent <args>" in this process and leave with its exit status."""
-    for name, fd in (('stdout', 1), ('stderr', 2)):
+    """Run "openstrand agent <args>" in this process and leave with its exit status.
+    Its standard streams are the panel's pipes, in UTF-8: the events go out on stdout, the
+    log on stderr, and the app's answers to its tab tools come in on stdin."""
+    for name, fd, mode in (('stdin', 0, 'r'), ('stdout', 1, 'w'), ('stderr', 2, 'w')):
         stream = getattr(sys, name)
         if stream is None:  # a windowed build: the pipes the panel gave are still there
             try:
-                stream = open(fd, 'w', encoding='utf-8', errors='replace', closefd=False)
+                stream = open(fd, mode, encoding='utf-8', errors='replace', closefd=False)
             except OSError:
-                stream = open(os.devnull, 'w', encoding='utf-8')
+                stream = open(os.devnull, mode, encoding='utf-8')
             setattr(sys, name, stream)
         else:
             try:  # a frozen app ignores PYTHONIOENCODING and PYTHONUNBUFFERED: say it here
-                stream.reconfigure(encoding='utf-8', errors='replace', line_buffering=True)
+                if mode == 'r':
+                    stream.reconfigure(encoding='utf-8', errors='replace')
+                else:
+                    stream.reconfigure(encoding='utf-8', errors='replace', line_buffering=True)
             except (AttributeError, ValueError):
                 pass
     os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')  # never a window

@@ -55,7 +55,7 @@ Setup and click **Compile**.
   in the installer twice. When 2.1 is installed over 2.0, it removes those old
   folders.
 - **The agent's data beside the exe:** the OpenStrand agent runs in the
-  installed app. Its craft library, samples and guides (about 80 MB) are in
+  installed app. Its craft library, samples and guides (about 90 MB) are in
   `agent_data\` next to the exe, not inside it, so the app does not unpack them
   every time it starts. The build writes `dist\agent_data`, and the installer
   installs it.

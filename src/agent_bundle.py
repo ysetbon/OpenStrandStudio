@@ -54,9 +54,13 @@ def _files(folder, keep=lambda path: True):
         yield path
 
 
-def _in_json_folder(path):
-    """The published samples: only their json/ folders (openstrand.generators.samples)."""
-    return path.suffix == '.json' and path.parent.name == 'json'
+def _published_sample(path):
+    """The published samples: their json/ folders (openstrand.generators.samples), and the
+    picture in images/ of each of them, which a search shows (openstrand.agent.sample_picture)."""
+    if path.suffix == '.json' and path.parent.name == 'json':
+        return True
+    return (path.suffix == '.png' and path.parent.name == 'images'
+            and (path.parent.parent / 'json' / (path.stem + '.json')).is_file())
 
 
 def _library_sources():
@@ -88,8 +92,8 @@ def data_files():
     """[(file, its path inside agent_data)]: what the agent reads, and nothing else."""
     files = [*_files('craft_library'),
              *_files('.claude/skills/openstrand-designer', lambda p: p.suffix == '.md'),
-             *_files('knot_samples', _in_json_folder),
-             *_files('mxn_samples', _in_json_folder),
+             *_files('knot_samples', _published_sample),
+             *_files('mxn_samples', _published_sample),
              *_library_sources()]
     return [(path, path.relative_to(REPO)) for path in files]
 

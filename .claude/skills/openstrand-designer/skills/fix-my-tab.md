@@ -22,8 +22,11 @@ Which tool, by what is wrong:
 - A strand's shape (make it symmetrical, move an end or a handle): edit_strand_in_tab,
   with points worked out from read_tab. Then render, and check the knot it reports is
   still the right one.
-- How layers look (color, width, arrows, dashes, circles, hidden, shadows):
-  edit_layers_in_tab.
+- How layers look (color, width, arrows, dashes, circles, hidden, shadows, end styles,
+  strand style): edit_layers_in_tab. An end style cuts one free end (angled, rounded,
+  pointed, notched, concave); the strand style shades the whole fill (bevel, tube, soft;
+  classic is plain). "Make it 3D / like a cord" is the strand style, for the whole design
+  with scope "all". read_tab shows both, the project's strand style on its last line.
 - Groups (create, rename, move, rotate): edit_groups_in_tab.
 - What the person sees (zoom, grid, layer names): app_window. It changes no strand.
 

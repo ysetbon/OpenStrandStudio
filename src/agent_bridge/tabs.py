@@ -165,9 +165,13 @@ class TabActions:
 
     @staticmethod
     def fingerprint(data):
-        """A short fingerprint of a design's strands and groups (not of what is selected)."""
-        body = json.dumps({'strands': (data or {}).get('strands') or [], 'groups': (data or {}).get('groups') or {}},
-                          sort_keys=True, default=str)
+        """A short fingerprint of a design's strands and groups, and its project strand style
+        (how every strand is shaded) when it has one; not of what is selected."""
+        data = data or {}
+        parts = {'strands': data.get('strands') or [], 'groups': data.get('groups') or {}}
+        if data.get('strand_style'):
+            parts['strand_style'] = data['strand_style']
+        body = json.dumps(parts, sort_keys=True, default=str)
         return hashlib.sha1(body.encode('utf-8')).hexdigest()[:12]
 
     def version(self, session):

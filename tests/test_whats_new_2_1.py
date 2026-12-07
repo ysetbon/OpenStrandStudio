@@ -66,3 +66,38 @@ def test_dialog_shows_both_pages_in_every_language():
         news = dialog.whats_new_text_browser.toPlainText()
         assert news.count('\n') >= FEATURES and '2.0' not in news, language
     dialog.hide()
+
+
+def test_a_mac_switches_tabs_with_the_control_key_too():
+    from main_window import tab_switch_keys
+    next_keys, previous_keys = tab_switch_keys('darwin')
+    assert 'Meta+Tab' in next_keys and 'Ctrl+Tab' in next_keys  # Meta is the Control key on a Mac
+    assert {'Meta+Shift+Tab', 'Meta+Shift+Backtab'} <= set(previous_keys)
+    for platform in ('win32', 'linux'):
+        next_keys, previous_keys = tab_switch_keys(platform)
+        assert not any(key.startswith('Meta') for key in next_keys + previous_keys), platform
+
+
+def test_the_guide_names_mac_keys_on_a_mac():
+    from settings_dialog import platform_shortcut_names
+    page = '<b>Ctrl+S</b> - Save <b>Strg+G</b> Control Points <img src="data:image/png;base64,AbCtrl+x">'
+    mac = platform_shortcut_names(page, 'darwin')
+    assert '<b>Cmd+S</b>' in mac and '<b>Cmd+G</b>' in mac and 'Control Points' in mac
+    assert 'AbCtrl+x' in mac  # picture data is never touched
+    assert platform_shortcut_names(page, 'win32') == page
+
+
+def test_the_dialog_guide_on_a_mac(monkeypatch):
+    from settings_dialog import SettingsDialog
+    monkeypatch.setattr(sys, 'platform', 'darwin')
+    dialog = SettingsDialog(None)
+    _KEEP.append(dialog)
+    for language in ('en', 'de', 'he'):
+        dialog.language_code = language
+        dialog.update_translations()
+        guide = dialog.button_explanations_text_browser.toPlainText()
+        assert 'Ctrl+' not in guide and 'Strg+' not in guide, language
+        assert 'Cmd+J' in guide and 'Cmd+S' in guide, language
+        assert 'Control+Tab / Control+Shift+Tab' in guide, language
+        assert '(Fn+↑ / Fn+↓)' in guide, language
+    dialog.hide()

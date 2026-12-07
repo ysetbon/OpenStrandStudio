@@ -24,6 +24,7 @@ from shrinkable_dialog import (QWIDGETSIZE_MAX, allow_shrinking, cap_to_screen,
                               make_shrinkable, scroll_area)
 import os
 import sys
+import re
 import subprocess
 import sound_manager
 from dialog_lifetime import call_later, exec_and_free
@@ -42,6 +43,23 @@ try:
     from undo_redo_manager import UndoRedoManager
 except ImportError:
     UndoRedoManager = None # Handle cases where it might not be available
+
+
+_DATA_ATTRIBUTE = re.compile(r'(src="[^"]*")')
+_CTRL_KEY = re.compile(r'\b(?:Ctrl|Strg)\+')
+
+
+def platform_shortcut_names(page, platform=None):
+    """The Button Guide's key names as this computer's keyboard has them.
+
+    Qt reads "Ctrl" in a shortcut as Command on macOS, so on a Mac the guide says
+    Cmd where it says Ctrl (or Strg, in German). Pictures (src="...") are left as
+    they are, so no image data is touched."""
+    platform = sys.platform if platform is None else platform
+    if platform != 'darwin':
+        return page
+    parts = _DATA_ATTRIBUTE.split(page)
+    return ''.join(part if part.startswith('src="') else _CTRL_KEY.sub('Cmd+', part) for part in parts)
 
 class SettingsDialog(QDialog):
     theme_changed = pyqtSignal(str)
@@ -3488,7 +3506,7 @@ class SettingsDialog(QDialog):
         
         # SVG content is now directly embedded in the HTML above
         
-        self.button_explanations_text_browser.setHtml(button_html)
+        self.button_explanations_text_browser.setHtml(platform_shortcut_names(button_html))
         button_explanations_layout.addWidget(self.button_explanations_text_browser)
         
         self.stacked_widget.addWidget(self.button_explanations_widget)
@@ -4562,7 +4580,7 @@ class SettingsDialog(QDialog):
         
         # SVG content is now directly embedded in the HTML above
         
-        self.button_explanations_text_browser.setHtml(button_html)
+        self.button_explanations_text_browser.setHtml(platform_shortcut_names(button_html))
     def apply_all_settings(self):
         # Hide immediately so the user doesn't see the dialog retranslate/restyle itself
         # before closing. The actual work runs on the next event-loop tick, after the
@@ -5383,7 +5401,7 @@ class SettingsDialog(QDialog):
             
             # SVG content is already directly embedded in the HTML above
             
-            self.button_explanations_text_browser.setHtml(button_html)
+            self.button_explanations_text_browser.setHtml(platform_shortcut_names(button_html))
         self.refresh_levels_masks_guide()
         # Update history page elements
         self.history_explanation_label.setText(_['history_explanation'])
@@ -6195,6 +6213,11 @@ class SettingsDialog(QDialog):
         if key not in _:
             return ''
         name, _sep, desc = _[key].format(**self.guide_names(_)).partition(' - ')
+        if sys.platform == 'darwin':
+            if key == 'shortcut_switch_tab_desc':  # the Control key itself (tab_switch_keys)
+                name = name.replace('Ctrl+', 'Control+')
+            elif key == 'shortcut_move_tab_desc':  # Mac laptops have no PgUp / PgDn keys
+                name += ' (Fn+↑ / Fn+↓)'
         return (f'<li><span class="button-name">{html.escape(name, quote=False)}</span> - '
                 f'{html.escape(desc, quote=False)}</li>')
 

@@ -185,6 +185,9 @@ CUES = [
     ("ai_off_12", 260, -14, "A soft magical shimmer followed by three quick soft falling wooden marimba notes, like a helpful AI agent leaving"),
     ("ai_on_13", 320, -13, "A soft airy rising whoosh that resolves into three quick tiny rising bell plucks, like an AI agent materializing"),
     ("ai_off_13", 260, -14, "Three quick tiny falling bell plucks dissolving into a soft airy whoosh, like an AI agent dematerializing"),
+    # Harp chords for the AI button: V7 then I in C, a dominant seventh (G7) that resolves home to C major
+    ("harp_v7", 420, -13, "A small harp brushed upward through a G dominant seventh chord, G B D F, four quick soft rising plucks with a gentle magical shimmer, like an AI agent waking up"),
+    ("harp_i", 420, -13, "A small harp brushed upward through a bright C major chord, C E G C, four quick soft rising plucks with a gentle magical shimmer, like an AI agent ready to help"),
     # The AI button in the toolbar shows and hides the bar: a little wooden box lid opened and shut
     ("agent_panel_on", 120, -14, "The small lid of a little wooden box lifted open, one soft hollow wooden pop with a light lift at the end, warm and short"),
     ("agent_panel_off", 110, -14, "The small lid of a little wooden box closed gently, one soft hollow wooden tap shut, warm and short"),
@@ -271,6 +274,8 @@ STYLE_OVERRIDE = {
     "ai_off_12": "warm, friendly and magical, close-up, short, no music, no voice",
     "ai_on_13": "warm, friendly and magical, close-up, short, no music, no voice",
     "ai_off_13": "warm, friendly and magical, close-up, short, no music, no voice",
+    "harp_v7": "warm, friendly and magical, close-up, short, no voice",
+    "harp_i": "warm, friendly and magical, close-up, short, no voice",
     "agent_panel_off": "warm and soft, close-up, dry, no reverb, no music, no voice",
     "delete": "soft and gentle, close-up, dry, no reverb, no music, no voice",
     "delete_all": "soft and gentle, close-up, dry, no reverb, no music, no voice",

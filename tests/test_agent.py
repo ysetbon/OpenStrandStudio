@@ -1410,6 +1410,66 @@ def test_the_panel_runs_the_agent_in_the_background_and_opens_its_design(window,
     assert f"${tokens + 0.01:.3f}" in panel.status_label.text()
 
 
+@pytest.mark.skipif(not os.environ.get("OPENSTRAND_BUILT_APP"),
+                    reason="set OPENSTRAND_BUILT_APP to a program PyInstaller built from main.spec")
+def test_an_installed_app_runs_the_agent_in_itself(window, fake_api, monkeypatch, tmp_path):
+    """The panel as in an installed app: it starts the built program again as the agent
+    (main.AGENT_WORKER_FLAG), which answers the app's tab tools and makes the design."""
+    import agent_settings
+    from PyQt5.QtWidgets import QApplication
+    built = os.environ["OPENSTRAND_BUILT_APP"]
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", built)
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    agent_settings.save(api_key="sk-ant-test-key", model="claude-sonnet-5-5")
+    panel = window.agent_panel
+    opened = []
+    panel.design_ready.connect(opened.append)
+    panel.prompt_edit.setText("5x3 right hand bracelet in teal and gold")
+    panel.send()
+    assert panel.running() and panel.process.program() == built
+    assert panel.process.arguments()[:2] == ["--openstrand-agent", "5x3 right hand bracelet in teal and gold"]
+    assert panel.process.workingDirectory() == panel.out_dir
+    deadline = time.time() + 240
+    while panel.running() and time.time() < deadline:
+        QApplication.processEvents()
+        time.sleep(0.05)
+    QApplication.processEvents()
+    assert fake_api and fake_api[0]["key"] == "sk-ant-test-key"
+    assert opened, panel.transcript.toPlainText()
+    assert len(window.canvas.strands) == len(project.read(opened[-1])["strands"])
+    assert "teal vertical ribbons" in unfolded(panel)
+
+
+@pytest.mark.parametrize("fake_api", [FAKE_STEPS], indirect=True)
+@pytest.mark.skipif(not os.environ.get("OPENSTRAND_BUILT_APP"),
+                    reason="set OPENSTRAND_BUILT_APP to a program PyInstaller built from main.spec")
+def test_an_installed_app_answers_the_agents_tab_tools(window, fake_api, monkeypatch, tmp_path):
+    """The tab tools from the built program: list_tabs and open_in_new_tab go to the app
+    and their answers come back on the agent's stdin, titles with a "·" intact (UTF-8)."""
+    import agent_settings
+    from PyQt5.QtWidgets import QApplication
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", os.environ["OPENSTRAND_BUILT_APP"])
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    agent_settings.save(api_key="sk-ant-test-key", model="claude-haiku-5-5", web=False)
+    panel, tm = window.agent_panel, window.tab_manager
+    panel.set_mode("auto")
+    before = len(tm.tabs)
+    panel.prompt_edit.setText("make a paracord figure 8 knot with open ends, and a tab for each step")
+    panel.send()
+    assert panel.process.arguments()[0] == "--openstrand-agent"
+    deadline = time.time() + 300
+    while panel.running() and time.time() < deadline:
+        QApplication.processEvents()
+        time.sleep(0.05)
+    QApplication.processEvents()
+    assert "Five tabs, one per step" in unfolded(panel), unfolded(panel)
+    listed = fake_api[3]["body"]["messages"][-1]["content"][0]
+    assert not listed.get("is_error") and len(json.loads(listed["content"])) == before
+    assert [tm.title_for(s) for s in tm.tabs[before:]] == STEP_TITLES
+
+
 @pytest.mark.parametrize("fake_api", [FAKE_DRAWING], indirect=True)
 def test_a_drawing_by_agent_opens_with_its_groups_in_the_layer_panel(window, fake_api, monkeypatch, tmp_path):
     import agent_settings

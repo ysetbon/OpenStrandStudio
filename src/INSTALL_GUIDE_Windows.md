@@ -54,9 +54,14 @@ Setup and click **Compile**.
   the exe and its icon. Up to 2.0 it also copied the folders, so every file was
   in the installer twice. When 2.1 is installed over 2.0, it removes those old
   folders.
+- **The agent's data beside the exe:** the OpenStrand agent runs in the
+  installed app. Its craft library, samples and guides (about 90 MB) are in
+  `agent_data\` next to the exe, not inside it, so the app does not unpack them
+  every time it starts. The build writes `dist\agent_data`, and the installer
+  installs it.
 - **Not in the exe:**
-  - Pillow, and the agent's packages (anthropic, keyring, cryptography). The
-    installed app does not run the agent.
+  - cryptography: it only seals what is shared with the developer, which is
+    not set up yet.
   - Qt's own translation files. The app has its own texts.
   - tkinter, matplotlib, scipy and pandas.
 
@@ -68,7 +73,8 @@ Setup and click **Compile**.
   `src\inno setup\OpenStrand Studio2_1.iss`. Change it if you release on
   another day.
 - Try the installer on a clean Windows. Open a sample, use Stretch Group on a
-  group (this needs numpy), and play a tutorial video in Settings.
+  group (this needs numpy), and play a tutorial video in Settings. Add an API
+  key in Settings > Models and send the agent one request.
 
 ## Troubleshooting
 

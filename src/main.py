@@ -1,6 +1,72 @@
 import sys
 import os
 
+# The agent's own process in an installed (frozen) app. There is no Python beside an
+# installed app to run "python -m openstrand agent", so the agent panel starts this same
+# program again with AGENT_WORKER_FLAG first (agent_panel.agent_command). That runs the
+# "openstrand agent" command and nothing else: no window, and no other command, module
+# or code can be named this way. It is checked before anything else is imported, so the
+# worker loads none of the window's code it does not need.
+AGENT_WORKER_FLAG = '--openstrand-agent'
+
+
+def _run_agent_worker(args):
+    """Run "openstrand agent <args>" in this process and leave with its exit status.
+    Its standard streams are the panel's pipes, in UTF-8: the events go out on stdout, the
+    log on stderr, and the app's answers to its tab tools come in on stdin."""
+    for name, fd, mode in (('stdin', 0, 'r'), ('stdout', 1, 'w'), ('stderr', 2, 'w')):
+        stream = getattr(sys, name)
+        if stream is None:  # a windowed build: the pipes the panel gave are still there
+            try:
+                stream = open(fd, mode, encoding='utf-8', errors='replace', closefd=False)
+            except OSError:
+                stream = open(os.devnull, mode, encoding='utf-8')
+            setattr(sys, name, stream)
+        else:
+            try:  # a frozen app ignores PYTHONIOENCODING and PYTHONUNBUFFERED: say it here
+                if mode == 'r':
+                    stream.reconfigure(encoding='utf-8', errors='replace')
+                else:
+                    stream.reconfigure(encoding='utf-8', errors='replace', line_buffering=True)
+            except (AttributeError, ValueError):
+                pass
+    os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')  # never a window
+    from openstrand.cli import main as openstrand_main
+    try:
+        code = openstrand_main(['agent', *args])
+    except SystemExit as e:  # argparse: --help (0) or a wrong option (2)
+        code = 0 if e.code is None else e.code if isinstance(e.code, int) else 1
+    sys.stdout.flush()
+    sys.stderr.flush()
+    # As python -m openstrand does: no teardown with the hidden Qt window still alive.
+    os._exit(code)
+
+
+def _use_bundled_certificates():
+    """HTTPS in an installed app: the certificates are always checked, and against the
+    system's own authorities where Python finds them (Windows' store, a Linux CA file).
+    A Python built elsewhere and packed into the app may look for them in a folder only
+    its build computer has (on macOS it always does): then certifi's authorities,
+    packed with the app, are used, so that requests to the model providers are still
+    verified instead of failing. A certificate file the person set stays theirs."""
+    if os.environ.get('SSL_CERT_FILE') or os.environ.get('SSL_CERT_DIR'):
+        return
+    try:
+        import ssl
+        paths = ssl.get_default_verify_paths()
+        if paths.cafile or (paths.capath and os.path.isdir(paths.capath) and os.listdir(paths.capath)):
+            return
+        import certifi
+        os.environ['SSL_CERT_FILE'] = certifi.where()  # the agent's own process inherits it
+    except Exception:  # noqa: BLE001 - without it, requests fail verification: never unchecked
+        pass
+
+
+if getattr(sys, 'frozen', False):
+    _use_bundled_certificates()
+if __name__ == '__main__' and getattr(sys, 'frozen', False) and sys.argv[1:2] == [AGENT_WORKER_FLAG]:
+    _run_agent_worker(sys.argv[2:])
+
 # PyInstaller --windowed on Windows leaves sys.stdout/stderr as None, which
 # breaks any print() or library that writes to them (e.g. warnings emitted
 # during third-party imports). Bind them to a no-op sink BEFORE any other

@@ -25,6 +25,9 @@ def _providers():
     package, which puts scripts/ on the path)."""
     if 'openstrand.providers' in sys.modules:
         return sys.modules['openstrand.providers']
+    if getattr(sys, 'frozen', False):  # an installed app: the package is inside it
+        from openstrand import providers as module
+        return module
     path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'openstrand', 'providers.py')
     spec = importlib.util.spec_from_file_location('openstrand_providers', path)
     module = importlib.util.module_from_spec(spec)

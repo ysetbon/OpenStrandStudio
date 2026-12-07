@@ -53,8 +53,13 @@ Name: "chinese"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 ; make the installer about 50 MB bigger.
 Source: "{#ExePath}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourcePath}\box_stitch.ico"; DestDir: "{app}"; Flags: ignoreversion
+; The OpenStrand agent's data (craft library, samples, guides): beside the exe, not inside it,
+; so the app does not unpack it at every start. The spec writes it to dist\agent_data.
+Source: "{#ExePath}\agent_data\*"; DestDir: "{app}\agent_data"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [InstallDelete]
+; The agent's data from an earlier install, so the folder holds this version's files only.
+Type: filesandordirs; Name: "{app}\agent_data"
 ; Folders an older version (2.0 and before) installed next to the exe; 2.1 no longer uses them.
 Type: filesandordirs; Name: "{app}\flags"
 Type: filesandordirs; Name: "{app}\layer_panel_icons"

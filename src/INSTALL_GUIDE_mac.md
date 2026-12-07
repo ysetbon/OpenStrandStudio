@@ -52,8 +52,7 @@ PYTHON=python3.12 bash src/build_mac_2_1.sh
 - PyQt5 5.15.4, the version in the old instructions, has no Apple Silicon
   build, so pip cannot install it on an M-series Mac. The virtual environment
   gets PyQt5 5.15.10 or newer, which has one.
-- Pillow, the agent's packages and anything else you installed stay out of the
-  app.
+- Anything else you installed stays out of the app.
 
 ### Apple Silicon and Intel
 
@@ -66,10 +65,12 @@ To have an installer for both, build once on each.
 
 ## What makes 2.1 small
 
-- Only PyQt5 and numpy are in the app, besides Python itself.
+- Only PyQt5, numpy and the OpenStrand agent's packages (anthropic, keyring,
+  Pillow) are in the app, besides Python itself. The agent's craft library,
+  samples and guides (about 90 MB) are in the app's `agent_data` folder.
 - **Not in the app** (listed under `EXCLUDES` in `OpenStrandStudio_mac.spec`):
-  - Pillow, and the agent's packages (anthropic, keyring, cryptography). The
-    installed app does not run the agent.
+  - cryptography: it only seals what is shared with the developer, which is
+    not set up yet.
   - Qt's own translation files. The app has its own texts.
   - tkinter, matplotlib, scipy and pandas.
 - The folder PyInstaller leaves next to the `.app` (`dist/OpenStrandStudio`)
@@ -81,7 +82,9 @@ To have an installer for both, build once on each.
 - `CFBundleShortVersionString` in `OpenStrandStudio_mac.spec` is 2.1, and
   `APP_DATE` in `build_installer_2_1.sh` is the release date.
 - Install the `.pkg` on a Mac. Open a sample, use Stretch Group on a group
-  (this needs numpy), and play a tutorial video in Settings.
+  (this needs numpy), and play a tutorial video in Settings. Add an API key in
+  Settings > Models and send the agent one request; no second app icon should
+  appear in the Dock while it works.
 
 ## Troubleshooting
 

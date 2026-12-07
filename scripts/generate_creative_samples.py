@@ -14,7 +14,11 @@ from types import SimpleNamespace
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'src'))
+FROZEN = getattr(sys, 'frozen', False)  # inside the installed app (the agent's tools)
+# The app's own folder: its source, or inside an installed app the files it unpacks.
+APP_FOLDER = Path(getattr(sys, '_MEIPASS', Path(sys.executable).parent)) if FROZEN else ROOT / 'src'
+if not FROZEN:  # an installed app has these modules inside: no outside folder goes on the path
+    sys.path.insert(0, str(ROOT / 'src'))
 from PyQt5.QtCore import QPointF, QLineF, Qt
 from PyQt5.QtGui import QColor
 from PyQt5.QtWidgets import QApplication
@@ -22,7 +26,8 @@ from strand import Strand
 from attached_strand import AttachedStrand
 from masked_strand import MaskedStrand
 from save_load_manager import serialize_project_state, load_strands_from_data
-sys.path.insert(0, str(ROOT / 'scripts'))
+if not FROZEN:
+    sys.path.insert(0, str(ROOT / 'scripts'))
 from sample_geometry import (NativeCurve, spline, parametric, resample, dist,
                              polyline_crossings, stroke, arc_lengths, tangents)
 
@@ -1129,7 +1134,7 @@ class AppPreview:
         # Fresh settings: never read or write the user's own configuration.
         os.environ['APPDATA'] = tempfile.mkdtemp(prefix='oss_sample_preview_')
         cwd = os.getcwd()
-        os.chdir(ROOT / 'src')
+        os.chdir(APP_FOLDER)
         try:
             from main_window import MainWindow
             self.window = MainWindow()

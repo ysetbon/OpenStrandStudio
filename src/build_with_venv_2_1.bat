@@ -4,10 +4,11 @@ REM  OpenStrand Studio 2.1 - one-command Windows build (smallest exe)
 REM
 REM  Does everything in one run:
 REM    1. Makes a fresh virtual environment (build_env_2_1) and installs ONLY
-REM       what the app needs: PyQt5, numpy and PyInstaller
+REM       what the app needs: PyQt5, numpy, the agent's packages and PyInstaller
 REM       (requirements_build_2_1.txt). Nothing else on the computer ends up
 REM       inside the exe, so it stays as small as it can be.
-REM    2. Builds dist\OpenStrandStudio.exe from OpenStrandStudio.spec.
+REM    2. Builds dist\OpenStrandStudio.exe from OpenStrandStudio.spec, and
+REM       dist\agent_data (the agent's data, installed beside the exe).
 REM    3. If Inno Setup 6 is installed, compiles the installer
 REM       dist\OpenStrandStudioSetup_<date>_2_1.exe from
 REM       "inno setup\OpenStrand Studio2_1.iss".
@@ -76,6 +77,10 @@ del /q "dist\OpenStrandStudio.exe" 2>nul
 if errorlevel 1 goto :fail
 if not exist "dist\OpenStrandStudio.exe" (
     echo ERROR: dist\OpenStrandStudio.exe was not produced.
+    goto :fail
+)
+if not exist "dist\agent_data\craft_library\catalog.json" (
+    echo ERROR: dist\agent_data, the agent's data, was not produced.
     goto :fail
 )
 for %%F in ("dist\OpenStrandStudio.exe") do set /a EXE_MB=%%~zF / 1048576

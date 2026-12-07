@@ -4,7 +4,7 @@
 #
 # Does EVERYTHING in a single run:
 #   1. Makes a fresh virtual environment (build_env_mac_2_1) and installs ONLY
-#      what the app needs: PyQt5, numpy and PyInstaller
+#      what the app needs: PyQt5, numpy, the agent's packages and PyInstaller
 #      (requirements_build_2_1.txt). Nothing else on the Mac ends up inside the
 #      app, so it stays as small as it can be.
 #   2. Builds dist/OpenStrandStudio.app with PyInstaller (OpenStrandStudio_mac.spec)
@@ -15,7 +15,7 @@
 #     ("externally-managed-environment"); a venv installs freely.
 #   - PyQt5 5.15.4 (the version in ../requirements.txt) has no Apple Silicon
 #     wheel; the venv gets PyQt5 5.15.10+, which has one.
-#   - Packages installed for other work (Pillow, anthropic, ...) stay out of the app.
+#   - Packages installed for other work stay out of the app.
 #
 # Usage (from the repository root or anywhere):
 #   bash src/build_mac_2_1.sh
@@ -81,6 +81,11 @@ rm -rf build "dist/OpenStrandStudio" "dist/OpenStrandStudio.app"
 
 if [ ! -d "dist/OpenStrandStudio.app" ]; then
     echo "ERROR: dist/OpenStrandStudio.app was not produced. Aborting." >&2
+    exit 1
+fi
+if [ ! -f "dist/OpenStrandStudio.app/Contents/Resources/agent_data/craft_library/catalog.json" ] &&
+   [ ! -f "dist/OpenStrandStudio.app/Contents/Frameworks/agent_data/craft_library/catalog.json" ]; then
+    echo "ERROR: the agent's data (agent_data) is not in the app. Aborting." >&2
     exit 1
 fi
 # The folder COLLECT leaves next to the .app is the same files again: not shipped.

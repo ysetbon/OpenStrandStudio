@@ -38,6 +38,9 @@ from agent_stitch import Stitch, paint_stitch
 from translations import translations
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# In an installed (frozen) app the agent runs in this same program, started again with
+# this flag first: main.py runs the openstrand agent command for it and nothing else.
+AGENT_WORKER_FLAG = '--openstrand-agent'
 
 # Each tool shows as a chip in the colors of the app's own button for that job.
 TOOL_CHIPS = {
@@ -284,7 +287,8 @@ class FlowLayout(QLayout):
 
 def agent_command(prompt, model, out_dir, images=(), start=None, web=True, max_cost=None, effort=None,
                   plan=False, app=False, history=None):
-    """The program and arguments that run one agent request."""
+    """The program and arguments that run one agent request: python -m openstrand agent
+    from the source, or this same app with AGENT_WORKER_FLAG when it is installed."""
     # --log: the agent's step-by-step log on stderr, which the panel prints in the terminal (terminal_log).
     args = ['-m', 'openstrand', 'agent', prompt, '--model', model, '--out-dir', out_dir, '--json-events', '--log']
     if history:  # the session so far: the agent remembers it
@@ -303,6 +307,8 @@ def agent_command(prompt, model, out_dir, images=(), start=None, web=True, max_c
         args += ['--image', image]
     if start:
         args += ['--start', start]
+    if getattr(sys, 'frozen', False):
+        return sys.executable, [AGENT_WORKER_FLAG, *args[3:]]  # without -m openstrand agent
     return sys.executable, args
 
 
@@ -2354,7 +2360,7 @@ class AgentPanel(QWidget):
     def auto_refresh_models(self):
         """The daily Refresh models, in the background and without a word: only when a
         day has passed since the last one and some provider has a key."""
-        if self.fetching_models or getattr(sys, 'frozen', False) or not agent_settings.refresh_due(AUTO_REFRESH_HOURS):
+        if self.fetching_models or not agent_settings.refresh_due(AUTO_REFRESH_HOURS):
             return
         self.fetching_models = True
 
@@ -2418,9 +2424,8 @@ class AgentPanel(QWidget):
         """Start a request in the agent's own process: what is typed in the box, or prompt
         (shown: the words the conversation shows for it), with the attached images, the
         canvas when it is ticked and the session so far. Nothing starts with an empty box or
-        while a request runs; nor, with a note that says why, in a built app (the agent needs
-        the source), with the agent off, without a key, with the session's limit spent, or
-        with more images attached than the model takes."""
+        while a request runs; nor, with a note that says why, with the agent off, without a
+        key, with the session's limit spent, or with more images attached than the model takes."""
         typed = prompt is None
         prompt = (self.prompt_edit.text() if typed else prompt).strip()
         if prompt and not self.running():
@@ -2432,9 +2437,6 @@ class AgentPanel(QWidget):
         if not prompt or self.running():
             return
         self.set_open(True)
-        if getattr(sys, 'frozen', False):
-            self.add_note(_tr(self.language, 'agent_source_only'), '#c0392b')
-            return
         settings = agent_settings.load()
         if not settings['models_on']:  # Settings > Models: nothing is ever sent to a model
             self.add_note(_tr(self.language, 'models_off_note'), '#c0392b')
@@ -2481,7 +2483,9 @@ class AgentPanel(QWidget):
         env.insert('PYTHONIOENCODING', 'utf-8')
         self.process = QProcess(self)
         self.process.setProcessEnvironment(env)
-        self.process.setWorkingDirectory(REPO_ROOT)
+        # The source folder from the source; in an installed app the request's own folder,
+        # never the temporary folder the app unpacks itself into.
+        self.process.setWorkingDirectory(self.out_dir if getattr(sys, 'frozen', False) else REPO_ROOT)
         self.process.readyReadStandardOutput.connect(self.read_events)
         self.process.readyReadStandardError.connect(self.read_errors)
         self.process.finished.connect(self.finished)
@@ -3214,7 +3218,9 @@ def resource_path(name):
 def _openstrand_skills():
     """openstrand/skills.py, or None where the openstrand package is not beside the app."""
     try:
-        if REPO_ROOT not in sys.path:
+        # From the source the package is beside src/. An installed app has it inside: no
+        # folder outside the app goes on the path, where a file could pass for a module.
+        if not getattr(sys, 'frozen', False) and REPO_ROOT not in sys.path:
             sys.path.append(REPO_ROOT)
         from openstrand import skills
         return skills

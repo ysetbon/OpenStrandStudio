@@ -156,6 +156,42 @@ CUES = [
     ("agent_toggle_on", 80, -15, "Two small wooden beads clicking together on a cord, two quick light wooden taps going up in pitch, warm and tidy"),
     ("agent_toggle_off", 80, -15, "Two small wooden beads clicking together on a cord, two quick light wooden taps going down in pitch, a little softer and duller"),
     ("agent_menu_open", 60, -20, "The small lid of a little wooden box tipped open, one tiny soft hollow wooden flick, very quick and light"),
+    # AI button candidates with an "AI, a spark of an idea" feel: six on/off pairs. The chosen pair
+    # is copied to src/sounds/agent_panel_on.wav and agent_panel_off.wav by hand
+    ("ai_on_1", 300, -14, "A tiny soft magical sparkle rising upward, like an idea lighting up, gentle twinkling chime"),
+    ("ai_off_1", 250, -15, "A tiny soft magical sparkle falling and settling, gentle twinkling chime fading down"),
+    ("ai_on_2", 300, -14, "A soft airy glass chime blooming upward with a light shimmer, bright and gentle"),
+    ("ai_off_2", 250, -15, "A soft airy glass chime folding downward into a light fading shimmer, gentle"),
+    ("ai_on_3", 300, -14, "A soft airy whoosh rising into one tiny bright chime, light and quick"),
+    ("ai_off_3", 250, -15, "One tiny bright chime falling into a soft airy whoosh that fades away, light and quick"),
+    ("ai_on_4", 300, -14, "A soft rounded synth blip rising in two quick notes, warm and friendly, like a helpful assistant waking up"),
+    ("ai_off_4", 250, -15, "A soft rounded synth blip falling in two quick notes, warm and friendly, like a helpful assistant going to rest"),
+    ("ai_on_5", 300, -14, "A soft magical shimmer swelling upward with a gentle digital sparkle, like a friendly AI assistant appearing"),
+    ("ai_off_5", 250, -15, "A soft magical shimmer fading downward with a gentle digital sparkle, like a friendly AI assistant disappearing"),
+    ("ai_on_6", 300, -14, "A gentle rising arpeggio of three soft glassy synth tones with a sparkly shimmer, like a friendly AI coming to life"),
+    ("ai_off_6", 250, -15, "A gentle falling arpeggio of three soft glassy synth tones with a fading shimmer, like a friendly AI going to sleep"),
+    # Seven more, after the level sound (new_level: three quick rising harp plucks) with an AI agent glow
+    ("ai_on_7", 320, -13, "A small harp brushed upward across a few strings, three quick soft rising plucks ending in a soft magical digital shimmer, like an AI agent waking up"),
+    ("ai_off_7", 260, -14, "A small harp brushed downward across a few strings, three quick soft falling plucks fading into a soft digital shimmer, like an AI agent going to rest"),
+    ("ai_on_8", 320, -13, "Three quick soft rising celesta notes with a light sparkling glow, like a smart assistant ready to help"),
+    ("ai_off_8", 260, -14, "Three quick soft falling celesta notes with a light fading glow, like a smart assistant signing off"),
+    ("ai_on_9", 320, -13, "Three quick soft rising kalimba plucks with a gentle airy digital echo, like an AI agent coming online"),
+    ("ai_off_9", 260, -14, "Three quick soft falling kalimba plucks with a gentle airy digital echo, like an AI agent going offline"),
+    ("ai_on_10", 320, -13, "Three quick soft rising pizzicato plucks blended with a warm soft synth glow, like a friendly AI agent saying hello"),
+    ("ai_off_10", 260, -14, "Three quick soft falling pizzicato plucks blended with a warm soft synth glow, like a friendly AI agent saying goodbye"),
+    ("ai_on_11", 320, -13, "A small harp brushed upward with tiny soft digital blips twinkling around it, like an AI agent thinking and appearing"),
+    ("ai_off_11", 260, -14, "A small harp brushed downward with tiny soft digital blips twinkling away, like an AI agent finishing and disappearing"),
+    ("ai_on_12", 320, -13, "Three quick soft rising wooden marimba notes followed by a soft magical shimmer, like a helpful AI agent appearing"),
+    ("ai_off_12", 260, -14, "A soft magical shimmer followed by three quick soft falling wooden marimba notes, like a helpful AI agent leaving"),
+    ("ai_on_13", 320, -13, "A soft airy rising whoosh that resolves into three quick tiny rising bell plucks, like an AI agent materializing"),
+    ("ai_off_13", 260, -14, "Three quick tiny falling bell plucks dissolving into a soft airy whoosh, like an AI agent dematerializing"),
+    # Harp chords for the AI button: V7 then I in C, a dominant seventh (G7) that resolves home to C major
+    ("harp_v7", 420, -13, "A small harp brushed upward through a G dominant seventh chord, G B D F, four quick soft rising plucks with a gentle magical shimmer, like an AI agent waking up"),
+    ("harp_i", 420, -13, "A small harp brushed upward through a bright C major chord, C E G C, four quick soft rising plucks with a gentle magical shimmer, like an AI agent ready to help"),
+    # The AI button in the toolbar shows and hides the bar: a harp G7 (G D F B) to open that resolves
+    # to C major (C G E C) on close, each voice moving to its nearest note. Shipped take 2 of each
+    ("agent_panel_on", 700, -13, "harp arpeggio, G D F B"),
+    ("agent_panel_off", 700, -13, "harp arpeggio, C G E C"),
     # Dropdown lists (the language list of flags): skimming past small plastic cards, then setting one down
     ("hover_dropdown", 30, -26, "An extremely faint tiny tick of a fingertip skimming past the edge of a small plastic card in a stack, airy, almost silent, very short"),
     ("dropdown_pick", 50, -15, "One small soft snap of a little plastic card pressed down into a slot, short crisp tap with no tail"),
@@ -212,6 +248,34 @@ STYLE_OVERRIDE = {
     "agent_toggle_on": "warm and soft, close-up, dry, no reverb, no music, no voice",
     "agent_toggle_off": "warm and soft, close-up, dry, no reverb, no music, no voice",
     "agent_menu_open": "warm and soft, close-up, dry, no reverb, no music, no voice",
+    "ai_on_1": "soft, gentle and friendly, close-up, short, no music, no voice",
+    "ai_off_1": "soft, gentle and friendly, close-up, short, no music, no voice",
+    "ai_on_2": "soft, gentle and friendly, close-up, short, no music, no voice",
+    "ai_off_2": "soft, gentle and friendly, close-up, short, no music, no voice",
+    "ai_on_3": "soft, gentle and friendly, close-up, short, no music, no voice",
+    "ai_off_3": "soft, gentle and friendly, close-up, short, no music, no voice",
+    "ai_on_4": "soft, gentle and friendly, close-up, short, no music, no voice",
+    "ai_off_4": "soft, gentle and friendly, close-up, short, no music, no voice",
+    "ai_on_5": "soft, gentle and friendly, close-up, short, no music, no voice",
+    "ai_off_5": "soft, gentle and friendly, close-up, short, no music, no voice",
+    "ai_on_6": "soft, gentle and friendly, close-up, short, no music, no voice",
+    "ai_off_6": "soft, gentle and friendly, close-up, short, no music, no voice",
+    "ai_on_7": "warm, friendly and magical, close-up, short, no music, no voice",
+    "ai_off_7": "warm, friendly and magical, close-up, short, no music, no voice",
+    "ai_on_8": "warm, friendly and magical, close-up, short, no music, no voice",
+    "ai_off_8": "warm, friendly and magical, close-up, short, no music, no voice",
+    "ai_on_9": "warm, friendly and magical, close-up, short, no music, no voice",
+    "ai_off_9": "warm, friendly and magical, close-up, short, no music, no voice",
+    "ai_on_10": "warm, friendly and magical, close-up, short, no music, no voice",
+    "ai_off_10": "warm, friendly and magical, close-up, short, no music, no voice",
+    "ai_on_11": "warm, friendly and magical, close-up, short, no music, no voice",
+    "ai_off_11": "warm, friendly and magical, close-up, short, no music, no voice",
+    "ai_on_12": "warm, friendly and magical, close-up, short, no music, no voice",
+    "ai_off_12": "warm, friendly and magical, close-up, short, no music, no voice",
+    "ai_on_13": "warm, friendly and magical, close-up, short, no music, no voice",
+    "ai_off_13": "warm, friendly and magical, close-up, short, no music, no voice",
+    "harp_v7": "warm, friendly and magical, close-up, short, no voice",
+    "harp_i": "warm, friendly and magical, close-up, short, no voice",
     "delete": "soft and gentle, close-up, dry, no reverb, no music, no voice",
     "delete_all": "soft and gentle, close-up, dry, no reverb, no music, no voice",
     "layer_tab": "soft and gentle, close-up, dry, no reverb, no music, no voice",
@@ -288,7 +352,7 @@ FINAL_PEAKS = {
     "hover_level": -20.3, "hover_level_fold": -19.2, "hover_group": -20, "hover_tab": -22,
     "hover_tab_button": -23.8, "hover_dialog": -22, "hover_settings": -20, "hover_menu": -21,
     "hover_menu_group": -21, "hover_menu_level": -21, "hover_combo": -20.9, "hover_dropdown": -20,
-    "hover_strand": -20, "hover_agent": -19, "agent_click": -11, "agent_send": -12, "agent_toggle_on": -12, "agent_toggle_off": -12, "agent_menu_open": -17, "hover_attach_point": -22, "hover_move_point": -22, "hover_rotate_point": -15,
+    "hover_strand": -20, "hover_agent": -19, "agent_click": -11, "agent_send": -12, "agent_toggle_on": -12, "agent_toggle_off": -12, "agent_menu_open": -17, "agent_panel_on": -13, "agent_panel_off": -13, "hover_attach_point": -22, "hover_move_point": -22, "hover_rotate_point": -15,
     "dial_pin": -20, "dial_pin_quarter": -20, "snap_grid": -21, "menu_open": -17, "menu_open_level": -17.8,
     "dialog_open": -17, "dialog_close": -18, "save_done": -13, "denied": -14, "ui_click": -11,
     "right_click": -15, "ui_toggle_on": -12, "ui_toggle_off": -12, "toggle_blue_on": -13.5,
@@ -330,8 +394,9 @@ def generate(raw_dir, takes, only, prompt_influence):
             if os.path.exists(path):
                 continue
             body = json.dumps({
-                "text": f"{prompt}. {STYLE_OVERRIDE.get(cue_id, STYLE)}",
-                "duration_seconds": 0.5,  # API minimum; trimmed to the target length later
+                "text": prompt if cue_id in AS_WRITTEN else f"{prompt}. {STYLE_OVERRIDE.get(cue_id, STYLE)}",
+                # API minimum, trimmed to the target length later; a whole chord needs a second
+                "duration_seconds": 1.0 if cue_id in AS_WRITTEN else 0.5,
                 "prompt_influence": prompt_influence,
             }).encode("utf-8")
             request = urllib.request.Request(API_URL, data=body, headers=headers, method="POST")
@@ -356,7 +421,14 @@ def decode(path, lowpass=None):
     return np.frombuffer(pcm, dtype=np.float32).copy()
 
 
-def shape(samples, target_ms, peak_db):
+# Cues sent exactly as written, with no style added, over one second (run with --prompt-influence 0.8)
+AS_WRITTEN = {"agent_panel_on", "agent_panel_off"}
+
+# Cues whose takes start already loud: a longer, smooth fade-in so they do not pop at the start
+FADE_IN_MS = {"agent_panel_on": 8, "agent_panel_off": 8}
+
+
+def shape(samples, target_ms, peak_db, fade_in_ms=1):
     """Trim leading silence, cut to target length with a smooth fade-out and normalize the peak."""
     if not samples.size or np.max(np.abs(samples)) == 0:
         return samples
@@ -366,8 +438,12 @@ def shape(samples, target_ms, peak_db):
     length = int(target_ms / 1000 * SAMPLE_RATE)
     out = samples[start:start + length].astype(np.float64)
 
-    fade_in = min(int(0.001 * SAMPLE_RATE), out.size)
-    out[:fade_in] *= np.linspace(0.0, 1.0, fade_in)
+    fade_in = min(int(fade_in_ms / 1000 * SAMPLE_RATE), out.size)
+    if fade_in_ms > 1:
+        out -= out.mean()
+        out[:fade_in] *= np.sin(np.linspace(0.0, np.pi / 2, fade_in)) ** 2
+    else:
+        out[:fade_in] *= np.linspace(0.0, 1.0, fade_in)
     fade_out = min(max(int(0.005 * SAMPLE_RATE), out.size // 4), out.size)
     out[-fade_out:] *= 0.5 * (1 + np.cos(np.linspace(0, np.pi, fade_out)))
 
@@ -512,7 +588,7 @@ def process(raw_dir, out_dir):
             samples = decode(os.path.join(cue_dir, name), LOWPASS.get(cue_id))
             if cue_id in PITCH:
                 samples = pitch_shift(samples, PITCH[cue_id])
-            shaped = shape(samples, ms, peak_db)
+            shaped = shape(samples, ms, peak_db, FADE_IN_MS.get(cue_id, 1))
             write_wav(os.path.join(out_dir, f"{cue_id}_{take}.wav"), shaped)
             print(f"processed {cue_id} take {take}")
             for name, semitones in PITCH_VARIANTS.get(cue_id, []):

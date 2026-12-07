@@ -1,21 +1,30 @@
 #!/bin/bash
 ################################################################################
-# OpenStrand Studio - One-command macOS build (v2.1)
+# OpenStrand Studio - One-command macOS build (v2.1, smallest app)
 #
 # Does EVERYTHING in a single run:
-#   1. Builds the .app bundle with PyInstaller (OpenStrandStudio_mac.spec)
-#   2. Packages the .pkg installer (build_installer_2_1.sh)
+#   1. Makes a fresh virtual environment (build_env_mac_2_1) and installs ONLY
+#      what the app needs: PyQt5, numpy and PyInstaller
+#      (requirements_build_2_1.txt). Nothing else on the Mac ends up inside the
+#      app, so it stays as small as it can be.
+#   2. Builds dist/OpenStrandStudio.app with PyInstaller (OpenStrandStudio_mac.spec)
+#   3. Packages the .pkg installer (build_installer_2_1.sh)
 #
-# Usage:
-#   cd src
-#   ./build_mac_2_1.sh
+# Why a virtual environment on a Mac:
+#   - Homebrew's and python.org's newer Pythons refuse a plain `pip3 install`
+#     ("externally-managed-environment"); a venv installs freely.
+#   - PyQt5 5.15.4 (the version in ../requirements.txt) has no Apple Silicon
+#     wheel; the venv gets PyQt5 5.15.10+, which has one.
+#   - Packages installed for other work (Pillow, anthropic, ...) stay out of the app.
+#
+# Usage (from the repository root or anywhere):
+#   bash src/build_mac_2_1.sh
 #
 # Optional:
-#   PYTHON=python3.13 ./build_mac_2_1.sh   # choose a specific interpreter
-#   ./build_mac_2_1.sh --dmg               # also build the .dmg
+#   PYTHON=python3.12 bash src/build_mac_2_1.sh   # choose the interpreter
 #
-# Prerequisites (install once):
-#   pip3 install PyQt5==5.15.4 Pillow pyinstaller
+# The app is built for the Mac's own processor: on Apple Silicon an arm64 app
+# (macOS 11+), on an Intel Mac an x86_64 app. Build once on each for both.
 ################################################################################
 
 set -euo pipefail
@@ -26,37 +35,65 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 VERSION="2.1"
-PY="${PYTHON:-python3}"
-BUILD_DMG="no"
-[ "${1:-}" = "--dmg" ] && BUILD_DMG="yes"
+VENV="build_env_mac_2_1"
+
+# --- Pick a Python: $PYTHON, else the newest supported one on the PATH --------
+supported() {
+    "$1" -c 'import sys; sys.exit(0 if (3, 9) <= sys.version_info[:2] < (3, 14) else 1)' >/dev/null 2>&1
+}
+PY=""
+if [ -n "${PYTHON:-}" ]; then
+    PY="$PYTHON"
+else
+    for candidate in python3.13 python3.12 python3.11 python3.10 python3; do
+        if command -v "$candidate" >/dev/null 2>&1 && supported "$candidate"; then
+            PY="$candidate"
+            break
+        fi
+    done
+fi
+if [ -z "$PY" ] || ! supported "$PY"; then
+    echo "ERROR: no supported Python found. OpenStrand Studio builds with Python 3.9 - 3.13" >&2
+    echo "       (PyQt5 does not work with 3.14). Install one, e.g.:  brew install python@3.13" >&2
+    echo "       or point PYTHON at one:  PYTHON=/path/to/python3.13 bash src/build_mac_2_1.sh" >&2
+    exit 1
+fi
 
 echo "=================================================="
 echo " OpenStrand Studio - macOS build  (v${VERSION})"
-echo " Interpreter: $("$PY" --version 2>&1)"
+echo " Interpreter: $("$PY" --version 2>&1)  ($(command -v "$PY" || echo "$PY"))"
+echo " Processor:   $(uname -m)"
 echo "=================================================="
 
-# --- Step 1: build the .app bundle -------------------------------------------
+# --- Step 1: a clean virtual environment with only what the app needs ---------
 echo ""
-echo "[1/2] Building app bundle with PyInstaller (clean)..."
-"$PY" -m PyInstaller OpenStrandStudio_mac.spec --noconfirm --clean
+echo "[1/3] Creating a clean virtual environment ($VENV)..."
+"$PY" -m venv --clear "$VENV"
+VPY="$PWD/$VENV/bin/python"
+"$VPY" -m pip install --upgrade pip --quiet
+"$VPY" -m pip install -r requirements_build_2_1.txt
+
+# --- Step 2: build the .app bundle --------------------------------------------
+echo ""
+echo "[2/3] Building app bundle with PyInstaller (clean)..."
+rm -rf build "dist/OpenStrandStudio" "dist/OpenStrandStudio.app"
+"$VPY" -m PyInstaller OpenStrandStudio_mac.spec --noconfirm --clean
 
 if [ ! -d "dist/OpenStrandStudio.app" ]; then
     echo "ERROR: dist/OpenStrandStudio.app was not produced. Aborting." >&2
     exit 1
 fi
+# The folder COLLECT leaves next to the .app is the same files again: not shipped.
+rm -rf "dist/OpenStrandStudio"
+echo " dist/OpenStrandStudio.app: $(du -sh dist/OpenStrandStudio.app | cut -f1)"
 
-# --- Step 2: package the installer -------------------------------------------
+# --- Step 3: package the installer --------------------------------------------
 echo ""
-echo "[2/2] Packaging installer..."
-if [ "$BUILD_DMG" = "yes" ]; then
-    chmod +x build_dmg_2_1.sh
-    ./build_dmg_2_1.sh
-else
-    chmod +x build_installer_2_1.sh
-    ./build_installer_2_1.sh
-fi
+echo "[3/3] Packaging installer..."
+bash ./build_installer_2_1.sh
 
 echo ""
 echo "=================================================="
-echo " Done. Output is in: installer_output/"
+echo " Done. Output is in: $PWD/installer_output/"
+ls -lh installer_output/OpenStrandStudio_2_1.pkg 2>/dev/null || true
 echo "=================================================="

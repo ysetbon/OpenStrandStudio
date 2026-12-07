@@ -2,7 +2,7 @@
 #define MyAppVersion "2.1"
 #define MyAppPublisher "Yonatan Setbon"
 #define MyAppExeName "OpenStrandStudio.exe"
-#define MyAppDate "19_Oct_2026"
+#define MyAppDate "07_Dec_2026"
 ; Paths are relative to this .iss file (src\inno setup\), so the installer
 ; compiles from any clone location.
 #define SourcePath ".."
@@ -46,15 +46,23 @@ Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 Name: "chinese"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 
 [Files]
-Source: "{#ExePath}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion solidbreak
+; OpenStrandStudio.exe is one file with everything inside (flags, icons, pictures,
+; tutorial videos, samples, sounds, numpy): the app reads them from the exe itself
+; (sys._MEIPASS), never from the install folder. So only the exe and the icon the
+; shortcuts and .oss files use are installed; copying the folders again would only
+; make the installer about 50 MB bigger.
+Source: "{#ExePath}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourcePath}\box_stitch.ico"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#SourcePath}\settings_icon.png"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#SourcePath}\flags\*.png"; DestDir: "{app}\flags"; Flags: ignoreversion recursesubdirs
-Source: "{#SourcePath}\layer_panel_icons\*.png"; DestDir: "{app}\layer_panel_icons"; Flags: ignoreversion recursesubdirs
-Source: "{#SourcePath}\guide_images\levels_masks\*.png"; DestDir: "{app}\guide_images\levels_masks"; Flags: ignoreversion recursesubdirs
-Source: "{#SourcePath}\mp4\*.mp4"; DestDir: "{app}\mp4"; Flags: ignoreversion recursesubdirs
-Source: "{#SourcePath}\samples\*"; DestDir: "{app}\samples"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#SourcePath}\images\*.svg"; DestDir: "{app}\images"; Flags: ignoreversion recursesubdirs
+
+[InstallDelete]
+; Folders an older version (2.0 and before) installed next to the exe; 2.1 no longer uses them.
+Type: filesandordirs; Name: "{app}\flags"
+Type: filesandordirs; Name: "{app}\layer_panel_icons"
+Type: filesandordirs; Name: "{app}\guide_images"
+Type: filesandordirs; Name: "{app}\mp4"
+Type: filesandordirs; Name: "{app}\samples"
+Type: filesandordirs; Name: "{app}\images"
+Type: files; Name: "{app}\settings_icon.png"
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\box_stitch.ico"; MinVersion: 0,1

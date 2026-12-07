@@ -3235,6 +3235,7 @@ class SettingsDialog(QDialog):
         </table>
         {self.level_scope_guide_html(_)}
         {self.agent_keys_guide_html(_)}
+        {self.tab_bar_guide_html(_)}
 
         <h2>{_['layer_context_menu_title']}</h2>
         <p>{_['layer_context_menu_info']}</p>
@@ -3351,6 +3352,7 @@ class SettingsDialog(QDialog):
             <li><span class="button-name">{_['settings_desc'].split(' - ')[0]}</span> - {_['settings_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['toggle_control_points_desc'].split(' - ')[0]}</span> - {_['toggle_control_points_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['toggle_shadow_desc'].split(' - ')[0]}</span> - {_['toggle_shadow_desc'].split(' - ')[1]}</li>
+            {self.guide_li(_, 'agent_button_desc')}
         </ul>
         
         <h2>{_['group_buttons']}</h2>
@@ -3362,6 +3364,7 @@ class SettingsDialog(QDialog):
             <li><span class="button-name">{_['rotate_group_desc'].split(' - ')[0]}</span> - {_['rotate_group_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['edit_strand_angles_desc'].split(' - ')[0]}</span> - {_['edit_strand_angles_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['duplicate_group_desc'].split(' - ')[0]}</span> - {_['duplicate_group_desc'].split(' - ')[1]}</li>
+            {self.guide_li(_, 'stretch_group_desc')}
             <li><span class="button-name">{_['rename_group_desc'].split(' - ')[0]}</span> - {_['rename_group_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['delete_group_desc'].split(' - ')[0]}</span> - {_['delete_group_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['collapse_group_panel_desc'].split(' - ')[0]}</span> - {_['collapse_group_panel_desc'].split(' - ')[1]}</li>
@@ -3456,6 +3459,9 @@ class SettingsDialog(QDialog):
             <li><span class="button-name">{_['shortcut_delete_strand_desc'].split(' - ')[0]}</span> - {_['shortcut_delete_strand_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['shortcut_deselect_all_desc'].split(' - ')[0]}</span> - {_['shortcut_deselect_all_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['shortcut_toggle_group_panel_desc'].split(' - ')[0]}</span> - {_['shortcut_toggle_group_panel_desc'].split(' - ')[1]}</li>
+            {self.guide_li(_, 'shortcut_agent_desc')}
+            {self.guide_li(_, 'shortcut_switch_tab_desc')}
+            {self.guide_li(_, 'shortcut_move_tab_desc')}
             <li><span class="button-name">{_['shortcut_clear_suppression_desc'].split(' - ')[0]}</span> - {_['shortcut_clear_suppression_desc'].split(' - ')[1]}</li>
         </ul>
 
@@ -4305,6 +4311,7 @@ class SettingsDialog(QDialog):
         
         {self.level_scope_guide_html(_)}
         {self.agent_keys_guide_html(_)}
+        {self.tab_bar_guide_html(_)}
 
         <h2>{_['layer_context_menu_title']}</h2>
         <p>{_['layer_context_menu_info']}</p>
@@ -4421,6 +4428,7 @@ class SettingsDialog(QDialog):
             <li><span class="button-name">{_['settings_desc'].split(' - ')[0]}</span> - {_['settings_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['toggle_control_points_desc'].split(' - ')[0]}</span> - {_['toggle_control_points_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['toggle_shadow_desc'].split(' - ')[0]}</span> - {_['toggle_shadow_desc'].split(' - ')[1]}</li>
+            {self.guide_li(_, 'agent_button_desc')}
         </ul>
         
         <h2>{_['group_buttons']}</h2>
@@ -4432,6 +4440,7 @@ class SettingsDialog(QDialog):
             <li><span class="button-name">{_['rotate_group_desc'].split(' - ')[0]}</span> - {_['rotate_group_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['edit_strand_angles_desc'].split(' - ')[0]}</span> - {_['edit_strand_angles_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['duplicate_group_desc'].split(' - ')[0]}</span> - {_['duplicate_group_desc'].split(' - ')[1]}</li>
+            {self.guide_li(_, 'stretch_group_desc')}
             <li><span class="button-name">{_['rename_group_desc'].split(' - ')[0]}</span> - {_['rename_group_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['delete_group_desc'].split(' - ')[0]}</span> - {_['delete_group_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['collapse_group_panel_desc'].split(' - ')[0]}</span> - {_['collapse_group_panel_desc'].split(' - ')[1]}</li>
@@ -4526,6 +4535,9 @@ class SettingsDialog(QDialog):
             <li><span class="button-name">{_['shortcut_delete_strand_desc'].split(' - ')[0]}</span> - {_['shortcut_delete_strand_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['shortcut_deselect_all_desc'].split(' - ')[0]}</span> - {_['shortcut_deselect_all_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['shortcut_toggle_group_panel_desc'].split(' - ')[0]}</span> - {_['shortcut_toggle_group_panel_desc'].split(' - ')[1]}</li>
+            {self.guide_li(_, 'shortcut_agent_desc')}
+            {self.guide_li(_, 'shortcut_switch_tab_desc')}
+            {self.guide_li(_, 'shortcut_move_tab_desc')}
             <li><span class="button-name">{_['shortcut_clear_suppression_desc'].split(' - ')[0]}</span> - {_['shortcut_clear_suppression_desc'].split(' - ')[1]}</li>
         </ul>
 
@@ -5144,6 +5156,7 @@ class SettingsDialog(QDialog):
             
             {self.level_scope_guide_html(_)}
         {self.agent_keys_guide_html(_)}
+        {self.tab_bar_guide_html(_)}
 
             <h2>{_['layer_context_menu_title']}</h2>
             <p>{_['layer_context_menu_info']}</p>
@@ -5260,6 +5273,7 @@ class SettingsDialog(QDialog):
                 <li><span class="button-name">{_['settings_desc'].split(' - ')[0]}</span> - {_['settings_desc'].split(' - ')[1]}</li>
                 <li><span class="button-name">{_['toggle_control_points_desc'].split(' - ')[0]}</span> - {_['toggle_control_points_desc'].split(' - ')[1]}</li>
                 <li><span class="button-name">{_['toggle_shadow_desc'].split(' - ')[0]}</span> - {_['toggle_shadow_desc'].split(' - ')[1]}</li>
+                {self.guide_li(_, 'agent_button_desc')}
             </ul>
             
             <h2>{_['group_buttons']}</h2>
@@ -5271,6 +5285,7 @@ class SettingsDialog(QDialog):
                 <li><span class="button-name">{_['rotate_group_desc'].split(' - ')[0]}</span> - {_['rotate_group_desc'].split(' - ')[1]}</li>
                 <li><span class="button-name">{_['edit_strand_angles_desc'].split(' - ')[0]}</span> - {_['edit_strand_angles_desc'].split(' - ')[1]}</li>
                 <li><span class="button-name">{_['duplicate_group_desc'].split(' - ')[0]}</span> - {_['duplicate_group_desc'].split(' - ')[1]}</li>
+                {self.guide_li(_, 'stretch_group_desc')}
                 <li><span class="button-name">{_['rename_group_desc'].split(' - ')[0]}</span> - {_['rename_group_desc'].split(' - ')[1]}</li>
                 <li><span class="button-name">{_['delete_group_desc'].split(' - ')[0]}</span> - {_['delete_group_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['collapse_group_panel_desc'].split(' - ')[0]}</span> - {_['collapse_group_panel_desc'].split(' - ')[1]}</li>
@@ -5340,6 +5355,9 @@ class SettingsDialog(QDialog):
                 <li><span class="button-name">{_['shortcut_delete_strand_desc'].split(' - ')[0]}</span> - {_['shortcut_delete_strand_desc'].split(' - ')[1]}</li>
                 <li><span class="button-name">{_['shortcut_deselect_all_desc'].split(' - ')[0]}</span> - {_['shortcut_deselect_all_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['shortcut_toggle_group_panel_desc'].split(' - ')[0]}</span> - {_['shortcut_toggle_group_panel_desc'].split(' - ')[1]}</li>
+            {self.guide_li(_, 'shortcut_agent_desc')}
+            {self.guide_li(_, 'shortcut_switch_tab_desc')}
+            {self.guide_li(_, 'shortcut_move_tab_desc')}
                 <li><span class="button-name">{_['shortcut_clear_suppression_desc'].split(' - ')[0]}</span> - {_['shortcut_clear_suppression_desc'].split(' - ')[1]}</li>
             </ul>
 
@@ -6159,6 +6177,36 @@ class SettingsDialog(QDialog):
         if not items:
             return ''
         title = _['agent_keys_guide_title'] if 'agent_keys_guide_title' in _ else 'Agent Chat Box'
+        return f"<h2>{html.escape(title, quote=False)}</h2>\n<ul>\n" + '\n'.join(items) + '\n</ul>'
+
+    def guide_names(self, _):
+        """The app's own labels that the 2.1 guide lines name (guide_translations.py):
+        the tab menu's items, the tab list button and the Stretch Group dialog's buttons."""
+        menu = [_.get('export_tab', 'Export tab'), _.get('duplicate_tab', 'Duplicate tab'),
+                _.get('close_tab', 'Close tab'), _.get('close_other_tabs', 'Close other tabs'),
+                _.get('close_tabs_to_right', 'Close tabs to the right'),
+                _.get('move_tab_to_start', 'Move to start'), _.get('move_tab_to_end', 'Move to end')]
+        return {'items': ', '.join(menu), 'button': _.get('all_tabs', 'All tabs'),
+                'preview': _.get('stretch_preview', 'Preview'), 'apply': _.get('stretch_apply', 'Stretch')}
+
+    def guide_li(self, _, key):
+        """One Button Guide line from a "Name - what it does" string, or nothing when
+        the language lacks it."""
+        if key not in _:
+            return ''
+        name, _sep, desc = _[key].format(**self.guide_names(_)).partition(' - ')
+        return (f'<li><span class="button-name">{html.escape(name, quote=False)}</span> - '
+                f'{html.escape(desc, quote=False)}</li>')
+
+    def tab_bar_guide_html(self, _):
+        """The Button Guide's "Tab Bar" section: what the mouse does on the tab bar
+        (tab_bar_widget.py) and Save with several tabs open (the Save tabs dialog)."""
+        items = [self.guide_li(_, key) for key in ('tab_drag_desc', 'tab_middle_click_desc', 'tab_menu_desc',
+                                                   'tab_more_desc', 'tab_save_desc')]
+        items = [item for item in items if item]
+        if not items:
+            return ''
+        title = _.get('tab_bar_guide_title', 'Tab Bar')
         return f"<h2>{html.escape(title, quote=False)}</h2>\n<ul>\n" + '\n'.join(items) + '\n</ul>'
 
     def svg_to_data_url(self, relative_path, width, height):

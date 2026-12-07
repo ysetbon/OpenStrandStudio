@@ -26,6 +26,8 @@ import os
 import sys
 import subprocess
 import sound_manager
+import strand_style
+import strand_style_settings
 from dialog_lifetime import call_later, exec_and_free
 import json
 from PyQt5.QtCore import QStandardPaths, QDateTime
@@ -104,6 +106,10 @@ class SettingsDialog(QDialog):
         self.move_selected_only = getattr(canvas, 'move_selected_only', False)  # Move only selected strand in move mode
         self.show_cp_selected_only = getattr(canvas, 'show_cp_selected_only', False)  # Show CPs only for selected strand family
         self.shadow_selected_only = getattr(canvas, 'shadow_selected_only', False)  # Only cast shadow for selected strand
+        # Strand Style (strand_style.py): switch and default record for new projects
+        self.strand_style_enabled = bool(getattr(canvas, 'new_project_strand_style_enabled', False))
+        self.default_strand_style = (strand_style.copy_style(getattr(canvas, 'new_project_default_strand_style', None))
+                                     or strand_style.factory_default())
         self.view_hide_highlight = getattr(canvas, 'view_hide_highlight', False)  # In view mode, hide selection highlight
         self.view_hide_control_points = getattr(canvas, 'view_hide_control_points', False)  # In view mode, hide control points
         self.default_transparent_start_circle = getattr(canvas, 'default_transparent_start_circle', False)  # New strands start with transparent outline
@@ -181,6 +187,12 @@ class SettingsDialog(QDialog):
             self.canvas.move_selected_only = self.move_selected_only
             self.canvas.show_cp_selected_only = self.show_cp_selected_only
             self.canvas.shadow_selected_only = self.shadow_selected_only
+            # Strand Style: remembered for new projects; the open project takes
+            # it only while it is still blank (a recreated dialog must not
+            # overwrite a project that has its own)
+            strand_style_settings.apply_to_canvas(
+                self.canvas, self.strand_style_enabled, self.default_strand_style,
+                project=not getattr(self.canvas, 'strands', None))
             self.canvas.view_hide_highlight = self.view_hide_highlight
             self.canvas.view_hide_control_points = self.view_hide_control_points
             self.canvas.default_transparent_start_circle = self.default_transparent_start_circle
@@ -1651,6 +1663,10 @@ class SettingsDialog(QDialog):
                         elif line.startswith('ShowCPSelectedOnly:'):
                             value = line.split(':', 1)[1].strip().lower()
                             self.show_cp_selected_only = (value == 'true')
+                        elif line.startswith('StrandStyle'):
+                            values = [self.strand_style_enabled, self.default_strand_style]
+                            strand_style_settings.parse_settings_line(line, values)
+                            self.strand_style_enabled, self.default_strand_style = values
                         elif line.startswith('ShadowSelectedOnly:'):
                             value = line.split(':', 1)[1].strip().lower()
                             self.shadow_selected_only = (value == 'true')
@@ -1849,7 +1865,7 @@ class SettingsDialog(QDialog):
         categories = [
             _['general_settings'],
             _['layer_panel_title'],  # Add Layer Panel Settings category
-            (_['selected_strand_settings'] if 'selected_strand_settings' in _ else 'Selected Strand'),
+            (_['strands_style_settings'] if 'strands_style_settings' in _ else 'Strands & Style'),
             _['change_language'],
             _['save_load_settings_title'],  # Add Save/Load Settings category
             _['tutorial'],
@@ -2949,6 +2965,11 @@ class SettingsDialog(QDialog):
 
         selected_strand_layout.addWidget(self.highlight_color_container)
 
+        # Strand Style defaults (the page is "Strands & Style")
+        self.strand_style_section = strand_style_settings.StrandStyleSettingsSection(self)
+        self.strand_style_section.load(self.strand_style_enabled, self.default_strand_style)
+        selected_strand_layout.addWidget(self.strand_style_section)
+
         selected_strand_layout.addStretch()
         self.selected_strand_ok_button = QPushButton(_['ok'])
         self.selected_strand_ok_button.clicked.connect(self.apply_all_settings)
@@ -3245,6 +3266,7 @@ class SettingsDialog(QDialog):
             <li><span class="button-name">{_['shadow_only']}</span> - {_['ctx_shadow_only_desc']}</li>
             <li><span class="button-name">{_['hide_shadow']}</span> - {_['ctx_hide_shadow_desc']}</li>
             <li><span class="button-name">{_['edit_shadows']}</span> - {_['ctx_edit_shadows_desc']}</li>
+            <li><span class="button-name">{_['strand_style_menu']}</span> - {_['ctx_strand_style_desc']}</li>
             <li><span class="button-name">{_['change_color']}</span> - {_['ctx_change_color_desc']}</li>
             <li><span class="button-name">{_['change_layer_color']}</span> - {_['ctx_change_layer_color_desc']}</li>
             <li><span class="button-name">{_['change_stroke_color']}</span> - {_['ctx_change_stroke_color_desc']}</li>
@@ -3277,6 +3299,7 @@ class SettingsDialog(QDialog):
             <li><span class="button-name">{_['shadow_only']}</span> - {_['ctx_shadow_only_desc']}</li>
             <li><span class="button-name">{_['hide_shadow']}</span> - {_['ctx_hide_shadow_desc']}</li>
             <li><span class="button-name">{_['edit_shadows']}</span> - {_['ctx_edit_shadows_desc']}</li>
+            <li><span class="button-name">{_['strand_style_menu']}</span> - {_['ctx_strand_style_desc']}</li>
             <li><span class="button-name">{_['change_color']}</span> - {_['ctx_change_color_desc']}</li>
             <li><span class="button-name">{_['change_layer_color']}</span> - {_['ctx_change_layer_color_desc']}</li>
             <li><span class="button-name">{_['change_stroke_color']}</span> - {_['ctx_change_stroke_color_desc']}</li>
@@ -3309,6 +3332,7 @@ class SettingsDialog(QDialog):
             <li><span class="button-name">{_['shadow_only']}</span> - {_['ctx_shadow_only_desc']}</li>
             <li><span class="button-name">{_['hide_shadow']}</span> - {_['ctx_hide_shadow_desc']}</li>
             <li><span class="button-name">{_['edit_shadows']}</span> - {_['ctx_edit_shadows_desc']}</li>
+            <li><span class="button-name">{_['strand_style_menu']}</span> - {_['ctx_strand_style_desc']}</li>
             <li><span class="button-name">{_['edit_mask']}</span> - {_['ctx_edit_mask_desc']}</li>
             <li><span class="button-name">{_['reset_mask']}</span> - {_['ctx_reset_mask_desc']}</li>
         </ul>
@@ -4315,6 +4339,7 @@ class SettingsDialog(QDialog):
             <li><span class="button-name">{_['shadow_only']}</span> - {_['ctx_shadow_only_desc']}</li>
             <li><span class="button-name">{_['hide_shadow']}</span> - {_['ctx_hide_shadow_desc']}</li>
             <li><span class="button-name">{_['edit_shadows']}</span> - {_['ctx_edit_shadows_desc']}</li>
+            <li><span class="button-name">{_['strand_style_menu']}</span> - {_['ctx_strand_style_desc']}</li>
             <li><span class="button-name">{_['change_color']}</span> - {_['ctx_change_color_desc']}</li>
             <li><span class="button-name">{_['change_layer_color']}</span> - {_['ctx_change_layer_color_desc']}</li>
             <li><span class="button-name">{_['change_stroke_color']}</span> - {_['ctx_change_stroke_color_desc']}</li>
@@ -4347,6 +4372,7 @@ class SettingsDialog(QDialog):
             <li><span class="button-name">{_['shadow_only']}</span> - {_['ctx_shadow_only_desc']}</li>
             <li><span class="button-name">{_['hide_shadow']}</span> - {_['ctx_hide_shadow_desc']}</li>
             <li><span class="button-name">{_['edit_shadows']}</span> - {_['ctx_edit_shadows_desc']}</li>
+            <li><span class="button-name">{_['strand_style_menu']}</span> - {_['ctx_strand_style_desc']}</li>
             <li><span class="button-name">{_['change_color']}</span> - {_['ctx_change_color_desc']}</li>
             <li><span class="button-name">{_['change_layer_color']}</span> - {_['ctx_change_layer_color_desc']}</li>
             <li><span class="button-name">{_['change_stroke_color']}</span> - {_['ctx_change_stroke_color_desc']}</li>
@@ -4379,6 +4405,7 @@ class SettingsDialog(QDialog):
             <li><span class="button-name">{_['shadow_only']}</span> - {_['ctx_shadow_only_desc']}</li>
             <li><span class="button-name">{_['hide_shadow']}</span> - {_['ctx_hide_shadow_desc']}</li>
             <li><span class="button-name">{_['edit_shadows']}</span> - {_['ctx_edit_shadows_desc']}</li>
+            <li><span class="button-name">{_['strand_style_menu']}</span> - {_['ctx_strand_style_desc']}</li>
             <li><span class="button-name">{_['edit_mask']}</span> - {_['ctx_edit_mask_desc']}</li>
             <li><span class="button-name">{_['reset_mask']}</span> - {_['ctx_reset_mask_desc']}</li>
         </ul>
@@ -4682,6 +4709,10 @@ class SettingsDialog(QDialog):
         if self.canvas:
             self.canvas.shadow_selected_only = self.shadow_selected_only
 
+        # Apply Strand Style (open project + new projects; one undo step on change)
+        if hasattr(self, 'strand_style_section'):
+            self.strand_style_section.apply()
+
         # Apply View Mode Hide Highlight Setting (Selected Strand page)
         if hasattr(self, 'view_hide_highlight_checkbox'):
             self.view_hide_highlight = self.view_hide_highlight_checkbox.isChecked()
@@ -4900,7 +4931,9 @@ class SettingsDialog(QDialog):
         # Update category names
         self.categories_list.item(0).setText(_['general_settings'])
         self.categories_list.item(1).setText(_['layer_panel_title'])
-        self.categories_list.item(2).setText(_['selected_strand_settings'] if 'selected_strand_settings' in _ else 'Selected Strand')
+        self.categories_list.item(2).setText(_['strands_style_settings'] if 'strands_style_settings' in _ else 'Strands & Style')
+        if hasattr(self, 'strand_style_section'):
+            self.strand_style_section.update_translations()
         self.categories_list.item(3).setText(_['change_language'])
         self.categories_list.item(4).setText(_['save_load_settings_title'])  # Save/load settings category
         self.categories_list.item(5).setText(_['tutorial'])
@@ -5154,6 +5187,7 @@ class SettingsDialog(QDialog):
                 <li><span class="button-name">{_['shadow_only']}</span> - {_['ctx_shadow_only_desc']}</li>
                 <li><span class="button-name">{_['hide_shadow']}</span> - {_['ctx_hide_shadow_desc']}</li>
                 <li><span class="button-name">{_['edit_shadows']}</span> - {_['ctx_edit_shadows_desc']}</li>
+                <li><span class="button-name">{_['strand_style_menu']}</span> - {_['ctx_strand_style_desc']}</li>
                 <li><span class="button-name">{_['change_color']}</span> - {_['ctx_change_color_desc']}</li>
                 <li><span class="button-name">{_['change_layer_color']}</span> - {_['ctx_change_layer_color_desc']}</li>
                 <li><span class="button-name">{_['change_stroke_color']}</span> - {_['ctx_change_stroke_color_desc']}</li>
@@ -5186,6 +5220,7 @@ class SettingsDialog(QDialog):
                 <li><span class="button-name">{_['shadow_only']}</span> - {_['ctx_shadow_only_desc']}</li>
                 <li><span class="button-name">{_['hide_shadow']}</span> - {_['ctx_hide_shadow_desc']}</li>
                 <li><span class="button-name">{_['edit_shadows']}</span> - {_['ctx_edit_shadows_desc']}</li>
+                <li><span class="button-name">{_['strand_style_menu']}</span> - {_['ctx_strand_style_desc']}</li>
                 <li><span class="button-name">{_['change_color']}</span> - {_['ctx_change_color_desc']}</li>
                 <li><span class="button-name">{_['change_layer_color']}</span> - {_['ctx_change_layer_color_desc']}</li>
                 <li><span class="button-name">{_['change_stroke_color']}</span> - {_['ctx_change_stroke_color_desc']}</li>
@@ -5218,6 +5253,7 @@ class SettingsDialog(QDialog):
                 <li><span class="button-name">{_['shadow_only']}</span> - {_['ctx_shadow_only_desc']}</li>
                 <li><span class="button-name">{_['hide_shadow']}</span> - {_['ctx_hide_shadow_desc']}</li>
                 <li><span class="button-name">{_['edit_shadows']}</span> - {_['ctx_edit_shadows_desc']}</li>
+                <li><span class="button-name">{_['strand_style_menu']}</span> - {_['ctx_strand_style_desc']}</li>
                 <li><span class="button-name">{_['edit_mask']}</span> - {_['ctx_edit_mask_desc']}</li>
                 <li><span class="button-name">{_['reset_mask']}</span> - {_['ctx_reset_mask_desc']}</li>
             </ul>
@@ -5588,6 +5624,9 @@ class SettingsDialog(QDialog):
                 file.write(f"MoveSelectedOnly: {str(self.move_selected_only).lower()}\n")
                 file.write(f"ShowCPSelectedOnly: {str(self.show_cp_selected_only).lower()}\n")
                 file.write(f"ShadowSelectedOnly: {str(self.shadow_selected_only).lower()}\n")
+                for strand_style_line in strand_style_settings.settings_lines(self.strand_style_enabled,
+                                                                              self.default_strand_style):
+                    file.write(strand_style_line)
                 file.write(f"ViewHideHighlight: {str(self.view_hide_highlight).lower()}\n")
                 file.write(f"ViewHideControlPoints: {str(self.view_hide_control_points).lower()}\n")
                 file.write(f"DefaultTransparentStartCircle: {str(self.default_transparent_start_circle).lower()}\n")
@@ -7444,6 +7483,10 @@ class SettingsDialog(QDialog):
         # window at a stale geometry for ~300 ms on every open (visible flash)
         # before QDialog.showEvent could center it over the parent.
         self.sync_language_with_parent()
+        # The open project's Strand Style may have changed (layer menu dialog,
+        # undo, another tab): show what it is now
+        if hasattr(self, 'strand_style_section'):
+            self.strand_style_section.load_from_canvas()
 
         super().showEvent(event) # Call parent method AFTER ensuring translations
 

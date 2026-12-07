@@ -105,6 +105,8 @@ class AttachedStrand(Strand):
         # Stylized free end (only the end can be styled; the start is attached)
         self.end_styles = [None, None]
         self._end_geometry_cache = {}
+        # Strand Style: None = follow the project default (strand_style.py)
+        self.strand_style = None
         # --- NEW: Full arrow visibility flag ---
         self.full_arrow_visible = False
         # Arrow customization properties (inherited from Strand)

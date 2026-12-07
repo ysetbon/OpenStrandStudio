@@ -804,6 +804,18 @@ class NumberedLayerButton(QPushButton):
         edit_shadows_action.triggered.connect(lambda: self.open_shadow_editor(layer_panel, index))
         context_menu.addAction(edit_shadows_action)
 
+        # Strand Style (bevel shading of the fill) for strands and masks alike.
+        strand_style_text = _['strand_style_menu'] if 'strand_style_menu' in _ else "Strand Style…"
+        strand_style_label = HoverLabel(strand_style_text, self, theme)
+        strand_style_label.setMinimumHeight(35)
+        if is_hebrew:
+            strand_style_label.setLayoutDirection(Qt.RightToLeft)
+            strand_style_label.setAlignment(Qt.AlignLeft)
+        strand_style_action = QWidgetAction(context_menu)
+        strand_style_action.setDefaultWidget(strand_style_label)
+        strand_style_action.triggered.connect(lambda: self.open_strand_style_dialog(strand, layer_panel))
+        context_menu.addAction(strand_style_action)
+
         if is_masked_layer:
             context_menu.addSeparator()
 
@@ -3946,6 +3958,16 @@ class NumberedLayerButton(QPushButton):
         dialog = EndStyleDialog(strand, side, layer_panel, self)
         exec_and_free(dialog)
         self._refresh_dependent_masks(strand, layer_panel)
+        if layer_panel and hasattr(layer_panel, 'canvas'):
+            layer_panel.canvas.update()
+
+    def open_strand_style_dialog(self, strand, layer_panel):
+        """Open the Strand Style dialog for a strand or a mask. Like the End
+        Style dialog it previews live, restores on Cancel and saves one undo
+        step on OK."""
+        from strand_style_dialog import StrandStyleDialog
+        dialog = StrandStyleDialog(strand, layer_panel, self)
+        exec_and_free(dialog)
         if layer_panel and hasattr(layer_panel, 'canvas'):
             layer_panel.canvas.update()
 

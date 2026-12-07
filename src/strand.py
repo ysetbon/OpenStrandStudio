@@ -95,6 +95,9 @@ class Strand:
         # classic flat cap + side line (see end_style.py).
         self.end_styles = [None, None]
         self._end_geometry_cache = {}
+        # Strand Style (bevel shading of the fill): None = follow the project
+        # default (see strand_style.py).
+        self.strand_style = None
         # Add dashed extension visibility flags
         self.start_extension_visible = False
         self.end_extension_visible = False
@@ -768,6 +771,7 @@ class Strand:
             painter.drawPath(stroke_path)
             painter.setBrush(self.color)
             painter.drawPath(fill_path)
+            self._paint_style_bevel(painter, fill_path)
             return
         painter.save()
         try:
@@ -781,8 +785,19 @@ class Strand:
             painter.setClipPath(geometry.keep_inner_clip(), Qt.IntersectClip)
             painter.setBrush(self.color)
             painter.drawPath(fill_path)
+            self._paint_style_bevel(painter, fill_path)
         finally:
             painter.restore()
+
+    def _paint_style_bevel(self, painter, fill_path):
+        """Shade the fill just painted with the strand's Strand Style (if
+        any): two bands inside the fill, clipped to it, so the stroke, side
+        lines and shadows are untouched (see strand_style.py)."""
+        try:
+            from strand_style import paint_strand_bevel
+            paint_strand_bevel(painter, self, fill_path)
+        except Exception:
+            pass
 
     def _draw_side_lines(self, painter):
         """Paint the side line of each free end: the classic stroke_width line

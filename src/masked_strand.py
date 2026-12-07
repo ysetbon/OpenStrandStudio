@@ -28,6 +28,8 @@ class MaskedStrand(Strand):
         self.hide_shadow = False # When True, this masked strand casts no shadow onto other strands
         self.custom_mask_path = None
         self.deletion_rectangles = []
+        # Strand Style: None = follow the top (first) strand (strand_style.py)
+        self.strand_style = None
         self.base_center_point = None
         self.edited_center_point = None
         # Inherit shadow color from first selected strand if available
@@ -641,6 +643,7 @@ class MaskedStrand(Strand):
                                 if not fresh_mask_path.isEmpty():
                                     painter.setBrush(self.first_selected_strand.color)
                                     painter.drawPath(fresh_mask_path)
+                                    self._paint_style_bevel(painter, fresh_mask_path)
                             except Exception as _e:
                                 pass
                             self._restore_shadows_on_piece(painter)
@@ -656,6 +659,19 @@ class MaskedStrand(Strand):
             # Restore the painter state
         finally:
             painter.restore()
+
+    def _paint_style_bevel(self, painter, mask_fill_path):
+        """Shade the mask's fill like its top strand (or with its own Strand
+        Style), clipped to the mask path, erased parts included (see
+        strand_style.paint_mask_bevel)."""
+        try:
+            try:
+                from strand_style import paint_mask_bevel
+            except ImportError:
+                from src.strand_style import paint_mask_bevel
+            paint_mask_bevel(painter, self, mask_fill_path)
+        except Exception:
+            pass
 
     def _clip_piece(self, painter):
         """Keep the piece off the strands above both of the mask's strands
@@ -805,6 +821,7 @@ class MaskedStrand(Strand):
                         if not fresh_mask_path.isEmpty():
                             painter.setBrush(self.first_selected_strand.color)
                             painter.drawPath(fresh_mask_path)
+                            self._paint_style_bevel(painter, fresh_mask_path)
                     except Exception as _e:
                         pass
                     self._restore_shadows_on_piece(painter)

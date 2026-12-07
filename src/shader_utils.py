@@ -986,6 +986,19 @@ def lowered_caps_of(strand):
     return lowered
 
 
+def _style_lowered_cap(painter, child, cap):
+    """Strand Style bands on a lowered start cap, as the child would paint
+    them on its own cap (strand_style.paint_joint_caps)."""
+    try:
+        import strand_style
+        style = strand_style.effective_style(child)
+        if style is None or QColor(child.color).alpha() < 255:
+            return
+        strand_style.paint_joint_caps(painter, child, QColor(child.color), style, (cap,), sides=(0,))
+    except Exception:
+        pass
+
+
 def draw_lowered_caps(painter, strand):
     """Paint, at *strand*'s layer, the unfolded start caps of its attached
     strands that are lowered (see lowered_start_cap)."""
@@ -999,6 +1012,7 @@ def draw_lowered_caps(painter, strand):
         for child, info in lowered:
             painter.setBrush(QBrush(child.color))
             painter.drawPath(info['cap'])
+            _style_lowered_cap(painter, child, info['cap'])
     finally:
         painter.restore()
 

@@ -166,6 +166,13 @@ class StrandDrawingCanvas(QWidget):
         self.move_selected_only = False  # When True, only selected strand is interactive in move mode
         self.show_cp_selected_only = False  # When True, only show control points for selected strand family
         self.shadow_selected_only = False  # When True, only the selected strand casts shadows
+        # Strand Style (strand_style.py): the project's switch and default, and
+        # what a new, empty project starts with (Settings > Strands & Style).
+        from strand_style import factory_default as _factory_strand_style
+        self.strand_style_enabled = False
+        self.default_strand_style = _factory_strand_style()
+        self.new_project_strand_style_enabled = False
+        self.new_project_default_strand_style = _factory_strand_style()
         self.view_hide_highlight = False  # When True, suppress selection highlight while in view mode
         self.view_hide_control_points = False  # When True, suppress control points while in view mode
         self._cp_filter_strand = None  # Fallback reference strand for CP family filter (used during attach)
@@ -1654,6 +1661,11 @@ class StrandDrawingCanvas(QWidget):
         self.level_count = 0
         self.level_colors = {}
         self.level_scope = None
+        # A new tab starts with the Strand Style the Settings give new projects
+        from strand_style import copy_style as _copy_strand_style, factory_default as _factory_strand_style
+        self.strand_style_enabled = bool(getattr(self, 'new_project_strand_style_enabled', False))
+        self.default_strand_style = (_copy_strand_style(getattr(self, 'new_project_default_strand_style', None))
+                                     or _factory_strand_style())
         self.groups = {}
         self.clear_set_color_state()
 

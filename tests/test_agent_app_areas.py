@@ -255,11 +255,21 @@ def test_agent_sets_the_strand_style_of_the_whole_design_in_one_step(tab):
     assert all(strand_style_look_is(tab, n, "bevel") for n in names if n != "1_4")
     assert strand_style_look_is(tab, "1_4", "soft")
     assert "strand style (project): on, default bevel" in project_detail(tab)
-    # Off for the project through Settings; the layer's own style is kept for when it comes back.
+    # Every strand given, as the agent sends it for "make it look 3D": one note for the project
+    # (not one naming each layer), the layer that had its own style named, one short undo step.
+    before = tab.steps()
+    summary, text = layers(tab, "strand_style", names, value="tube", scope="all")
+    assert text.count("project strand style tube") == 1 and "1_4 had its own style" in text
+    assert "1_2" not in text and tab.steps() == before + 1
+    assert all(strand_style_look_is(tab, n, "tube") for n in names)
+    history = project_detail(tab) + "\n" + tab.runner.app_tool("read_tab", {"tab_id": tab.id})[1]
+    assert any(line.rstrip().endswith("all strands  ·  agent") and "1_2" not in line
+               for line in history.splitlines() if "strand style" in line.lower())
+    # Off for the project through Settings: every strand plain again.
     tab.runner.app_tool("app_settings", {"op": "set", "values": {"strand_style": False}})
     assert all(strand_look(tab, n) is None for n in names)
     assert "strand style (project): off" in project_detail(tab)
-    assert strand_style.get_strand_style(live(canvas, "1_4"))["preset"] == "soft"
+    assert all(strand_style.get_strand_style(live(canvas, n)) is None for n in names)
 
 
 def test_bad_strand_and_end_style_requests_say_what_is_wrong(tab):

@@ -321,8 +321,9 @@ class LayerActions:
         self.canvas.update()
         changed = [n for n in notes if n]
         if op == 'strand_style' and changed:  # one undo step for them all, as the dialog's OK saves it
-            self.save_undo_as('strand.strand_style', list(args['layers']),
-                              'all strands' if args.get('scope') == 'all' else 'this layer')
+            every = args.get('scope') == 'all'
+            self.save_undo_as('strand.strand_style', None if every else list(args['layers']),
+                              'all strands' if every else 'this layer')
         after = getattr(manager, 'current_step', None)
         result = {'tab_id': session.id, 'op': op, 'note': '; '.join(changed) or 'nothing to change: already so'}
         if changed and manager is not None and after == before:
@@ -577,16 +578,21 @@ class LayerActions:
         own = strand_style.get_strand_style(layer)
         mask = strand_style.is_mask(layer)
         if args.get('scope', 'layer') == 'all':
+            # The project default once (for the first layer), then each layer that had a style
+            # of its own follows it again; one note each, not one per layer already following.
             record = strand_style_record(value, strand_style.project_default(canvas))
-            same = (strand_style.project_enabled(canvas) and own is None
-                    and strand_style.styles_equal(canvas.default_strand_style, record))
-            if same:
-                return ''
-            canvas.strand_style_enabled = True
-            canvas.default_strand_style = strand_style.copy_style(record)
-            layer.strand_style = None
-            return (f'project strand style {strand_style_words(record)} (every layer without its own); '
-                    f"{name} follows it{' through its top strand' if mask else ''}")
+            notes = []
+            if not (strand_style.project_enabled(canvas)
+                    and strand_style.styles_equal(canvas.default_strand_style, record)):
+                canvas.strand_style_enabled = True
+                canvas.default_strand_style = strand_style.copy_style(record)
+                notes.append(f'project strand style {strand_style_words(record)}: every strand without a '
+                              'style of its own paints with it (a mask follows its top strand)')
+            if own is not None:
+                layer.strand_style = None
+                notes.append(f"{name} had its own style and follows "
+                             f"{'its top strand' if mask else 'the project'} now")
+            return '; '.join(notes)
         if value is None:
             if own is None:
                 return ''

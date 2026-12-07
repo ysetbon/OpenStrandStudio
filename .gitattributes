@@ -2,3 +2,6 @@
 
 # The per-language tutorial videos (src/mp4/<lang>/) are plain git files, not LFS
 src/mp4/*/*.mp4 -filter -diff -merge -text
+
+# Windows batch files need CRLF line endings (goto and call labels can fail with LF)
+*.bat text eol=crlf

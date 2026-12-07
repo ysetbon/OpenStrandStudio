@@ -2,23 +2,43 @@
  "releases": [
   {
    "version": "2.1",
-   "date": "2026-10-19",
+   "date": "2026-12-07",
    "downloads": {
     "windows": "",
     "macos": ""
    },
    "notes": [
     {
+     "title": "Levels",
+     "text": "Put strands on levels with New Level. A mask never cuts a strand on a higher level. The new Levels & Masks page in Settings shows when you need one."
+    },
+    {
+     "title": "Stretch Group",
+     "text": "Pull a group's strands tight like a real knot. Every crossing keeps its over and under."
+    },
+    {
+     "title": "Bigger Samples Page",
+     "text": "139 designs with pictures, found by any of their names. Many knots come with their tying steps."
+    },
+    {
+     "title": "Tabs",
+     "text": "Tabs now fit the bar, scroll when there are many and can be dragged into a new order. Several tabs can be saved together in one file."
+    },
+    {
+     "title": "OpenStrand Agent",
+     "text": "Describe a design and the agent draws it for you, or draws a knot step by step. Choose a model and add your key in Settings, under Models."
+    },
+    {
      "title": "Interface Sounds",
-     "text": "Every button, menu, tab and list now plays a short sound, and each mode has its own sound when you turn it on and off. Each area of the app has its own soft hover sound. In Rotate mode you hear a sound when you grab and release a strand end, and a tick at each mark of the dial. At the bottom of General Settings, use Play interface sounds, Sound volume and Play hover sounds to turn the sounds off, change their volume or turn off only the hover sounds."
+     "text": "Buttons, menus, tabs and modes now play short sounds. Change them or turn them off in General Settings."
     },
     {
-     "title": "Rotate Mode Triangles and Dial",
-     "text": "Triangles now mark every strand end you can rotate: red at strand starts, blue at strand ends and yellow under the pointer. While you drag, a dial with a mark every 15° appears around the pivot and shades how far you have turned. Inside the dial the end turns more slowly, for fine control. A faded copy of the strand stays where it started until you let go."
+     "title": "Rotate Mode",
+     "text": "Triangles mark the ends you can rotate, and a dial shows how far you have turned."
     },
     {
-     "title": "Fixes",
-     "text": "Strand ends no longer fold back on themselves at a high Control Point Influence. A strand no longer loses its shadow where a mask only touches it along an edge. Releasing a strand is faster while shadows are off."
+     "title": "Projects Keep Their Look",
+     "text": "A project now saves its drawing settings, so it opens the way you saved it."
     }
    ]
   },
@@ -40,7 +60,7 @@
     },
     {
      "title": "Seven New Samples",
-     "text": "In Settings, under Samples, you will find seven new projects to open and learn from: Straight Weave 12×12, Curved Weave 6×6, Plait, Thick and Thin, Bridge, Twisted Pairs and Kagome Weave. The sample buttons now sit two to a row, so the whole list fits on the page."
+     "text": "In Settings, under Samples, you will find seven new projects to open and learn from: Straight Weave 12\u00d712, Curved Weave 6\u00d76, Plait, Thick and Thin, Bridge, Twisted Pairs and Kagome Weave. The sample buttons now sit two to a row, so the whole list fits on the page."
     }
    ]
   }

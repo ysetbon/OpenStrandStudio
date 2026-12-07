@@ -59,7 +59,7 @@
 # Set variables
 APP_NAME="OpenStrandStudio"
 VERSION="2.1"
-APP_DATE="19_October_2026"
+APP_DATE="07_December_2026"
 PUBLISHER="Yonatan Setbon"
 IDENTIFIER="com.yonatan.openstrandstudio"
 
@@ -88,7 +88,7 @@ cat > "$SCRIPTS_DIR/postinstall" << 'EOF'
 USER_HOME=$HOME
 
 # Create Desktop icon
-cp -f "/Applications/OpenStrand Studio.app/Contents/Resources/box_stitch.icns" "$USER_HOME/Desktop/OpenStrandStudio.icns"
+cp -f "/Applications/OpenStrandStudio.app/Contents/Resources/box_stitch.icns" "$USER_HOME/Desktop/OpenStrandStudio.icns"
 
 # Create Launch Agent for auto-start (optional)
 LAUNCH_AGENT_DIR="$USER_HOME/Library/LaunchAgents"
@@ -96,8 +96,8 @@ mkdir -p "$LAUNCH_AGENT_DIR"
 
 # Ensure all dependencies are properly accessible
 # This can help with dependency issues like missing PyQt5
-if [ -d "/Applications/OpenStrand Studio.app/Contents/Resources/lib/python3.9/site-packages" ]; then
-    chmod -R 755 "/Applications/OpenStrand Studio.app/Contents/Resources/lib/python3.9/site-packages"
+if [ -d "/Applications/OpenStrandStudio.app/Contents/Resources/lib/python3.9/site-packages" ]; then
+    chmod -R 755 "/Applications/OpenStrandStudio.app/Contents/Resources/lib/python3.9/site-packages"
 fi
 
 # Ask if user wants to launch the app now

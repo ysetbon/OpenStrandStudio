@@ -82,8 +82,11 @@ def test_the_installers_ship_the_library():
     for spec in ("OpenStrand Studio.spec", "main.spec", "OpenStrandStudio_mac.spec"):
         assert "samples/library" in (ROOT / "src" / spec).read_text(encoding="utf-8"), spec
     assert "('samples', 'samples')" in (ROOT / "src" / "OpenStrandStudio.spec").read_text(encoding="utf-8")
+    # On Windows the library is inside the one-file exe (read from sys._MEIPASS): the 2.1
+    # installer ships the exe and does not copy samples\ next to it a second time.
     iss = (ROOT / "src" / "inno setup" / "OpenStrand Studio2_1.iss").read_text(encoding="utf-8")
-    assert '\\samples\\*"; DestDir: "{app}\\samples"; Flags: ignoreversion recursesubdirs createallsubdirs' in iss
+    assert 'Source: "{#ExePath}\\{#MyAppExeName}"; DestDir: "{app}"' in iss
+    assert 'DestDir: "{app}\\samples"' not in iss
 
 
 def test_every_language_has_the_page_texts():

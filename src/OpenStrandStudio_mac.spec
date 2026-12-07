@@ -10,6 +10,15 @@ KNOT_TOOLS = ['stretch_group', 'stretch_group_dialog', 'numpy', 'sample_geometry
               'openstrand.invariants', 'openstrand.progress', 'openstrand.recipes', 'openstrand.simulate',
               'openstrand.steps']
 
+# Kept out of the bundle so the app stays small. The installed app never runs the agent
+# (agent_panel.py), so its packages (anthropic and its HTTP stack, keyring, cryptography)
+# are not needed; Pillow is only used by developer scripts. If one of them is installed in
+# the build's Python anyway, PyInstaller would otherwise pull it in.
+EXCLUDES = ['PIL', 'anthropic', 'httpx', 'httpcore', 'h11', 'anyio', 'sniffio', 'pydantic',
+            'pydantic_core', 'jiter', 'distro', 'keyring', 'jaraco', 'cryptography', 'cffi',
+            'tkinter', '_tkinter', 'matplotlib', 'scipy', 'pandas', 'IPython', 'jedi',
+            'pytest', 'openstrand.agent', 'openstrand.providers', 'openstrand.cli']
+
 
 a = Analysis(
     ['main.py'],
@@ -28,14 +37,17 @@ a = Analysis(
         ('images/*.png', 'images/'),  # the assistant's Image button picture
         ('sounds/*.wav', 'sounds/')  # UI sound effects
     ],
-    hiddenimports=['PyQt5', 'PyQt5.QtCore', 'PyQt5.QtGui', 'PyQt5.QtWidgets', 'PyQt5.QtSvg', 'PyQt5.QtMultimedia', 'PyQt5.QtMultimediaWidgets', 'PIL'] + KNOT_TOOLS,
+    hiddenimports=['PyQt5', 'PyQt5.QtCore', 'PyQt5.QtGui', 'PyQt5.QtWidgets', 'PyQt5.QtSvg', 'PyQt5.QtMultimedia', 'PyQt5.QtMultimediaWidgets'] + KNOT_TOOLS,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=EXCLUDES,
     noarchive=False,
     optimize=0,
 )
+# Qt's own translations (PyQt5/Qt5/translations, about 6 MB) are not shipped: the app shows its
+# own texts (translations.py) and never loads a QTranslator.
+a.datas = [d for d in a.datas if not d[0].replace('\\', '/').startswith('PyQt5/Qt5/translations/')]
 pyz = PYZ(a.pure)
 
 exe = EXE(

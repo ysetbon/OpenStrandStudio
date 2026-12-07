@@ -6,6 +6,8 @@ from strand import Strand
 from attached_strand import AttachedStrand
 from masked_strand import MaskedStrand
 from end_style import serialize_end_styles, deserialize_end_styles
+from strand_style import (serialize_style as serialize_strand_style, deserialize_style as deserialize_strand_style,
+                          serialize_project_style, apply_project_style, PROJECT_STATE_KEY as STRAND_STYLE_KEY)
 from project_settings import PROJECT_SETTINGS_KEY
 import sys
 
@@ -153,6 +155,12 @@ def serialize_strand(strand, canvas, index=None):
         "arrow_casts_shadow": getattr(strand, 'arrow_casts_shadow', False),
     }
     
+    # Strand Style: only written when the strand (or mask) has its own record,
+    # so files that do not use it stay as they were.
+    own_style = serialize_strand_style(getattr(strand, 'strand_style', None))
+    if own_style is not None:
+        data["strand_style"] = own_style
+
     # Save knot connections - we need to save the layer names instead of strand references
     if hasattr(strand, 'knot_connections') and strand.knot_connections:
         knot_connections_data = {}
@@ -382,6 +390,9 @@ def serialize_project_state(strands, groups, canvas):
         "show_control_points": getattr(canvas, 'show_control_points', False),  # Add control points button state
         "shadow_overrides": shadow_overrides,  # Add shadow override settings
     }
+    project_style = serialize_project_style(canvas)
+    if project_style is not None:
+        data[STRAND_STYLE_KEY] = project_style  # the project's Strand Style switch and default
     if level_count > 0:
         data["level_count"] = level_count  # Levels above the ground, empty ones included
         level_colors = {str(level): value
@@ -522,6 +533,7 @@ def deserialize_strand(data, canvas, strand_dict=None, parent_strand=None):
         strand.start_line_visible = data.get("start_line_visible", True)
         strand.end_line_visible = data.get("end_line_visible", True)
         strand.end_styles = deserialize_end_styles(data.get("end_styles"))
+        strand.strand_style = deserialize_strand_style(data.get("strand_style"))
         strand.is_hidden = data.get("is_hidden", False)
         strand.shadow_only = data.get("shadow_only", False)
         strand.hide_shadow = data.get("hide_shadow", False)
@@ -896,6 +908,7 @@ def load_strands_from_data(data, canvas):
             strand.start_line_visible = strand_data.get("start_line_visible", True)
             strand.end_line_visible = strand_data.get("end_line_visible", True)
             strand.end_styles = deserialize_end_styles(strand_data.get("end_styles"))
+            strand.strand_style = deserialize_strand_style(strand_data.get("strand_style"))
 
             # NEW: Extension & Arrow visibility flags
             strand.start_extension_visible = strand_data.get("start_extension_visible", False)
@@ -1069,6 +1082,7 @@ def load_strands_from_data(data, canvas):
                 strand.start_line_visible = masked_data.get("start_line_visible", True)
                 strand.end_line_visible = masked_data.get("end_line_visible", True)
                 strand.end_styles = deserialize_end_styles(masked_data.get("end_styles"))
+                strand.strand_style = deserialize_strand_style(masked_data.get("strand_style"))
                 
                 # NEW: Extension & Arrow visibility flags
                 strand.start_extension_visible = masked_data.get("start_extension_visible", False)
@@ -1136,6 +1150,8 @@ def load_strands_from_data(data, canvas):
     except (TypeError, ValueError):
         saved_count = 0
     canvas.level_count = max(saved_count, highest_level)
+    # The project's Strand Style switch and default (older files: off)
+    apply_project_style(canvas, data.get(STRAND_STYLE_KEY))
     level_colors = {}
     saved_colors = data.get("level_colors") or {}
     if isinstance(saved_colors, dict):

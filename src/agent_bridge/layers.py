@@ -18,6 +18,9 @@ ops (args: layers, op, and value / side / scope as each needs):
   start_edge   value "fold" (Fold Over Start Edge) or "unfold" (Unfold Start Edge)
   closing_side value "transparent" or "default" (a closed knot's ending edge)
   end_style    side, value {shape, tilt, depth, offset, line_width, line_color, show_line, both_ends}
+  strand_style value a preset name, {preset, edge, highlight, shade, light} or null (follow again);
+               scope "layer" (default: this layer's own style, as the Strand Style dialog's OK)
+               or "all" (the project default, every given layer following it) (also masks)
   close_knot   (the strand's one free end joins the nearest free end of its set)
   paste_from   value {source, properties, anchor}: Copy / Paste Strand Data
 """
@@ -26,9 +29,9 @@ from .base import Action, BridgeError
 SIDES = {'start': 0, 'end': 1}
 BOOL_OPS = ('visible', 'shadow_only', 'hide_shadow', 'full_arrow')
 SIDE_OPS = ('line', 'arrow', 'dash', 'circle')
-MASK_OPS = ('visible', 'shadow_only', 'hide_shadow', 'shadow')  # what the menu offers on a mask
+MASK_OPS = ('visible', 'shadow_only', 'hide_shadow', 'shadow', 'strand_style')  # what the menu offers on a mask
 OPS = BOOL_OPS + SIDE_OPS + ('shadow', 'color', 'stroke_color', 'width', 'arrow_style', 'arrow_sizes',
-                             'start_edge', 'closing_side', 'end_style', 'close_knot', 'paste_from')
+                             'start_edge', 'closing_side', 'end_style', 'strand_style', 'close_knot', 'paste_from')
 TEXTURES = ('none', 'stripes', 'dots', 'crosshatch')
 SHAFTS = ('solid', 'tiles', 'stripes', 'dots')
 # Canvas-wide arrow sizes (the menu's Arrow Sizes > Adjust): attribute -> (type, low, high)
@@ -36,6 +39,52 @@ ARROW_SIZES = {'head_length': (float, 0, 500), 'head_width': (float, 0, 500), 'h
                'gap_length': (float, 0, 1000), 'line_length': (float, 0, 1000), 'line_width': (float, 0.1, 100)}
 PASTE_PROPERTIES = ('start_point', 'end_point', 'control_points', 'width', 'strand_color', 'stroke_color')
 GRID_UNIT = 27  # px per grid square in the width dialog (WidthConfigDialog)
+END_STYLE_KEYS = ('shape', 'tilt', 'depth', 'offset', 'line_width', 'line_color', 'show_line', 'both_ends')
+
+
+def strand_style_record(value, base):
+    """The agent's Strand Style value as a clean record: a preset name, or
+    {preset, edge, highlight, shade, light} (the values not given come from the
+    preset, else from ``base``, the record the layer paints with now)."""
+    import strand_style
+    takes = (f'strand_style: value is a preset ({", ".join(strand_style.PRESET_ORDER)}), or {{"preset", '
+             + ', '.join(f'"{f}": {strand_style.LIMITS[f][0]}..{strand_style.LIMITS[f][1]}' for f in strand_style.FIELDS)
+             + '} (light in degrees, 135 = from the top left), or null for the layer to follow again')
+    if isinstance(value, str):
+        value = {'preset': value}
+    if not isinstance(value, dict) or not value:
+        raise BridgeError(takes)
+    unknown = set(value) - set(strand_style.FIELDS) - {'preset'}
+    if unknown:
+        raise BridgeError(f'strand_style has no {", ".join(sorted(unknown))}: ' + takes)
+    preset = value.get('preset')
+    if preset is not None:
+        preset = str(preset).strip().lower()
+        if preset not in strand_style.PRESETS:
+            raise BridgeError(f'strand_style preset: {", ".join(strand_style.PRESET_ORDER)}')
+        record = strand_style.preset_style(preset)
+    else:
+        record = dict(strand_style.normalize_style(base) or strand_style.factory_default())
+    for field in strand_style.FIELDS:
+        if field not in value:
+            continue
+        low, high = strand_style.LIMITS[field]
+        number = value[field]
+        if isinstance(number, bool) or not isinstance(number, (int, float)) or not low <= number <= high:
+            raise BridgeError(f'strand_style {field}: {low} to {high}')
+        record[field] = number
+    return strand_style.normalize_style(record)
+
+
+def strand_style_words(record):
+    """'tube', or 'custom (edge 20 %, highlight 40 %, shade 30 %, light 135°)'."""
+    if record is None:
+        return 'none'
+    name = record.get('preset', 'custom')
+    if name != 'custom':
+        return name if record['light'] == 135 else f"{name}, light {record['light']}°"
+    return (f"custom (edge {record['edge']} %, highlight {record['highlight']} %, shade {record['shade']} %, "
+            f"light {record['light']}°)")
 
 
 def qcolor(value):
@@ -122,6 +171,16 @@ class LayerActions:
                 raise BridgeError(f'{name} closes no knot (close_knot first)')
         if op == 'end_style':
             self.check_end_style(layer, args['side'], value)
+        if op == 'strand_style':
+            if args.get('scope', 'layer') not in ('layer', 'all'):
+                raise BridgeError('strand_style: scope is "layer" (its own style, default) or "all" (the project '
+                                  'default, which every layer without a style of its own follows)')
+            if value is None and args.get('scope', 'layer') == 'all':
+                raise BridgeError('strand_style scope "all": value is a preset or values (to turn the look off '
+                                  'for the project, app_settings {"strand_style": false})')
+            if value is not None:
+                import strand_style
+                strand_style_record(value, strand_style.style_source(layer))
         if op == 'close_knot' and self.free_end(layer) is None:
             raise BridgeError(f'{name} needs exactly one free end to close the knot')
         if op == 'shadow':
@@ -195,9 +254,23 @@ class LayerActions:
         if not isinstance(value, dict):
             raise BridgeError('end_style: value is {shape, tilt, depth, offset, line_width, line_color, '
                               'show_line, both_ends}')
+        unknown = set(value) - set(END_STYLE_KEYS)
+        if unknown:
+            raise BridgeError(f'end_style has no {", ".join(sorted(unknown))}: {", ".join(END_STYLE_KEYS)}')
         import end_style
         if value.get('shape', 'straight') not in end_style.SHAPES:
             raise BridgeError(f'end_style shape: {", ".join(end_style.SHAPES)}')
+        for key, (low, high) in (('tilt', (-end_style.TILT_MAX, end_style.TILT_MAX)), ('depth', (0.0, 1.0)),
+                                 ('offset', (-1000.0, 1000.0)), ('line_width', (end_style.MIN_LINE_WIDTH, 100.0))):
+            number = value.get(key)
+            if number is None:
+                continue
+            if isinstance(number, bool) or not isinstance(number, (int, float)) or not low <= number <= high:
+                raise BridgeError(f'end_style {key}: {low:g} to {high:g}' + (' px, or null for the stroke width'
+                                                                             if key == 'line_width' else ''))
+        for key in ('show_line', 'both_ends'):
+            if key in value and not isinstance(value[key], bool):
+                raise BridgeError(f'end_style {key}: true or false')
         if value.get('both_ends') and (hasattr(layer, 'parent') and type(layer).__name__ == 'AttachedStrand'
                                        or any(getattr(layer, 'has_circles', None) or [])):
             raise BridgeError('end_style both_ends: only for a strand with two free ends')
@@ -247,6 +320,10 @@ class LayerActions:
             notes.append(getattr(self, f'layer_{op}')(layer, args))
         self.canvas.update()
         changed = [n for n in notes if n]
+        if op == 'strand_style' and changed:  # one undo step for them all, as the dialog's OK saves it
+            every = args.get('scope') == 'all'
+            self.save_undo_as('strand.strand_style', None if every else list(args['layers']),
+                              'all strands' if every else 'this layer')
         after = getattr(manager, 'current_step', None)
         result = {'tab_id': session.id, 'op': op, 'note': '; '.join(changed) or 'nothing to change: already so'}
         if changed and manager is not None and after == before:
@@ -491,6 +568,47 @@ class LayerActions:
         shown = end_style.normalize_style(style)
         return (f"{args['side']}{' and the other end' if both else ''} of {layer.layer_name} styled "
                 f"{(shown or {}).get('shape', 'straight')}")
+
+    def layer_strand_style(self, layer, args):
+        """What the Strand Style dialog's OK does, with the agent's style (the undo step is saved
+        once, by edit_layers)."""
+        import strand_style
+        canvas, value, name = self.canvas, args.get('value'), layer.layer_name
+        strand_style.ensure_project_attributes(canvas)
+        own = strand_style.get_strand_style(layer)
+        mask = strand_style.is_mask(layer)
+        if args.get('scope', 'layer') == 'all':
+            # The project default once (for the first layer), then each layer that had a style
+            # of its own follows it again; one note each, not one per layer already following.
+            record = strand_style_record(value, strand_style.project_default(canvas))
+            notes = []
+            if not (strand_style.project_enabled(canvas)
+                    and strand_style.styles_equal(canvas.default_strand_style, record)):
+                canvas.strand_style_enabled = True
+                canvas.default_strand_style = strand_style.copy_style(record)
+                notes.append(f'project strand style {strand_style_words(record)}: every strand without a '
+                              'style of its own paints with it (a mask follows its top strand)')
+            if own is not None:
+                layer.strand_style = None
+                notes.append(f"{name} had its own style and follows "
+                             f"{'its top strand' if mask else 'the project'} now")
+            return '; '.join(notes)
+        if value is None:
+            if own is None:
+                return ''
+            layer.strand_style = None
+            return f"{name} follows {'its top strand' if mask else 'the project default'} again"
+        record = strand_style_record(value, strand_style.style_source(layer))
+        note = ''
+        if not strand_style.project_enabled(canvas):
+            # As the dialog does: the switch turns on, and the other strands keep the plain look
+            canvas.strand_style_enabled = True
+            canvas.default_strand_style = strand_style.preset_style('classic')
+            note = ' (Strand Style turned on for the project; the other strands keep the plain look)'
+        elif own is not None and strand_style.styles_equal(own, record):
+            return ''
+        strand_style.set_strand_style(layer, record)
+        return f'{name} strand style {strand_style_words(record)}{note}'
 
     def layer_close_knot(self, layer, args):
         free = self.free_end(layer)

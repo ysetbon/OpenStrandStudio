@@ -101,6 +101,8 @@ def detail(data):
             boxes = len(s.get('deletion_rectangles') or [])
             flags = [w for k, w in (('is_hidden', 'hidden'), ('shadow_only', 'shadow only'),
                                     ('hide_shadow', 'casts no shadow')) if s.get(k)]
+            if s.get('strand_style'):
+                flags.append(f"strand style {style_words(s['strand_style'])}")
             lines.append(f"mask {s['layer_name']}: {over}"
                          + (f", {boxes} erase box{'es' if boxes != 1 else ''}" if boxes else '')
                          + (f" | {', '.join(flags)}" if flags else ''))
@@ -128,7 +130,73 @@ def detail(data):
             if row.get('subtracted_layers'):
                 bits.append('minus ' + ', '.join(row['subtracted_layers']))
             lines.append(f"shadow of {caster} on {receiver}: {', '.join(bits)}")
+    lines.append(project_style_line(data))
     return '\n'.join(lines)
+
+
+STYLE_FIELDS = ('edge', 'highlight', 'shade', 'light')
+DEPTH_SHAPES = ('rounded', 'pointed', 'notched', 'concave')  # end shapes that take a depth
+
+
+def style_words(record):
+    """A Strand Style record (the bevel shading of a strand's fill) in words: 'tube', or
+    'custom (edge 20 %, highlight 40 %, shade 30 %, light 135°)'."""
+    if not isinstance(record, dict):
+        return 'none'
+    name = record.get('preset') or 'custom'
+    if name == 'custom' or any(k not in record for k in STYLE_FIELDS):
+        return ('custom (' + ', '.join(f"{k} {record.get(k, '?')}{'°' if k == 'light' else ' %'}"
+                                        for k in STYLE_FIELDS) + ')')
+    return name if record.get('light') == 135 else f"{name}, light {record['light']}°"
+
+
+def project_style_line(data):
+    """The project's Strand Style: whether it is on and what strands without their own paint with."""
+    block = data.get('strand_style')
+    own = sum(1 for s in data.get('strands') or [] if s.get('strand_style'))
+    mine = f'; {own} layer{"s" if own != 1 else ""} with a style of its own' if own else ''
+    if not isinstance(block, dict) or not block.get('enabled'):
+        return ('strand style (project): off, every strand has the plain look'
+                + (f'{mine}, not shown while off' if own else ''))
+    return (f"strand style (project): on, default {style_words(block.get('default'))} for every strand without "
+            f"its own (a mask follows its top strand){mine}")
+
+
+def end_style_words(style):
+    """A Stylize End Side record in words: 'pointed depth 0.8 tilt 10° offset +6 px line 2 px #dc143c'."""
+    shape = style.get('shape', 'straight')
+    words = [shape]
+    if shape in DEPTH_SHAPES and style.get('depth') is not None:
+        words.append(f"depth {float(style['depth']):g}")
+    if style.get('tilt'):
+        words.append(f"tilt {float(style['tilt']):g}°")
+    if style.get('offset'):
+        words.append(f"offset {float(style['offset']):+g} px")
+    line = []
+    if style.get('line_width') is not None:
+        line.append(f"{float(style['line_width']):g} px")
+    color = style.get('line_color')
+    if isinstance(color, dict) and 'r' in color:
+        line.append('#%02x%02x%02x' % (color['r'], color['g'], color['b'])
+                    + ('' if color.get('a', 255) == 255 else '%02x' % color['a']))
+    if line:
+        words.append('line ' + ' '.join(line))
+    return ' '.join(words)
+
+
+def styles_text(data):
+    """The design's styles, for describe: the project's strand style, then each layer with a
+    strand style of its own and each styled end (Stylize End Side)."""
+    lines = [project_style_line(data)]
+    for s in data.get('strands') or []:
+        name = s.get('layer_name', '?')
+        if s.get('strand_style'):
+            lines.append(f"{name}: strand style {style_words(s['strand_style'])}")
+        for index, side in enumerate(('start', 'end')):
+            styles = s.get('end_styles') or []
+            if index < len(styles) and styles[index]:
+                lines.append(f"{name} {side}: end style {end_style_words(styles[index])}")
+    return lines
 
 
 def looks(s):
@@ -154,7 +222,7 @@ def looks(s):
             ends.append('no line')
         style = (s.get('end_styles') or [None, None])[index] if len(s.get('end_styles') or []) > index else None
         if style:
-            ends.append(f"style {style.get('shape', 'straight')}")
+            ends.append(f"style {end_style_words(style)}")
         if (s.get('closed_connections') or [False, False])[index]:
             ends.append('closes the knot')
         if ends:
@@ -162,4 +230,6 @@ def looks(s):
     edge = s.get('start_circle_stroke_color')
     if isinstance(edge, dict) and s.get('type') != 'MaskedStrand':
         out.append('start edge folded' if edge.get('a', 255) else 'start edge unfolded')
+    if s.get('strand_style'):
+        out.append(f"strand style {style_words(s['strand_style'])}")
     return ' | ' + ', '.join(out)

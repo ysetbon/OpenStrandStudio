@@ -390,7 +390,12 @@ calls them:
 
 - `edit_layers_in_tab`: the layer panel's right-click menu (hide, shadows,
   colors, widths, side lines, arrows, dashes, circles, full arrows, end styles,
-  fold the start edge, close the knot, copy and paste strand data).
+  Strand Style, fold the start edge, close the knot, copy and paste strand
+  data). `strand_style` takes a preset (`classic`, `bevel`, `tube`, `soft`), the
+  values `{edge, highlight, shade, light}` or null (follow the project or the
+  top strand); scope `"all"` makes it the project default. `read_tab` shows each
+  end style with its values, each layer's own strand style and, last, the
+  project's.
 - `edit_groups_in_tab` and `show_group`: the group panel (create, rename,
   delete, move, snap, rotate, strand angles, shadows, mask grid, duplicate).
 - `app_window`: the main window. View ops (zoom, center, grid, layer names,
@@ -402,7 +407,12 @@ calls them:
 - `read_settings` and `app_settings`: the Settings dialog, set through its own
   widgets and the code its OK button runs, so the dialog shows what the agent set
   (dark mode is `{"theme": "dark"}`). Settings make no undo step; the reply
-  gives the old values.
+  gives the old values. The exception is `strand_style` and
+  `strand_style_default` (the "Strands & Style" page): they are the open
+  project's look too, so they make one undo step in its tab. The bridge loads
+  that section from the open project before every read and change, as opening
+  the dialog does, so a section left from another tab or before an undo is never
+  applied over the project.
 
 Where a button asks first (Delete All) or opens a dialog (Save, Image, a color,
 the default width), the bridge answers that dialog with the agent's request

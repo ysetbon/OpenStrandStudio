@@ -9018,6 +9018,11 @@ from stretch_translations import STRETCH_TRANSLATIONS as _STRETCH_TRANSLATIONS
 for _language, _strings in _STRETCH_TRANSLATIONS.items():
     translations.setdefault(_language, {}).update(_strings)
 
+# The Strand Style menu item, dialog and Settings page strings live in their own file too.
+from strand_style_translations import STRAND_STYLE_TRANSLATIONS as _STRAND_STYLE_TRANSLATIONS
+for _language, _strings in _STRAND_STYLE_TRANSLATIONS.items():
+    translations.setdefault(_language, {}).update(_strings)
+
 # The Button Guide lines for the 2.1 features (tab bar, agent button, Stretch Group).
 from guide_translations import GUIDE_TRANSLATIONS as _GUIDE_TRANSLATIONS
 for _language, _strings in _GUIDE_TRANSLATIONS.items():

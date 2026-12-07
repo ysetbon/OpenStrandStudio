@@ -3456,6 +3456,9 @@ class GroupPanel(QWidget):
             if hasattr(original, 'end_styles'):
                 from end_style import copy_style
                 new_strand.end_styles = [copy_style(original.end_styles[0]), copy_style(original.end_styles[1])]
+            if hasattr(original, 'strand_style'):
+                from strand_style import copy_style as copy_strand_style
+                new_strand.strand_style = copy_strand_style(original.strand_style)
             if hasattr(original, 'control_point_center_locked'):
                 new_strand.control_point_center_locked = original.control_point_center_locked
 

@@ -183,6 +183,126 @@ def test_bad_layer_requests_say_what_is_wrong(tab):
             layers(tab, op, names, **more)
 
 
+def strand_look(tab, name):
+    import strand_style
+    return strand_style.effective_style(live(tab.canvas, name))
+
+
+def picture(tab):
+    from PyQt5.QtWidgets import QApplication
+    QApplication.processEvents()
+    return tab.canvas.grab().toImage()
+
+
+def test_agent_gives_one_strand_a_strand_style_and_the_others_stay_plain(tab):
+    import strand_style
+    canvas = tab.canvas
+    assert not strand_style.project_enabled(canvas)
+    assert "strand style (project): off" in project_detail(tab)
+    mask = next(s for s in canvas.strands if hasattr(s, "get_mask_path"))
+    name = mask.first_selected_strand.layer_name          # the strand on top of a crossing
+    others = [s.layer_name for s in canvas.strands if not hasattr(s, "get_mask_path") and s.layer_name != name]
+    plain = picture(tab)
+    before = tab.steps()
+    summary, text = layers(tab, "strand_style", [name], value="Tube")  # a preset, any case
+    assert tab.steps() == before + 1
+    assert f"{name} strand style tube" in text and "turned on for the project" in text
+    assert strand_style.project_enabled(canvas) and strand_style.project_default(canvas)["preset"] == "classic"
+    assert strand_style_look_is(tab, name, "tube")
+    assert all(strand_look(tab, n) is None for n in others)  # classic: the plain look
+    assert picture(tab) != plain                                                # and it shows
+    detail = project_detail(tab)
+    assert "strand style tube" in detail.split(f"strand {name}")[1].splitlines()[0]
+    assert "strand style (project): on, default classic" in detail and "1 layer with a style of its own" in detail
+    # Some values only: the rest from what the layer paints with now (the tube).
+    layers(tab, "strand_style", [name], value={"light": 45})
+    look = strand_look(tab, name)
+    tube = strand_style.preset_style("tube")
+    assert look["light"] == 45 and (look["edge"], look["highlight"], look["shade"]) == \
+        (tube["edge"], tube["highlight"], tube["shade"])
+    assert "strand style tube, light 45°" in project_detail(tab)
+    summary, text = layers(tab, "strand_style", [name], value={"preset": "tube", "light": 45})
+    assert "already so" in text
+    # A mask follows its top strand until it gets its own.
+    assert strand_style.effective_style(mask)["light"] == 45
+    layers(tab, "strand_style", [mask.layer_name], value={"preset": "soft", "edge": 12})
+    assert strand_style.effective_style(mask)["edge"] == 12 and f"strand style custom" in project_detail(tab)
+    layers(tab, "strand_style", [mask.layer_name], value=None)
+    assert strand_style.effective_style(mask)["light"] == 45
+    # null: the strand follows the project default again (classic: plain).
+    summary, text = layers(tab, "strand_style", [name], value=None)
+    assert "follows the project default again" in text and strand_look(tab, name) is None
+    # Every step undoes as one.
+    steps = tab.steps()
+    tab.canvas.undo_redo_manager.undo()
+    assert strand_look(tab, name)["light"] == 45 and tab.steps() == steps - 1
+
+
+def strand_style_look_is(tab, name, preset):
+    import strand_style
+    return strand_style.styles_equal(strand_look(tab, name), strand_style.preset_style(preset))
+
+
+def test_agent_sets_the_strand_style_of_the_whole_design_in_one_step(tab):
+    import strand_style
+    canvas = tab.canvas
+    layers(tab, "strand_style", ["1_4"], value="soft")   # a style of its own, kept by "all"
+    names = [s.layer_name for s in canvas.strands if not hasattr(s, "get_mask_path")]
+    before = tab.steps()
+    summary, text = layers(tab, "strand_style", ["1_1"], value="bevel", scope="all")
+    assert tab.steps() == before + 1 and "project strand style bevel" in text
+    assert strand_style.project_default(canvas)["preset"] == "bevel"
+    assert all(strand_style_look_is(tab, n, "bevel") for n in names if n != "1_4")
+    assert strand_style_look_is(tab, "1_4", "soft")
+    assert "strand style (project): on, default bevel" in project_detail(tab)
+    # Every strand given, as the agent sends it for "make it look 3D": one note for the project
+    # (not one naming each layer), the layer that had its own style named, one short undo step.
+    before = tab.steps()
+    summary, text = layers(tab, "strand_style", names, value="tube", scope="all")
+    assert text.count("project strand style tube") == 1 and "1_4 had its own style" in text
+    assert "1_2" not in text and tab.steps() == before + 1
+    assert all(strand_style_look_is(tab, n, "tube") for n in names)
+    history = project_detail(tab) + "\n" + tab.runner.app_tool("read_tab", {"tab_id": tab.id})[1]
+    assert any(line.rstrip().endswith("all strands  ·  agent") and "1_2" not in line
+               for line in history.splitlines() if "strand style" in line.lower())
+    # Off for the project through Settings: every strand plain again.
+    tab.runner.app_tool("app_settings", {"op": "set", "values": {"strand_style": False}})
+    assert all(strand_look(tab, n) is None for n in names)
+    assert "strand style (project): off" in project_detail(tab)
+    assert all(strand_style.get_strand_style(live(canvas, n)) is None for n in names)
+
+
+def test_bad_strand_and_end_style_requests_say_what_is_wrong(tab):
+    from openstrand.app import AppError
+    from openstrand.errors import ToolError
+    free = next(s for s in tab.canvas.strands if not hasattr(s, "get_mask_path") and not s.has_circles[1])
+    for op, names, more, message in [
+            ("strand_style", ["1_1"], {"value": "shiny"}, "classic"),
+            ("strand_style", ["1_1"], {"value": {"edge": 80}}, "edge: 0 to 45"),
+            ("strand_style", ["1_1"], {"value": {"glow": 3}}, "glow"),
+            ("strand_style", ["1_1"], {"value": None, "scope": "all"}, "strand_style"),
+            ("strand_style", ["1_1"], {"value": "tube", "scope": "set"}, "layer"),
+            ("end_style", [free.layer_name], {"side": "end", "value": {"shape": "pointed", "tilt": 90}}, "tilt: -60 to 60"),
+            ("end_style", [free.layer_name], {"side": "end", "value": {"shape": "pointy"}}, "pointed"),
+            ("end_style", [free.layer_name], {"side": "end", "value": {"shape": "rounded", "depth": 2}}, "depth: 0 to 1"),
+            ("end_style", [free.layer_name], {"side": "end", "value": {"shape": "angled", "angle": 20}}, "angle"),
+            ("end_style", [free.layer_name], {"side": "end", "value": {"line_width": 0}}, "line_width: 0.5 to 100")]:
+        with pytest.raises((AppError, ToolError), match=message):
+            layers(tab, op, names, **more)
+    import strand_style
+    assert not strand_style.project_enabled(tab.canvas) and free.get_end_style(1) is None
+
+
+def test_read_tab_gives_every_value_of_an_end_style(tab):
+    free = next(s for s in tab.canvas.strands if not hasattr(s, "get_mask_path") and not s.has_circles[1])
+    layers(tab, "end_style", [free.layer_name], side="end",
+           value={"shape": "concave", "depth": 0.3, "tilt": -15, "offset": 6, "line_width": 2.5, "line_color": "#112233"})
+    line = project_detail(tab).split(f"strand {free.layer_name}")[1].splitlines()[0]
+    assert "end: style concave depth 0.3 tilt -15° offset +6 px line 2.5 px #112233" in line
+    from openstrand import project
+    assert f"{free.layer_name} end: end style concave" in "\n".join(project.styles_text(tab.runner.workspace.data))
+
+
 # ------------------------------------------------------------------ groups
 def test_agent_makes_moves_rotates_and_duplicates_a_group(tab):
     canvas = tab.canvas
@@ -429,6 +549,66 @@ def test_agent_reads_and_changes_settings_as_the_dialog_does(tab, kept_settings)
             tab.runner.app_tool("app_settings", {"op": "set", "values": values})
     tab.runner.app_tool("app_settings", {"op": "show", "page": "selected_strand"})
     assert dialog.isVisible() and dialog.categories_list.currentRow() == 2
+
+
+def test_agent_sets_the_project_strand_style_in_settings_with_one_undo_step(tab, kept_settings):
+    import strand_style
+    canvas = tab.canvas
+    summary, text = tab.runner.app_tool("read_settings", {})
+    assert "[selected_strand]" in text and "- strand_style = False" in text and "strand_style_default = " in text
+    old = (strand_style.project_enabled(canvas), strand_style.project_default(canvas))
+    steps = tab.steps()
+    try:
+        summary, text = tab.runner.app_tool("app_settings", {"op": "set", "values": {
+            "strand_style": True, "strand_style_default": "Tube"}})
+        assert strand_style.project_enabled(canvas) and strand_style.project_default(canvas)["preset"] == "tube"
+        assert tab.steps() == steps + 1
+        assert "strand style (project): on, default tube" in project_detail(tab)  # the tab was read again
+        # Some values: the rest from the project's default.
+        tab.runner.app_tool("app_settings", {"op": "set", "values": {"strand_style_default": {"light": 60}}})
+        record = strand_style.project_default(canvas)
+        assert record["light"] == 60 and record["edge"] == strand_style.preset_style("tube")["edge"]
+        # Undo in the tab, then another setting: the Settings section is reloaded from the
+        # project first, so the theme change does not put the undone style back.
+        canvas.undo_redo_manager.undo()
+        assert strand_style.project_default(canvas)["light"] == 135
+        tab.runner.app_tool("app_settings", {"op": "set", "values": {"theme": "dark"}})
+        assert strand_style.project_default(canvas)["light"] == 135
+        summary, text = tab.runner.app_tool("read_settings", {})
+        assert "'preset': 'tube'" in text and "'light': 135" in text
+        from openstrand.app import AppError
+        for values, message in [({"strand_style_default": "shiny"}, "classic"),
+                                ({"strand_style_default": {"shade": 200}}, "shade: 0 to 100"),
+                                ({"strand_style": "yes"}, "true/false")]:
+            with pytest.raises((AppError, Exception), match=message):
+                tab.runner.app_tool("app_settings", {"op": "set", "values": values})
+    finally:
+        tab.runner.app_tool("app_settings", {"op": "set", "values": {
+            "strand_style": old[0], "strand_style_default": dict(old[1])}})
+
+
+def test_settings_from_another_tab_never_restyle_this_one(tab, kept_settings):
+    """The Strand Style section left showing one project must not be applied over another:
+    any setting the agent changes applies the whole dialog, the section included."""
+    import strand_style
+    window, bridge = tab.window, tab.bridge
+    layers(tab, "strand_style", ["1_1"], value="tube", scope="all")
+    window.settings_dialog.strand_style_section.load_from_canvas()   # Settings showing this tab
+    plain = Path(window.agent_panel.out_dir) / "plain.json"
+    plain.write_text(TIGHT.read_text(encoding="utf-8"), encoding="utf-8")
+    reply = bridge.handle({"id": 2, "name": "open_in_new_tab", "args": {"path": str(plain), "title": "Plain"}})
+    assert reply["ok"], reply
+    canvas = window.canvas                       # the tabs share the canvas: it shows the plain one now
+    assert not strand_style.project_enabled(canvas)
+    sounds = bridge.setting_value("sounds")
+    reply = bridge.handle({"id": 3, "name": "settings", "args": {"values": {"sounds": not sounds}}})
+    assert reply["ok"], reply
+    assert not strand_style.project_enabled(canvas)                      # the plain tab stays plain
+    assert bridge.handle({"id": 4, "name": "settings", "args": {"values": {"sounds": sounds}}})["ok"]
+    reply = bridge.handle({"id": 5, "name": "switch_tab", "args": {"tab_id": tab.id}})
+    assert reply["ok"], reply
+    assert strand_style.project_enabled(canvas)                          # and the first keeps its tube
+    assert strand_style.project_default(canvas)["preset"] == "tube"
 
 
 def test_settings_and_window_changes_wait_for_the_person_in_ask_mode(tab, kept_settings):

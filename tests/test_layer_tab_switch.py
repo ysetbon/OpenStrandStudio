@@ -528,8 +528,8 @@ def test_mask_right_click_menu_on_the_masks_tab(window, monkeypatch):
         labels.append("---" if act.isSeparator() else
                       widget.text() if widget is not None and hasattr(widget, "text") else act.text())
     _ = translations["en"]
-    assert labels == [_["hide_layer"], _["shadow_only"], _["hide_shadow"], _["edit_shadows"], "---",
-                      _["edit_mask"], _["reset_mask"]], labels
+    assert labels == [_["hide_layer"], _["shadow_only"], _["hide_shadow"], _["edit_shadows"],
+                      _["strand_style_menu"], "---", _["edit_mask"], _["reset_mask"]], labels
 
 
 def test_one_undo_removes_a_new_mask(monkeypatch):

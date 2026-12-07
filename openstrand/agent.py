@@ -332,7 +332,8 @@ TOOLS = [
     {
         'name': 'describe',
         'description': 'Describe the current design: each set with its color and which way it runs '
-                       '(vertical, horizontal), strands, masks, size.',
+                       '(vertical, horizontal), strands, masks, size, the strand style (bevel shading of the '
+                       'fills, project-wide and per layer) and the styled ends (Stylize End Side).',
         'input_schema': {'type': 'object', 'properties': {}},
     },
     {
@@ -823,6 +824,7 @@ class Workspace:
             for n, s in info['sets'].items():
                 lines.append(f"set {n}: {s['strands']} strands, {' '.join(s['colors'])}"
                              + (f", runs {s['runs']}" if s['runs'] else ''))
+            lines += project.styles_text(self.need())
             return project.summary(self.need()), '\n'.join(lines)
         if name == 'recolor':
             sets = [int(n) for n in args.get('sets') or []]

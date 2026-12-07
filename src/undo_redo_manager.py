@@ -645,6 +645,11 @@ class UndoRedoManager(QObject):
                 if self._level_signature() != self._level_signature_from_data(prev_data):
                     return False
 
+                # The project's Strand Style switch and default
+                from strand_style import serialize_project_style, PROJECT_STATE_KEY
+                if serialize_project_style(self.canvas) != prev_data.get(PROJECT_STATE_KEY):
+                    return False
+
                 # --- NEW CHECK: Compare arrow properties for each strand ---
                 for i, strand in enumerate(self.canvas.strands):
                     if i < len(prev_data.get('strands', [])):
@@ -917,6 +922,11 @@ class UndoRedoManager(QObject):
                     # --- Stylized free ends ---
                     from end_style import serialize_end_styles
                     if serialize_end_styles(current_strand) != prev_strand.get('end_styles', [None, None]):
+                        return False
+
+                    # --- Strand Style (a strand's or mask's own record) ---
+                    from strand_style import serialize_style as _serialize_strand_style
+                    if _serialize_strand_style(getattr(current_strand, 'strand_style', None)) != prev_strand.get('strand_style'):
                         return False
 
                     # --- ADD: Check strand width and stroke_width ---
@@ -1405,6 +1415,8 @@ class UndoRedoManager(QObject):
                         elif hasattr(strand, 'layer_name'):
                             strand_names.add(strand.layer_name)
                     original_group_contents[group_name] = strand_names
+            from strand_style import serialize_project_style as _project_strand_style
+            original_project_strand_style = _project_strand_style(self.canvas)
             original_shadow_overrides = {}
             if hasattr(self.canvas, 'layer_state_manager') and hasattr(self.canvas.layer_state_manager, 'layer_state'):
                 try:
@@ -1549,6 +1561,9 @@ class UndoRedoManager(QObject):
                         # Check for meaningful visual differences between states
                         shadow_overrides_changed = (original_shadow_overrides != new_shadow_overrides)
                         has_visual_difference = shadow_overrides_changed
+                        # The project's Strand Style switch or default changed
+                        if original_project_strand_style != _project_strand_style(self.canvas):
+                            has_visual_difference = True
                         
                         # Check lock state differences
                         # Compare the original lock state with the current (post-undo) lock state
@@ -1755,6 +1770,13 @@ class UndoRedoManager(QObject):
                                 has_visual_difference = True
                                 break
 
+                            # --- Check Strand Style (bevel shading) ---
+                            from strand_style import serialize_style as _serialize_strand_style
+                            if (_serialize_strand_style(getattr(new_strand, 'strand_style', None))
+                                    != _serialize_strand_style(getattr(original_strand, 'strand_style', None))):
+                                has_visual_difference = True
+                                break
+
                             # --- NEW: Check layer visibility (is_hidden) ---
                             if hasattr(new_strand, 'is_hidden') and hasattr(original_strand, 'is_hidden'):
                                 if new_strand.is_hidden != original_strand.is_hidden:
@@ -1939,6 +1961,8 @@ class UndoRedoManager(QObject):
                             strand_names.add(strand.layer_name)
                     original_group_contents[group_name] = strand_names
 
+            from strand_style import serialize_project_style as _project_strand_style
+            original_project_strand_style = _project_strand_style(self.canvas)
             original_shadow_overrides = {}
             if hasattr(self.canvas, 'layer_state_manager') and hasattr(self.canvas.layer_state_manager, 'layer_state'):
                 try:
@@ -2042,6 +2066,9 @@ class UndoRedoManager(QObject):
                         # Check for meaningful visual differences between states
                         shadow_overrides_changed = (original_shadow_overrides != new_shadow_overrides)
                         has_visual_difference = shadow_overrides_changed
+                        # The project's Strand Style switch or default changed
+                        if original_project_strand_style != _project_strand_style(self.canvas):
+                            has_visual_difference = True
                         
                         # Check lock state differences
                         # Compare the original lock state with the current (post-undo) lock state
@@ -2225,6 +2252,13 @@ class UndoRedoManager(QObject):
                             # --- Check stylized end sides (shape/tilt/depth/offset/line) ---
                             from end_style import serialize_end_styles
                             if serialize_end_styles(new_strand) != serialize_end_styles(original_strand):
+                                has_visual_difference = True
+                                break
+
+                            # --- Check Strand Style (bevel shading) ---
+                            from strand_style import serialize_style as _serialize_strand_style
+                            if (_serialize_strand_style(getattr(new_strand, 'strand_style', None))
+                                    != _serialize_strand_style(getattr(original_strand, 'strand_style', None))):
                                 has_visual_difference = True
                                 break
 

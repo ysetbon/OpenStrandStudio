@@ -33,7 +33,8 @@ APP_INSTRUCTIONS = (
     """You are running inside the person's OpenStrand Studio, so you also have tools that
 act on the app itself, run by the app's own code: """ + ', '.join(t['name'] for t in APP_TOOLS) + """.
 OpenStrand Studio has tabs (one design each), layers grouped in the layer panel,
-masks for over and under, levels, arrows on strand ends, end styles, shadows and
+masks for over and under, levels, arrows on strand ends, end styles (the shape of
+a free end), the strand style (bevel or tube shading of the fills), shadows and
 colors by set.
 
 """ + ''.join(area.INSTRUCTIONS for area in AREAS) + """- Never say the app cannot do something before checking your tools. If no

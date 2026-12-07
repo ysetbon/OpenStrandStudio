@@ -1,13 +1,15 @@
 """The person's Settings (the gear button's dialog): read them, change them with
 the dialog's own code (its widgets and what its OK button runs), or open a page
 for the person (src/agent_bridge/settings.py). Settings belong to the app, not
-to a tab: changing one makes no undo step."""
+to a tab: changing one makes no undo step, except the Strand Style ones, which are
+the open project's look too."""
 from ..errors import ToolError
-from .layers import color_value
+from .layers import color_value, style_value
 from .tabs import read_into_workspace
 
 PAGES = ('general', 'layer_panel', 'selected_strand', 'language', 'save_load', 'tutorial', 'button_guide',
          'levels_masks', 'history', 'whats_new', 'samples', 'models', 'about')
+STYLE_KEYS = {'strand_style_default'}
 COLOR_KEYS = {'shadow_color', 'default_arrow_color', 'default_strand_color', 'default_stroke_color',
               'default_level_color', 'highlight_color'}
 
@@ -27,7 +29,11 @@ TOOLS = [
             'allows a change first. ops:\n'
             '- set: values {key: value} with keys from read_settings, e.g. {"theme": "dark"} (dark mode; "light", '
             '"default"), {"control_points_selected_only": true}, {"language": "fr"}. Colors: a name or "#rrggbb" '
-            '("#rrggbbaa" with alpha).\n'
+            '("#rrggbbaa" with alpha). Page selected_strand ("Strands & Style") holds the strand style: '
+            '{"strand_style": true/false} turns the bevel shading of the open project on or off, '
+            '{"strand_style_default": "tube"} (a preset classic/bevel/tube/soft, or {"preset", "edge", '
+            '"highlight", "shade", "light"}) is its default; both are also what new projects start with, and '
+            'change the open project with one undo step in its tab (strands with a style of their own keep it).\n'
             '- show: page, one of ' + ', '.join(PAGES) + ': Settings opened there, for the person to see.'),
         'input_schema': {'type': 'object', 'properties': {
             'op': {'type': 'string', 'enum': ['set', 'show']},
@@ -41,6 +47,11 @@ LOOK_ONLY = {'read_settings'}
 INSTRUCTIONS = """- Settings (theme and dark mode, language, control points, snapping, shadows,
   highlights, arrows, default colors and widths) go through read_settings and
   app_settings; set what the person asks for on their app.
+- The strand style (bevel shading of every strand) has two homes: the project's
+  switch and default on Settings' "Strands & Style" page (app_settings
+  strand_style / strand_style_default: the open project and new ones), and a
+  layer's own style (edit_layers_in_tab strand_style). Use the layer op for some
+  strands, the settings for the whole look.
 - When control points crowd (many strands' handles close together) and the
   person needs to see or move one strand's, set control_points_selected_only
   true and select that layer with app_window (or hide them all with app_window
@@ -60,6 +71,8 @@ def settings_text(rows):
 
 def app_value(key, value):
     """The agent's value with its colors made exact for the app."""
+    if key in STYLE_KEYS:
+        return style_value(value)
     if key not in COLOR_KEYS or value is None:
         return value
     try:

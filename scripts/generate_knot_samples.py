@@ -18,7 +18,8 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+if not getattr(sys, 'frozen', False):  # an installed app has its modules inside
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 import generate_creative_samples as g
 from generate_creative_samples import (ROOT, Scene, QApplication, serialize_project_state,
                                        validate, AppPreview, woven, MaskedStrand)

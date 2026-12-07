@@ -376,10 +376,13 @@ def test_the_samples_page_files_stay_where_they_are():
 
 
 def test_the_library_is_not_part_of_the_app():
+    """Not on the Samples page nor among the app's files: an installed app carries it only
+    as the agent's data (agent_bundle.py puts it in agent_data/, which only openstrand reads)."""
     assert not (ROOT / "src" / "craft_library").exists()
     for spec in (ROOT / "src").glob("*.spec"):
         assert "craft_library" not in spec.read_text(encoding="utf-8"), spec.name
     for source in (ROOT / "src").glob("*.py"):
-        if source.name == "agent_panel.py":  # shows the agent's tool rows, by tool name only
+        if source.name in ("agent_panel.py",  # shows the agent's tool rows, by tool name only
+                           "agent_bundle.py"):  # packs the agent's data for an installed app
             continue
         assert "craft_library" not in source.read_text(encoding="utf-8", errors="ignore"), source.name

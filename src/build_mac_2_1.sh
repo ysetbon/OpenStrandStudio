@@ -15,7 +15,7 @@
 #   ./build_mac_2_1.sh --dmg               # also build the .dmg
 #
 # Prerequisites (install once):
-#   pip3 install PyQt5==5.15.4 Pillow pyinstaller
+#   pip3 install -r ../requirements.txt pyinstaller   # the agent needs anthropic, numpy, certifi
 ################################################################################
 
 set -euo pipefail

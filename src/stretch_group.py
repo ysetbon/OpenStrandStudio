@@ -115,9 +115,12 @@ def _tools():
     knot names, the reading of cords, and the app's curve for fitting."""
     global _TOOLS
     if _TOOLS is None:
-        for folder in (_REPO, os.path.join(_REPO, 'scripts'), getattr(sys, '_MEIPASS', None)):
-            if folder and folder not in sys.path:
-                sys.path.append(folder)
+        # From the source they are beside src/. An installed app has them inside: no
+        # folder outside it goes on the path, where a file could pass for a module.
+        if not getattr(sys, 'frozen', False):
+            for folder in (_REPO, os.path.join(_REPO, 'scripts')):
+                if folder not in sys.path:
+                    sys.path.append(folder)
         from openstrand import identify, invariants, simulate
         from sample_geometry import NativeCurve
         _TOOLS = (simulate, invariants, identify, NativeCurve)

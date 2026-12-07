@@ -55,6 +55,12 @@ Source: "{#SourcePath}\guide_images\levels_masks\*.png"; DestDir: "{app}\guide_i
 Source: "{#SourcePath}\mp4\*.mp4"; DestDir: "{app}\mp4"; Flags: ignoreversion recursesubdirs
 Source: "{#SourcePath}\samples\*"; DestDir: "{app}\samples"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#SourcePath}\images\*.svg"; DestDir: "{app}\images"; Flags: ignoreversion recursesubdirs
+; The OpenStrand agent's data (craft library, samples, guides): the spec puts it in dist\agent_data
+Source: "{#ExePath}\agent_data\*"; DestDir: "{app}\agent_data"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[InstallDelete]
+; Files an earlier version left in the agent's data go, so the folder holds this version's only
+Type: filesandordirs; Name: "{app}\agent_data"
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\box_stitch.ico"; MinVersion: 0,1

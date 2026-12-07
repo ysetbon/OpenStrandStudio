@@ -72,9 +72,19 @@ python -c "import ast; ast.parse(open('translations.py', encoding='utf-8').read(
 
 ## Building the installers
 
+Install the build's packages first, in the Python that runs PyInstaller:
+`pip install -r requirements.txt pyinstaller`. The OpenStrand agent runs inside the
+installed app, so its packages (anthropic, numpy, certifi) must be there when it is built.
+
 **Windows** (after `pyinstaller main.spec` produced `src/dist/OpenStrandStudio.exe`):
 open `src/inno setup/OpenStrand StudioX_XXX.iss` in Inno Setup and compile.
 Output goes to `src/dist/OpenStrandStudioSetup_<date>_X_XXX.exe`.
+The spec also writes `src/dist/agent_data/` (the agent's craft library, samples and
+guides, from `src/agent_bundle.py`); the installer puts it next to the program.
+
+**The agent in an installed app.** The app starts itself again with
+`--openstrand-agent` to run a request (`main.py`); that runs only the `openstrand agent`
+command. Before releasing, try one request in the installed app on each system.
 
 **macOS** (on a Mac, from `src/`):
 

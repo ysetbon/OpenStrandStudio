@@ -49,7 +49,7 @@ def test_guide_lines_exist_in_every_language_and_fill_in():
 
 
 def test_dialog_shows_both_pages_in_every_language():
-    from settings_dialog import SettingsDialog
+    from settings_dialog import SettingsDialog, platform_shortcut_names
     dialog = SettingsDialog(None)
     _KEEP.append(dialog)
     for language in translations:
@@ -60,8 +60,9 @@ def test_dialog_shows_both_pages_in_every_language():
         for key in ('tab_bar_guide_title',):
             assert _[key] in guide, language
         for key in ('agent_button_desc', 'stretch_group_desc', 'shortcut_agent_desc', 'tab_menu_desc'):
-            name = _[key].partition(' - ')[0]
-            assert name.format(**SettingsDialog.guide_names(None, _)) in guide, (language, key)
+            name = _[key].partition(' - ')[0].format(**SettingsDialog.guide_names(None, _))
+            # The guide names keys as this computer's keyboard has them (⌘J on a Mac).
+            assert platform_shortcut_names(name) in guide, (language, key)
         assert _['close_other_tabs'] in guide, language
         news = dialog.whats_new_text_browser.toPlainText()
         assert news.count('\n') >= FEATURES and '2.0' not in news, language

@@ -24,6 +24,7 @@ from shrinkable_dialog import (QWIDGETSIZE_MAX, allow_shrinking, cap_to_screen,
                               make_shrinkable, scroll_area)
 import os
 import sys
+import re
 import subprocess
 import sound_manager
 from dialog_lifetime import call_later, exec_and_free
@@ -42,6 +43,31 @@ try:
     from undo_redo_manager import UndoRedoManager
 except ImportError:
     UndoRedoManager = None # Handle cases where it might not be available
+
+
+_DATA_ATTRIBUTE = re.compile(r'(src="[^"]*")')
+# Ctrl (Strg in German), then any Shift or Alt, each in the words the guide's languages use.
+_CTRL_COMBO = re.compile(r'\b(?:Ctrl|Strg)((?:\+(?:Shift|Umschalt|Maj|Maiusc|Mayús|Vaihto|Skift|Alt))*)\+')
+
+
+def _mac_symbols(match):
+    """Ctrl+Shift+ as a Mac writes it: ⌘⇧ (Alt is ⌥), straight before the key."""
+    mods = match.group(1).split('+')[1:]
+    return '⌘' + ''.join('⌥' if mod == 'Alt' else '⇧' for mod in mods)
+
+
+def platform_shortcut_names(page, platform=None):
+    """The Button Guide's key names as this computer's keyboard has them.
+
+    Qt reads "Ctrl" in a shortcut as Command on macOS, so on a Mac the guide writes
+    the keys with the Mac's own symbols: ⌘J for Ctrl+J, ⌘⇧D for Ctrl+Shift+D (or
+    Strg+Umschalt+D, in German). Pictures (src="...") are left as they are, so no
+    image data is touched."""
+    platform = sys.platform if platform is None else platform
+    if platform != 'darwin':
+        return page
+    parts = _DATA_ATTRIBUTE.split(page)
+    return ''.join(part if part.startswith('src="') else _CTRL_COMBO.sub(_mac_symbols, part) for part in parts)
 
 class SettingsDialog(QDialog):
     theme_changed = pyqtSignal(str)
@@ -3235,6 +3261,7 @@ class SettingsDialog(QDialog):
         </table>
         {self.level_scope_guide_html(_)}
         {self.agent_keys_guide_html(_)}
+        {self.tab_bar_guide_html(_)}
 
         <h2>{_['layer_context_menu_title']}</h2>
         <p>{_['layer_context_menu_info']}</p>
@@ -3351,6 +3378,7 @@ class SettingsDialog(QDialog):
             <li><span class="button-name">{_['settings_desc'].split(' - ')[0]}</span> - {_['settings_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['toggle_control_points_desc'].split(' - ')[0]}</span> - {_['toggle_control_points_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['toggle_shadow_desc'].split(' - ')[0]}</span> - {_['toggle_shadow_desc'].split(' - ')[1]}</li>
+            {self.guide_li(_, 'agent_button_desc')}
         </ul>
         
         <h2>{_['group_buttons']}</h2>
@@ -3362,6 +3390,7 @@ class SettingsDialog(QDialog):
             <li><span class="button-name">{_['rotate_group_desc'].split(' - ')[0]}</span> - {_['rotate_group_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['edit_strand_angles_desc'].split(' - ')[0]}</span> - {_['edit_strand_angles_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['duplicate_group_desc'].split(' - ')[0]}</span> - {_['duplicate_group_desc'].split(' - ')[1]}</li>
+            {self.guide_li(_, 'stretch_group_desc')}
             <li><span class="button-name">{_['rename_group_desc'].split(' - ')[0]}</span> - {_['rename_group_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['delete_group_desc'].split(' - ')[0]}</span> - {_['delete_group_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['collapse_group_panel_desc'].split(' - ')[0]}</span> - {_['collapse_group_panel_desc'].split(' - ')[1]}</li>
@@ -3456,6 +3485,9 @@ class SettingsDialog(QDialog):
             <li><span class="button-name">{_['shortcut_delete_strand_desc'].split(' - ')[0]}</span> - {_['shortcut_delete_strand_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['shortcut_deselect_all_desc'].split(' - ')[0]}</span> - {_['shortcut_deselect_all_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['shortcut_toggle_group_panel_desc'].split(' - ')[0]}</span> - {_['shortcut_toggle_group_panel_desc'].split(' - ')[1]}</li>
+            {self.guide_li(_, 'shortcut_agent_desc')}
+            {self.guide_li(_, 'shortcut_switch_tab_desc')}
+            {self.guide_li(_, 'shortcut_move_tab_desc')}
             <li><span class="button-name">{_['shortcut_clear_suppression_desc'].split(' - ')[0]}</span> - {_['shortcut_clear_suppression_desc'].split(' - ')[1]}</li>
         </ul>
 
@@ -3482,7 +3514,7 @@ class SettingsDialog(QDialog):
         
         # SVG content is now directly embedded in the HTML above
         
-        self.button_explanations_text_browser.setHtml(button_html)
+        self.button_explanations_text_browser.setHtml(platform_shortcut_names(button_html))
         button_explanations_layout.addWidget(self.button_explanations_text_browser)
         
         self.stacked_widget.addWidget(self.button_explanations_widget)
@@ -4305,6 +4337,7 @@ class SettingsDialog(QDialog):
         
         {self.level_scope_guide_html(_)}
         {self.agent_keys_guide_html(_)}
+        {self.tab_bar_guide_html(_)}
 
         <h2>{_['layer_context_menu_title']}</h2>
         <p>{_['layer_context_menu_info']}</p>
@@ -4421,6 +4454,7 @@ class SettingsDialog(QDialog):
             <li><span class="button-name">{_['settings_desc'].split(' - ')[0]}</span> - {_['settings_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['toggle_control_points_desc'].split(' - ')[0]}</span> - {_['toggle_control_points_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['toggle_shadow_desc'].split(' - ')[0]}</span> - {_['toggle_shadow_desc'].split(' - ')[1]}</li>
+            {self.guide_li(_, 'agent_button_desc')}
         </ul>
         
         <h2>{_['group_buttons']}</h2>
@@ -4432,6 +4466,7 @@ class SettingsDialog(QDialog):
             <li><span class="button-name">{_['rotate_group_desc'].split(' - ')[0]}</span> - {_['rotate_group_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['edit_strand_angles_desc'].split(' - ')[0]}</span> - {_['edit_strand_angles_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['duplicate_group_desc'].split(' - ')[0]}</span> - {_['duplicate_group_desc'].split(' - ')[1]}</li>
+            {self.guide_li(_, 'stretch_group_desc')}
             <li><span class="button-name">{_['rename_group_desc'].split(' - ')[0]}</span> - {_['rename_group_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['delete_group_desc'].split(' - ')[0]}</span> - {_['delete_group_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['collapse_group_panel_desc'].split(' - ')[0]}</span> - {_['collapse_group_panel_desc'].split(' - ')[1]}</li>
@@ -4526,6 +4561,9 @@ class SettingsDialog(QDialog):
             <li><span class="button-name">{_['shortcut_delete_strand_desc'].split(' - ')[0]}</span> - {_['shortcut_delete_strand_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['shortcut_deselect_all_desc'].split(' - ')[0]}</span> - {_['shortcut_deselect_all_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['shortcut_toggle_group_panel_desc'].split(' - ')[0]}</span> - {_['shortcut_toggle_group_panel_desc'].split(' - ')[1]}</li>
+            {self.guide_li(_, 'shortcut_agent_desc')}
+            {self.guide_li(_, 'shortcut_switch_tab_desc')}
+            {self.guide_li(_, 'shortcut_move_tab_desc')}
             <li><span class="button-name">{_['shortcut_clear_suppression_desc'].split(' - ')[0]}</span> - {_['shortcut_clear_suppression_desc'].split(' - ')[1]}</li>
         </ul>
 
@@ -4550,7 +4588,7 @@ class SettingsDialog(QDialog):
         
         # SVG content is now directly embedded in the HTML above
         
-        self.button_explanations_text_browser.setHtml(button_html)
+        self.button_explanations_text_browser.setHtml(platform_shortcut_names(button_html))
     def apply_all_settings(self):
         # Hide immediately so the user doesn't see the dialog retranslate/restyle itself
         # before closing. The actual work runs on the next event-loop tick, after the
@@ -5144,6 +5182,7 @@ class SettingsDialog(QDialog):
             
             {self.level_scope_guide_html(_)}
         {self.agent_keys_guide_html(_)}
+        {self.tab_bar_guide_html(_)}
 
             <h2>{_['layer_context_menu_title']}</h2>
             <p>{_['layer_context_menu_info']}</p>
@@ -5260,6 +5299,7 @@ class SettingsDialog(QDialog):
                 <li><span class="button-name">{_['settings_desc'].split(' - ')[0]}</span> - {_['settings_desc'].split(' - ')[1]}</li>
                 <li><span class="button-name">{_['toggle_control_points_desc'].split(' - ')[0]}</span> - {_['toggle_control_points_desc'].split(' - ')[1]}</li>
                 <li><span class="button-name">{_['toggle_shadow_desc'].split(' - ')[0]}</span> - {_['toggle_shadow_desc'].split(' - ')[1]}</li>
+                {self.guide_li(_, 'agent_button_desc')}
             </ul>
             
             <h2>{_['group_buttons']}</h2>
@@ -5271,6 +5311,7 @@ class SettingsDialog(QDialog):
                 <li><span class="button-name">{_['rotate_group_desc'].split(' - ')[0]}</span> - {_['rotate_group_desc'].split(' - ')[1]}</li>
                 <li><span class="button-name">{_['edit_strand_angles_desc'].split(' - ')[0]}</span> - {_['edit_strand_angles_desc'].split(' - ')[1]}</li>
                 <li><span class="button-name">{_['duplicate_group_desc'].split(' - ')[0]}</span> - {_['duplicate_group_desc'].split(' - ')[1]}</li>
+                {self.guide_li(_, 'stretch_group_desc')}
                 <li><span class="button-name">{_['rename_group_desc'].split(' - ')[0]}</span> - {_['rename_group_desc'].split(' - ')[1]}</li>
                 <li><span class="button-name">{_['delete_group_desc'].split(' - ')[0]}</span> - {_['delete_group_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['collapse_group_panel_desc'].split(' - ')[0]}</span> - {_['collapse_group_panel_desc'].split(' - ')[1]}</li>
@@ -5340,6 +5381,9 @@ class SettingsDialog(QDialog):
                 <li><span class="button-name">{_['shortcut_delete_strand_desc'].split(' - ')[0]}</span> - {_['shortcut_delete_strand_desc'].split(' - ')[1]}</li>
                 <li><span class="button-name">{_['shortcut_deselect_all_desc'].split(' - ')[0]}</span> - {_['shortcut_deselect_all_desc'].split(' - ')[1]}</li>
             <li><span class="button-name">{_['shortcut_toggle_group_panel_desc'].split(' - ')[0]}</span> - {_['shortcut_toggle_group_panel_desc'].split(' - ')[1]}</li>
+            {self.guide_li(_, 'shortcut_agent_desc')}
+            {self.guide_li(_, 'shortcut_switch_tab_desc')}
+            {self.guide_li(_, 'shortcut_move_tab_desc')}
                 <li><span class="button-name">{_['shortcut_clear_suppression_desc'].split(' - ')[0]}</span> - {_['shortcut_clear_suppression_desc'].split(' - ')[1]}</li>
             </ul>
 
@@ -5365,7 +5409,7 @@ class SettingsDialog(QDialog):
             
             # SVG content is already directly embedded in the HTML above
             
-            self.button_explanations_text_browser.setHtml(button_html)
+            self.button_explanations_text_browser.setHtml(platform_shortcut_names(button_html))
         self.refresh_levels_masks_guide()
         # Update history page elements
         self.history_explanation_label.setText(_['history_explanation'])
@@ -6159,6 +6203,41 @@ class SettingsDialog(QDialog):
         if not items:
             return ''
         title = _['agent_keys_guide_title'] if 'agent_keys_guide_title' in _ else 'Agent Chat Box'
+        return f"<h2>{html.escape(title, quote=False)}</h2>\n<ul>\n" + '\n'.join(items) + '\n</ul>'
+
+    def guide_names(self, _):
+        """The app's own labels that the 2.1 guide lines name (guide_translations.py):
+        the tab menu's items, the tab list button and the Stretch Group dialog's buttons."""
+        menu = [_.get('export_tab', 'Export tab'), _.get('duplicate_tab', 'Duplicate tab'),
+                _.get('close_tab', 'Close tab'), _.get('close_other_tabs', 'Close other tabs'),
+                _.get('close_tabs_to_right', 'Close tabs to the right'),
+                _.get('move_tab_to_start', 'Move to start'), _.get('move_tab_to_end', 'Move to end')]
+        return {'items': ', '.join(menu), 'button': _.get('all_tabs', 'All tabs'),
+                'preview': _.get('stretch_preview', 'Preview'), 'apply': _.get('stretch_apply', 'Stretch')}
+
+    def guide_li(self, _, key):
+        """One Button Guide line from a "Name - what it does" string, or nothing when
+        the language lacks it."""
+        if key not in _:
+            return ''
+        name, _sep, desc = _[key].format(**self.guide_names(_)).partition(' - ')
+        if sys.platform == 'darwin':
+            if key == 'shortcut_switch_tab_desc':  # the Control key itself (tab_switch_keys)
+                name = name.replace('Ctrl+Shift+', '⌃⇧').replace('Ctrl+', '⌃')
+            elif key == 'shortcut_move_tab_desc':  # Mac laptops have no PgUp / PgDn keys
+                name += ' (Fn+↑ / Fn+↓)'
+        return (f'<li><span class="button-name">{html.escape(name, quote=False)}</span> - '
+                f'{html.escape(desc, quote=False)}</li>')
+
+    def tab_bar_guide_html(self, _):
+        """The Button Guide's "Tab Bar" section: what the mouse does on the tab bar
+        (tab_bar_widget.py) and Save with several tabs open (the Save tabs dialog)."""
+        items = [self.guide_li(_, key) for key in ('tab_drag_desc', 'tab_middle_click_desc', 'tab_menu_desc',
+                                                   'tab_more_desc', 'tab_save_desc')]
+        items = [item for item in items if item]
+        if not items:
+            return ''
+        title = _.get('tab_bar_guide_title', 'Tab Bar')
         return f"<h2>{html.escape(title, quote=False)}</h2>\n<ul>\n" + '\n'.join(items) + '\n</ul>'
 
     def svg_to_data_url(self, relative_path, width, height):

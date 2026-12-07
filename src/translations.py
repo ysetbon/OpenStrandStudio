@@ -372,9 +372,6 @@ Examples:<br>
             <li style="font-size:14px;"><b>Interface Sounds:</b> Buttons, menus, tabs and modes now play short sounds. Change them or turn them off in General Settings.</li>
             <li style="font-size:14px;"><b>Rotate Mode:</b> Triangles mark the ends you can rotate, and a dial shows how far you have turned.</li>
             <li style="font-size:14px;"><b>Projects Keep Their Look:</b> A project now saves its drawing settings, so it opens the way you saved it.</li>
-            <li style="font-size:14px;"><b>Masks:</b> Erased parts of a mask now move with their crossing, and Edit Mask works in every mode.</li>
-            <li style="font-size:14px;"><b>Duplicate Group:</b> The copy now keeps its levels, stacking order and every layer property.</li>
-            <li style="font-size:14px;"><b>Fixes:</b> Strand ends no longer fold back at a high Control Point Influence, and shadows next to masks are more accurate.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - Version 2.1</p>
         ''',
@@ -1079,9 +1076,6 @@ Exemples :<br>
             <li style="font-size:14px;"><b>Sons de l'interface:</b> Boutons, menus, onglets et modes jouent maintenant de courts sons. Réglez-les ou coupez-les dans les Paramètres généraux.</li>
             <li style="font-size:14px;"><b>Mode Pivoter:</b> Des triangles marquent les extrémités que vous pouvez faire pivoter, et un cadran montre de combien vous avez tourné.</li>
             <li style="font-size:14px;"><b>Des projets fidèles:</b> Un projet enregistre maintenant ses réglages de dessin et s'ouvre tel que vous l'avez enregistré.</li>
-            <li style="font-size:14px;"><b>Masques:</b> Les parties effacées d'un masque suivent maintenant leur croisement, et Éditer Masque fonctionne dans tous les modes.</li>
-            <li style="font-size:14px;"><b>Dupliquer Groupe:</b> La copie garde maintenant ses niveaux, l'ordre d'empilement et toutes les propriétés des couches.</li>
-            <li style="font-size:14px;"><b>Corrections:</b> Les extrémités des brins ne se replient plus avec une forte Influence du Point de Contrôle, et les ombres près des masques sont plus justes.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - Version 2.1</p>
         ''',
@@ -1869,9 +1863,6 @@ Beispiele:<br>
             <li style="font-size:14px;"><b>Oberflächenklänge:</b> Schaltflächen, Menüs, Tabs und Modi spielen jetzt kurze Klänge. In den Einstellungen können Sie sie ändern oder ausschalten.</li>
             <li style="font-size:14px;"><b>Modus Drehen:</b> Dreiecke markieren die Enden, die Sie drehen können, und eine Skala zeigt, wie weit Sie gedreht haben.</li>
             <li style="font-size:14px;"><b>Projekte behalten ihr Aussehen:</b> Ein Projekt speichert jetzt seine Zeicheneinstellungen und öffnet sich so, wie Sie es gespeichert haben.</li>
-            <li style="font-size:14px;"><b>Masken:</b> Radierte Stellen einer Maske bewegen sich jetzt mit ihrer Kreuzung, und Maske bearbeiten funktioniert in jedem Modus.</li>
-            <li style="font-size:14px;"><b>Gruppe duplizieren:</b> Die Kopie behält jetzt ihre Stufen, die Stapelreihenfolge und alle Ebeneneigenschaften.</li>
-            <li style="font-size:14px;"><b>Fehlerbehebungen:</b> Strangenden klappen bei hohem Kontrollpunkt-Einfluss nicht mehr zurück, und Schatten neben Masken sind genauer.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - Version 2.1</p>
         ''',
@@ -2593,9 +2584,6 @@ Esempi:<br>
             <li style="font-size:14px;"><b>Suoni dell'interfaccia:</b> Pulsanti, menu, schede e modalità ora riproducono brevi suoni. Regolali o disattivali in Impostazioni Generali.</li>
             <li style="font-size:14px;"><b>Modalità Ruota:</b> Dei triangoli segnano le estremità che puoi ruotare, e un quadrante mostra di quanto hai girato.</li>
             <li style="font-size:14px;"><b>Progetti fedeli:</b> Un progetto ora salva le sue impostazioni di disegno e si apre come l'hai salvato.</li>
-            <li style="font-size:14px;"><b>Maschere:</b> Le parti cancellate di una maschera ora seguono il loro incrocio, e Modifica Maschera funziona in ogni modalità.</li>
-            <li style="font-size:14px;"><b>Duplica Gruppo:</b> La copia ora mantiene i piani, l'ordine di sovrapposizione e tutte le proprietà dei livelli.</li>
-            <li style="font-size:14px;"><b>Correzioni:</b> Le estremità dei trefoli non si ripiegano più con un'alta Influenza Punto di Controllo, e le ombre vicino alle maschere sono più precise.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - Versione 2.1</p>
         ''',
@@ -3354,9 +3342,6 @@ Ejemplos:<br>
             <li style="font-size:14px;"><b>Sonidos de la interfaz:</b> Botones, menús, pestañas y modos reproducen ahora sonidos cortos. Ajústalos o apágalos en Configuración General.</li>
             <li style="font-size:14px;"><b>Modo Rotar:</b> Unos triángulos marcan los extremos que puedes girar, y un dial muestra cuánto has girado.</li>
             <li style="font-size:14px;"><b>Proyectos fieles:</b> Un proyecto guarda ahora sus ajustes de dibujo y se abre tal como lo guardaste.</li>
-            <li style="font-size:14px;"><b>Máscaras:</b> Las partes borradas de una máscara ahora se mueven con su cruce, y Editar Máscara funciona en todos los modos.</li>
-            <li style="font-size:14px;"><b>Duplicar Grupo:</b> La copia conserva ahora sus niveles, el orden de apilado y todas las propiedades de las capas.</li>
-            <li style="font-size:14px;"><b>Correcciones:</b> Los extremos de los cordones ya no se doblan con una Influencia del Punto de Control alta, y las sombras junto a las máscaras son más precisas.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - Versión 2.1</p>
         ''',
@@ -4115,9 +4100,6 @@ Exemplos:<br>
             <li style="font-size:14px;"><b>Sons da interface:</b> Botões, menus, abas e modos tocam agora sons curtos. Ajuste-os ou desligue-os em Configurações Gerais.</li>
             <li style="font-size:14px;"><b>Modo Girar:</b> Triângulos marcam as pontas que pode girar, e um mostrador mostra quanto já girou.</li>
             <li style="font-size:14px;"><b>Projetos fiéis:</b> Um projeto agora salva as suas configurações de desenho e abre como foi salvo.</li>
-            <li style="font-size:14px;"><b>Máscaras:</b> As partes apagadas de uma máscara agora acompanham o seu cruzamento, e Editar Máscara funciona em todos os modos.</li>
-            <li style="font-size:14px;"><b>Duplicar Grupo:</b> A cópia agora mantém os níveis, a ordem de empilhamento e todas as propriedades das camadas.</li>
-            <li style="font-size:14px;"><b>Correções:</b> As pontas das mechas já não se dobram com uma Influência do Ponto de Controle alta, e as sombras junto às máscaras estão mais precisas.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio – Versão 2.1</p>
         ''',
@@ -4884,9 +4866,6 @@ Exemplos:<br>
             <li style="font-size:14px;"><b>צלילי ממשק:</b> כפתורים, תפריטים, לשוניות ומצבים משמיעים עכשיו צלילים קצרים. אפשר לשנות או לכבות אותם בהגדרות הכלליות.</li>
             <li style="font-size:14px;"><b>מצב סיבוב:</b> משולשים מסמנים את הקצוות שאפשר לסובב, וחוגה מראה כמה סובבתם.</li>
             <li style="font-size:14px;"><b>פרויקטים שומרים על המראה:</b> פרויקט שומר עכשיו את הגדרות הציור שלו ונפתח בדיוק כפי ששמרתם אותו.</li>
-            <li style="font-size:14px;"><b>מסכות:</b> חלקים שנמחקו ממסכה זזים עכשיו עם ההצטלבות שלהם, ו״ערוך מסכה״ עובד בכל מצב.</li>
-            <li style="font-size:14px;"><b>שכפל קבוצה:</b> העותק שומר עכשיו על הרמות, על סדר הערימה ועל כל מאפייני השכבות.</li>
-            <li style="font-size:14px;"><b>תיקונים:</b> קצוות של חוטים כבר לא מתקפלים לאחור כשהשפעת נקודת הבקרה גבוהה, והצללים ליד מסכות מדויקים יותר.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - גרסה 2.1</p>
         </div>
@@ -5690,9 +5669,6 @@ Exemplos:<br>
             <li style="font-size:14px;"><b>Звуки интерфейса:</b> Кнопки, меню, вкладки и режимы теперь издают короткие звуки. Настроить или выключить их можно в общих настройках.</li>
             <li style="font-size:14px;"><b>Режим «Вращать»:</b> Треугольники отмечают концы, которые можно повернуть, а шкала показывает, на сколько вы повернули.</li>
             <li style="font-size:14px;"><b>Проекты сохраняют вид:</b> Проект теперь сохраняет свои настройки рисования и открывается таким, каким вы его сохранили.</li>
-            <li style="font-size:14px;"><b>Маски:</b> Стёртые части маски теперь двигаются вместе со своим пересечением, а «Изменить маску» работает в любом режиме.</li>
-            <li style="font-size:14px;"><b>Дублировать группу:</b> Копия теперь сохраняет уровни, порядок наложения и все свойства слоёв.</li>
-            <li style="font-size:14px;"><b>Исправления:</b> Концы прядей больше не загибаются назад при сильном влиянии контрольных точек, а тени рядом с масками стали точнее.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - Версия 2.1</p>
         ''',
@@ -6436,9 +6412,6 @@ Vinkki: napsauta tasopaneelin kuvakkeita hiiren oikealla painikkeella nähdäkse
             <li style="font-size:14px;"><b>Käyttöliittymän äänet:</b> Painikkeet, valikot, välilehdet ja tilat soittavat nyt lyhyitä ääniä. Säädä tai mykistä ne Yleisissä asetuksissa.</li>
             <li style="font-size:14px;"><b>Kierrä-tila:</b> Kolmiot merkitsevät päät, joita voit kiertää, ja asteikko näyttää, kuinka paljon olet kiertänyt.</li>
             <li style="font-size:14px;"><b>Projektit säilyttävät ulkoasunsa:</b> Projekti tallentaa nyt piirtoasetuksensa ja aukeaa sellaisena kuin sen tallensit.</li>
-            <li style="font-size:14px;"><b>Maskit:</b> Maskista pyyhityt kohdat liikkuvat nyt risteyksensä mukana, ja Muokkaa maskia toimii kaikissa tiloissa.</li>
-            <li style="font-size:14px;"><b>Monista ryhmä:</b> Kopio säilyttää nyt kerroksensa, pinoamisjärjestyksen ja kaikki tasojen ominaisuudet.</li>
-            <li style="font-size:14px;"><b>Korjaukset:</b> Säikeiden päät eivät enää taitu takaisin, kun ohjauspisteen vaikutus on suuri, ja varjot maskien vieressä ovat tarkempia.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - Versio 2.1</p>
         ''',
@@ -7180,9 +7153,6 @@ Tips: högerklicka på ikonerna i lagerpanelen för att se deras förklaringar!'
             <li style="font-size:14px;"><b>Gränssnittsljud:</b> Knappar, menyer, flikar och lägen spelar nu korta ljud. Ändra eller stäng av dem i Allmänna inställningar.</li>
             <li style="font-size:14px;"><b>Läget Rotera:</b> Trianglar markerar ändarna du kan rotera, och en skala visar hur långt du har vridit.</li>
             <li style="font-size:14px;"><b>Projekt behåller sitt utseende:</b> Ett projekt sparar nu sina ritinställningar och öppnas som du sparade det.</li>
-            <li style="font-size:14px;"><b>Masker:</b> Raderade delar av en mask följer nu med sin korsning, och Redigera mask fungerar i alla lägen.</li>
-            <li style="font-size:14px;"><b>Duplicera grupp:</b> Kopian behåller nu sina nivåer, staplingsordningen och alla lagrens egenskaper.</li>
-            <li style="font-size:14px;"><b>Åtgärdade fel:</b> Strängändar viker sig inte längre tillbaka vid högt inflytande för kontrollpunkterna, och skuggor intill masker är mer exakta.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - Version 2.1</p>
         ''',
@@ -7922,9 +7892,6 @@ Varning: att ladda historik rensar dina nuvarande ångra/gör om-steg.''',
             <li style="font-size:14px;"><b>インターフェース音:</b> ボタン、メニュー、タブ、モードで短い音が鳴るようになりました。一般設定で変更やオフができます。</li>
             <li style="font-size:14px;"><b>回転モード:</b> 回転できる端に三角形が表示され、ダイヤルで回した角度がわかります。</li>
             <li style="font-size:14px;"><b>見た目を保つプロジェクト:</b> プロジェクトに描画設定が保存され、保存したときと同じ見た目で開きます。</li>
-            <li style="font-size:14px;"><b>マスク:</b> マスクの消した部分が交差と一緒に動くようになり、「マスクを編集」がどのモードでも使えます。</li>
-            <li style="font-size:14px;"><b>グループを複製:</b> コピーがレベル、重ね順、すべてのレイヤーのプロパティを保つようになりました。</li>
-            <li style="font-size:14px;"><b>修正:</b> 制御点の影響を強くしてもストランドの端が折り返さなくなり、マスク付近の影がより正確になりました。</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - バージョン 2.1</p>
         ''',
@@ -8664,9 +8631,6 @@ ESC で終了''',
             <li style="font-size:14px;"><b>界面音效:</b> 按钮、菜单、标签页和模式现在都会播放简短的音效。可以在常规设置中调整或关闭。</li>
             <li style="font-size:14px;"><b>旋转模式:</b> 三角形标出可以旋转的端点，表盘显示你转了多少。</li>
             <li style="font-size:14px;"><b>项目保持原样:</b> 项目现在会保存自己的绘图设置，打开时与保存时一模一样。</li>
-            <li style="font-size:14px;"><b>遮罩:</b> 遮罩中擦除的部分现在会随交叉点一起移动，“编辑遮罩”在任何模式下都能使用。</li>
-            <li style="font-size:14px;"><b>复制组:</b> 副本现在会保留层级、堆叠顺序和所有图层属性。</li>
-            <li style="font-size:14px;"><b>修复:</b> 控制点影响力较高时绳股端点不再向回折叠，遮罩附近的阴影也更准确。</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - 版本 2.1</p>
         ''',

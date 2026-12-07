@@ -20,7 +20,7 @@ from translations import translations
 
 APP = QApplication.instance() or QApplication([])
 _KEEP = []
-FEATURES = 11
+FEATURES = 8
 
 
 def test_whats_new_is_2_1_only_and_short_in_every_language():

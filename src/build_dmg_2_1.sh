@@ -161,9 +161,6 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
         <li><b>Interface Sounds:</b> Buttons, menus, tabs and modes now play short sounds. Change them or turn them off in General Settings.</li>
         <li><b>Rotate Mode:</b> Triangles mark the ends you can rotate, and a dial shows how far you have turned.</li>
         <li><b>Projects Keep Their Look:</b> A project now saves its drawing settings, so it opens the way you saved it.</li>
-        <li><b>Masks:</b> Erased parts of a mask now move with their crossing, and Edit Mask works in every mode.</li>
-        <li><b>Duplicate Group:</b> The copy now keeps its levels, stacking order and every layer property.</li>
-        <li><b>Fixes:</b> Strand ends no longer fold back at a high Control Point Influence, and shadows next to masks are more accurate.</li>
     </ul>
     <hr>
     <!-- German -->
@@ -179,9 +176,6 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
         <li><b>Oberflächenklänge:</b> Schaltflächen, Menüs, Tabs und Modi spielen jetzt kurze Klänge. In den Einstellungen können Sie sie ändern oder ausschalten.</li>
         <li><b>Modus Drehen:</b> Dreiecke markieren die Enden, die Sie drehen können, und eine Skala zeigt, wie weit Sie gedreht haben.</li>
         <li><b>Projekte behalten ihr Aussehen:</b> Ein Projekt speichert jetzt seine Zeicheneinstellungen und öffnet sich so, wie Sie es gespeichert haben.</li>
-        <li><b>Masken:</b> Radierte Stellen einer Maske bewegen sich jetzt mit ihrer Kreuzung, und Maske bearbeiten funktioniert in jedem Modus.</li>
-        <li><b>Gruppe duplizieren:</b> Die Kopie behält jetzt ihre Stufen, die Stapelreihenfolge und alle Ebeneneigenschaften.</li>
-        <li><b>Fehlerbehebungen:</b> Strangenden klappen bei hohem Kontrollpunkt-Einfluss nicht mehr zurück, und Schatten neben Masken sind genauer.</li>
     </ul>
     <hr>
     <!-- French -->
@@ -197,9 +191,6 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
         <li><b>Sons de l'interface:</b> Boutons, menus, onglets et modes jouent maintenant de courts sons. Réglez-les ou coupez-les dans les Paramètres généraux.</li>
         <li><b>Mode Pivoter:</b> Des triangles marquent les extrémités que vous pouvez faire pivoter, et un cadran montre de combien vous avez tourné.</li>
         <li><b>Des projets fidèles:</b> Un projet enregistre maintenant ses réglages de dessin et s'ouvre tel que vous l'avez enregistré.</li>
-        <li><b>Masques:</b> Les parties effacées d'un masque suivent maintenant leur croisement, et Éditer Masque fonctionne dans tous les modes.</li>
-        <li><b>Dupliquer Groupe:</b> La copie garde maintenant ses niveaux, l'ordre d'empilement et toutes les propriétés des couches.</li>
-        <li><b>Corrections:</b> Les extrémités des brins ne se replient plus avec une forte Influence du Point de Contrôle, et les ombres près des masques sont plus justes.</li>
     </ul>
     <hr>
     <!-- Italian -->
@@ -215,9 +206,6 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
         <li><b>Suoni dell'interfaccia:</b> Pulsanti, menu, schede e modalità ora riproducono brevi suoni. Regolali o disattivali in Impostazioni Generali.</li>
         <li><b>Modalità Ruota:</b> Dei triangoli segnano le estremità che puoi ruotare, e un quadrante mostra di quanto hai girato.</li>
         <li><b>Progetti fedeli:</b> Un progetto ora salva le sue impostazioni di disegno e si apre come l'hai salvato.</li>
-        <li><b>Maschere:</b> Le parti cancellate di una maschera ora seguono il loro incrocio, e Modifica Maschera funziona in ogni modalità.</li>
-        <li><b>Duplica Gruppo:</b> La copia ora mantiene i piani, l'ordine di sovrapposizione e tutte le proprietà dei livelli.</li>
-        <li><b>Correzioni:</b> Le estremità dei trefoli non si ripiegano più con un'alta Influenza Punto di Controllo, e le ombre vicino alle maschere sono più precise.</li>
     </ul>
     <hr>
     <!-- Spanish -->
@@ -233,9 +221,6 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
         <li><b>Sonidos de la interfaz:</b> Botones, menús, pestañas y modos reproducen ahora sonidos cortos. Ajústalos o apágalos en Configuración General.</li>
         <li><b>Modo Rotar:</b> Unos triángulos marcan los extremos que puedes girar, y un dial muestra cuánto has girado.</li>
         <li><b>Proyectos fieles:</b> Un proyecto guarda ahora sus ajustes de dibujo y se abre tal como lo guardaste.</li>
-        <li><b>Máscaras:</b> Las partes borradas de una máscara ahora se mueven con su cruce, y Editar Máscara funciona en todos los modos.</li>
-        <li><b>Duplicar Grupo:</b> La copia conserva ahora sus niveles, el orden de apilado y todas las propiedades de las capas.</li>
-        <li><b>Correcciones:</b> Los extremos de los cordones ya no se doblan con una Influencia del Punto de Control alta, y las sombras junto a las máscaras son más precisas.</li>
     </ul>
     <hr>
     <!-- Portuguese -->
@@ -251,9 +236,6 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
         <li><b>Sons da interface:</b> Botões, menus, abas e modos tocam agora sons curtos. Ajuste-os ou desligue-os em Configurações Gerais.</li>
         <li><b>Modo Girar:</b> Triângulos marcam as pontas que pode girar, e um mostrador mostra quanto já girou.</li>
         <li><b>Projetos fiéis:</b> Um projeto agora salva as suas configurações de desenho e abre como foi salvo.</li>
-        <li><b>Máscaras:</b> As partes apagadas de uma máscara agora acompanham o seu cruzamento, e Editar Máscara funciona em todos os modos.</li>
-        <li><b>Duplicar Grupo:</b> A cópia agora mantém os níveis, a ordem de empilhamento e todas as propriedades das camadas.</li>
-        <li><b>Correções:</b> As pontas das mechas já não se dobram com uma Influência do Ponto de Controle alta, e as sombras junto às máscaras estão mais precisas.</li>
     </ul>
     <hr>
     <!-- Hebrew -->
@@ -270,9 +252,6 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
         <li><b>&#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9; &#x05DE;&#x05DE;&#x05E9;&#x05E7;:</b> &#x05DB;&#x05E4;&#x05EA;&#x05D5;&#x05E8;&#x05D9;&#x05DD;, &#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8;&#x05D9;&#x05DD;, &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E6;&#x05D1;&#x05D9;&#x05DD; &#x05DE;&#x05E9;&#x05DE;&#x05D9;&#x05E2;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9;&#x05DD; &#x05E7;&#x05E6;&#x05E8;&#x05D9;&#x05DD;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05D1;&#x05D5;&#x05EA; &#x05D0;&#x05D5;&#x05EA;&#x05DD; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05DB;&#x05DC;&#x05DC;&#x05D9;&#x05D5;&#x05EA;.</li>
         <li><b>&#x05DE;&#x05E6;&#x05D1; &#x05E1;&#x05D9;&#x05D1;&#x05D5;&#x05D1;:</b> &#x05DE;&#x05E9;&#x05D5;&#x05DC;&#x05E9;&#x05D9;&#x05DD; &#x05DE;&#x05E1;&#x05DE;&#x05E0;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E1;&#x05D5;&#x05D1;&#x05D1;, &#x05D5;&#x05D7;&#x05D5;&#x05D2;&#x05D4; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DB;&#x05DE;&#x05D4; &#x05E1;&#x05D5;&#x05D1;&#x05D1;&#x05EA;&#x05DD;.</li>
         <li><b>&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05DC; &#x05D4;&#x05DE;&#x05E8;&#x05D0;&#x05D4;:</b> &#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D0;&#x05EA; &#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05E6;&#x05D9;&#x05D5;&#x05E8; &#x05E9;&#x05DC;&#x05D5; &#x05D5;&#x05E0;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D3;&#x05D9;&#x05D5;&#x05E7; &#x05DB;&#x05E4;&#x05D9; &#x05E9;&#x05E9;&#x05DE;&#x05E8;&#x05EA;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5;.</li>
-        <li><b>&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;:</b> &#x05D7;&#x05DC;&#x05E7;&#x05D9;&#x05DD; &#x05E9;&#x05E0;&#x05DE;&#x05D7;&#x05E7;&#x05D5; &#x05DE;&#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D6;&#x05D6;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DD; &#x05D4;&#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;, &#x05D5;&#x05F4;&#x05E2;&#x05E8;&#x05D5;&#x05DA; &#x05DE;&#x05E1;&#x05DB;&#x05D4;&#x05F4; &#x05E2;&#x05D5;&#x05D1;&#x05D3; &#x05D1;&#x05DB;&#x05DC; &#x05DE;&#x05E6;&#x05D1;.</li>
-        <li><b>&#x05E9;&#x05DB;&#x05E4;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05D4;&#x05E2;&#x05D5;&#x05EA;&#x05E7; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DC; &#x05D4;&#x05E8;&#x05DE;&#x05D5;&#x05EA;, &#x05E2;&#x05DC; &#x05E1;&#x05D3;&#x05E8; &#x05D4;&#x05E2;&#x05E8;&#x05D9;&#x05DE;&#x05D4; &#x05D5;&#x05E2;&#x05DC; &#x05DB;&#x05DC; &#x05DE;&#x05D0;&#x05E4;&#x05D9;&#x05D9;&#x05E0;&#x05D9; &#x05D4;&#x05E9;&#x05DB;&#x05D1;&#x05D5;&#x05EA;.</li>
-        <li><b>&#x05EA;&#x05D9;&#x05E7;&#x05D5;&#x05E0;&#x05D9;&#x05DD;:</b> &#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05DC; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05DB;&#x05D1;&#x05E8; &#x05DC;&#x05D0; &#x05DE;&#x05EA;&#x05E7;&#x05E4;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D0;&#x05D7;&#x05D5;&#x05E8; &#x05DB;&#x05E9;&#x05D4;&#x05E9;&#x05E4;&#x05E2;&#x05EA; &#x05E0;&#x05E7;&#x05D5;&#x05D3;&#x05EA; &#x05D4;&#x05D1;&#x05E7;&#x05E8;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4;, &#x05D5;&#x05D4;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D9;&#x05D3; &#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA; &#x05DE;&#x05D3;&#x05D5;&#x05D9;&#x05E7;&#x05D9;&#x05DD; &#x05D9;&#x05D5;&#x05EA;&#x05E8;.</li>
     </ul>
     </div>
     <hr>
@@ -289,9 +268,6 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
         <li><b>Звуки интерфейса:</b> Кнопки, меню, вкладки и режимы теперь издают короткие звуки. Настроить или выключить их можно в общих настройках.</li>
         <li><b>Режим «Вращать»:</b> Треугольники отмечают концы, которые можно повернуть, а шкала показывает, на сколько вы повернули.</li>
         <li><b>Проекты сохраняют вид:</b> Проект теперь сохраняет свои настройки рисования и открывается таким, каким вы его сохранили.</li>
-        <li><b>Маски:</b> Стёртые части маски теперь двигаются вместе со своим пересечением, а «Изменить маску» работает в любом режиме.</li>
-        <li><b>Дублировать группу:</b> Копия теперь сохраняет уровни, порядок наложения и все свойства слоёв.</li>
-        <li><b>Исправления:</b> Концы прядей больше не загибаются назад при сильном влиянии контрольных точек, а тени рядом с масками стали точнее.</li>
     </ul>
     <hr>
     <!-- Finnish -->
@@ -307,9 +283,6 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
         <li><b>Käyttöliittymän äänet:</b> Painikkeet, valikot, välilehdet ja tilat soittavat nyt lyhyitä ääniä. Säädä tai mykistä ne Yleisissä asetuksissa.</li>
         <li><b>Kierrä-tila:</b> Kolmiot merkitsevät päät, joita voit kiertää, ja asteikko näyttää, kuinka paljon olet kiertänyt.</li>
         <li><b>Projektit säilyttävät ulkoasunsa:</b> Projekti tallentaa nyt piirtoasetuksensa ja aukeaa sellaisena kuin sen tallensit.</li>
-        <li><b>Maskit:</b> Maskista pyyhityt kohdat liikkuvat nyt risteyksensä mukana, ja Muokkaa maskia toimii kaikissa tiloissa.</li>
-        <li><b>Monista ryhmä:</b> Kopio säilyttää nyt kerroksensa, pinoamisjärjestyksen ja kaikki tasojen ominaisuudet.</li>
-        <li><b>Korjaukset:</b> Säikeiden päät eivät enää taitu takaisin, kun ohjauspisteen vaikutus on suuri, ja varjot maskien vieressä ovat tarkempia.</li>
     </ul>
     <hr>
     <!-- Swedish -->
@@ -325,9 +298,6 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
         <li><b>Gränssnittsljud:</b> Knappar, menyer, flikar och lägen spelar nu korta ljud. Ändra eller stäng av dem i Allmänna inställningar.</li>
         <li><b>Läget Rotera:</b> Trianglar markerar ändarna du kan rotera, och en skala visar hur långt du har vridit.</li>
         <li><b>Projekt behåller sitt utseende:</b> Ett projekt sparar nu sina ritinställningar och öppnas som du sparade det.</li>
-        <li><b>Masker:</b> Raderade delar av en mask följer nu med sin korsning, och Redigera mask fungerar i alla lägen.</li>
-        <li><b>Duplicera grupp:</b> Kopian behåller nu sina nivåer, staplingsordningen och alla lagrens egenskaper.</li>
-        <li><b>Åtgärdade fel:</b> Strängändar viker sig inte längre tillbaka vid högt inflytande för kontrollpunkterna, och skuggor intill masker är mer exakta.</li>
     </ul>
     <hr>
     <!-- Japanese -->
@@ -343,9 +313,6 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
         <li><b>インターフェース音:</b> ボタン、メニュー、タブ、モードで短い音が鳴るようになりました。一般設定で変更やオフができます。</li>
         <li><b>回転モード:</b> 回転できる端に三角形が表示され、ダイヤルで回した角度がわかります。</li>
         <li><b>見た目を保つプロジェクト:</b> プロジェクトに描画設定が保存され、保存したときと同じ見た目で開きます。</li>
-        <li><b>マスク:</b> マスクの消した部分が交差と一緒に動くようになり、「マスクを編集」がどのモードでも使えます。</li>
-        <li><b>グループを複製:</b> コピーがレベル、重ね順、すべてのレイヤーのプロパティを保つようになりました。</li>
-        <li><b>修正:</b> 制御点の影響を強くしてもストランドの端が折り返さなくなり、マスク付近の影がより正確になりました。</li>
     </ul>
     <hr>
     <!-- Chinese -->
@@ -361,9 +328,6 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
         <li><b>界面音效:</b> 按钮、菜单、标签页和模式现在都会播放简短的音效。可以在常规设置中调整或关闭。</li>
         <li><b>旋转模式:</b> 三角形标出可以旋转的端点，表盘显示你转了多少。</li>
         <li><b>项目保持原样:</b> 项目现在会保存自己的绘图设置，打开时与保存时一模一样。</li>
-        <li><b>遮罩:</b> 遮罩中擦除的部分现在会随交叉点一起移动，“编辑遮罩”在任何模式下都能使用。</li>
-        <li><b>复制组:</b> 副本现在会保留层级、堆叠顺序和所有图层属性。</li>
-        <li><b>修复:</b> 控制点影响力较高时绳股端点不再向回折叠，遮罩附近的阴影也更准确。</li>
     </ul>
 </body>
 </html>
@@ -582,9 +546,6 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
         <li><b>Sons de l'interface:</b> Boutons, menus, onglets et modes jouent maintenant de courts sons. Réglez-les ou coupez-les dans les Paramètres généraux.</li>
         <li><b>Mode Pivoter:</b> Des triangles marquent les extrémités que vous pouvez faire pivoter, et un cadran montre de combien vous avez tourné.</li>
         <li><b>Des projets fidèles:</b> Un projet enregistre maintenant ses réglages de dessin et s'ouvre tel que vous l'avez enregistré.</li>
-        <li><b>Masques:</b> Les parties effacées d'un masque suivent maintenant leur croisement, et Éditer Masque fonctionne dans tous les modes.</li>
-        <li><b>Dupliquer Groupe:</b> La copie garde maintenant ses niveaux, l'ordre d'empilement et toutes les propriétés des couches.</li>
-        <li><b>Corrections:</b> Les extrémités des brins ne se replient plus avec une forte Influence du Point de Contrôle, et les ombres près des masques sont plus justes.</li>
     </ul>
     <hr>
     <!-- English -->
@@ -600,9 +561,6 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
         <li><b>Interface Sounds:</b> Buttons, menus, tabs and modes now play short sounds. Change them or turn them off in General Settings.</li>
         <li><b>Rotate Mode:</b> Triangles mark the ends you can rotate, and a dial shows how far you have turned.</li>
         <li><b>Projects Keep Their Look:</b> A project now saves its drawing settings, so it opens the way you saved it.</li>
-        <li><b>Masks:</b> Erased parts of a mask now move with their crossing, and Edit Mask works in every mode.</li>
-        <li><b>Duplicate Group:</b> The copy now keeps its levels, stacking order and every layer property.</li>
-        <li><b>Fixes:</b> Strand ends no longer fold back at a high Control Point Influence, and shadows next to masks are more accurate.</li>
     </ul>
     <hr>
     <!-- German -->
@@ -618,9 +576,6 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
         <li><b>Oberflächenklänge:</b> Schaltflächen, Menüs, Tabs und Modi spielen jetzt kurze Klänge. In den Einstellungen können Sie sie ändern oder ausschalten.</li>
         <li><b>Modus Drehen:</b> Dreiecke markieren die Enden, die Sie drehen können, und eine Skala zeigt, wie weit Sie gedreht haben.</li>
         <li><b>Projekte behalten ihr Aussehen:</b> Ein Projekt speichert jetzt seine Zeicheneinstellungen und öffnet sich so, wie Sie es gespeichert haben.</li>
-        <li><b>Masken:</b> Radierte Stellen einer Maske bewegen sich jetzt mit ihrer Kreuzung, und Maske bearbeiten funktioniert in jedem Modus.</li>
-        <li><b>Gruppe duplizieren:</b> Die Kopie behält jetzt ihre Stufen, die Stapelreihenfolge und alle Ebeneneigenschaften.</li>
-        <li><b>Fehlerbehebungen:</b> Strangenden klappen bei hohem Kontrollpunkt-Einfluss nicht mehr zurück, und Schatten neben Masken sind genauer.</li>
     </ul>
     <hr>
     <!-- Italian -->
@@ -636,9 +591,6 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
         <li><b>Suoni dell'interfaccia:</b> Pulsanti, menu, schede e modalità ora riproducono brevi suoni. Regolali o disattivali in Impostazioni Generali.</li>
         <li><b>Modalità Ruota:</b> Dei triangoli segnano le estremità che puoi ruotare, e un quadrante mostra di quanto hai girato.</li>
         <li><b>Progetti fedeli:</b> Un progetto ora salva le sue impostazioni di disegno e si apre come l'hai salvato.</li>
-        <li><b>Maschere:</b> Le parti cancellate di una maschera ora seguono il loro incrocio, e Modifica Maschera funziona in ogni modalità.</li>
-        <li><b>Duplica Gruppo:</b> La copia ora mantiene i piani, l'ordine di sovrapposizione e tutte le proprietà dei livelli.</li>
-        <li><b>Correzioni:</b> Le estremità dei trefoli non si ripiegano più con un'alta Influenza Punto di Controllo, e le ombre vicino alle maschere sono più precise.</li>
     </ul>
     <hr>
     <!-- Spanish -->
@@ -654,9 +606,6 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
         <li><b>Sonidos de la interfaz:</b> Botones, menús, pestañas y modos reproducen ahora sonidos cortos. Ajústalos o apágalos en Configuración General.</li>
         <li><b>Modo Rotar:</b> Unos triángulos marcan los extremos que puedes girar, y un dial muestra cuánto has girado.</li>
         <li><b>Proyectos fieles:</b> Un proyecto guarda ahora sus ajustes de dibujo y se abre tal como lo guardaste.</li>
-        <li><b>Máscaras:</b> Las partes borradas de una máscara ahora se mueven con su cruce, y Editar Máscara funciona en todos los modos.</li>
-        <li><b>Duplicar Grupo:</b> La copia conserva ahora sus niveles, el orden de apilado y todas las propiedades de las capas.</li>
-        <li><b>Correcciones:</b> Los extremos de los cordones ya no se doblan con una Influencia del Punto de Control alta, y las sombras junto a las máscaras son más precisas.</li>
     </ul>
     <hr>
     <!-- Portuguese -->
@@ -672,9 +621,6 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
         <li><b>Sons da interface:</b> Botões, menus, abas e modos tocam agora sons curtos. Ajuste-os ou desligue-os em Configurações Gerais.</li>
         <li><b>Modo Girar:</b> Triângulos marcam as pontas que pode girar, e um mostrador mostra quanto já girou.</li>
         <li><b>Projetos fiéis:</b> Um projeto agora salva as suas configurações de desenho e abre como foi salvo.</li>
-        <li><b>Máscaras:</b> As partes apagadas de uma máscara agora acompanham o seu cruzamento, e Editar Máscara funciona em todos os modos.</li>
-        <li><b>Duplicar Grupo:</b> A cópia agora mantém os níveis, a ordem de empilhamento e todas as propriedades das camadas.</li>
-        <li><b>Correções:</b> As pontas das mechas já não se dobram com uma Influência do Ponto de Controle alta, e as sombras junto às máscaras estão mais precisas.</li>
     </ul>
     <hr>
     <!-- Hebrew -->
@@ -691,9 +637,6 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
         <li><b>&#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9; &#x05DE;&#x05DE;&#x05E9;&#x05E7;:</b> &#x05DB;&#x05E4;&#x05EA;&#x05D5;&#x05E8;&#x05D9;&#x05DD;, &#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8;&#x05D9;&#x05DD;, &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E6;&#x05D1;&#x05D9;&#x05DD; &#x05DE;&#x05E9;&#x05DE;&#x05D9;&#x05E2;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9;&#x05DD; &#x05E7;&#x05E6;&#x05E8;&#x05D9;&#x05DD;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05D1;&#x05D5;&#x05EA; &#x05D0;&#x05D5;&#x05EA;&#x05DD; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05DB;&#x05DC;&#x05DC;&#x05D9;&#x05D5;&#x05EA;.</li>
         <li><b>&#x05DE;&#x05E6;&#x05D1; &#x05E1;&#x05D9;&#x05D1;&#x05D5;&#x05D1;:</b> &#x05DE;&#x05E9;&#x05D5;&#x05DC;&#x05E9;&#x05D9;&#x05DD; &#x05DE;&#x05E1;&#x05DE;&#x05E0;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E1;&#x05D5;&#x05D1;&#x05D1;, &#x05D5;&#x05D7;&#x05D5;&#x05D2;&#x05D4; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DB;&#x05DE;&#x05D4; &#x05E1;&#x05D5;&#x05D1;&#x05D1;&#x05EA;&#x05DD;.</li>
         <li><b>&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05DC; &#x05D4;&#x05DE;&#x05E8;&#x05D0;&#x05D4;:</b> &#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D0;&#x05EA; &#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05E6;&#x05D9;&#x05D5;&#x05E8; &#x05E9;&#x05DC;&#x05D5; &#x05D5;&#x05E0;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D3;&#x05D9;&#x05D5;&#x05E7; &#x05DB;&#x05E4;&#x05D9; &#x05E9;&#x05E9;&#x05DE;&#x05E8;&#x05EA;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5;.</li>
-        <li><b>&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;:</b> &#x05D7;&#x05DC;&#x05E7;&#x05D9;&#x05DD; &#x05E9;&#x05E0;&#x05DE;&#x05D7;&#x05E7;&#x05D5; &#x05DE;&#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D6;&#x05D6;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DD; &#x05D4;&#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;, &#x05D5;&#x05F4;&#x05E2;&#x05E8;&#x05D5;&#x05DA; &#x05DE;&#x05E1;&#x05DB;&#x05D4;&#x05F4; &#x05E2;&#x05D5;&#x05D1;&#x05D3; &#x05D1;&#x05DB;&#x05DC; &#x05DE;&#x05E6;&#x05D1;.</li>
-        <li><b>&#x05E9;&#x05DB;&#x05E4;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05D4;&#x05E2;&#x05D5;&#x05EA;&#x05E7; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DC; &#x05D4;&#x05E8;&#x05DE;&#x05D5;&#x05EA;, &#x05E2;&#x05DC; &#x05E1;&#x05D3;&#x05E8; &#x05D4;&#x05E2;&#x05E8;&#x05D9;&#x05DE;&#x05D4; &#x05D5;&#x05E2;&#x05DC; &#x05DB;&#x05DC; &#x05DE;&#x05D0;&#x05E4;&#x05D9;&#x05D9;&#x05E0;&#x05D9; &#x05D4;&#x05E9;&#x05DB;&#x05D1;&#x05D5;&#x05EA;.</li>
-        <li><b>&#x05EA;&#x05D9;&#x05E7;&#x05D5;&#x05E0;&#x05D9;&#x05DD;:</b> &#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05DC; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05DB;&#x05D1;&#x05E8; &#x05DC;&#x05D0; &#x05DE;&#x05EA;&#x05E7;&#x05E4;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D0;&#x05D7;&#x05D5;&#x05E8; &#x05DB;&#x05E9;&#x05D4;&#x05E9;&#x05E4;&#x05E2;&#x05EA; &#x05E0;&#x05E7;&#x05D5;&#x05D3;&#x05EA; &#x05D4;&#x05D1;&#x05E7;&#x05E8;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4;, &#x05D5;&#x05D4;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D9;&#x05D3; &#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA; &#x05DE;&#x05D3;&#x05D5;&#x05D9;&#x05E7;&#x05D9;&#x05DD; &#x05D9;&#x05D5;&#x05EA;&#x05E8;.</li>
     </ul>
     </div>
     <hr>
@@ -710,9 +653,6 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
         <li><b>Звуки интерфейса:</b> Кнопки, меню, вкладки и режимы теперь издают короткие звуки. Настроить или выключить их можно в общих настройках.</li>
         <li><b>Режим «Вращать»:</b> Треугольники отмечают концы, которые можно повернуть, а шкала показывает, на сколько вы повернули.</li>
         <li><b>Проекты сохраняют вид:</b> Проект теперь сохраняет свои настройки рисования и открывается таким, каким вы его сохранили.</li>
-        <li><b>Маски:</b> Стёртые части маски теперь двигаются вместе со своим пересечением, а «Изменить маску» работает в любом режиме.</li>
-        <li><b>Дублировать группу:</b> Копия теперь сохраняет уровни, порядок наложения и все свойства слоёв.</li>
-        <li><b>Исправления:</b> Концы прядей больше не загибаются назад при сильном влиянии контрольных точек, а тени рядом с масками стали точнее.</li>
     </ul>
     <hr>
     <!-- Finnish -->
@@ -728,9 +668,6 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
         <li><b>Käyttöliittymän äänet:</b> Painikkeet, valikot, välilehdet ja tilat soittavat nyt lyhyitä ääniä. Säädä tai mykistä ne Yleisissä asetuksissa.</li>
         <li><b>Kierrä-tila:</b> Kolmiot merkitsevät päät, joita voit kiertää, ja asteikko näyttää, kuinka paljon olet kiertänyt.</li>
         <li><b>Projektit säilyttävät ulkoasunsa:</b> Projekti tallentaa nyt piirtoasetuksensa ja aukeaa sellaisena kuin sen tallensit.</li>
-        <li><b>Maskit:</b> Maskista pyyhityt kohdat liikkuvat nyt risteyksensä mukana, ja Muokkaa maskia toimii kaikissa tiloissa.</li>
-        <li><b>Monista ryhmä:</b> Kopio säilyttää nyt kerroksensa, pinoamisjärjestyksen ja kaikki tasojen ominaisuudet.</li>
-        <li><b>Korjaukset:</b> Säikeiden päät eivät enää taitu takaisin, kun ohjauspisteen vaikutus on suuri, ja varjot maskien vieressä ovat tarkempia.</li>
     </ul>
     <hr>
     <!-- Swedish -->
@@ -746,9 +683,6 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
         <li><b>Gränssnittsljud:</b> Knappar, menyer, flikar och lägen spelar nu korta ljud. Ändra eller stäng av dem i Allmänna inställningar.</li>
         <li><b>Läget Rotera:</b> Trianglar markerar ändarna du kan rotera, och en skala visar hur långt du har vridit.</li>
         <li><b>Projekt behåller sitt utseende:</b> Ett projekt sparar nu sina ritinställningar och öppnas som du sparade det.</li>
-        <li><b>Masker:</b> Raderade delar av en mask följer nu med sin korsning, och Redigera mask fungerar i alla lägen.</li>
-        <li><b>Duplicera grupp:</b> Kopian behåller nu sina nivåer, staplingsordningen och alla lagrens egenskaper.</li>
-        <li><b>Åtgärdade fel:</b> Strängändar viker sig inte längre tillbaka vid högt inflytande för kontrollpunkterna, och skuggor intill masker är mer exakta.</li>
     </ul>
     <hr>
     <!-- Japanese -->
@@ -764,9 +698,6 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
         <li><b>インターフェース音:</b> ボタン、メニュー、タブ、モードで短い音が鳴るようになりました。一般設定で変更やオフができます。</li>
         <li><b>回転モード:</b> 回転できる端に三角形が表示され、ダイヤルで回した角度がわかります。</li>
         <li><b>見た目を保つプロジェクト:</b> プロジェクトに描画設定が保存され、保存したときと同じ見た目で開きます。</li>
-        <li><b>マスク:</b> マスクの消した部分が交差と一緒に動くようになり、「マスクを編集」がどのモードでも使えます。</li>
-        <li><b>グループを複製:</b> コピーがレベル、重ね順、すべてのレイヤーのプロパティを保つようになりました。</li>
-        <li><b>修正:</b> 制御点の影響を強くしてもストランドの端が折り返さなくなり、マスク付近の影がより正確になりました。</li>
     </ul>
     <hr>
     <!-- Chinese -->
@@ -782,9 +713,6 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
         <li><b>界面音效:</b> 按钮、菜单、标签页和模式现在都会播放简短的音效。可以在常规设置中调整或关闭。</li>
         <li><b>旋转模式:</b> 三角形标出可以旋转的端点，表盘显示你转了多少。</li>
         <li><b>项目保持原样:</b> 项目现在会保存自己的绘图设置，打开时与保存时一模一样。</li>
-        <li><b>遮罩:</b> 遮罩中擦除的部分现在会随交叉点一起移动，“编辑遮罩”在任何模式下都能使用。</li>
-        <li><b>复制组:</b> 副本现在会保留层级、堆叠顺序和所有图层属性。</li>
-        <li><b>修复:</b> 控制点影响力较高时绳股端点不再向回折叠，遮罩附近的阴影也更准确。</li>
     </ul>
 </body>
 </html>
@@ -811,9 +739,6 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
         <li><b>Oberflächenklänge:</b> Schaltflächen, Menüs, Tabs und Modi spielen jetzt kurze Klänge. In den Einstellungen können Sie sie ändern oder ausschalten.</li>
         <li><b>Modus Drehen:</b> Dreiecke markieren die Enden, die Sie drehen können, und eine Skala zeigt, wie weit Sie gedreht haben.</li>
         <li><b>Projekte behalten ihr Aussehen:</b> Ein Projekt speichert jetzt seine Zeicheneinstellungen und öffnet sich so, wie Sie es gespeichert haben.</li>
-        <li><b>Masken:</b> Radierte Stellen einer Maske bewegen sich jetzt mit ihrer Kreuzung, und Maske bearbeiten funktioniert in jedem Modus.</li>
-        <li><b>Gruppe duplizieren:</b> Die Kopie behält jetzt ihre Stufen, die Stapelreihenfolge und alle Ebeneneigenschaften.</li>
-        <li><b>Fehlerbehebungen:</b> Strangenden klappen bei hohem Kontrollpunkt-Einfluss nicht mehr zurück, und Schatten neben Masken sind genauer.</li>
     </ul>
     <hr>
     <!-- English -->
@@ -829,9 +754,6 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
         <li><b>Interface Sounds:</b> Buttons, menus, tabs and modes now play short sounds. Change them or turn them off in General Settings.</li>
         <li><b>Rotate Mode:</b> Triangles mark the ends you can rotate, and a dial shows how far you have turned.</li>
         <li><b>Projects Keep Their Look:</b> A project now saves its drawing settings, so it opens the way you saved it.</li>
-        <li><b>Masks:</b> Erased parts of a mask now move with their crossing, and Edit Mask works in every mode.</li>
-        <li><b>Duplicate Group:</b> The copy now keeps its levels, stacking order and every layer property.</li>
-        <li><b>Fixes:</b> Strand ends no longer fold back at a high Control Point Influence, and shadows next to masks are more accurate.</li>
     </ul>
     <hr>
     <!-- French -->
@@ -847,9 +769,6 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
         <li><b>Sons de l'interface:</b> Boutons, menus, onglets et modes jouent maintenant de courts sons. Réglez-les ou coupez-les dans les Paramètres généraux.</li>
         <li><b>Mode Pivoter:</b> Des triangles marquent les extrémités que vous pouvez faire pivoter, et un cadran montre de combien vous avez tourné.</li>
         <li><b>Des projets fidèles:</b> Un projet enregistre maintenant ses réglages de dessin et s'ouvre tel que vous l'avez enregistré.</li>
-        <li><b>Masques:</b> Les parties effacées d'un masque suivent maintenant leur croisement, et Éditer Masque fonctionne dans tous les modes.</li>
-        <li><b>Dupliquer Groupe:</b> La copie garde maintenant ses niveaux, l'ordre d'empilement et toutes les propriétés des couches.</li>
-        <li><b>Corrections:</b> Les extrémités des brins ne se replient plus avec une forte Influence du Point de Contrôle, et les ombres près des masques sont plus justes.</li>
     </ul>
     <hr>
     <!-- Italian -->
@@ -865,9 +784,6 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
         <li><b>Suoni dell'interfaccia:</b> Pulsanti, menu, schede e modalità ora riproducono brevi suoni. Regolali o disattivali in Impostazioni Generali.</li>
         <li><b>Modalità Ruota:</b> Dei triangoli segnano le estremità che puoi ruotare, e un quadrante mostra di quanto hai girato.</li>
         <li><b>Progetti fedeli:</b> Un progetto ora salva le sue impostazioni di disegno e si apre come l'hai salvato.</li>
-        <li><b>Maschere:</b> Le parti cancellate di una maschera ora seguono il loro incrocio, e Modifica Maschera funziona in ogni modalità.</li>
-        <li><b>Duplica Gruppo:</b> La copia ora mantiene i piani, l'ordine di sovrapposizione e tutte le proprietà dei livelli.</li>
-        <li><b>Correzioni:</b> Le estremità dei trefoli non si ripiegano più con un'alta Influenza Punto di Controllo, e le ombre vicino alle maschere sono più precise.</li>
     </ul>
     <hr>
     <!-- Spanish -->
@@ -883,9 +799,6 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
         <li><b>Sonidos de la interfaz:</b> Botones, menús, pestañas y modos reproducen ahora sonidos cortos. Ajústalos o apágalos en Configuración General.</li>
         <li><b>Modo Rotar:</b> Unos triángulos marcan los extremos que puedes girar, y un dial muestra cuánto has girado.</li>
         <li><b>Proyectos fieles:</b> Un proyecto guarda ahora sus ajustes de dibujo y se abre tal como lo guardaste.</li>
-        <li><b>Máscaras:</b> Las partes borradas de una máscara ahora se mueven con su cruce, y Editar Máscara funciona en todos los modos.</li>
-        <li><b>Duplicar Grupo:</b> La copia conserva ahora sus niveles, el orden de apilado y todas las propiedades de las capas.</li>
-        <li><b>Correcciones:</b> Los extremos de los cordones ya no se doblan con una Influencia del Punto de Control alta, y las sombras junto a las máscaras son más precisas.</li>
     </ul>
     <hr>
     <!-- Portuguese -->
@@ -901,9 +814,6 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
         <li><b>Sons da interface:</b> Botões, menus, abas e modos tocam agora sons curtos. Ajuste-os ou desligue-os em Configurações Gerais.</li>
         <li><b>Modo Girar:</b> Triângulos marcam as pontas que pode girar, e um mostrador mostra quanto já girou.</li>
         <li><b>Projetos fiéis:</b> Um projeto agora salva as suas configurações de desenho e abre como foi salvo.</li>
-        <li><b>Máscaras:</b> As partes apagadas de uma máscara agora acompanham o seu cruzamento, e Editar Máscara funciona em todos os modos.</li>
-        <li><b>Duplicar Grupo:</b> A cópia agora mantém os níveis, a ordem de empilhamento e todas as propriedades das camadas.</li>
-        <li><b>Correções:</b> As pontas das mechas já não se dobram com uma Influência do Ponto de Controle alta, e as sombras junto às máscaras estão mais precisas.</li>
     </ul>
     <hr>
     <!-- Hebrew -->
@@ -920,9 +830,6 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
         <li><b>&#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9; &#x05DE;&#x05DE;&#x05E9;&#x05E7;:</b> &#x05DB;&#x05E4;&#x05EA;&#x05D5;&#x05E8;&#x05D9;&#x05DD;, &#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8;&#x05D9;&#x05DD;, &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E6;&#x05D1;&#x05D9;&#x05DD; &#x05DE;&#x05E9;&#x05DE;&#x05D9;&#x05E2;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9;&#x05DD; &#x05E7;&#x05E6;&#x05E8;&#x05D9;&#x05DD;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05D1;&#x05D5;&#x05EA; &#x05D0;&#x05D5;&#x05EA;&#x05DD; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05DB;&#x05DC;&#x05DC;&#x05D9;&#x05D5;&#x05EA;.</li>
         <li><b>&#x05DE;&#x05E6;&#x05D1; &#x05E1;&#x05D9;&#x05D1;&#x05D5;&#x05D1;:</b> &#x05DE;&#x05E9;&#x05D5;&#x05DC;&#x05E9;&#x05D9;&#x05DD; &#x05DE;&#x05E1;&#x05DE;&#x05E0;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E1;&#x05D5;&#x05D1;&#x05D1;, &#x05D5;&#x05D7;&#x05D5;&#x05D2;&#x05D4; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DB;&#x05DE;&#x05D4; &#x05E1;&#x05D5;&#x05D1;&#x05D1;&#x05EA;&#x05DD;.</li>
         <li><b>&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05DC; &#x05D4;&#x05DE;&#x05E8;&#x05D0;&#x05D4;:</b> &#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D0;&#x05EA; &#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05E6;&#x05D9;&#x05D5;&#x05E8; &#x05E9;&#x05DC;&#x05D5; &#x05D5;&#x05E0;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D3;&#x05D9;&#x05D5;&#x05E7; &#x05DB;&#x05E4;&#x05D9; &#x05E9;&#x05E9;&#x05DE;&#x05E8;&#x05EA;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5;.</li>
-        <li><b>&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;:</b> &#x05D7;&#x05DC;&#x05E7;&#x05D9;&#x05DD; &#x05E9;&#x05E0;&#x05DE;&#x05D7;&#x05E7;&#x05D5; &#x05DE;&#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D6;&#x05D6;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DD; &#x05D4;&#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;, &#x05D5;&#x05F4;&#x05E2;&#x05E8;&#x05D5;&#x05DA; &#x05DE;&#x05E1;&#x05DB;&#x05D4;&#x05F4; &#x05E2;&#x05D5;&#x05D1;&#x05D3; &#x05D1;&#x05DB;&#x05DC; &#x05DE;&#x05E6;&#x05D1;.</li>
-        <li><b>&#x05E9;&#x05DB;&#x05E4;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05D4;&#x05E2;&#x05D5;&#x05EA;&#x05E7; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DC; &#x05D4;&#x05E8;&#x05DE;&#x05D5;&#x05EA;, &#x05E2;&#x05DC; &#x05E1;&#x05D3;&#x05E8; &#x05D4;&#x05E2;&#x05E8;&#x05D9;&#x05DE;&#x05D4; &#x05D5;&#x05E2;&#x05DC; &#x05DB;&#x05DC; &#x05DE;&#x05D0;&#x05E4;&#x05D9;&#x05D9;&#x05E0;&#x05D9; &#x05D4;&#x05E9;&#x05DB;&#x05D1;&#x05D5;&#x05EA;.</li>
-        <li><b>&#x05EA;&#x05D9;&#x05E7;&#x05D5;&#x05E0;&#x05D9;&#x05DD;:</b> &#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05DC; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05DB;&#x05D1;&#x05E8; &#x05DC;&#x05D0; &#x05DE;&#x05EA;&#x05E7;&#x05E4;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D0;&#x05D7;&#x05D5;&#x05E8; &#x05DB;&#x05E9;&#x05D4;&#x05E9;&#x05E4;&#x05E2;&#x05EA; &#x05E0;&#x05E7;&#x05D5;&#x05D3;&#x05EA; &#x05D4;&#x05D1;&#x05E7;&#x05E8;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4;, &#x05D5;&#x05D4;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D9;&#x05D3; &#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA; &#x05DE;&#x05D3;&#x05D5;&#x05D9;&#x05E7;&#x05D9;&#x05DD; &#x05D9;&#x05D5;&#x05EA;&#x05E8;.</li>
     </ul>
     </div>
     <hr>
@@ -939,9 +846,6 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
         <li><b>Звуки интерфейса:</b> Кнопки, меню, вкладки и режимы теперь издают короткие звуки. Настроить или выключить их можно в общих настройках.</li>
         <li><b>Режим «Вращать»:</b> Треугольники отмечают концы, которые можно повернуть, а шкала показывает, на сколько вы повернули.</li>
         <li><b>Проекты сохраняют вид:</b> Проект теперь сохраняет свои настройки рисования и открывается таким, каким вы его сохранили.</li>
-        <li><b>Маски:</b> Стёртые части маски теперь двигаются вместе со своим пересечением, а «Изменить маску» работает в любом режиме.</li>
-        <li><b>Дублировать группу:</b> Копия теперь сохраняет уровни, порядок наложения и все свойства слоёв.</li>
-        <li><b>Исправления:</b> Концы прядей больше не загибаются назад при сильном влиянии контрольных точек, а тени рядом с масками стали точнее.</li>
     </ul>
     <hr>
     <!-- Finnish -->
@@ -957,9 +861,6 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
         <li><b>Käyttöliittymän äänet:</b> Painikkeet, valikot, välilehdet ja tilat soittavat nyt lyhyitä ääniä. Säädä tai mykistä ne Yleisissä asetuksissa.</li>
         <li><b>Kierrä-tila:</b> Kolmiot merkitsevät päät, joita voit kiertää, ja asteikko näyttää, kuinka paljon olet kiertänyt.</li>
         <li><b>Projektit säilyttävät ulkoasunsa:</b> Projekti tallentaa nyt piirtoasetuksensa ja aukeaa sellaisena kuin sen tallensit.</li>
-        <li><b>Maskit:</b> Maskista pyyhityt kohdat liikkuvat nyt risteyksensä mukana, ja Muokkaa maskia toimii kaikissa tiloissa.</li>
-        <li><b>Monista ryhmä:</b> Kopio säilyttää nyt kerroksensa, pinoamisjärjestyksen ja kaikki tasojen ominaisuudet.</li>
-        <li><b>Korjaukset:</b> Säikeiden päät eivät enää taitu takaisin, kun ohjauspisteen vaikutus on suuri, ja varjot maskien vieressä ovat tarkempia.</li>
     </ul>
     <hr>
     <!-- Swedish -->
@@ -975,9 +876,6 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
         <li><b>Gränssnittsljud:</b> Knappar, menyer, flikar och lägen spelar nu korta ljud. Ändra eller stäng av dem i Allmänna inställningar.</li>
         <li><b>Läget Rotera:</b> Trianglar markerar ändarna du kan rotera, och en skala visar hur långt du har vridit.</li>
         <li><b>Projekt behåller sitt utseende:</b> Ett projekt sparar nu sina ritinställningar och öppnas som du sparade det.</li>
-        <li><b>Masker:</b> Raderade delar av en mask följer nu med sin korsning, och Redigera mask fungerar i alla lägen.</li>
-        <li><b>Duplicera grupp:</b> Kopian behåller nu sina nivåer, staplingsordningen och alla lagrens egenskaper.</li>
-        <li><b>Åtgärdade fel:</b> Strängändar viker sig inte längre tillbaka vid högt inflytande för kontrollpunkterna, och skuggor intill masker är mer exakta.</li>
     </ul>
     <hr>
     <!-- Japanese -->
@@ -993,9 +891,6 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
         <li><b>インターフェース音:</b> ボタン、メニュー、タブ、モードで短い音が鳴るようになりました。一般設定で変更やオフができます。</li>
         <li><b>回転モード:</b> 回転できる端に三角形が表示され、ダイヤルで回した角度がわかります。</li>
         <li><b>見た目を保つプロジェクト:</b> プロジェクトに描画設定が保存され、保存したときと同じ見た目で開きます。</li>
-        <li><b>マスク:</b> マスクの消した部分が交差と一緒に動くようになり、「マスクを編集」がどのモードでも使えます。</li>
-        <li><b>グループを複製:</b> コピーがレベル、重ね順、すべてのレイヤーのプロパティを保つようになりました。</li>
-        <li><b>修正:</b> 制御点の影響を強くしてもストランドの端が折り返さなくなり、マスク付近の影がより正確になりました。</li>
     </ul>
     <hr>
     <!-- Chinese -->
@@ -1011,9 +906,6 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
         <li><b>界面音效:</b> 按钮、菜单、标签页和模式现在都会播放简短的音效。可以在常规设置中调整或关闭。</li>
         <li><b>旋转模式:</b> 三角形标出可以旋转的端点，表盘显示你转了多少。</li>
         <li><b>项目保持原样:</b> 项目现在会保存自己的绘图设置，打开时与保存时一模一样。</li>
-        <li><b>遮罩:</b> 遮罩中擦除的部分现在会随交叉点一起移动，“编辑遮罩”在任何模式下都能使用。</li>
-        <li><b>复制组:</b> 副本现在会保留层级、堆叠顺序和所有图层属性。</li>
-        <li><b>修复:</b> 控制点影响力较高时绳股端点不再向回折叠，遮罩附近的阴影也更准确。</li>
     </ul>
 </body>
 </html>
@@ -1040,9 +932,6 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
         <li><b>Suoni dell'interfaccia:</b> Pulsanti, menu, schede e modalità ora riproducono brevi suoni. Regolali o disattivali in Impostazioni Generali.</li>
         <li><b>Modalità Ruota:</b> Dei triangoli segnano le estremità che puoi ruotare, e un quadrante mostra di quanto hai girato.</li>
         <li><b>Progetti fedeli:</b> Un progetto ora salva le sue impostazioni di disegno e si apre come l'hai salvato.</li>
-        <li><b>Maschere:</b> Le parti cancellate di una maschera ora seguono il loro incrocio, e Modifica Maschera funziona in ogni modalità.</li>
-        <li><b>Duplica Gruppo:</b> La copia ora mantiene i piani, l'ordine di sovrapposizione e tutte le proprietà dei livelli.</li>
-        <li><b>Correzioni:</b> Le estremità dei trefoli non si ripiegano più con un'alta Influenza Punto di Controllo, e le ombre vicino alle maschere sono più precise.</li>
     </ul>
     <hr>
     <!-- English -->
@@ -1058,9 +947,6 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
         <li><b>Interface Sounds:</b> Buttons, menus, tabs and modes now play short sounds. Change them or turn them off in General Settings.</li>
         <li><b>Rotate Mode:</b> Triangles mark the ends you can rotate, and a dial shows how far you have turned.</li>
         <li><b>Projects Keep Their Look:</b> A project now saves its drawing settings, so it opens the way you saved it.</li>
-        <li><b>Masks:</b> Erased parts of a mask now move with their crossing, and Edit Mask works in every mode.</li>
-        <li><b>Duplicate Group:</b> The copy now keeps its levels, stacking order and every layer property.</li>
-        <li><b>Fixes:</b> Strand ends no longer fold back at a high Control Point Influence, and shadows next to masks are more accurate.</li>
     </ul>
     <hr>
     <!-- German -->
@@ -1076,9 +962,6 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
         <li><b>Oberflächenklänge:</b> Schaltflächen, Menüs, Tabs und Modi spielen jetzt kurze Klänge. In den Einstellungen können Sie sie ändern oder ausschalten.</li>
         <li><b>Modus Drehen:</b> Dreiecke markieren die Enden, die Sie drehen können, und eine Skala zeigt, wie weit Sie gedreht haben.</li>
         <li><b>Projekte behalten ihr Aussehen:</b> Ein Projekt speichert jetzt seine Zeicheneinstellungen und öffnet sich so, wie Sie es gespeichert haben.</li>
-        <li><b>Masken:</b> Radierte Stellen einer Maske bewegen sich jetzt mit ihrer Kreuzung, und Maske bearbeiten funktioniert in jedem Modus.</li>
-        <li><b>Gruppe duplizieren:</b> Die Kopie behält jetzt ihre Stufen, die Stapelreihenfolge und alle Ebeneneigenschaften.</li>
-        <li><b>Fehlerbehebungen:</b> Strangenden klappen bei hohem Kontrollpunkt-Einfluss nicht mehr zurück, und Schatten neben Masken sind genauer.</li>
     </ul>
     <hr>
     <!-- French -->
@@ -1094,9 +977,6 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
         <li><b>Sons de l'interface:</b> Boutons, menus, onglets et modes jouent maintenant de courts sons. Réglez-les ou coupez-les dans les Paramètres généraux.</li>
         <li><b>Mode Pivoter:</b> Des triangles marquent les extrémités que vous pouvez faire pivoter, et un cadran montre de combien vous avez tourné.</li>
         <li><b>Des projets fidèles:</b> Un projet enregistre maintenant ses réglages de dessin et s'ouvre tel que vous l'avez enregistré.</li>
-        <li><b>Masques:</b> Les parties effacées d'un masque suivent maintenant leur croisement, et Éditer Masque fonctionne dans tous les modes.</li>
-        <li><b>Dupliquer Groupe:</b> La copie garde maintenant ses niveaux, l'ordre d'empilement et toutes les propriétés des couches.</li>
-        <li><b>Corrections:</b> Les extrémités des brins ne se replient plus avec une forte Influence du Point de Contrôle, et les ombres près des masques sont plus justes.</li>
     </ul>
     <hr>
     <!-- Spanish -->
@@ -1112,9 +992,6 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
         <li><b>Sonidos de la interfaz:</b> Botones, menús, pestañas y modos reproducen ahora sonidos cortos. Ajústalos o apágalos en Configuración General.</li>
         <li><b>Modo Rotar:</b> Unos triángulos marcan los extremos que puedes girar, y un dial muestra cuánto has girado.</li>
         <li><b>Proyectos fieles:</b> Un proyecto guarda ahora sus ajustes de dibujo y se abre tal como lo guardaste.</li>
-        <li><b>Máscaras:</b> Las partes borradas de una máscara ahora se mueven con su cruce, y Editar Máscara funciona en todos los modos.</li>
-        <li><b>Duplicar Grupo:</b> La copia conserva ahora sus niveles, el orden de apilado y todas las propiedades de las capas.</li>
-        <li><b>Correcciones:</b> Los extremos de los cordones ya no se doblan con una Influencia del Punto de Control alta, y las sombras junto a las máscaras son más precisas.</li>
     </ul>
     <hr>
     <!-- Portuguese -->
@@ -1130,9 +1007,6 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
         <li><b>Sons da interface:</b> Botões, menus, abas e modos tocam agora sons curtos. Ajuste-os ou desligue-os em Configurações Gerais.</li>
         <li><b>Modo Girar:</b> Triângulos marcam as pontas que pode girar, e um mostrador mostra quanto já girou.</li>
         <li><b>Projetos fiéis:</b> Um projeto agora salva as suas configurações de desenho e abre como foi salvo.</li>
-        <li><b>Máscaras:</b> As partes apagadas de uma máscara agora acompanham o seu cruzamento, e Editar Máscara funciona em todos os modos.</li>
-        <li><b>Duplicar Grupo:</b> A cópia agora mantém os níveis, a ordem de empilhamento e todas as propriedades das camadas.</li>
-        <li><b>Correções:</b> As pontas das mechas já não se dobram com uma Influência do Ponto de Controle alta, e as sombras junto às máscaras estão mais precisas.</li>
     </ul>
     <hr>
     <!-- Hebrew -->
@@ -1149,9 +1023,6 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
         <li><b>&#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9; &#x05DE;&#x05DE;&#x05E9;&#x05E7;:</b> &#x05DB;&#x05E4;&#x05EA;&#x05D5;&#x05E8;&#x05D9;&#x05DD;, &#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8;&#x05D9;&#x05DD;, &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E6;&#x05D1;&#x05D9;&#x05DD; &#x05DE;&#x05E9;&#x05DE;&#x05D9;&#x05E2;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9;&#x05DD; &#x05E7;&#x05E6;&#x05E8;&#x05D9;&#x05DD;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05D1;&#x05D5;&#x05EA; &#x05D0;&#x05D5;&#x05EA;&#x05DD; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05DB;&#x05DC;&#x05DC;&#x05D9;&#x05D5;&#x05EA;.</li>
         <li><b>&#x05DE;&#x05E6;&#x05D1; &#x05E1;&#x05D9;&#x05D1;&#x05D5;&#x05D1;:</b> &#x05DE;&#x05E9;&#x05D5;&#x05DC;&#x05E9;&#x05D9;&#x05DD; &#x05DE;&#x05E1;&#x05DE;&#x05E0;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E1;&#x05D5;&#x05D1;&#x05D1;, &#x05D5;&#x05D7;&#x05D5;&#x05D2;&#x05D4; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DB;&#x05DE;&#x05D4; &#x05E1;&#x05D5;&#x05D1;&#x05D1;&#x05EA;&#x05DD;.</li>
         <li><b>&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05DC; &#x05D4;&#x05DE;&#x05E8;&#x05D0;&#x05D4;:</b> &#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D0;&#x05EA; &#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05E6;&#x05D9;&#x05D5;&#x05E8; &#x05E9;&#x05DC;&#x05D5; &#x05D5;&#x05E0;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D3;&#x05D9;&#x05D5;&#x05E7; &#x05DB;&#x05E4;&#x05D9; &#x05E9;&#x05E9;&#x05DE;&#x05E8;&#x05EA;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5;.</li>
-        <li><b>&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;:</b> &#x05D7;&#x05DC;&#x05E7;&#x05D9;&#x05DD; &#x05E9;&#x05E0;&#x05DE;&#x05D7;&#x05E7;&#x05D5; &#x05DE;&#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D6;&#x05D6;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DD; &#x05D4;&#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;, &#x05D5;&#x05F4;&#x05E2;&#x05E8;&#x05D5;&#x05DA; &#x05DE;&#x05E1;&#x05DB;&#x05D4;&#x05F4; &#x05E2;&#x05D5;&#x05D1;&#x05D3; &#x05D1;&#x05DB;&#x05DC; &#x05DE;&#x05E6;&#x05D1;.</li>
-        <li><b>&#x05E9;&#x05DB;&#x05E4;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05D4;&#x05E2;&#x05D5;&#x05EA;&#x05E7; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DC; &#x05D4;&#x05E8;&#x05DE;&#x05D5;&#x05EA;, &#x05E2;&#x05DC; &#x05E1;&#x05D3;&#x05E8; &#x05D4;&#x05E2;&#x05E8;&#x05D9;&#x05DE;&#x05D4; &#x05D5;&#x05E2;&#x05DC; &#x05DB;&#x05DC; &#x05DE;&#x05D0;&#x05E4;&#x05D9;&#x05D9;&#x05E0;&#x05D9; &#x05D4;&#x05E9;&#x05DB;&#x05D1;&#x05D5;&#x05EA;.</li>
-        <li><b>&#x05EA;&#x05D9;&#x05E7;&#x05D5;&#x05E0;&#x05D9;&#x05DD;:</b> &#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05DC; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05DB;&#x05D1;&#x05E8; &#x05DC;&#x05D0; &#x05DE;&#x05EA;&#x05E7;&#x05E4;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D0;&#x05D7;&#x05D5;&#x05E8; &#x05DB;&#x05E9;&#x05D4;&#x05E9;&#x05E4;&#x05E2;&#x05EA; &#x05E0;&#x05E7;&#x05D5;&#x05D3;&#x05EA; &#x05D4;&#x05D1;&#x05E7;&#x05E8;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4;, &#x05D5;&#x05D4;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D9;&#x05D3; &#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA; &#x05DE;&#x05D3;&#x05D5;&#x05D9;&#x05E7;&#x05D9;&#x05DD; &#x05D9;&#x05D5;&#x05EA;&#x05E8;.</li>
     </ul>
     </div>
     <hr>
@@ -1168,9 +1039,6 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
         <li><b>Звуки интерфейса:</b> Кнопки, меню, вкладки и режимы теперь издают короткие звуки. Настроить или выключить их можно в общих настройках.</li>
         <li><b>Режим «Вращать»:</b> Треугольники отмечают концы, которые можно повернуть, а шкала показывает, на сколько вы повернули.</li>
         <li><b>Проекты сохраняют вид:</b> Проект теперь сохраняет свои настройки рисования и открывается таким, каким вы его сохранили.</li>
-        <li><b>Маски:</b> Стёртые части маски теперь двигаются вместе со своим пересечением, а «Изменить маску» работает в любом режиме.</li>
-        <li><b>Дублировать группу:</b> Копия теперь сохраняет уровни, порядок наложения и все свойства слоёв.</li>
-        <li><b>Исправления:</b> Концы прядей больше не загибаются назад при сильном влиянии контрольных точек, а тени рядом с масками стали точнее.</li>
     </ul>
     <hr>
     <!-- Finnish -->
@@ -1186,9 +1054,6 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
         <li><b>Käyttöliittymän äänet:</b> Painikkeet, valikot, välilehdet ja tilat soittavat nyt lyhyitä ääniä. Säädä tai mykistä ne Yleisissä asetuksissa.</li>
         <li><b>Kierrä-tila:</b> Kolmiot merkitsevät päät, joita voit kiertää, ja asteikko näyttää, kuinka paljon olet kiertänyt.</li>
         <li><b>Projektit säilyttävät ulkoasunsa:</b> Projekti tallentaa nyt piirtoasetuksensa ja aukeaa sellaisena kuin sen tallensit.</li>
-        <li><b>Maskit:</b> Maskista pyyhityt kohdat liikkuvat nyt risteyksensä mukana, ja Muokkaa maskia toimii kaikissa tiloissa.</li>
-        <li><b>Monista ryhmä:</b> Kopio säilyttää nyt kerroksensa, pinoamisjärjestyksen ja kaikki tasojen ominaisuudet.</li>
-        <li><b>Korjaukset:</b> Säikeiden päät eivät enää taitu takaisin, kun ohjauspisteen vaikutus on suuri, ja varjot maskien vieressä ovat tarkempia.</li>
     </ul>
     <hr>
     <!-- Swedish -->
@@ -1204,9 +1069,6 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
         <li><b>Gränssnittsljud:</b> Knappar, menyer, flikar och lägen spelar nu korta ljud. Ändra eller stäng av dem i Allmänna inställningar.</li>
         <li><b>Läget Rotera:</b> Trianglar markerar ändarna du kan rotera, och en skala visar hur långt du har vridit.</li>
         <li><b>Projekt behåller sitt utseende:</b> Ett projekt sparar nu sina ritinställningar och öppnas som du sparade det.</li>
-        <li><b>Masker:</b> Raderade delar av en mask följer nu med sin korsning, och Redigera mask fungerar i alla lägen.</li>
-        <li><b>Duplicera grupp:</b> Kopian behåller nu sina nivåer, staplingsordningen och alla lagrens egenskaper.</li>
-        <li><b>Åtgärdade fel:</b> Strängändar viker sig inte längre tillbaka vid högt inflytande för kontrollpunkterna, och skuggor intill masker är mer exakta.</li>
     </ul>
     <hr>
     <!-- Japanese -->
@@ -1222,9 +1084,6 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
         <li><b>インターフェース音:</b> ボタン、メニュー、タブ、モードで短い音が鳴るようになりました。一般設定で変更やオフができます。</li>
         <li><b>回転モード:</b> 回転できる端に三角形が表示され、ダイヤルで回した角度がわかります。</li>
         <li><b>見た目を保つプロジェクト:</b> プロジェクトに描画設定が保存され、保存したときと同じ見た目で開きます。</li>
-        <li><b>マスク:</b> マスクの消した部分が交差と一緒に動くようになり、「マスクを編集」がどのモードでも使えます。</li>
-        <li><b>グループを複製:</b> コピーがレベル、重ね順、すべてのレイヤーのプロパティを保つようになりました。</li>
-        <li><b>修正:</b> 制御点の影響を強くしてもストランドの端が折り返さなくなり、マスク付近の影がより正確になりました。</li>
     </ul>
     <hr>
     <!-- Chinese -->
@@ -1240,9 +1099,6 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
         <li><b>界面音效:</b> 按钮、菜单、标签页和模式现在都会播放简短的音效。可以在常规设置中调整或关闭。</li>
         <li><b>旋转模式:</b> 三角形标出可以旋转的端点，表盘显示你转了多少。</li>
         <li><b>项目保持原样:</b> 项目现在会保存自己的绘图设置，打开时与保存时一模一样。</li>
-        <li><b>遮罩:</b> 遮罩中擦除的部分现在会随交叉点一起移动，“编辑遮罩”在任何模式下都能使用。</li>
-        <li><b>复制组:</b> 副本现在会保留层级、堆叠顺序和所有图层属性。</li>
-        <li><b>修复:</b> 控制点影响力较高时绳股端点不再向回折叠，遮罩附近的阴影也更准确。</li>
     </ul>
 </body>
 </html>
@@ -1269,9 +1125,6 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
         <li><b>Sonidos de la interfaz:</b> Botones, menús, pestañas y modos reproducen ahora sonidos cortos. Ajústalos o apágalos en Configuración General.</li>
         <li><b>Modo Rotar:</b> Unos triángulos marcan los extremos que puedes girar, y un dial muestra cuánto has girado.</li>
         <li><b>Proyectos fieles:</b> Un proyecto guarda ahora sus ajustes de dibujo y se abre tal como lo guardaste.</li>
-        <li><b>Máscaras:</b> Las partes borradas de una máscara ahora se mueven con su cruce, y Editar Máscara funciona en todos los modos.</li>
-        <li><b>Duplicar Grupo:</b> La copia conserva ahora sus niveles, el orden de apilado y todas las propiedades de las capas.</li>
-        <li><b>Correcciones:</b> Los extremos de los cordones ya no se doblan con una Influencia del Punto de Control alta, y las sombras junto a las máscaras son más precisas.</li>
     </ul>
     <hr>
     <!-- English -->
@@ -1287,9 +1140,6 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
         <li><b>Interface Sounds:</b> Buttons, menus, tabs and modes now play short sounds. Change them or turn them off in General Settings.</li>
         <li><b>Rotate Mode:</b> Triangles mark the ends you can rotate, and a dial shows how far you have turned.</li>
         <li><b>Projects Keep Their Look:</b> A project now saves its drawing settings, so it opens the way you saved it.</li>
-        <li><b>Masks:</b> Erased parts of a mask now move with their crossing, and Edit Mask works in every mode.</li>
-        <li><b>Duplicate Group:</b> The copy now keeps its levels, stacking order and every layer property.</li>
-        <li><b>Fixes:</b> Strand ends no longer fold back at a high Control Point Influence, and shadows next to masks are more accurate.</li>
     </ul>
     <hr>
     <!-- French -->
@@ -1305,9 +1155,6 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
         <li><b>Sons de l'interface:</b> Boutons, menus, onglets et modes jouent maintenant de courts sons. Réglez-les ou coupez-les dans les Paramètres généraux.</li>
         <li><b>Mode Pivoter:</b> Des triangles marquent les extrémités que vous pouvez faire pivoter, et un cadran montre de combien vous avez tourné.</li>
         <li><b>Des projets fidèles:</b> Un projet enregistre maintenant ses réglages de dessin et s'ouvre tel que vous l'avez enregistré.</li>
-        <li><b>Masques:</b> Les parties effacées d'un masque suivent maintenant leur croisement, et Éditer Masque fonctionne dans tous les modes.</li>
-        <li><b>Dupliquer Groupe:</b> La copie garde maintenant ses niveaux, l'ordre d'empilement et toutes les propriétés des couches.</li>
-        <li><b>Corrections:</b> Les extrémités des brins ne se replient plus avec une forte Influence du Point de Contrôle, et les ombres près des masques sont plus justes.</li>
     </ul>
     <hr>
     <!-- German -->
@@ -1323,9 +1170,6 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
         <li><b>Oberflächenklänge:</b> Schaltflächen, Menüs, Tabs und Modi spielen jetzt kurze Klänge. In den Einstellungen können Sie sie ändern oder ausschalten.</li>
         <li><b>Modus Drehen:</b> Dreiecke markieren die Enden, die Sie drehen können, und eine Skala zeigt, wie weit Sie gedreht haben.</li>
         <li><b>Projekte behalten ihr Aussehen:</b> Ein Projekt speichert jetzt seine Zeicheneinstellungen und öffnet sich so, wie Sie es gespeichert haben.</li>
-        <li><b>Masken:</b> Radierte Stellen einer Maske bewegen sich jetzt mit ihrer Kreuzung, und Maske bearbeiten funktioniert in jedem Modus.</li>
-        <li><b>Gruppe duplizieren:</b> Die Kopie behält jetzt ihre Stufen, die Stapelreihenfolge und alle Ebeneneigenschaften.</li>
-        <li><b>Fehlerbehebungen:</b> Strangenden klappen bei hohem Kontrollpunkt-Einfluss nicht mehr zurück, und Schatten neben Masken sind genauer.</li>
     </ul>
     <hr>
     <!-- Italian -->
@@ -1341,9 +1185,6 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
         <li><b>Suoni dell'interfaccia:</b> Pulsanti, menu, schede e modalità ora riproducono brevi suoni. Regolali o disattivali in Impostazioni Generali.</li>
         <li><b>Modalità Ruota:</b> Dei triangoli segnano le estremità che puoi ruotare, e un quadrante mostra di quanto hai girato.</li>
         <li><b>Progetti fedeli:</b> Un progetto ora salva le sue impostazioni di disegno e si apre come l'hai salvato.</li>
-        <li><b>Maschere:</b> Le parti cancellate di una maschera ora seguono il loro incrocio, e Modifica Maschera funziona in ogni modalità.</li>
-        <li><b>Duplica Gruppo:</b> La copia ora mantiene i piani, l'ordine di sovrapposizione e tutte le proprietà dei livelli.</li>
-        <li><b>Correzioni:</b> Le estremità dei trefoli non si ripiegano più con un'alta Influenza Punto di Controllo, e le ombre vicino alle maschere sono più precise.</li>
     </ul>
     <hr>
     <!-- Portuguese -->
@@ -1359,9 +1200,6 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
         <li><b>Sons da interface:</b> Botões, menus, abas e modos tocam agora sons curtos. Ajuste-os ou desligue-os em Configurações Gerais.</li>
         <li><b>Modo Girar:</b> Triângulos marcam as pontas que pode girar, e um mostrador mostra quanto já girou.</li>
         <li><b>Projetos fiéis:</b> Um projeto agora salva as suas configurações de desenho e abre como foi salvo.</li>
-        <li><b>Máscaras:</b> As partes apagadas de uma máscara agora acompanham o seu cruzamento, e Editar Máscara funciona em todos os modos.</li>
-        <li><b>Duplicar Grupo:</b> A cópia agora mantém os níveis, a ordem de empilhamento e todas as propriedades das camadas.</li>
-        <li><b>Correções:</b> As pontas das mechas já não se dobram com uma Influência do Ponto de Controle alta, e as sombras junto às máscaras estão mais precisas.</li>
     </ul>
     <hr>
     <!-- Hebrew -->
@@ -1378,9 +1216,6 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
         <li><b>&#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9; &#x05DE;&#x05DE;&#x05E9;&#x05E7;:</b> &#x05DB;&#x05E4;&#x05EA;&#x05D5;&#x05E8;&#x05D9;&#x05DD;, &#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8;&#x05D9;&#x05DD;, &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E6;&#x05D1;&#x05D9;&#x05DD; &#x05DE;&#x05E9;&#x05DE;&#x05D9;&#x05E2;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9;&#x05DD; &#x05E7;&#x05E6;&#x05E8;&#x05D9;&#x05DD;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05D1;&#x05D5;&#x05EA; &#x05D0;&#x05D5;&#x05EA;&#x05DD; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05DB;&#x05DC;&#x05DC;&#x05D9;&#x05D5;&#x05EA;.</li>
         <li><b>&#x05DE;&#x05E6;&#x05D1; &#x05E1;&#x05D9;&#x05D1;&#x05D5;&#x05D1;:</b> &#x05DE;&#x05E9;&#x05D5;&#x05DC;&#x05E9;&#x05D9;&#x05DD; &#x05DE;&#x05E1;&#x05DE;&#x05E0;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E1;&#x05D5;&#x05D1;&#x05D1;, &#x05D5;&#x05D7;&#x05D5;&#x05D2;&#x05D4; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DB;&#x05DE;&#x05D4; &#x05E1;&#x05D5;&#x05D1;&#x05D1;&#x05EA;&#x05DD;.</li>
         <li><b>&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05DC; &#x05D4;&#x05DE;&#x05E8;&#x05D0;&#x05D4;:</b> &#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D0;&#x05EA; &#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05E6;&#x05D9;&#x05D5;&#x05E8; &#x05E9;&#x05DC;&#x05D5; &#x05D5;&#x05E0;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D3;&#x05D9;&#x05D5;&#x05E7; &#x05DB;&#x05E4;&#x05D9; &#x05E9;&#x05E9;&#x05DE;&#x05E8;&#x05EA;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5;.</li>
-        <li><b>&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;:</b> &#x05D7;&#x05DC;&#x05E7;&#x05D9;&#x05DD; &#x05E9;&#x05E0;&#x05DE;&#x05D7;&#x05E7;&#x05D5; &#x05DE;&#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D6;&#x05D6;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DD; &#x05D4;&#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;, &#x05D5;&#x05F4;&#x05E2;&#x05E8;&#x05D5;&#x05DA; &#x05DE;&#x05E1;&#x05DB;&#x05D4;&#x05F4; &#x05E2;&#x05D5;&#x05D1;&#x05D3; &#x05D1;&#x05DB;&#x05DC; &#x05DE;&#x05E6;&#x05D1;.</li>
-        <li><b>&#x05E9;&#x05DB;&#x05E4;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05D4;&#x05E2;&#x05D5;&#x05EA;&#x05E7; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DC; &#x05D4;&#x05E8;&#x05DE;&#x05D5;&#x05EA;, &#x05E2;&#x05DC; &#x05E1;&#x05D3;&#x05E8; &#x05D4;&#x05E2;&#x05E8;&#x05D9;&#x05DE;&#x05D4; &#x05D5;&#x05E2;&#x05DC; &#x05DB;&#x05DC; &#x05DE;&#x05D0;&#x05E4;&#x05D9;&#x05D9;&#x05E0;&#x05D9; &#x05D4;&#x05E9;&#x05DB;&#x05D1;&#x05D5;&#x05EA;.</li>
-        <li><b>&#x05EA;&#x05D9;&#x05E7;&#x05D5;&#x05E0;&#x05D9;&#x05DD;:</b> &#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05DC; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05DB;&#x05D1;&#x05E8; &#x05DC;&#x05D0; &#x05DE;&#x05EA;&#x05E7;&#x05E4;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D0;&#x05D7;&#x05D5;&#x05E8; &#x05DB;&#x05E9;&#x05D4;&#x05E9;&#x05E4;&#x05E2;&#x05EA; &#x05E0;&#x05E7;&#x05D5;&#x05D3;&#x05EA; &#x05D4;&#x05D1;&#x05E7;&#x05E8;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4;, &#x05D5;&#x05D4;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D9;&#x05D3; &#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA; &#x05DE;&#x05D3;&#x05D5;&#x05D9;&#x05E7;&#x05D9;&#x05DD; &#x05D9;&#x05D5;&#x05EA;&#x05E8;.</li>
     </ul>
     </div>
     <hr>
@@ -1397,9 +1232,6 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
         <li><b>Звуки интерфейса:</b> Кнопки, меню, вкладки и режимы теперь издают короткие звуки. Настроить или выключить их можно в общих настройках.</li>
         <li><b>Режим «Вращать»:</b> Треугольники отмечают концы, которые можно повернуть, а шкала показывает, на сколько вы повернули.</li>
         <li><b>Проекты сохраняют вид:</b> Проект теперь сохраняет свои настройки рисования и открывается таким, каким вы его сохранили.</li>
-        <li><b>Маски:</b> Стёртые части маски теперь двигаются вместе со своим пересечением, а «Изменить маску» работает в любом режиме.</li>
-        <li><b>Дублировать группу:</b> Копия теперь сохраняет уровни, порядок наложения и все свойства слоёв.</li>
-        <li><b>Исправления:</b> Концы прядей больше не загибаются назад при сильном влиянии контрольных точек, а тени рядом с масками стали точнее.</li>
     </ul>
     <hr>
     <!-- Finnish -->
@@ -1415,9 +1247,6 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
         <li><b>Käyttöliittymän äänet:</b> Painikkeet, valikot, välilehdet ja tilat soittavat nyt lyhyitä ääniä. Säädä tai mykistä ne Yleisissä asetuksissa.</li>
         <li><b>Kierrä-tila:</b> Kolmiot merkitsevät päät, joita voit kiertää, ja asteikko näyttää, kuinka paljon olet kiertänyt.</li>
         <li><b>Projektit säilyttävät ulkoasunsa:</b> Projekti tallentaa nyt piirtoasetuksensa ja aukeaa sellaisena kuin sen tallensit.</li>
-        <li><b>Maskit:</b> Maskista pyyhityt kohdat liikkuvat nyt risteyksensä mukana, ja Muokkaa maskia toimii kaikissa tiloissa.</li>
-        <li><b>Monista ryhmä:</b> Kopio säilyttää nyt kerroksensa, pinoamisjärjestyksen ja kaikki tasojen ominaisuudet.</li>
-        <li><b>Korjaukset:</b> Säikeiden päät eivät enää taitu takaisin, kun ohjauspisteen vaikutus on suuri, ja varjot maskien vieressä ovat tarkempia.</li>
     </ul>
     <hr>
     <!-- Swedish -->
@@ -1433,9 +1262,6 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
         <li><b>Gränssnittsljud:</b> Knappar, menyer, flikar och lägen spelar nu korta ljud. Ändra eller stäng av dem i Allmänna inställningar.</li>
         <li><b>Läget Rotera:</b> Trianglar markerar ändarna du kan rotera, och en skala visar hur långt du har vridit.</li>
         <li><b>Projekt behåller sitt utseende:</b> Ett projekt sparar nu sina ritinställningar och öppnas som du sparade det.</li>
-        <li><b>Masker:</b> Raderade delar av en mask följer nu med sin korsning, och Redigera mask fungerar i alla lägen.</li>
-        <li><b>Duplicera grupp:</b> Kopian behåller nu sina nivåer, staplingsordningen och alla lagrens egenskaper.</li>
-        <li><b>Åtgärdade fel:</b> Strängändar viker sig inte längre tillbaka vid högt inflytande för kontrollpunkterna, och skuggor intill masker är mer exakta.</li>
     </ul>
     <hr>
     <!-- Japanese -->
@@ -1451,9 +1277,6 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
         <li><b>インターフェース音:</b> ボタン、メニュー、タブ、モードで短い音が鳴るようになりました。一般設定で変更やオフができます。</li>
         <li><b>回転モード:</b> 回転できる端に三角形が表示され、ダイヤルで回した角度がわかります。</li>
         <li><b>見た目を保つプロジェクト:</b> プロジェクトに描画設定が保存され、保存したときと同じ見た目で開きます。</li>
-        <li><b>マスク:</b> マスクの消した部分が交差と一緒に動くようになり、「マスクを編集」がどのモードでも使えます。</li>
-        <li><b>グループを複製:</b> コピーがレベル、重ね順、すべてのレイヤーのプロパティを保つようになりました。</li>
-        <li><b>修正:</b> 制御点の影響を強くしてもストランドの端が折り返さなくなり、マスク付近の影がより正確になりました。</li>
     </ul>
     <hr>
     <!-- Chinese -->
@@ -1469,9 +1292,6 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
         <li><b>界面音效:</b> 按钮、菜单、标签页和模式现在都会播放简短的音效。可以在常规设置中调整或关闭。</li>
         <li><b>旋转模式:</b> 三角形标出可以旋转的端点，表盘显示你转了多少。</li>
         <li><b>项目保持原样:</b> 项目现在会保存自己的绘图设置，打开时与保存时一模一样。</li>
-        <li><b>遮罩:</b> 遮罩中擦除的部分现在会随交叉点一起移动，“编辑遮罩”在任何模式下都能使用。</li>
-        <li><b>复制组:</b> 副本现在会保留层级、堆叠顺序和所有图层属性。</li>
-        <li><b>修复:</b> 控制点影响力较高时绳股端点不再向回折叠，遮罩附近的阴影也更准确。</li>
     </ul>
 </body>
 </html>
@@ -1498,9 +1318,6 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
         <li><b>Sons da interface:</b> Botões, menus, abas e modos tocam agora sons curtos. Ajuste-os ou desligue-os em Configurações Gerais.</li>
         <li><b>Modo Girar:</b> Triângulos marcam as pontas que pode girar, e um mostrador mostra quanto já girou.</li>
         <li><b>Projetos fiéis:</b> Um projeto agora salva as suas configurações de desenho e abre como foi salvo.</li>
-        <li><b>Máscaras:</b> As partes apagadas de uma máscara agora acompanham o seu cruzamento, e Editar Máscara funciona em todos os modos.</li>
-        <li><b>Duplicar Grupo:</b> A cópia agora mantém os níveis, a ordem de empilhamento e todas as propriedades das camadas.</li>
-        <li><b>Correções:</b> As pontas das mechas já não se dobram com uma Influência do Ponto de Controle alta, e as sombras junto às máscaras estão mais precisas.</li>
     </ul>
     <hr>
     <!-- English -->
@@ -1516,9 +1333,6 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
         <li><b>Interface Sounds:</b> Buttons, menus, tabs and modes now play short sounds. Change them or turn them off in General Settings.</li>
         <li><b>Rotate Mode:</b> Triangles mark the ends you can rotate, and a dial shows how far you have turned.</li>
         <li><b>Projects Keep Their Look:</b> A project now saves its drawing settings, so it opens the way you saved it.</li>
-        <li><b>Masks:</b> Erased parts of a mask now move with their crossing, and Edit Mask works in every mode.</li>
-        <li><b>Duplicate Group:</b> The copy now keeps its levels, stacking order and every layer property.</li>
-        <li><b>Fixes:</b> Strand ends no longer fold back at a high Control Point Influence, and shadows next to masks are more accurate.</li>
     </ul>
     <hr>
     <!-- French -->
@@ -1534,9 +1348,6 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
         <li><b>Sons de l'interface:</b> Boutons, menus, onglets et modes jouent maintenant de courts sons. Réglez-les ou coupez-les dans les Paramètres généraux.</li>
         <li><b>Mode Pivoter:</b> Des triangles marquent les extrémités que vous pouvez faire pivoter, et un cadran montre de combien vous avez tourné.</li>
         <li><b>Des projets fidèles:</b> Un projet enregistre maintenant ses réglages de dessin et s'ouvre tel que vous l'avez enregistré.</li>
-        <li><b>Masques:</b> Les parties effacées d'un masque suivent maintenant leur croisement, et Éditer Masque fonctionne dans tous les modes.</li>
-        <li><b>Dupliquer Groupe:</b> La copie garde maintenant ses niveaux, l'ordre d'empilement et toutes les propriétés des couches.</li>
-        <li><b>Corrections:</b> Les extrémités des brins ne se replient plus avec une forte Influence du Point de Contrôle, et les ombres près des masques sont plus justes.</li>
     </ul>
     <hr>
     <!-- German -->
@@ -1552,9 +1363,6 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
         <li><b>Oberflächenklänge:</b> Schaltflächen, Menüs, Tabs und Modi spielen jetzt kurze Klänge. In den Einstellungen können Sie sie ändern oder ausschalten.</li>
         <li><b>Modus Drehen:</b> Dreiecke markieren die Enden, die Sie drehen können, und eine Skala zeigt, wie weit Sie gedreht haben.</li>
         <li><b>Projekte behalten ihr Aussehen:</b> Ein Projekt speichert jetzt seine Zeicheneinstellungen und öffnet sich so, wie Sie es gespeichert haben.</li>
-        <li><b>Masken:</b> Radierte Stellen einer Maske bewegen sich jetzt mit ihrer Kreuzung, und Maske bearbeiten funktioniert in jedem Modus.</li>
-        <li><b>Gruppe duplizieren:</b> Die Kopie behält jetzt ihre Stufen, die Stapelreihenfolge und alle Ebeneneigenschaften.</li>
-        <li><b>Fehlerbehebungen:</b> Strangenden klappen bei hohem Kontrollpunkt-Einfluss nicht mehr zurück, und Schatten neben Masken sind genauer.</li>
     </ul>
     <hr>
     <!-- Italian -->
@@ -1570,9 +1378,6 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
         <li><b>Suoni dell'interfaccia:</b> Pulsanti, menu, schede e modalità ora riproducono brevi suoni. Regolali o disattivali in Impostazioni Generali.</li>
         <li><b>Modalità Ruota:</b> Dei triangoli segnano le estremità che puoi ruotare, e un quadrante mostra di quanto hai girato.</li>
         <li><b>Progetti fedeli:</b> Un progetto ora salva le sue impostazioni di disegno e si apre come l'hai salvato.</li>
-        <li><b>Maschere:</b> Le parti cancellate di una maschera ora seguono il loro incrocio, e Modifica Maschera funziona in ogni modalità.</li>
-        <li><b>Duplica Gruppo:</b> La copia ora mantiene i piani, l'ordine di sovrapposizione e tutte le proprietà dei livelli.</li>
-        <li><b>Correzioni:</b> Le estremità dei trefoli non si ripiegano più con un'alta Influenza Punto di Controllo, e le ombre vicino alle maschere sono più precise.</li>
     </ul>
     <hr>
     <!-- Spanish -->
@@ -1588,9 +1393,6 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
         <li><b>Sonidos de la interfaz:</b> Botones, menús, pestañas y modos reproducen ahora sonidos cortos. Ajústalos o apágalos en Configuración General.</li>
         <li><b>Modo Rotar:</b> Unos triángulos marcan los extremos que puedes girar, y un dial muestra cuánto has girado.</li>
         <li><b>Proyectos fieles:</b> Un proyecto guarda ahora sus ajustes de dibujo y se abre tal como lo guardaste.</li>
-        <li><b>Máscaras:</b> Las partes borradas de una máscara ahora se mueven con su cruce, y Editar Máscara funciona en todos los modos.</li>
-        <li><b>Duplicar Grupo:</b> La copia conserva ahora sus niveles, el orden de apilado y todas las propiedades de las capas.</li>
-        <li><b>Correcciones:</b> Los extremos de los cordones ya no se doblan con una Influencia del Punto de Control alta, y las sombras junto a las máscaras son más precisas.</li>
     </ul>
     <hr>
     <!-- Hebrew -->
@@ -1607,9 +1409,6 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
         <li><b>&#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9; &#x05DE;&#x05DE;&#x05E9;&#x05E7;:</b> &#x05DB;&#x05E4;&#x05EA;&#x05D5;&#x05E8;&#x05D9;&#x05DD;, &#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8;&#x05D9;&#x05DD;, &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E6;&#x05D1;&#x05D9;&#x05DD; &#x05DE;&#x05E9;&#x05DE;&#x05D9;&#x05E2;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9;&#x05DD; &#x05E7;&#x05E6;&#x05E8;&#x05D9;&#x05DD;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05D1;&#x05D5;&#x05EA; &#x05D0;&#x05D5;&#x05EA;&#x05DD; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05DB;&#x05DC;&#x05DC;&#x05D9;&#x05D5;&#x05EA;.</li>
         <li><b>&#x05DE;&#x05E6;&#x05D1; &#x05E1;&#x05D9;&#x05D1;&#x05D5;&#x05D1;:</b> &#x05DE;&#x05E9;&#x05D5;&#x05DC;&#x05E9;&#x05D9;&#x05DD; &#x05DE;&#x05E1;&#x05DE;&#x05E0;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E1;&#x05D5;&#x05D1;&#x05D1;, &#x05D5;&#x05D7;&#x05D5;&#x05D2;&#x05D4; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DB;&#x05DE;&#x05D4; &#x05E1;&#x05D5;&#x05D1;&#x05D1;&#x05EA;&#x05DD;.</li>
         <li><b>&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05DC; &#x05D4;&#x05DE;&#x05E8;&#x05D0;&#x05D4;:</b> &#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D0;&#x05EA; &#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05E6;&#x05D9;&#x05D5;&#x05E8; &#x05E9;&#x05DC;&#x05D5; &#x05D5;&#x05E0;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D3;&#x05D9;&#x05D5;&#x05E7; &#x05DB;&#x05E4;&#x05D9; &#x05E9;&#x05E9;&#x05DE;&#x05E8;&#x05EA;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5;.</li>
-        <li><b>&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;:</b> &#x05D7;&#x05DC;&#x05E7;&#x05D9;&#x05DD; &#x05E9;&#x05E0;&#x05DE;&#x05D7;&#x05E7;&#x05D5; &#x05DE;&#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D6;&#x05D6;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DD; &#x05D4;&#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;, &#x05D5;&#x05F4;&#x05E2;&#x05E8;&#x05D5;&#x05DA; &#x05DE;&#x05E1;&#x05DB;&#x05D4;&#x05F4; &#x05E2;&#x05D5;&#x05D1;&#x05D3; &#x05D1;&#x05DB;&#x05DC; &#x05DE;&#x05E6;&#x05D1;.</li>
-        <li><b>&#x05E9;&#x05DB;&#x05E4;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05D4;&#x05E2;&#x05D5;&#x05EA;&#x05E7; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DC; &#x05D4;&#x05E8;&#x05DE;&#x05D5;&#x05EA;, &#x05E2;&#x05DC; &#x05E1;&#x05D3;&#x05E8; &#x05D4;&#x05E2;&#x05E8;&#x05D9;&#x05DE;&#x05D4; &#x05D5;&#x05E2;&#x05DC; &#x05DB;&#x05DC; &#x05DE;&#x05D0;&#x05E4;&#x05D9;&#x05D9;&#x05E0;&#x05D9; &#x05D4;&#x05E9;&#x05DB;&#x05D1;&#x05D5;&#x05EA;.</li>
-        <li><b>&#x05EA;&#x05D9;&#x05E7;&#x05D5;&#x05E0;&#x05D9;&#x05DD;:</b> &#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05DC; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05DB;&#x05D1;&#x05E8; &#x05DC;&#x05D0; &#x05DE;&#x05EA;&#x05E7;&#x05E4;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D0;&#x05D7;&#x05D5;&#x05E8; &#x05DB;&#x05E9;&#x05D4;&#x05E9;&#x05E4;&#x05E2;&#x05EA; &#x05E0;&#x05E7;&#x05D5;&#x05D3;&#x05EA; &#x05D4;&#x05D1;&#x05E7;&#x05E8;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4;, &#x05D5;&#x05D4;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D9;&#x05D3; &#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA; &#x05DE;&#x05D3;&#x05D5;&#x05D9;&#x05E7;&#x05D9;&#x05DD; &#x05D9;&#x05D5;&#x05EA;&#x05E8;.</li>
     </ul>
     </div>
     <hr>
@@ -1626,9 +1425,6 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
         <li><b>Звуки интерфейса:</b> Кнопки, меню, вкладки и режимы теперь издают короткие звуки. Настроить или выключить их можно в общих настройках.</li>
         <li><b>Режим «Вращать»:</b> Треугольники отмечают концы, которые можно повернуть, а шкала показывает, на сколько вы повернули.</li>
         <li><b>Проекты сохраняют вид:</b> Проект теперь сохраняет свои настройки рисования и открывается таким, каким вы его сохранили.</li>
-        <li><b>Маски:</b> Стёртые части маски теперь двигаются вместе со своим пересечением, а «Изменить маску» работает в любом режиме.</li>
-        <li><b>Дублировать группу:</b> Копия теперь сохраняет уровни, порядок наложения и все свойства слоёв.</li>
-        <li><b>Исправления:</b> Концы прядей больше не загибаются назад при сильном влиянии контрольных точек, а тени рядом с масками стали точнее.</li>
     </ul>
     <hr>
     <!-- Finnish -->
@@ -1644,9 +1440,6 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
         <li><b>Käyttöliittymän äänet:</b> Painikkeet, valikot, välilehdet ja tilat soittavat nyt lyhyitä ääniä. Säädä tai mykistä ne Yleisissä asetuksissa.</li>
         <li><b>Kierrä-tila:</b> Kolmiot merkitsevät päät, joita voit kiertää, ja asteikko näyttää, kuinka paljon olet kiertänyt.</li>
         <li><b>Projektit säilyttävät ulkoasunsa:</b> Projekti tallentaa nyt piirtoasetuksensa ja aukeaa sellaisena kuin sen tallensit.</li>
-        <li><b>Maskit:</b> Maskista pyyhityt kohdat liikkuvat nyt risteyksensä mukana, ja Muokkaa maskia toimii kaikissa tiloissa.</li>
-        <li><b>Monista ryhmä:</b> Kopio säilyttää nyt kerroksensa, pinoamisjärjestyksen ja kaikki tasojen ominaisuudet.</li>
-        <li><b>Korjaukset:</b> Säikeiden päät eivät enää taitu takaisin, kun ohjauspisteen vaikutus on suuri, ja varjot maskien vieressä ovat tarkempia.</li>
     </ul>
     <hr>
     <!-- Swedish -->
@@ -1662,9 +1455,6 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
         <li><b>Gränssnittsljud:</b> Knappar, menyer, flikar och lägen spelar nu korta ljud. Ändra eller stäng av dem i Allmänna inställningar.</li>
         <li><b>Läget Rotera:</b> Trianglar markerar ändarna du kan rotera, och en skala visar hur långt du har vridit.</li>
         <li><b>Projekt behåller sitt utseende:</b> Ett projekt sparar nu sina ritinställningar och öppnas som du sparade det.</li>
-        <li><b>Masker:</b> Raderade delar av en mask följer nu med sin korsning, och Redigera mask fungerar i alla lägen.</li>
-        <li><b>Duplicera grupp:</b> Kopian behåller nu sina nivåer, staplingsordningen och alla lagrens egenskaper.</li>
-        <li><b>Åtgärdade fel:</b> Strängändar viker sig inte längre tillbaka vid högt inflytande för kontrollpunkterna, och skuggor intill masker är mer exakta.</li>
     </ul>
     <hr>
     <!-- Japanese -->
@@ -1680,9 +1470,6 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
         <li><b>インターフェース音:</b> ボタン、メニュー、タブ、モードで短い音が鳴るようになりました。一般設定で変更やオフができます。</li>
         <li><b>回転モード:</b> 回転できる端に三角形が表示され、ダイヤルで回した角度がわかります。</li>
         <li><b>見た目を保つプロジェクト:</b> プロジェクトに描画設定が保存され、保存したときと同じ見た目で開きます。</li>
-        <li><b>マスク:</b> マスクの消した部分が交差と一緒に動くようになり、「マスクを編集」がどのモードでも使えます。</li>
-        <li><b>グループを複製:</b> コピーがレベル、重ね順、すべてのレイヤーのプロパティを保つようになりました。</li>
-        <li><b>修正:</b> 制御点の影響を強くしてもストランドの端が折り返さなくなり、マスク付近の影がより正確になりました。</li>
     </ul>
     <hr>
     <!-- Chinese -->
@@ -1698,9 +1485,6 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
         <li><b>界面音效:</b> 按钮、菜单、标签页和模式现在都会播放简短的音效。可以在常规设置中调整或关闭。</li>
         <li><b>旋转模式:</b> 三角形标出可以旋转的端点，表盘显示你转了多少。</li>
         <li><b>项目保持原样:</b> 项目现在会保存自己的绘图设置，打开时与保存时一模一样。</li>
-        <li><b>遮罩:</b> 遮罩中擦除的部分现在会随交叉点一起移动，“编辑遮罩”在任何模式下都能使用。</li>
-        <li><b>复制组:</b> 副本现在会保留层级、堆叠顺序和所有图层属性。</li>
-        <li><b>修复:</b> 控制点影响力较高时绳股端点不再向回折叠，遮罩附近的阴影也更准确。</li>
     </ul>
 </body>
 </html>
@@ -1728,9 +1512,6 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
         <li><b>&#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9; &#x05DE;&#x05DE;&#x05E9;&#x05E7;:</b> &#x05DB;&#x05E4;&#x05EA;&#x05D5;&#x05E8;&#x05D9;&#x05DD;, &#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8;&#x05D9;&#x05DD;, &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E6;&#x05D1;&#x05D9;&#x05DD; &#x05DE;&#x05E9;&#x05DE;&#x05D9;&#x05E2;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9;&#x05DD; &#x05E7;&#x05E6;&#x05E8;&#x05D9;&#x05DD;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05D1;&#x05D5;&#x05EA; &#x05D0;&#x05D5;&#x05EA;&#x05DD; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05DB;&#x05DC;&#x05DC;&#x05D9;&#x05D5;&#x05EA;.</li>
         <li><b>&#x05DE;&#x05E6;&#x05D1; &#x05E1;&#x05D9;&#x05D1;&#x05D5;&#x05D1;:</b> &#x05DE;&#x05E9;&#x05D5;&#x05DC;&#x05E9;&#x05D9;&#x05DD; &#x05DE;&#x05E1;&#x05DE;&#x05E0;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E1;&#x05D5;&#x05D1;&#x05D1;, &#x05D5;&#x05D7;&#x05D5;&#x05D2;&#x05D4; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DB;&#x05DE;&#x05D4; &#x05E1;&#x05D5;&#x05D1;&#x05D1;&#x05EA;&#x05DD;.</li>
         <li><b>&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05DC; &#x05D4;&#x05DE;&#x05E8;&#x05D0;&#x05D4;:</b> &#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D0;&#x05EA; &#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05E6;&#x05D9;&#x05D5;&#x05E8; &#x05E9;&#x05DC;&#x05D5; &#x05D5;&#x05E0;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D3;&#x05D9;&#x05D5;&#x05E7; &#x05DB;&#x05E4;&#x05D9; &#x05E9;&#x05E9;&#x05DE;&#x05E8;&#x05EA;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5;.</li>
-        <li><b>&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;:</b> &#x05D7;&#x05DC;&#x05E7;&#x05D9;&#x05DD; &#x05E9;&#x05E0;&#x05DE;&#x05D7;&#x05E7;&#x05D5; &#x05DE;&#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D6;&#x05D6;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DD; &#x05D4;&#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;, &#x05D5;&#x05F4;&#x05E2;&#x05E8;&#x05D5;&#x05DA; &#x05DE;&#x05E1;&#x05DB;&#x05D4;&#x05F4; &#x05E2;&#x05D5;&#x05D1;&#x05D3; &#x05D1;&#x05DB;&#x05DC; &#x05DE;&#x05E6;&#x05D1;.</li>
-        <li><b>&#x05E9;&#x05DB;&#x05E4;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05D4;&#x05E2;&#x05D5;&#x05EA;&#x05E7; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DC; &#x05D4;&#x05E8;&#x05DE;&#x05D5;&#x05EA;, &#x05E2;&#x05DC; &#x05E1;&#x05D3;&#x05E8; &#x05D4;&#x05E2;&#x05E8;&#x05D9;&#x05DE;&#x05D4; &#x05D5;&#x05E2;&#x05DC; &#x05DB;&#x05DC; &#x05DE;&#x05D0;&#x05E4;&#x05D9;&#x05D9;&#x05E0;&#x05D9; &#x05D4;&#x05E9;&#x05DB;&#x05D1;&#x05D5;&#x05EA;.</li>
-        <li><b>&#x05EA;&#x05D9;&#x05E7;&#x05D5;&#x05E0;&#x05D9;&#x05DD;:</b> &#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05DC; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05DB;&#x05D1;&#x05E8; &#x05DC;&#x05D0; &#x05DE;&#x05EA;&#x05E7;&#x05E4;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D0;&#x05D7;&#x05D5;&#x05E8; &#x05DB;&#x05E9;&#x05D4;&#x05E9;&#x05E4;&#x05E2;&#x05EA; &#x05E0;&#x05E7;&#x05D5;&#x05D3;&#x05EA; &#x05D4;&#x05D1;&#x05E7;&#x05E8;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4;, &#x05D5;&#x05D4;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D9;&#x05D3; &#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA; &#x05DE;&#x05D3;&#x05D5;&#x05D9;&#x05E7;&#x05D9;&#x05DD; &#x05D9;&#x05D5;&#x05EA;&#x05E8;.</li>
     </ul>
     </div>
     <hr>
@@ -1747,9 +1528,6 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
         <li><b>Interface Sounds:</b> Buttons, menus, tabs and modes now play short sounds. Change them or turn them off in General Settings.</li>
         <li><b>Rotate Mode:</b> Triangles mark the ends you can rotate, and a dial shows how far you have turned.</li>
         <li><b>Projects Keep Their Look:</b> A project now saves its drawing settings, so it opens the way you saved it.</li>
-        <li><b>Masks:</b> Erased parts of a mask now move with their crossing, and Edit Mask works in every mode.</li>
-        <li><b>Duplicate Group:</b> The copy now keeps its levels, stacking order and every layer property.</li>
-        <li><b>Fixes:</b> Strand ends no longer fold back at a high Control Point Influence, and shadows next to masks are more accurate.</li>
     </ul>
     <hr>
     <!-- French -->
@@ -1765,9 +1543,6 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
         <li><b>Sons de l'interface:</b> Boutons, menus, onglets et modes jouent maintenant de courts sons. Réglez-les ou coupez-les dans les Paramètres généraux.</li>
         <li><b>Mode Pivoter:</b> Des triangles marquent les extrémités que vous pouvez faire pivoter, et un cadran montre de combien vous avez tourné.</li>
         <li><b>Des projets fidèles:</b> Un projet enregistre maintenant ses réglages de dessin et s'ouvre tel que vous l'avez enregistré.</li>
-        <li><b>Masques:</b> Les parties effacées d'un masque suivent maintenant leur croisement, et Éditer Masque fonctionne dans tous les modes.</li>
-        <li><b>Dupliquer Groupe:</b> La copie garde maintenant ses niveaux, l'ordre d'empilement et toutes les propriétés des couches.</li>
-        <li><b>Corrections:</b> Les extrémités des brins ne se replient plus avec une forte Influence du Point de Contrôle, et les ombres près des masques sont plus justes.</li>
     </ul>
     <hr>
     <!-- German -->
@@ -1783,9 +1558,6 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
         <li><b>Oberflächenklänge:</b> Schaltflächen, Menüs, Tabs und Modi spielen jetzt kurze Klänge. In den Einstellungen können Sie sie ändern oder ausschalten.</li>
         <li><b>Modus Drehen:</b> Dreiecke markieren die Enden, die Sie drehen können, und eine Skala zeigt, wie weit Sie gedreht haben.</li>
         <li><b>Projekte behalten ihr Aussehen:</b> Ein Projekt speichert jetzt seine Zeicheneinstellungen und öffnet sich so, wie Sie es gespeichert haben.</li>
-        <li><b>Masken:</b> Radierte Stellen einer Maske bewegen sich jetzt mit ihrer Kreuzung, und Maske bearbeiten funktioniert in jedem Modus.</li>
-        <li><b>Gruppe duplizieren:</b> Die Kopie behält jetzt ihre Stufen, die Stapelreihenfolge und alle Ebeneneigenschaften.</li>
-        <li><b>Fehlerbehebungen:</b> Strangenden klappen bei hohem Kontrollpunkt-Einfluss nicht mehr zurück, und Schatten neben Masken sind genauer.</li>
     </ul>
     <hr>
     <!-- Italian -->
@@ -1801,9 +1573,6 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
         <li><b>Suoni dell'interfaccia:</b> Pulsanti, menu, schede e modalità ora riproducono brevi suoni. Regolali o disattivali in Impostazioni Generali.</li>
         <li><b>Modalità Ruota:</b> Dei triangoli segnano le estremità che puoi ruotare, e un quadrante mostra di quanto hai girato.</li>
         <li><b>Progetti fedeli:</b> Un progetto ora salva le sue impostazioni di disegno e si apre come l'hai salvato.</li>
-        <li><b>Maschere:</b> Le parti cancellate di una maschera ora seguono il loro incrocio, e Modifica Maschera funziona in ogni modalità.</li>
-        <li><b>Duplica Gruppo:</b> La copia ora mantiene i piani, l'ordine di sovrapposizione e tutte le proprietà dei livelli.</li>
-        <li><b>Correzioni:</b> Le estremità dei trefoli non si ripiegano più con un'alta Influenza Punto di Controllo, e le ombre vicino alle maschere sono più precise.</li>
     </ul>
     <hr>
     <!-- Spanish -->
@@ -1819,9 +1588,6 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
         <li><b>Sonidos de la interfaz:</b> Botones, menús, pestañas y modos reproducen ahora sonidos cortos. Ajústalos o apágalos en Configuración General.</li>
         <li><b>Modo Rotar:</b> Unos triángulos marcan los extremos que puedes girar, y un dial muestra cuánto has girado.</li>
         <li><b>Proyectos fieles:</b> Un proyecto guarda ahora sus ajustes de dibujo y se abre tal como lo guardaste.</li>
-        <li><b>Máscaras:</b> Las partes borradas de una máscara ahora se mueven con su cruce, y Editar Máscara funciona en todos los modos.</li>
-        <li><b>Duplicar Grupo:</b> La copia conserva ahora sus niveles, el orden de apilado y todas las propiedades de las capas.</li>
-        <li><b>Correcciones:</b> Los extremos de los cordones ya no se doblan con una Influencia del Punto de Control alta, y las sombras junto a las máscaras son más precisas.</li>
     </ul>
     <hr>
     <!-- Portuguese -->
@@ -1837,9 +1603,6 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
         <li><b>Sons da interface:</b> Botões, menus, abas e modos tocam agora sons curtos. Ajuste-os ou desligue-os em Configurações Gerais.</li>
         <li><b>Modo Girar:</b> Triângulos marcam as pontas que pode girar, e um mostrador mostra quanto já girou.</li>
         <li><b>Projetos fiéis:</b> Um projeto agora salva as suas configurações de desenho e abre como foi salvo.</li>
-        <li><b>Máscaras:</b> As partes apagadas de uma máscara agora acompanham o seu cruzamento, e Editar Máscara funciona em todos os modos.</li>
-        <li><b>Duplicar Grupo:</b> A cópia agora mantém os níveis, a ordem de empilhamento e todas as propriedades das camadas.</li>
-        <li><b>Correções:</b> As pontas das mechas já não se dobram com uma Influência do Ponto de Controle alta, e as sombras junto às máscaras estão mais precisas.</li>
     </ul>
     <hr>
     <!-- Russian -->
@@ -1855,9 +1618,6 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
         <li><b>Звуки интерфейса:</b> Кнопки, меню, вкладки и режимы теперь издают короткие звуки. Настроить или выключить их можно в общих настройках.</li>
         <li><b>Режим «Вращать»:</b> Треугольники отмечают концы, которые можно повернуть, а шкала показывает, на сколько вы повернули.</li>
         <li><b>Проекты сохраняют вид:</b> Проект теперь сохраняет свои настройки рисования и открывается таким, каким вы его сохранили.</li>
-        <li><b>Маски:</b> Стёртые части маски теперь двигаются вместе со своим пересечением, а «Изменить маску» работает в любом режиме.</li>
-        <li><b>Дублировать группу:</b> Копия теперь сохраняет уровни, порядок наложения и все свойства слоёв.</li>
-        <li><b>Исправления:</b> Концы прядей больше не загибаются назад при сильном влиянии контрольных точек, а тени рядом с масками стали точнее.</li>
     </ul>
     <hr>
     <!-- Finnish -->
@@ -1873,9 +1633,6 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
         <li><b>Käyttöliittymän äänet:</b> Painikkeet, valikot, välilehdet ja tilat soittavat nyt lyhyitä ääniä. Säädä tai mykistä ne Yleisissä asetuksissa.</li>
         <li><b>Kierrä-tila:</b> Kolmiot merkitsevät päät, joita voit kiertää, ja asteikko näyttää, kuinka paljon olet kiertänyt.</li>
         <li><b>Projektit säilyttävät ulkoasunsa:</b> Projekti tallentaa nyt piirtoasetuksensa ja aukeaa sellaisena kuin sen tallensit.</li>
-        <li><b>Maskit:</b> Maskista pyyhityt kohdat liikkuvat nyt risteyksensä mukana, ja Muokkaa maskia toimii kaikissa tiloissa.</li>
-        <li><b>Monista ryhmä:</b> Kopio säilyttää nyt kerroksensa, pinoamisjärjestyksen ja kaikki tasojen ominaisuudet.</li>
-        <li><b>Korjaukset:</b> Säikeiden päät eivät enää taitu takaisin, kun ohjauspisteen vaikutus on suuri, ja varjot maskien vieressä ovat tarkempia.</li>
     </ul>
     <hr>
     <!-- Swedish -->
@@ -1891,9 +1648,6 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
         <li><b>Gränssnittsljud:</b> Knappar, menyer, flikar och lägen spelar nu korta ljud. Ändra eller stäng av dem i Allmänna inställningar.</li>
         <li><b>Läget Rotera:</b> Trianglar markerar ändarna du kan rotera, och en skala visar hur långt du har vridit.</li>
         <li><b>Projekt behåller sitt utseende:</b> Ett projekt sparar nu sina ritinställningar och öppnas som du sparade det.</li>
-        <li><b>Masker:</b> Raderade delar av en mask följer nu med sin korsning, och Redigera mask fungerar i alla lägen.</li>
-        <li><b>Duplicera grupp:</b> Kopian behåller nu sina nivåer, staplingsordningen och alla lagrens egenskaper.</li>
-        <li><b>Åtgärdade fel:</b> Strängändar viker sig inte längre tillbaka vid högt inflytande för kontrollpunkterna, och skuggor intill masker är mer exakta.</li>
     </ul>
     <hr>
     <!-- Japanese -->
@@ -1909,9 +1663,6 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
         <li><b>インターフェース音:</b> ボタン、メニュー、タブ、モードで短い音が鳴るようになりました。一般設定で変更やオフができます。</li>
         <li><b>回転モード:</b> 回転できる端に三角形が表示され、ダイヤルで回した角度がわかります。</li>
         <li><b>見た目を保つプロジェクト:</b> プロジェクトに描画設定が保存され、保存したときと同じ見た目で開きます。</li>
-        <li><b>マスク:</b> マスクの消した部分が交差と一緒に動くようになり、「マスクを編集」がどのモードでも使えます。</li>
-        <li><b>グループを複製:</b> コピーがレベル、重ね順、すべてのレイヤーのプロパティを保つようになりました。</li>
-        <li><b>修正:</b> 制御点の影響を強くしてもストランドの端が折り返さなくなり、マスク付近の影がより正確になりました。</li>
     </ul>
     <hr>
     <!-- Chinese -->
@@ -1927,9 +1678,6 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
         <li><b>界面音效:</b> 按钮、菜单、标签页和模式现在都会播放简短的音效。可以在常规设置中调整或关闭。</li>
         <li><b>旋转模式:</b> 三角形标出可以旋转的端点，表盘显示你转了多少。</li>
         <li><b>项目保持原样:</b> 项目现在会保存自己的绘图设置，打开时与保存时一模一样。</li>
-        <li><b>遮罩:</b> 遮罩中擦除的部分现在会随交叉点一起移动，“编辑遮罩”在任何模式下都能使用。</li>
-        <li><b>复制组:</b> 副本现在会保留层级、堆叠顺序和所有图层属性。</li>
-        <li><b>修复:</b> 控制点影响力较高时绳股端点不再向回折叠，遮罩附近的阴影也更准确。</li>
     </ul>
 </body>
 </html>
@@ -1956,9 +1704,6 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
         <li><b>Звуки интерфейса:</b> Кнопки, меню, вкладки и режимы теперь издают короткие звуки. Настроить или выключить их можно в общих настройках.</li>
         <li><b>Режим «Вращать»:</b> Треугольники отмечают концы, которые можно повернуть, а шкала показывает, на сколько вы повернули.</li>
         <li><b>Проекты сохраняют вид:</b> Проект теперь сохраняет свои настройки рисования и открывается таким, каким вы его сохранили.</li>
-        <li><b>Маски:</b> Стёртые части маски теперь двигаются вместе со своим пересечением, а «Изменить маску» работает в любом режиме.</li>
-        <li><b>Дублировать группу:</b> Копия теперь сохраняет уровни, порядок наложения и все свойства слоёв.</li>
-        <li><b>Исправления:</b> Концы прядей больше не загибаются назад при сильном влиянии контрольных точек, а тени рядом с масками стали точнее.</li>
     </ul>
     <hr>
     <!-- English -->
@@ -1974,9 +1719,6 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
         <li><b>Interface Sounds:</b> Buttons, menus, tabs and modes now play short sounds. Change them or turn them off in General Settings.</li>
         <li><b>Rotate Mode:</b> Triangles mark the ends you can rotate, and a dial shows how far you have turned.</li>
         <li><b>Projects Keep Their Look:</b> A project now saves its drawing settings, so it opens the way you saved it.</li>
-        <li><b>Masks:</b> Erased parts of a mask now move with their crossing, and Edit Mask works in every mode.</li>
-        <li><b>Duplicate Group:</b> The copy now keeps its levels, stacking order and every layer property.</li>
-        <li><b>Fixes:</b> Strand ends no longer fold back at a high Control Point Influence, and shadows next to masks are more accurate.</li>
     </ul>
     <hr>
     <!-- German -->
@@ -1992,9 +1734,6 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
         <li><b>Oberflächenklänge:</b> Schaltflächen, Menüs, Tabs und Modi spielen jetzt kurze Klänge. In den Einstellungen können Sie sie ändern oder ausschalten.</li>
         <li><b>Modus Drehen:</b> Dreiecke markieren die Enden, die Sie drehen können, und eine Skala zeigt, wie weit Sie gedreht haben.</li>
         <li><b>Projekte behalten ihr Aussehen:</b> Ein Projekt speichert jetzt seine Zeicheneinstellungen und öffnet sich so, wie Sie es gespeichert haben.</li>
-        <li><b>Masken:</b> Radierte Stellen einer Maske bewegen sich jetzt mit ihrer Kreuzung, und Maske bearbeiten funktioniert in jedem Modus.</li>
-        <li><b>Gruppe duplizieren:</b> Die Kopie behält jetzt ihre Stufen, die Stapelreihenfolge und alle Ebeneneigenschaften.</li>
-        <li><b>Fehlerbehebungen:</b> Strangenden klappen bei hohem Kontrollpunkt-Einfluss nicht mehr zurück, und Schatten neben Masken sind genauer.</li>
     </ul>
     <hr>
     <!-- French -->
@@ -2010,9 +1749,6 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
         <li><b>Sons de l'interface:</b> Boutons, menus, onglets et modes jouent maintenant de courts sons. Réglez-les ou coupez-les dans les Paramètres généraux.</li>
         <li><b>Mode Pivoter:</b> Des triangles marquent les extrémités que vous pouvez faire pivoter, et un cadran montre de combien vous avez tourné.</li>
         <li><b>Des projets fidèles:</b> Un projet enregistre maintenant ses réglages de dessin et s'ouvre tel que vous l'avez enregistré.</li>
-        <li><b>Masques:</b> Les parties effacées d'un masque suivent maintenant leur croisement, et Éditer Masque fonctionne dans tous les modes.</li>
-        <li><b>Dupliquer Groupe:</b> La copie garde maintenant ses niveaux, l'ordre d'empilement et toutes les propriétés des couches.</li>
-        <li><b>Corrections:</b> Les extrémités des brins ne se replient plus avec une forte Influence du Point de Contrôle, et les ombres près des masques sont plus justes.</li>
     </ul>
     <hr>
     <!-- Italian -->
@@ -2028,9 +1764,6 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
         <li><b>Suoni dell'interfaccia:</b> Pulsanti, menu, schede e modalità ora riproducono brevi suoni. Regolali o disattivali in Impostazioni Generali.</li>
         <li><b>Modalità Ruota:</b> Dei triangoli segnano le estremità che puoi ruotare, e un quadrante mostra di quanto hai girato.</li>
         <li><b>Progetti fedeli:</b> Un progetto ora salva le sue impostazioni di disegno e si apre come l'hai salvato.</li>
-        <li><b>Maschere:</b> Le parti cancellate di una maschera ora seguono il loro incrocio, e Modifica Maschera funziona in ogni modalità.</li>
-        <li><b>Duplica Gruppo:</b> La copia ora mantiene i piani, l'ordine di sovrapposizione e tutte le proprietà dei livelli.</li>
-        <li><b>Correzioni:</b> Le estremità dei trefoli non si ripiegano più con un'alta Influenza Punto di Controllo, e le ombre vicino alle maschere sono più precise.</li>
     </ul>
     <hr>
     <!-- Spanish -->
@@ -2046,9 +1779,6 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
         <li><b>Sonidos de la interfaz:</b> Botones, menús, pestañas y modos reproducen ahora sonidos cortos. Ajústalos o apágalos en Configuración General.</li>
         <li><b>Modo Rotar:</b> Unos triángulos marcan los extremos que puedes girar, y un dial muestra cuánto has girado.</li>
         <li><b>Proyectos fieles:</b> Un proyecto guarda ahora sus ajustes de dibujo y se abre tal como lo guardaste.</li>
-        <li><b>Máscaras:</b> Las partes borradas de una máscara ahora se mueven con su cruce, y Editar Máscara funciona en todos los modos.</li>
-        <li><b>Duplicar Grupo:</b> La copia conserva ahora sus niveles, el orden de apilado y todas las propiedades de las capas.</li>
-        <li><b>Correcciones:</b> Los extremos de los cordones ya no se doblan con una Influencia del Punto de Control alta, y las sombras junto a las máscaras son más precisas.</li>
     </ul>
     <hr>
     <!-- Portuguese -->
@@ -2064,9 +1794,6 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
         <li><b>Sons da interface:</b> Botões, menus, abas e modos tocam agora sons curtos. Ajuste-os ou desligue-os em Configurações Gerais.</li>
         <li><b>Modo Girar:</b> Triângulos marcam as pontas que pode girar, e um mostrador mostra quanto já girou.</li>
         <li><b>Projetos fiéis:</b> Um projeto agora salva as suas configurações de desenho e abre como foi salvo.</li>
-        <li><b>Máscaras:</b> As partes apagadas de uma máscara agora acompanham o seu cruzamento, e Editar Máscara funciona em todos os modos.</li>
-        <li><b>Duplicar Grupo:</b> A cópia agora mantém os níveis, a ordem de empilhamento e todas as propriedades das camadas.</li>
-        <li><b>Correções:</b> As pontas das mechas já não se dobram com uma Influência do Ponto de Controle alta, e as sombras junto às máscaras estão mais precisas.</li>
     </ul>
     <hr>
     <!-- Hebrew -->
@@ -2083,9 +1810,6 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
         <li><b>&#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9; &#x05DE;&#x05DE;&#x05E9;&#x05E7;:</b> &#x05DB;&#x05E4;&#x05EA;&#x05D5;&#x05E8;&#x05D9;&#x05DD;, &#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8;&#x05D9;&#x05DD;, &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E6;&#x05D1;&#x05D9;&#x05DD; &#x05DE;&#x05E9;&#x05DE;&#x05D9;&#x05E2;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9;&#x05DD; &#x05E7;&#x05E6;&#x05E8;&#x05D9;&#x05DD;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05D1;&#x05D5;&#x05EA; &#x05D0;&#x05D5;&#x05EA;&#x05DD; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05DB;&#x05DC;&#x05DC;&#x05D9;&#x05D5;&#x05EA;.</li>
         <li><b>&#x05DE;&#x05E6;&#x05D1; &#x05E1;&#x05D9;&#x05D1;&#x05D5;&#x05D1;:</b> &#x05DE;&#x05E9;&#x05D5;&#x05DC;&#x05E9;&#x05D9;&#x05DD; &#x05DE;&#x05E1;&#x05DE;&#x05E0;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E1;&#x05D5;&#x05D1;&#x05D1;, &#x05D5;&#x05D7;&#x05D5;&#x05D2;&#x05D4; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DB;&#x05DE;&#x05D4; &#x05E1;&#x05D5;&#x05D1;&#x05D1;&#x05EA;&#x05DD;.</li>
         <li><b>&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05DC; &#x05D4;&#x05DE;&#x05E8;&#x05D0;&#x05D4;:</b> &#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D0;&#x05EA; &#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05E6;&#x05D9;&#x05D5;&#x05E8; &#x05E9;&#x05DC;&#x05D5; &#x05D5;&#x05E0;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D3;&#x05D9;&#x05D5;&#x05E7; &#x05DB;&#x05E4;&#x05D9; &#x05E9;&#x05E9;&#x05DE;&#x05E8;&#x05EA;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5;.</li>
-        <li><b>&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;:</b> &#x05D7;&#x05DC;&#x05E7;&#x05D9;&#x05DD; &#x05E9;&#x05E0;&#x05DE;&#x05D7;&#x05E7;&#x05D5; &#x05DE;&#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D6;&#x05D6;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DD; &#x05D4;&#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;, &#x05D5;&#x05F4;&#x05E2;&#x05E8;&#x05D5;&#x05DA; &#x05DE;&#x05E1;&#x05DB;&#x05D4;&#x05F4; &#x05E2;&#x05D5;&#x05D1;&#x05D3; &#x05D1;&#x05DB;&#x05DC; &#x05DE;&#x05E6;&#x05D1;.</li>
-        <li><b>&#x05E9;&#x05DB;&#x05E4;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05D4;&#x05E2;&#x05D5;&#x05EA;&#x05E7; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DC; &#x05D4;&#x05E8;&#x05DE;&#x05D5;&#x05EA;, &#x05E2;&#x05DC; &#x05E1;&#x05D3;&#x05E8; &#x05D4;&#x05E2;&#x05E8;&#x05D9;&#x05DE;&#x05D4; &#x05D5;&#x05E2;&#x05DC; &#x05DB;&#x05DC; &#x05DE;&#x05D0;&#x05E4;&#x05D9;&#x05D9;&#x05E0;&#x05D9; &#x05D4;&#x05E9;&#x05DB;&#x05D1;&#x05D5;&#x05EA;.</li>
-        <li><b>&#x05EA;&#x05D9;&#x05E7;&#x05D5;&#x05E0;&#x05D9;&#x05DD;:</b> &#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05DC; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05DB;&#x05D1;&#x05E8; &#x05DC;&#x05D0; &#x05DE;&#x05EA;&#x05E7;&#x05E4;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D0;&#x05D7;&#x05D5;&#x05E8; &#x05DB;&#x05E9;&#x05D4;&#x05E9;&#x05E4;&#x05E2;&#x05EA; &#x05E0;&#x05E7;&#x05D5;&#x05D3;&#x05EA; &#x05D4;&#x05D1;&#x05E7;&#x05E8;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4;, &#x05D5;&#x05D4;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D9;&#x05D3; &#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA; &#x05DE;&#x05D3;&#x05D5;&#x05D9;&#x05E7;&#x05D9;&#x05DD; &#x05D9;&#x05D5;&#x05EA;&#x05E8;.</li>
     </ul>
     </div>
     <hr>
@@ -2102,9 +1826,6 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
         <li><b>Käyttöliittymän äänet:</b> Painikkeet, valikot, välilehdet ja tilat soittavat nyt lyhyitä ääniä. Säädä tai mykistä ne Yleisissä asetuksissa.</li>
         <li><b>Kierrä-tila:</b> Kolmiot merkitsevät päät, joita voit kiertää, ja asteikko näyttää, kuinka paljon olet kiertänyt.</li>
         <li><b>Projektit säilyttävät ulkoasunsa:</b> Projekti tallentaa nyt piirtoasetuksensa ja aukeaa sellaisena kuin sen tallensit.</li>
-        <li><b>Maskit:</b> Maskista pyyhityt kohdat liikkuvat nyt risteyksensä mukana, ja Muokkaa maskia toimii kaikissa tiloissa.</li>
-        <li><b>Monista ryhmä:</b> Kopio säilyttää nyt kerroksensa, pinoamisjärjestyksen ja kaikki tasojen ominaisuudet.</li>
-        <li><b>Korjaukset:</b> Säikeiden päät eivät enää taitu takaisin, kun ohjauspisteen vaikutus on suuri, ja varjot maskien vieressä ovat tarkempia.</li>
     </ul>
     <hr>
     <!-- Swedish -->
@@ -2120,9 +1841,6 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
         <li><b>Gränssnittsljud:</b> Knappar, menyer, flikar och lägen spelar nu korta ljud. Ändra eller stäng av dem i Allmänna inställningar.</li>
         <li><b>Läget Rotera:</b> Trianglar markerar ändarna du kan rotera, och en skala visar hur långt du har vridit.</li>
         <li><b>Projekt behåller sitt utseende:</b> Ett projekt sparar nu sina ritinställningar och öppnas som du sparade det.</li>
-        <li><b>Masker:</b> Raderade delar av en mask följer nu med sin korsning, och Redigera mask fungerar i alla lägen.</li>
-        <li><b>Duplicera grupp:</b> Kopian behåller nu sina nivåer, staplingsordningen och alla lagrens egenskaper.</li>
-        <li><b>Åtgärdade fel:</b> Strängändar viker sig inte längre tillbaka vid högt inflytande för kontrollpunkterna, och skuggor intill masker är mer exakta.</li>
     </ul>
     <hr>
     <!-- Japanese -->
@@ -2138,9 +1856,6 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
         <li><b>インターフェース音:</b> ボタン、メニュー、タブ、モードで短い音が鳴るようになりました。一般設定で変更やオフができます。</li>
         <li><b>回転モード:</b> 回転できる端に三角形が表示され、ダイヤルで回した角度がわかります。</li>
         <li><b>見た目を保つプロジェクト:</b> プロジェクトに描画設定が保存され、保存したときと同じ見た目で開きます。</li>
-        <li><b>マスク:</b> マスクの消した部分が交差と一緒に動くようになり、「マスクを編集」がどのモードでも使えます。</li>
-        <li><b>グループを複製:</b> コピーがレベル、重ね順、すべてのレイヤーのプロパティを保つようになりました。</li>
-        <li><b>修正:</b> 制御点の影響を強くしてもストランドの端が折り返さなくなり、マスク付近の影がより正確になりました。</li>
     </ul>
     <hr>
     <!-- Chinese -->
@@ -2156,9 +1871,6 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
         <li><b>界面音效:</b> 按钮、菜单、标签页和模式现在都会播放简短的音效。可以在常规设置中调整或关闭。</li>
         <li><b>旋转模式:</b> 三角形标出可以旋转的端点，表盘显示你转了多少。</li>
         <li><b>项目保持原样:</b> 项目现在会保存自己的绘图设置，打开时与保存时一模一样。</li>
-        <li><b>遮罩:</b> 遮罩中擦除的部分现在会随交叉点一起移动，“编辑遮罩”在任何模式下都能使用。</li>
-        <li><b>复制组:</b> 副本现在会保留层级、堆叠顺序和所有图层属性。</li>
-        <li><b>修复:</b> 控制点影响力较高时绳股端点不再向回折叠，遮罩附近的阴影也更准确。</li>
     </ul>
 </body>
 </html>
@@ -2185,9 +1897,6 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
         <li><b>Käyttöliittymän äänet:</b> Painikkeet, valikot, välilehdet ja tilat soittavat nyt lyhyitä ääniä. Säädä tai mykistä ne Yleisissä asetuksissa.</li>
         <li><b>Kierrä-tila:</b> Kolmiot merkitsevät päät, joita voit kiertää, ja asteikko näyttää, kuinka paljon olet kiertänyt.</li>
         <li><b>Projektit säilyttävät ulkoasunsa:</b> Projekti tallentaa nyt piirtoasetuksensa ja aukeaa sellaisena kuin sen tallensit.</li>
-        <li><b>Maskit:</b> Maskista pyyhityt kohdat liikkuvat nyt risteyksensä mukana, ja Muokkaa maskia toimii kaikissa tiloissa.</li>
-        <li><b>Monista ryhmä:</b> Kopio säilyttää nyt kerroksensa, pinoamisjärjestyksen ja kaikki tasojen ominaisuudet.</li>
-        <li><b>Korjaukset:</b> Säikeiden päät eivät enää taitu takaisin, kun ohjauspisteen vaikutus on suuri, ja varjot maskien vieressä ovat tarkempia.</li>
     </ul>
     <hr>
     <!-- English -->
@@ -2203,9 +1912,6 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
         <li><b>Interface Sounds:</b> Buttons, menus, tabs and modes now play short sounds. Change them or turn them off in General Settings.</li>
         <li><b>Rotate Mode:</b> Triangles mark the ends you can rotate, and a dial shows how far you have turned.</li>
         <li><b>Projects Keep Their Look:</b> A project now saves its drawing settings, so it opens the way you saved it.</li>
-        <li><b>Masks:</b> Erased parts of a mask now move with their crossing, and Edit Mask works in every mode.</li>
-        <li><b>Duplicate Group:</b> The copy now keeps its levels, stacking order and every layer property.</li>
-        <li><b>Fixes:</b> Strand ends no longer fold back at a high Control Point Influence, and shadows next to masks are more accurate.</li>
     </ul>
     <hr>
     <!-- German -->
@@ -2221,9 +1927,6 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
         <li><b>Oberflächenklänge:</b> Schaltflächen, Menüs, Tabs und Modi spielen jetzt kurze Klänge. In den Einstellungen können Sie sie ändern oder ausschalten.</li>
         <li><b>Modus Drehen:</b> Dreiecke markieren die Enden, die Sie drehen können, und eine Skala zeigt, wie weit Sie gedreht haben.</li>
         <li><b>Projekte behalten ihr Aussehen:</b> Ein Projekt speichert jetzt seine Zeicheneinstellungen und öffnet sich so, wie Sie es gespeichert haben.</li>
-        <li><b>Masken:</b> Radierte Stellen einer Maske bewegen sich jetzt mit ihrer Kreuzung, und Maske bearbeiten funktioniert in jedem Modus.</li>
-        <li><b>Gruppe duplizieren:</b> Die Kopie behält jetzt ihre Stufen, die Stapelreihenfolge und alle Ebeneneigenschaften.</li>
-        <li><b>Fehlerbehebungen:</b> Strangenden klappen bei hohem Kontrollpunkt-Einfluss nicht mehr zurück, und Schatten neben Masken sind genauer.</li>
     </ul>
     <hr>
     <!-- French -->
@@ -2239,9 +1942,6 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
         <li><b>Sons de l'interface:</b> Boutons, menus, onglets et modes jouent maintenant de courts sons. Réglez-les ou coupez-les dans les Paramètres généraux.</li>
         <li><b>Mode Pivoter:</b> Des triangles marquent les extrémités que vous pouvez faire pivoter, et un cadran montre de combien vous avez tourné.</li>
         <li><b>Des projets fidèles:</b> Un projet enregistre maintenant ses réglages de dessin et s'ouvre tel que vous l'avez enregistré.</li>
-        <li><b>Masques:</b> Les parties effacées d'un masque suivent maintenant leur croisement, et Éditer Masque fonctionne dans tous les modes.</li>
-        <li><b>Dupliquer Groupe:</b> La copie garde maintenant ses niveaux, l'ordre d'empilement et toutes les propriétés des couches.</li>
-        <li><b>Corrections:</b> Les extrémités des brins ne se replient plus avec une forte Influence du Point de Contrôle, et les ombres près des masques sont plus justes.</li>
     </ul>
     <hr>
     <!-- Italian -->
@@ -2257,9 +1957,6 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
         <li><b>Suoni dell'interfaccia:</b> Pulsanti, menu, schede e modalità ora riproducono brevi suoni. Regolali o disattivali in Impostazioni Generali.</li>
         <li><b>Modalità Ruota:</b> Dei triangoli segnano le estremità che puoi ruotare, e un quadrante mostra di quanto hai girato.</li>
         <li><b>Progetti fedeli:</b> Un progetto ora salva le sue impostazioni di disegno e si apre come l'hai salvato.</li>
-        <li><b>Maschere:</b> Le parti cancellate di una maschera ora seguono il loro incrocio, e Modifica Maschera funziona in ogni modalità.</li>
-        <li><b>Duplica Gruppo:</b> La copia ora mantiene i piani, l'ordine di sovrapposizione e tutte le proprietà dei livelli.</li>
-        <li><b>Correzioni:</b> Le estremità dei trefoli non si ripiegano più con un'alta Influenza Punto di Controllo, e le ombre vicino alle maschere sono più precise.</li>
     </ul>
     <hr>
     <!-- Spanish -->
@@ -2275,9 +1972,6 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
         <li><b>Sonidos de la interfaz:</b> Botones, menús, pestañas y modos reproducen ahora sonidos cortos. Ajústalos o apágalos en Configuración General.</li>
         <li><b>Modo Rotar:</b> Unos triángulos marcan los extremos que puedes girar, y un dial muestra cuánto has girado.</li>
         <li><b>Proyectos fieles:</b> Un proyecto guarda ahora sus ajustes de dibujo y se abre tal como lo guardaste.</li>
-        <li><b>Máscaras:</b> Las partes borradas de una máscara ahora se mueven con su cruce, y Editar Máscara funciona en todos los modos.</li>
-        <li><b>Duplicar Grupo:</b> La copia conserva ahora sus niveles, el orden de apilado y todas las propiedades de las capas.</li>
-        <li><b>Correcciones:</b> Los extremos de los cordones ya no se doblan con una Influencia del Punto de Control alta, y las sombras junto a las máscaras son más precisas.</li>
     </ul>
     <hr>
     <!-- Portuguese -->
@@ -2293,9 +1987,6 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
         <li><b>Sons da interface:</b> Botões, menus, abas e modos tocam agora sons curtos. Ajuste-os ou desligue-os em Configurações Gerais.</li>
         <li><b>Modo Girar:</b> Triângulos marcam as pontas que pode girar, e um mostrador mostra quanto já girou.</li>
         <li><b>Projetos fiéis:</b> Um projeto agora salva as suas configurações de desenho e abre como foi salvo.</li>
-        <li><b>Máscaras:</b> As partes apagadas de uma máscara agora acompanham o seu cruzamento, e Editar Máscara funciona em todos os modos.</li>
-        <li><b>Duplicar Grupo:</b> A cópia agora mantém os níveis, a ordem de empilhamento e todas as propriedades das camadas.</li>
-        <li><b>Correções:</b> As pontas das mechas já não se dobram com uma Influência do Ponto de Controle alta, e as sombras junto às máscaras estão mais precisas.</li>
     </ul>
     <hr>
     <!-- Hebrew -->
@@ -2312,9 +2003,6 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
         <li><b>&#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9; &#x05DE;&#x05DE;&#x05E9;&#x05E7;:</b> &#x05DB;&#x05E4;&#x05EA;&#x05D5;&#x05E8;&#x05D9;&#x05DD;, &#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8;&#x05D9;&#x05DD;, &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E6;&#x05D1;&#x05D9;&#x05DD; &#x05DE;&#x05E9;&#x05DE;&#x05D9;&#x05E2;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9;&#x05DD; &#x05E7;&#x05E6;&#x05E8;&#x05D9;&#x05DD;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05D1;&#x05D5;&#x05EA; &#x05D0;&#x05D5;&#x05EA;&#x05DD; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05DB;&#x05DC;&#x05DC;&#x05D9;&#x05D5;&#x05EA;.</li>
         <li><b>&#x05DE;&#x05E6;&#x05D1; &#x05E1;&#x05D9;&#x05D1;&#x05D5;&#x05D1;:</b> &#x05DE;&#x05E9;&#x05D5;&#x05DC;&#x05E9;&#x05D9;&#x05DD; &#x05DE;&#x05E1;&#x05DE;&#x05E0;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E1;&#x05D5;&#x05D1;&#x05D1;, &#x05D5;&#x05D7;&#x05D5;&#x05D2;&#x05D4; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DB;&#x05DE;&#x05D4; &#x05E1;&#x05D5;&#x05D1;&#x05D1;&#x05EA;&#x05DD;.</li>
         <li><b>&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05DC; &#x05D4;&#x05DE;&#x05E8;&#x05D0;&#x05D4;:</b> &#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D0;&#x05EA; &#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05E6;&#x05D9;&#x05D5;&#x05E8; &#x05E9;&#x05DC;&#x05D5; &#x05D5;&#x05E0;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D3;&#x05D9;&#x05D5;&#x05E7; &#x05DB;&#x05E4;&#x05D9; &#x05E9;&#x05E9;&#x05DE;&#x05E8;&#x05EA;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5;.</li>
-        <li><b>&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;:</b> &#x05D7;&#x05DC;&#x05E7;&#x05D9;&#x05DD; &#x05E9;&#x05E0;&#x05DE;&#x05D7;&#x05E7;&#x05D5; &#x05DE;&#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D6;&#x05D6;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DD; &#x05D4;&#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;, &#x05D5;&#x05F4;&#x05E2;&#x05E8;&#x05D5;&#x05DA; &#x05DE;&#x05E1;&#x05DB;&#x05D4;&#x05F4; &#x05E2;&#x05D5;&#x05D1;&#x05D3; &#x05D1;&#x05DB;&#x05DC; &#x05DE;&#x05E6;&#x05D1;.</li>
-        <li><b>&#x05E9;&#x05DB;&#x05E4;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05D4;&#x05E2;&#x05D5;&#x05EA;&#x05E7; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DC; &#x05D4;&#x05E8;&#x05DE;&#x05D5;&#x05EA;, &#x05E2;&#x05DC; &#x05E1;&#x05D3;&#x05E8; &#x05D4;&#x05E2;&#x05E8;&#x05D9;&#x05DE;&#x05D4; &#x05D5;&#x05E2;&#x05DC; &#x05DB;&#x05DC; &#x05DE;&#x05D0;&#x05E4;&#x05D9;&#x05D9;&#x05E0;&#x05D9; &#x05D4;&#x05E9;&#x05DB;&#x05D1;&#x05D5;&#x05EA;.</li>
-        <li><b>&#x05EA;&#x05D9;&#x05E7;&#x05D5;&#x05E0;&#x05D9;&#x05DD;:</b> &#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05DC; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05DB;&#x05D1;&#x05E8; &#x05DC;&#x05D0; &#x05DE;&#x05EA;&#x05E7;&#x05E4;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D0;&#x05D7;&#x05D5;&#x05E8; &#x05DB;&#x05E9;&#x05D4;&#x05E9;&#x05E4;&#x05E2;&#x05EA; &#x05E0;&#x05E7;&#x05D5;&#x05D3;&#x05EA; &#x05D4;&#x05D1;&#x05E7;&#x05E8;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4;, &#x05D5;&#x05D4;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D9;&#x05D3; &#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA; &#x05DE;&#x05D3;&#x05D5;&#x05D9;&#x05E7;&#x05D9;&#x05DD; &#x05D9;&#x05D5;&#x05EA;&#x05E8;.</li>
     </ul>
     </div>
     <hr>
@@ -2331,9 +2019,6 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
         <li><b>Звуки интерфейса:</b> Кнопки, меню, вкладки и режимы теперь издают короткие звуки. Настроить или выключить их можно в общих настройках.</li>
         <li><b>Режим «Вращать»:</b> Треугольники отмечают концы, которые можно повернуть, а шкала показывает, на сколько вы повернули.</li>
         <li><b>Проекты сохраняют вид:</b> Проект теперь сохраняет свои настройки рисования и открывается таким, каким вы его сохранили.</li>
-        <li><b>Маски:</b> Стёртые части маски теперь двигаются вместе со своим пересечением, а «Изменить маску» работает в любом режиме.</li>
-        <li><b>Дублировать группу:</b> Копия теперь сохраняет уровни, порядок наложения и все свойства слоёв.</li>
-        <li><b>Исправления:</b> Концы прядей больше не загибаются назад при сильном влиянии контрольных точек, а тени рядом с масками стали точнее.</li>
     </ul>
     <hr>
     <!-- Swedish -->
@@ -2349,9 +2034,6 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
         <li><b>Gränssnittsljud:</b> Knappar, menyer, flikar och lägen spelar nu korta ljud. Ändra eller stäng av dem i Allmänna inställningar.</li>
         <li><b>Läget Rotera:</b> Trianglar markerar ändarna du kan rotera, och en skala visar hur långt du har vridit.</li>
         <li><b>Projekt behåller sitt utseende:</b> Ett projekt sparar nu sina ritinställningar och öppnas som du sparade det.</li>
-        <li><b>Masker:</b> Raderade delar av en mask följer nu med sin korsning, och Redigera mask fungerar i alla lägen.</li>
-        <li><b>Duplicera grupp:</b> Kopian behåller nu sina nivåer, staplingsordningen och alla lagrens egenskaper.</li>
-        <li><b>Åtgärdade fel:</b> Strängändar viker sig inte längre tillbaka vid högt inflytande för kontrollpunkterna, och skuggor intill masker är mer exakta.</li>
     </ul>
     <hr>
     <!-- Japanese -->
@@ -2367,9 +2049,6 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
         <li><b>インターフェース音:</b> ボタン、メニュー、タブ、モードで短い音が鳴るようになりました。一般設定で変更やオフができます。</li>
         <li><b>回転モード:</b> 回転できる端に三角形が表示され、ダイヤルで回した角度がわかります。</li>
         <li><b>見た目を保つプロジェクト:</b> プロジェクトに描画設定が保存され、保存したときと同じ見た目で開きます。</li>
-        <li><b>マスク:</b> マスクの消した部分が交差と一緒に動くようになり、「マスクを編集」がどのモードでも使えます。</li>
-        <li><b>グループを複製:</b> コピーがレベル、重ね順、すべてのレイヤーのプロパティを保つようになりました。</li>
-        <li><b>修正:</b> 制御点の影響を強くしてもストランドの端が折り返さなくなり、マスク付近の影がより正確になりました。</li>
     </ul>
     <hr>
     <!-- Chinese -->
@@ -2385,9 +2064,6 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
         <li><b>界面音效:</b> 按钮、菜单、标签页和模式现在都会播放简短的音效。可以在常规设置中调整或关闭。</li>
         <li><b>旋转模式:</b> 三角形标出可以旋转的端点，表盘显示你转了多少。</li>
         <li><b>项目保持原样:</b> 项目现在会保存自己的绘图设置，打开时与保存时一模一样。</li>
-        <li><b>遮罩:</b> 遮罩中擦除的部分现在会随交叉点一起移动，“编辑遮罩”在任何模式下都能使用。</li>
-        <li><b>复制组:</b> 副本现在会保留层级、堆叠顺序和所有图层属性。</li>
-        <li><b>修复:</b> 控制点影响力较高时绳股端点不再向回折叠，遮罩附近的阴影也更准确。</li>
     </ul>
 </body>
 </html>
@@ -2414,9 +2090,6 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
         <li><b>Gränssnittsljud:</b> Knappar, menyer, flikar och lägen spelar nu korta ljud. Ändra eller stäng av dem i Allmänna inställningar.</li>
         <li><b>Läget Rotera:</b> Trianglar markerar ändarna du kan rotera, och en skala visar hur långt du har vridit.</li>
         <li><b>Projekt behåller sitt utseende:</b> Ett projekt sparar nu sina ritinställningar och öppnas som du sparade det.</li>
-        <li><b>Masker:</b> Raderade delar av en mask följer nu med sin korsning, och Redigera mask fungerar i alla lägen.</li>
-        <li><b>Duplicera grupp:</b> Kopian behåller nu sina nivåer, staplingsordningen och alla lagrens egenskaper.</li>
-        <li><b>Åtgärdade fel:</b> Strängändar viker sig inte längre tillbaka vid högt inflytande för kontrollpunkterna, och skuggor intill masker är mer exakta.</li>
     </ul>
     <hr>
     <!-- English -->
@@ -2432,9 +2105,6 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
         <li><b>Interface Sounds:</b> Buttons, menus, tabs and modes now play short sounds. Change them or turn them off in General Settings.</li>
         <li><b>Rotate Mode:</b> Triangles mark the ends you can rotate, and a dial shows how far you have turned.</li>
         <li><b>Projects Keep Their Look:</b> A project now saves its drawing settings, so it opens the way you saved it.</li>
-        <li><b>Masks:</b> Erased parts of a mask now move with their crossing, and Edit Mask works in every mode.</li>
-        <li><b>Duplicate Group:</b> The copy now keeps its levels, stacking order and every layer property.</li>
-        <li><b>Fixes:</b> Strand ends no longer fold back at a high Control Point Influence, and shadows next to masks are more accurate.</li>
     </ul>
     <hr>
     <!-- German -->
@@ -2450,9 +2120,6 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
         <li><b>Oberflächenklänge:</b> Schaltflächen, Menüs, Tabs und Modi spielen jetzt kurze Klänge. In den Einstellungen können Sie sie ändern oder ausschalten.</li>
         <li><b>Modus Drehen:</b> Dreiecke markieren die Enden, die Sie drehen können, und eine Skala zeigt, wie weit Sie gedreht haben.</li>
         <li><b>Projekte behalten ihr Aussehen:</b> Ein Projekt speichert jetzt seine Zeicheneinstellungen und öffnet sich so, wie Sie es gespeichert haben.</li>
-        <li><b>Masken:</b> Radierte Stellen einer Maske bewegen sich jetzt mit ihrer Kreuzung, und Maske bearbeiten funktioniert in jedem Modus.</li>
-        <li><b>Gruppe duplizieren:</b> Die Kopie behält jetzt ihre Stufen, die Stapelreihenfolge und alle Ebeneneigenschaften.</li>
-        <li><b>Fehlerbehebungen:</b> Strangenden klappen bei hohem Kontrollpunkt-Einfluss nicht mehr zurück, und Schatten neben Masken sind genauer.</li>
     </ul>
     <hr>
     <!-- French -->
@@ -2468,9 +2135,6 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
         <li><b>Sons de l'interface:</b> Boutons, menus, onglets et modes jouent maintenant de courts sons. Réglez-les ou coupez-les dans les Paramètres généraux.</li>
         <li><b>Mode Pivoter:</b> Des triangles marquent les extrémités que vous pouvez faire pivoter, et un cadran montre de combien vous avez tourné.</li>
         <li><b>Des projets fidèles:</b> Un projet enregistre maintenant ses réglages de dessin et s'ouvre tel que vous l'avez enregistré.</li>
-        <li><b>Masques:</b> Les parties effacées d'un masque suivent maintenant leur croisement, et Éditer Masque fonctionne dans tous les modes.</li>
-        <li><b>Dupliquer Groupe:</b> La copie garde maintenant ses niveaux, l'ordre d'empilement et toutes les propriétés des couches.</li>
-        <li><b>Corrections:</b> Les extrémités des brins ne se replient plus avec une forte Influence du Point de Contrôle, et les ombres près des masques sont plus justes.</li>
     </ul>
     <hr>
     <!-- Italian -->
@@ -2486,9 +2150,6 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
         <li><b>Suoni dell'interfaccia:</b> Pulsanti, menu, schede e modalità ora riproducono brevi suoni. Regolali o disattivali in Impostazioni Generali.</li>
         <li><b>Modalità Ruota:</b> Dei triangoli segnano le estremità che puoi ruotare, e un quadrante mostra di quanto hai girato.</li>
         <li><b>Progetti fedeli:</b> Un progetto ora salva le sue impostazioni di disegno e si apre come l'hai salvato.</li>
-        <li><b>Maschere:</b> Le parti cancellate di una maschera ora seguono il loro incrocio, e Modifica Maschera funziona in ogni modalità.</li>
-        <li><b>Duplica Gruppo:</b> La copia ora mantiene i piani, l'ordine di sovrapposizione e tutte le proprietà dei livelli.</li>
-        <li><b>Correzioni:</b> Le estremità dei trefoli non si ripiegano più con un'alta Influenza Punto di Controllo, e le ombre vicino alle maschere sono più precise.</li>
     </ul>
     <hr>
     <!-- Spanish -->
@@ -2504,9 +2165,6 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
         <li><b>Sonidos de la interfaz:</b> Botones, menús, pestañas y modos reproducen ahora sonidos cortos. Ajústalos o apágalos en Configuración General.</li>
         <li><b>Modo Rotar:</b> Unos triángulos marcan los extremos que puedes girar, y un dial muestra cuánto has girado.</li>
         <li><b>Proyectos fieles:</b> Un proyecto guarda ahora sus ajustes de dibujo y se abre tal como lo guardaste.</li>
-        <li><b>Máscaras:</b> Las partes borradas de una máscara ahora se mueven con su cruce, y Editar Máscara funciona en todos los modos.</li>
-        <li><b>Duplicar Grupo:</b> La copia conserva ahora sus niveles, el orden de apilado y todas las propiedades de las capas.</li>
-        <li><b>Correcciones:</b> Los extremos de los cordones ya no se doblan con una Influencia del Punto de Control alta, y las sombras junto a las máscaras son más precisas.</li>
     </ul>
     <hr>
     <!-- Portuguese -->
@@ -2522,9 +2180,6 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
         <li><b>Sons da interface:</b> Botões, menus, abas e modos tocam agora sons curtos. Ajuste-os ou desligue-os em Configurações Gerais.</li>
         <li><b>Modo Girar:</b> Triângulos marcam as pontas que pode girar, e um mostrador mostra quanto já girou.</li>
         <li><b>Projetos fiéis:</b> Um projeto agora salva as suas configurações de desenho e abre como foi salvo.</li>
-        <li><b>Máscaras:</b> As partes apagadas de uma máscara agora acompanham o seu cruzamento, e Editar Máscara funciona em todos os modos.</li>
-        <li><b>Duplicar Grupo:</b> A cópia agora mantém os níveis, a ordem de empilhamento e todas as propriedades das camadas.</li>
-        <li><b>Correções:</b> As pontas das mechas já não se dobram com uma Influência do Ponto de Controle alta, e as sombras junto às máscaras estão mais precisas.</li>
     </ul>
     <hr>
     <!-- Hebrew -->
@@ -2541,9 +2196,6 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
         <li><b>&#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9; &#x05DE;&#x05DE;&#x05E9;&#x05E7;:</b> &#x05DB;&#x05E4;&#x05EA;&#x05D5;&#x05E8;&#x05D9;&#x05DD;, &#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8;&#x05D9;&#x05DD;, &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E6;&#x05D1;&#x05D9;&#x05DD; &#x05DE;&#x05E9;&#x05DE;&#x05D9;&#x05E2;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9;&#x05DD; &#x05E7;&#x05E6;&#x05E8;&#x05D9;&#x05DD;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05D1;&#x05D5;&#x05EA; &#x05D0;&#x05D5;&#x05EA;&#x05DD; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05DB;&#x05DC;&#x05DC;&#x05D9;&#x05D5;&#x05EA;.</li>
         <li><b>&#x05DE;&#x05E6;&#x05D1; &#x05E1;&#x05D9;&#x05D1;&#x05D5;&#x05D1;:</b> &#x05DE;&#x05E9;&#x05D5;&#x05DC;&#x05E9;&#x05D9;&#x05DD; &#x05DE;&#x05E1;&#x05DE;&#x05E0;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E1;&#x05D5;&#x05D1;&#x05D1;, &#x05D5;&#x05D7;&#x05D5;&#x05D2;&#x05D4; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DB;&#x05DE;&#x05D4; &#x05E1;&#x05D5;&#x05D1;&#x05D1;&#x05EA;&#x05DD;.</li>
         <li><b>&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05DC; &#x05D4;&#x05DE;&#x05E8;&#x05D0;&#x05D4;:</b> &#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D0;&#x05EA; &#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05E6;&#x05D9;&#x05D5;&#x05E8; &#x05E9;&#x05DC;&#x05D5; &#x05D5;&#x05E0;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D3;&#x05D9;&#x05D5;&#x05E7; &#x05DB;&#x05E4;&#x05D9; &#x05E9;&#x05E9;&#x05DE;&#x05E8;&#x05EA;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5;.</li>
-        <li><b>&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;:</b> &#x05D7;&#x05DC;&#x05E7;&#x05D9;&#x05DD; &#x05E9;&#x05E0;&#x05DE;&#x05D7;&#x05E7;&#x05D5; &#x05DE;&#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D6;&#x05D6;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DD; &#x05D4;&#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;, &#x05D5;&#x05F4;&#x05E2;&#x05E8;&#x05D5;&#x05DA; &#x05DE;&#x05E1;&#x05DB;&#x05D4;&#x05F4; &#x05E2;&#x05D5;&#x05D1;&#x05D3; &#x05D1;&#x05DB;&#x05DC; &#x05DE;&#x05E6;&#x05D1;.</li>
-        <li><b>&#x05E9;&#x05DB;&#x05E4;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05D4;&#x05E2;&#x05D5;&#x05EA;&#x05E7; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DC; &#x05D4;&#x05E8;&#x05DE;&#x05D5;&#x05EA;, &#x05E2;&#x05DC; &#x05E1;&#x05D3;&#x05E8; &#x05D4;&#x05E2;&#x05E8;&#x05D9;&#x05DE;&#x05D4; &#x05D5;&#x05E2;&#x05DC; &#x05DB;&#x05DC; &#x05DE;&#x05D0;&#x05E4;&#x05D9;&#x05D9;&#x05E0;&#x05D9; &#x05D4;&#x05E9;&#x05DB;&#x05D1;&#x05D5;&#x05EA;.</li>
-        <li><b>&#x05EA;&#x05D9;&#x05E7;&#x05D5;&#x05E0;&#x05D9;&#x05DD;:</b> &#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05DC; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05DB;&#x05D1;&#x05E8; &#x05DC;&#x05D0; &#x05DE;&#x05EA;&#x05E7;&#x05E4;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D0;&#x05D7;&#x05D5;&#x05E8; &#x05DB;&#x05E9;&#x05D4;&#x05E9;&#x05E4;&#x05E2;&#x05EA; &#x05E0;&#x05E7;&#x05D5;&#x05D3;&#x05EA; &#x05D4;&#x05D1;&#x05E7;&#x05E8;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4;, &#x05D5;&#x05D4;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D9;&#x05D3; &#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA; &#x05DE;&#x05D3;&#x05D5;&#x05D9;&#x05E7;&#x05D9;&#x05DD; &#x05D9;&#x05D5;&#x05EA;&#x05E8;.</li>
     </ul>
     </div>
     <hr>
@@ -2560,9 +2212,6 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
         <li><b>Звуки интерфейса:</b> Кнопки, меню, вкладки и режимы теперь издают короткие звуки. Настроить или выключить их можно в общих настройках.</li>
         <li><b>Режим «Вращать»:</b> Треугольники отмечают концы, которые можно повернуть, а шкала показывает, на сколько вы повернули.</li>
         <li><b>Проекты сохраняют вид:</b> Проект теперь сохраняет свои настройки рисования и открывается таким, каким вы его сохранили.</li>
-        <li><b>Маски:</b> Стёртые части маски теперь двигаются вместе со своим пересечением, а «Изменить маску» работает в любом режиме.</li>
-        <li><b>Дублировать группу:</b> Копия теперь сохраняет уровни, порядок наложения и все свойства слоёв.</li>
-        <li><b>Исправления:</b> Концы прядей больше не загибаются назад при сильном влиянии контрольных точек, а тени рядом с масками стали точнее.</li>
     </ul>
     <hr>
     <!-- Finnish -->
@@ -2578,9 +2227,6 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
         <li><b>Käyttöliittymän äänet:</b> Painikkeet, valikot, välilehdet ja tilat soittavat nyt lyhyitä ääniä. Säädä tai mykistä ne Yleisissä asetuksissa.</li>
         <li><b>Kierrä-tila:</b> Kolmiot merkitsevät päät, joita voit kiertää, ja asteikko näyttää, kuinka paljon olet kiertänyt.</li>
         <li><b>Projektit säilyttävät ulkoasunsa:</b> Projekti tallentaa nyt piirtoasetuksensa ja aukeaa sellaisena kuin sen tallensit.</li>
-        <li><b>Maskit:</b> Maskista pyyhityt kohdat liikkuvat nyt risteyksensä mukana, ja Muokkaa maskia toimii kaikissa tiloissa.</li>
-        <li><b>Monista ryhmä:</b> Kopio säilyttää nyt kerroksensa, pinoamisjärjestyksen ja kaikki tasojen ominaisuudet.</li>
-        <li><b>Korjaukset:</b> Säikeiden päät eivät enää taitu takaisin, kun ohjauspisteen vaikutus on suuri, ja varjot maskien vieressä ovat tarkempia.</li>
     </ul>
     <hr>
     <!-- Japanese -->
@@ -2596,9 +2242,6 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
         <li><b>インターフェース音:</b> ボタン、メニュー、タブ、モードで短い音が鳴るようになりました。一般設定で変更やオフができます。</li>
         <li><b>回転モード:</b> 回転できる端に三角形が表示され、ダイヤルで回した角度がわかります。</li>
         <li><b>見た目を保つプロジェクト:</b> プロジェクトに描画設定が保存され、保存したときと同じ見た目で開きます。</li>
-        <li><b>マスク:</b> マスクの消した部分が交差と一緒に動くようになり、「マスクを編集」がどのモードでも使えます。</li>
-        <li><b>グループを複製:</b> コピーがレベル、重ね順、すべてのレイヤーのプロパティを保つようになりました。</li>
-        <li><b>修正:</b> 制御点の影響を強くしてもストランドの端が折り返さなくなり、マスク付近の影がより正確になりました。</li>
     </ul>
     <hr>
     <!-- Chinese -->
@@ -2614,9 +2257,6 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
         <li><b>界面音效:</b> 按钮、菜单、标签页和模式现在都会播放简短的音效。可以在常规设置中调整或关闭。</li>
         <li><b>旋转模式:</b> 三角形标出可以旋转的端点，表盘显示你转了多少。</li>
         <li><b>项目保持原样:</b> 项目现在会保存自己的绘图设置，打开时与保存时一模一样。</li>
-        <li><b>遮罩:</b> 遮罩中擦除的部分现在会随交叉点一起移动，“编辑遮罩”在任何模式下都能使用。</li>
-        <li><b>复制组:</b> 副本现在会保留层级、堆叠顺序和所有图层属性。</li>
-        <li><b>修复:</b> 控制点影响力较高时绳股端点不再向回折叠，遮罩附近的阴影也更准确。</li>
     </ul>
 </body>
 </html>
@@ -2643,9 +2283,6 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
         <li><b>インターフェース音:</b> ボタン、メニュー、タブ、モードで短い音が鳴るようになりました。一般設定で変更やオフができます。</li>
         <li><b>回転モード:</b> 回転できる端に三角形が表示され、ダイヤルで回した角度がわかります。</li>
         <li><b>見た目を保つプロジェクト:</b> プロジェクトに描画設定が保存され、保存したときと同じ見た目で開きます。</li>
-        <li><b>マスク:</b> マスクの消した部分が交差と一緒に動くようになり、「マスクを編集」がどのモードでも使えます。</li>
-        <li><b>グループを複製:</b> コピーがレベル、重ね順、すべてのレイヤーのプロパティを保つようになりました。</li>
-        <li><b>修正:</b> 制御点の影響を強くしてもストランドの端が折り返さなくなり、マスク付近の影がより正確になりました。</li>
     </ul>
     <hr>
     <!-- English -->
@@ -2661,9 +2298,6 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
         <li><b>Interface Sounds:</b> Buttons, menus, tabs and modes now play short sounds. Change them or turn them off in General Settings.</li>
         <li><b>Rotate Mode:</b> Triangles mark the ends you can rotate, and a dial shows how far you have turned.</li>
         <li><b>Projects Keep Their Look:</b> A project now saves its drawing settings, so it opens the way you saved it.</li>
-        <li><b>Masks:</b> Erased parts of a mask now move with their crossing, and Edit Mask works in every mode.</li>
-        <li><b>Duplicate Group:</b> The copy now keeps its levels, stacking order and every layer property.</li>
-        <li><b>Fixes:</b> Strand ends no longer fold back at a high Control Point Influence, and shadows next to masks are more accurate.</li>
     </ul>
     <hr>
     <!-- German -->
@@ -2679,9 +2313,6 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
         <li><b>Oberflächenklänge:</b> Schaltflächen, Menüs, Tabs und Modi spielen jetzt kurze Klänge. In den Einstellungen können Sie sie ändern oder ausschalten.</li>
         <li><b>Modus Drehen:</b> Dreiecke markieren die Enden, die Sie drehen können, und eine Skala zeigt, wie weit Sie gedreht haben.</li>
         <li><b>Projekte behalten ihr Aussehen:</b> Ein Projekt speichert jetzt seine Zeicheneinstellungen und öffnet sich so, wie Sie es gespeichert haben.</li>
-        <li><b>Masken:</b> Radierte Stellen einer Maske bewegen sich jetzt mit ihrer Kreuzung, und Maske bearbeiten funktioniert in jedem Modus.</li>
-        <li><b>Gruppe duplizieren:</b> Die Kopie behält jetzt ihre Stufen, die Stapelreihenfolge und alle Ebeneneigenschaften.</li>
-        <li><b>Fehlerbehebungen:</b> Strangenden klappen bei hohem Kontrollpunkt-Einfluss nicht mehr zurück, und Schatten neben Masken sind genauer.</li>
     </ul>
     <hr>
     <!-- French -->
@@ -2697,9 +2328,6 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
         <li><b>Sons de l'interface:</b> Boutons, menus, onglets et modes jouent maintenant de courts sons. Réglez-les ou coupez-les dans les Paramètres généraux.</li>
         <li><b>Mode Pivoter:</b> Des triangles marquent les extrémités que vous pouvez faire pivoter, et un cadran montre de combien vous avez tourné.</li>
         <li><b>Des projets fidèles:</b> Un projet enregistre maintenant ses réglages de dessin et s'ouvre tel que vous l'avez enregistré.</li>
-        <li><b>Masques:</b> Les parties effacées d'un masque suivent maintenant leur croisement, et Éditer Masque fonctionne dans tous les modes.</li>
-        <li><b>Dupliquer Groupe:</b> La copie garde maintenant ses niveaux, l'ordre d'empilement et toutes les propriétés des couches.</li>
-        <li><b>Corrections:</b> Les extrémités des brins ne se replient plus avec une forte Influence du Point de Contrôle, et les ombres près des masques sont plus justes.</li>
     </ul>
     <hr>
     <!-- Italian -->
@@ -2715,9 +2343,6 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
         <li><b>Suoni dell'interfaccia:</b> Pulsanti, menu, schede e modalità ora riproducono brevi suoni. Regolali o disattivali in Impostazioni Generali.</li>
         <li><b>Modalità Ruota:</b> Dei triangoli segnano le estremità che puoi ruotare, e un quadrante mostra di quanto hai girato.</li>
         <li><b>Progetti fedeli:</b> Un progetto ora salva le sue impostazioni di disegno e si apre come l'hai salvato.</li>
-        <li><b>Maschere:</b> Le parti cancellate di una maschera ora seguono il loro incrocio, e Modifica Maschera funziona in ogni modalità.</li>
-        <li><b>Duplica Gruppo:</b> La copia ora mantiene i piani, l'ordine di sovrapposizione e tutte le proprietà dei livelli.</li>
-        <li><b>Correzioni:</b> Le estremità dei trefoli non si ripiegano più con un'alta Influenza Punto di Controllo, e le ombre vicino alle maschere sono più precise.</li>
     </ul>
     <hr>
     <!-- Spanish -->
@@ -2733,9 +2358,6 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
         <li><b>Sonidos de la interfaz:</b> Botones, menús, pestañas y modos reproducen ahora sonidos cortos. Ajústalos o apágalos en Configuración General.</li>
         <li><b>Modo Rotar:</b> Unos triángulos marcan los extremos que puedes girar, y un dial muestra cuánto has girado.</li>
         <li><b>Proyectos fieles:</b> Un proyecto guarda ahora sus ajustes de dibujo y se abre tal como lo guardaste.</li>
-        <li><b>Máscaras:</b> Las partes borradas de una máscara ahora se mueven con su cruce, y Editar Máscara funciona en todos los modos.</li>
-        <li><b>Duplicar Grupo:</b> La copia conserva ahora sus niveles, el orden de apilado y todas las propiedades de las capas.</li>
-        <li><b>Correcciones:</b> Los extremos de los cordones ya no se doblan con una Influencia del Punto de Control alta, y las sombras junto a las máscaras son más precisas.</li>
     </ul>
     <hr>
     <!-- Portuguese -->
@@ -2751,9 +2373,6 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
         <li><b>Sons da interface:</b> Botões, menus, abas e modos tocam agora sons curtos. Ajuste-os ou desligue-os em Configurações Gerais.</li>
         <li><b>Modo Girar:</b> Triângulos marcam as pontas que pode girar, e um mostrador mostra quanto já girou.</li>
         <li><b>Projetos fiéis:</b> Um projeto agora salva as suas configurações de desenho e abre como foi salvo.</li>
-        <li><b>Máscaras:</b> As partes apagadas de uma máscara agora acompanham o seu cruzamento, e Editar Máscara funciona em todos os modos.</li>
-        <li><b>Duplicar Grupo:</b> A cópia agora mantém os níveis, a ordem de empilhamento e todas as propriedades das camadas.</li>
-        <li><b>Correções:</b> As pontas das mechas já não se dobram com uma Influência do Ponto de Controle alta, e as sombras junto às máscaras estão mais precisas.</li>
     </ul>
     <hr>
     <!-- Hebrew -->
@@ -2770,9 +2389,6 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
         <li><b>&#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9; &#x05DE;&#x05DE;&#x05E9;&#x05E7;:</b> &#x05DB;&#x05E4;&#x05EA;&#x05D5;&#x05E8;&#x05D9;&#x05DD;, &#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8;&#x05D9;&#x05DD;, &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E6;&#x05D1;&#x05D9;&#x05DD; &#x05DE;&#x05E9;&#x05DE;&#x05D9;&#x05E2;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9;&#x05DD; &#x05E7;&#x05E6;&#x05E8;&#x05D9;&#x05DD;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05D1;&#x05D5;&#x05EA; &#x05D0;&#x05D5;&#x05EA;&#x05DD; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05DB;&#x05DC;&#x05DC;&#x05D9;&#x05D5;&#x05EA;.</li>
         <li><b>&#x05DE;&#x05E6;&#x05D1; &#x05E1;&#x05D9;&#x05D1;&#x05D5;&#x05D1;:</b> &#x05DE;&#x05E9;&#x05D5;&#x05DC;&#x05E9;&#x05D9;&#x05DD; &#x05DE;&#x05E1;&#x05DE;&#x05E0;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E1;&#x05D5;&#x05D1;&#x05D1;, &#x05D5;&#x05D7;&#x05D5;&#x05D2;&#x05D4; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DB;&#x05DE;&#x05D4; &#x05E1;&#x05D5;&#x05D1;&#x05D1;&#x05EA;&#x05DD;.</li>
         <li><b>&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05DC; &#x05D4;&#x05DE;&#x05E8;&#x05D0;&#x05D4;:</b> &#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D0;&#x05EA; &#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05E6;&#x05D9;&#x05D5;&#x05E8; &#x05E9;&#x05DC;&#x05D5; &#x05D5;&#x05E0;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D3;&#x05D9;&#x05D5;&#x05E7; &#x05DB;&#x05E4;&#x05D9; &#x05E9;&#x05E9;&#x05DE;&#x05E8;&#x05EA;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5;.</li>
-        <li><b>&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;:</b> &#x05D7;&#x05DC;&#x05E7;&#x05D9;&#x05DD; &#x05E9;&#x05E0;&#x05DE;&#x05D7;&#x05E7;&#x05D5; &#x05DE;&#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D6;&#x05D6;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DD; &#x05D4;&#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;, &#x05D5;&#x05F4;&#x05E2;&#x05E8;&#x05D5;&#x05DA; &#x05DE;&#x05E1;&#x05DB;&#x05D4;&#x05F4; &#x05E2;&#x05D5;&#x05D1;&#x05D3; &#x05D1;&#x05DB;&#x05DC; &#x05DE;&#x05E6;&#x05D1;.</li>
-        <li><b>&#x05E9;&#x05DB;&#x05E4;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05D4;&#x05E2;&#x05D5;&#x05EA;&#x05E7; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DC; &#x05D4;&#x05E8;&#x05DE;&#x05D5;&#x05EA;, &#x05E2;&#x05DC; &#x05E1;&#x05D3;&#x05E8; &#x05D4;&#x05E2;&#x05E8;&#x05D9;&#x05DE;&#x05D4; &#x05D5;&#x05E2;&#x05DC; &#x05DB;&#x05DC; &#x05DE;&#x05D0;&#x05E4;&#x05D9;&#x05D9;&#x05E0;&#x05D9; &#x05D4;&#x05E9;&#x05DB;&#x05D1;&#x05D5;&#x05EA;.</li>
-        <li><b>&#x05EA;&#x05D9;&#x05E7;&#x05D5;&#x05E0;&#x05D9;&#x05DD;:</b> &#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05DC; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05DB;&#x05D1;&#x05E8; &#x05DC;&#x05D0; &#x05DE;&#x05EA;&#x05E7;&#x05E4;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D0;&#x05D7;&#x05D5;&#x05E8; &#x05DB;&#x05E9;&#x05D4;&#x05E9;&#x05E4;&#x05E2;&#x05EA; &#x05E0;&#x05E7;&#x05D5;&#x05D3;&#x05EA; &#x05D4;&#x05D1;&#x05E7;&#x05E8;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4;, &#x05D5;&#x05D4;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D9;&#x05D3; &#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA; &#x05DE;&#x05D3;&#x05D5;&#x05D9;&#x05E7;&#x05D9;&#x05DD; &#x05D9;&#x05D5;&#x05EA;&#x05E8;.</li>
     </ul>
     </div>
     <hr>
@@ -2789,9 +2405,6 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
         <li><b>Звуки интерфейса:</b> Кнопки, меню, вкладки и режимы теперь издают короткие звуки. Настроить или выключить их можно в общих настройках.</li>
         <li><b>Режим «Вращать»:</b> Треугольники отмечают концы, которые можно повернуть, а шкала показывает, на сколько вы повернули.</li>
         <li><b>Проекты сохраняют вид:</b> Проект теперь сохраняет свои настройки рисования и открывается таким, каким вы его сохранили.</li>
-        <li><b>Маски:</b> Стёртые части маски теперь двигаются вместе со своим пересечением, а «Изменить маску» работает в любом режиме.</li>
-        <li><b>Дублировать группу:</b> Копия теперь сохраняет уровни, порядок наложения и все свойства слоёв.</li>
-        <li><b>Исправления:</b> Концы прядей больше не загибаются назад при сильном влиянии контрольных точек, а тени рядом с масками стали точнее.</li>
     </ul>
     <hr>
     <!-- Finnish -->
@@ -2807,9 +2420,6 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
         <li><b>Käyttöliittymän äänet:</b> Painikkeet, valikot, välilehdet ja tilat soittavat nyt lyhyitä ääniä. Säädä tai mykistä ne Yleisissä asetuksissa.</li>
         <li><b>Kierrä-tila:</b> Kolmiot merkitsevät päät, joita voit kiertää, ja asteikko näyttää, kuinka paljon olet kiertänyt.</li>
         <li><b>Projektit säilyttävät ulkoasunsa:</b> Projekti tallentaa nyt piirtoasetuksensa ja aukeaa sellaisena kuin sen tallensit.</li>
-        <li><b>Maskit:</b> Maskista pyyhityt kohdat liikkuvat nyt risteyksensä mukana, ja Muokkaa maskia toimii kaikissa tiloissa.</li>
-        <li><b>Monista ryhmä:</b> Kopio säilyttää nyt kerroksensa, pinoamisjärjestyksen ja kaikki tasojen ominaisuudet.</li>
-        <li><b>Korjaukset:</b> Säikeiden päät eivät enää taitu takaisin, kun ohjauspisteen vaikutus on suuri, ja varjot maskien vieressä ovat tarkempia.</li>
     </ul>
     <hr>
     <!-- Swedish -->
@@ -2825,9 +2435,6 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
         <li><b>Gränssnittsljud:</b> Knappar, menyer, flikar och lägen spelar nu korta ljud. Ändra eller stäng av dem i Allmänna inställningar.</li>
         <li><b>Läget Rotera:</b> Trianglar markerar ändarna du kan rotera, och en skala visar hur långt du har vridit.</li>
         <li><b>Projekt behåller sitt utseende:</b> Ett projekt sparar nu sina ritinställningar och öppnas som du sparade det.</li>
-        <li><b>Masker:</b> Raderade delar av en mask följer nu med sin korsning, och Redigera mask fungerar i alla lägen.</li>
-        <li><b>Duplicera grupp:</b> Kopian behåller nu sina nivåer, staplingsordningen och alla lagrens egenskaper.</li>
-        <li><b>Åtgärdade fel:</b> Strängändar viker sig inte längre tillbaka vid högt inflytande för kontrollpunkterna, och skuggor intill masker är mer exakta.</li>
     </ul>
     <hr>
     <!-- Chinese -->
@@ -2843,9 +2450,6 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
         <li><b>界面音效:</b> 按钮、菜单、标签页和模式现在都会播放简短的音效。可以在常规设置中调整或关闭。</li>
         <li><b>旋转模式:</b> 三角形标出可以旋转的端点，表盘显示你转了多少。</li>
         <li><b>项目保持原样:</b> 项目现在会保存自己的绘图设置，打开时与保存时一模一样。</li>
-        <li><b>遮罩:</b> 遮罩中擦除的部分现在会随交叉点一起移动，“编辑遮罩”在任何模式下都能使用。</li>
-        <li><b>复制组:</b> 副本现在会保留层级、堆叠顺序和所有图层属性。</li>
-        <li><b>修复:</b> 控制点影响力较高时绳股端点不再向回折叠，遮罩附近的阴影也更准确。</li>
     </ul>
 </body>
 </html>
@@ -2872,9 +2476,6 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
         <li><b>界面音效:</b> 按钮、菜单、标签页和模式现在都会播放简短的音效。可以在常规设置中调整或关闭。</li>
         <li><b>旋转模式:</b> 三角形标出可以旋转的端点，表盘显示你转了多少。</li>
         <li><b>项目保持原样:</b> 项目现在会保存自己的绘图设置，打开时与保存时一模一样。</li>
-        <li><b>遮罩:</b> 遮罩中擦除的部分现在会随交叉点一起移动，“编辑遮罩”在任何模式下都能使用。</li>
-        <li><b>复制组:</b> 副本现在会保留层级、堆叠顺序和所有图层属性。</li>
-        <li><b>修复:</b> 控制点影响力较高时绳股端点不再向回折叠，遮罩附近的阴影也更准确。</li>
     </ul>
     <hr>
     <!-- English -->
@@ -2890,9 +2491,6 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
         <li><b>Interface Sounds:</b> Buttons, menus, tabs and modes now play short sounds. Change them or turn them off in General Settings.</li>
         <li><b>Rotate Mode:</b> Triangles mark the ends you can rotate, and a dial shows how far you have turned.</li>
         <li><b>Projects Keep Their Look:</b> A project now saves its drawing settings, so it opens the way you saved it.</li>
-        <li><b>Masks:</b> Erased parts of a mask now move with their crossing, and Edit Mask works in every mode.</li>
-        <li><b>Duplicate Group:</b> The copy now keeps its levels, stacking order and every layer property.</li>
-        <li><b>Fixes:</b> Strand ends no longer fold back at a high Control Point Influence, and shadows next to masks are more accurate.</li>
     </ul>
     <hr>
     <!-- German -->
@@ -2908,9 +2506,6 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
         <li><b>Oberflächenklänge:</b> Schaltflächen, Menüs, Tabs und Modi spielen jetzt kurze Klänge. In den Einstellungen können Sie sie ändern oder ausschalten.</li>
         <li><b>Modus Drehen:</b> Dreiecke markieren die Enden, die Sie drehen können, und eine Skala zeigt, wie weit Sie gedreht haben.</li>
         <li><b>Projekte behalten ihr Aussehen:</b> Ein Projekt speichert jetzt seine Zeicheneinstellungen und öffnet sich so, wie Sie es gespeichert haben.</li>
-        <li><b>Masken:</b> Radierte Stellen einer Maske bewegen sich jetzt mit ihrer Kreuzung, und Maske bearbeiten funktioniert in jedem Modus.</li>
-        <li><b>Gruppe duplizieren:</b> Die Kopie behält jetzt ihre Stufen, die Stapelreihenfolge und alle Ebeneneigenschaften.</li>
-        <li><b>Fehlerbehebungen:</b> Strangenden klappen bei hohem Kontrollpunkt-Einfluss nicht mehr zurück, und Schatten neben Masken sind genauer.</li>
     </ul>
     <hr>
     <!-- French -->
@@ -2926,9 +2521,6 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
         <li><b>Sons de l'interface:</b> Boutons, menus, onglets et modes jouent maintenant de courts sons. Réglez-les ou coupez-les dans les Paramètres généraux.</li>
         <li><b>Mode Pivoter:</b> Des triangles marquent les extrémités que vous pouvez faire pivoter, et un cadran montre de combien vous avez tourné.</li>
         <li><b>Des projets fidèles:</b> Un projet enregistre maintenant ses réglages de dessin et s'ouvre tel que vous l'avez enregistré.</li>
-        <li><b>Masques:</b> Les parties effacées d'un masque suivent maintenant leur croisement, et Éditer Masque fonctionne dans tous les modes.</li>
-        <li><b>Dupliquer Groupe:</b> La copie garde maintenant ses niveaux, l'ordre d'empilement et toutes les propriétés des couches.</li>
-        <li><b>Corrections:</b> Les extrémités des brins ne se replient plus avec une forte Influence du Point de Contrôle, et les ombres près des masques sont plus justes.</li>
     </ul>
     <hr>
     <!-- Italian -->
@@ -2944,9 +2536,6 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
         <li><b>Suoni dell'interfaccia:</b> Pulsanti, menu, schede e modalità ora riproducono brevi suoni. Regolali o disattivali in Impostazioni Generali.</li>
         <li><b>Modalità Ruota:</b> Dei triangoli segnano le estremità che puoi ruotare, e un quadrante mostra di quanto hai girato.</li>
         <li><b>Progetti fedeli:</b> Un progetto ora salva le sue impostazioni di disegno e si apre come l'hai salvato.</li>
-        <li><b>Maschere:</b> Le parti cancellate di una maschera ora seguono il loro incrocio, e Modifica Maschera funziona in ogni modalità.</li>
-        <li><b>Duplica Gruppo:</b> La copia ora mantiene i piani, l'ordine di sovrapposizione e tutte le proprietà dei livelli.</li>
-        <li><b>Correzioni:</b> Le estremità dei trefoli non si ripiegano più con un'alta Influenza Punto di Controllo, e le ombre vicino alle maschere sono più precise.</li>
     </ul>
     <hr>
     <!-- Spanish -->
@@ -2962,9 +2551,6 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
         <li><b>Sonidos de la interfaz:</b> Botones, menús, pestañas y modos reproducen ahora sonidos cortos. Ajústalos o apágalos en Configuración General.</li>
         <li><b>Modo Rotar:</b> Unos triángulos marcan los extremos que puedes girar, y un dial muestra cuánto has girado.</li>
         <li><b>Proyectos fieles:</b> Un proyecto guarda ahora sus ajustes de dibujo y se abre tal como lo guardaste.</li>
-        <li><b>Máscaras:</b> Las partes borradas de una máscara ahora se mueven con su cruce, y Editar Máscara funciona en todos los modos.</li>
-        <li><b>Duplicar Grupo:</b> La copia conserva ahora sus niveles, el orden de apilado y todas las propiedades de las capas.</li>
-        <li><b>Correcciones:</b> Los extremos de los cordones ya no se doblan con una Influencia del Punto de Control alta, y las sombras junto a las máscaras son más precisas.</li>
     </ul>
     <hr>
     <!-- Portuguese -->
@@ -2980,9 +2566,6 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
         <li><b>Sons da interface:</b> Botões, menus, abas e modos tocam agora sons curtos. Ajuste-os ou desligue-os em Configurações Gerais.</li>
         <li><b>Modo Girar:</b> Triângulos marcam as pontas que pode girar, e um mostrador mostra quanto já girou.</li>
         <li><b>Projetos fiéis:</b> Um projeto agora salva as suas configurações de desenho e abre como foi salvo.</li>
-        <li><b>Máscaras:</b> As partes apagadas de uma máscara agora acompanham o seu cruzamento, e Editar Máscara funciona em todos os modos.</li>
-        <li><b>Duplicar Grupo:</b> A cópia agora mantém os níveis, a ordem de empilhamento e todas as propriedades das camadas.</li>
-        <li><b>Correções:</b> As pontas das mechas já não se dobram com uma Influência do Ponto de Controle alta, e as sombras junto às máscaras estão mais precisas.</li>
     </ul>
     <hr>
     <!-- Hebrew -->
@@ -2999,9 +2582,6 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
         <li><b>&#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9; &#x05DE;&#x05DE;&#x05E9;&#x05E7;:</b> &#x05DB;&#x05E4;&#x05EA;&#x05D5;&#x05E8;&#x05D9;&#x05DD;, &#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8;&#x05D9;&#x05DD;, &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E6;&#x05D1;&#x05D9;&#x05DD; &#x05DE;&#x05E9;&#x05DE;&#x05D9;&#x05E2;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E6;&#x05DC;&#x05D9;&#x05DC;&#x05D9;&#x05DD; &#x05E7;&#x05E6;&#x05E8;&#x05D9;&#x05DD;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05D1;&#x05D5;&#x05EA; &#x05D0;&#x05D5;&#x05EA;&#x05DD; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05DB;&#x05DC;&#x05DC;&#x05D9;&#x05D5;&#x05EA;.</li>
         <li><b>&#x05DE;&#x05E6;&#x05D1; &#x05E1;&#x05D9;&#x05D1;&#x05D5;&#x05D1;:</b> &#x05DE;&#x05E9;&#x05D5;&#x05DC;&#x05E9;&#x05D9;&#x05DD; &#x05DE;&#x05E1;&#x05DE;&#x05E0;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E1;&#x05D5;&#x05D1;&#x05D1;, &#x05D5;&#x05D7;&#x05D5;&#x05D2;&#x05D4; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DB;&#x05DE;&#x05D4; &#x05E1;&#x05D5;&#x05D1;&#x05D1;&#x05EA;&#x05DD;.</li>
         <li><b>&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05DC; &#x05D4;&#x05DE;&#x05E8;&#x05D0;&#x05D4;:</b> &#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D0;&#x05EA; &#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05D4;&#x05E6;&#x05D9;&#x05D5;&#x05E8; &#x05E9;&#x05DC;&#x05D5; &#x05D5;&#x05E0;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D3;&#x05D9;&#x05D5;&#x05E7; &#x05DB;&#x05E4;&#x05D9; &#x05E9;&#x05E9;&#x05DE;&#x05E8;&#x05EA;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5;.</li>
-        <li><b>&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;:</b> &#x05D7;&#x05DC;&#x05E7;&#x05D9;&#x05DD; &#x05E9;&#x05E0;&#x05DE;&#x05D7;&#x05E7;&#x05D5; &#x05DE;&#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D6;&#x05D6;&#x05D9;&#x05DD; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DD; &#x05D4;&#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;, &#x05D5;&#x05F4;&#x05E2;&#x05E8;&#x05D5;&#x05DA; &#x05DE;&#x05E1;&#x05DB;&#x05D4;&#x05F4; &#x05E2;&#x05D5;&#x05D1;&#x05D3; &#x05D1;&#x05DB;&#x05DC; &#x05DE;&#x05E6;&#x05D1;.</li>
-        <li><b>&#x05E9;&#x05DB;&#x05E4;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05D4;&#x05E2;&#x05D5;&#x05EA;&#x05E7; &#x05E9;&#x05D5;&#x05DE;&#x05E8; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05E2;&#x05DC; &#x05D4;&#x05E8;&#x05DE;&#x05D5;&#x05EA;, &#x05E2;&#x05DC; &#x05E1;&#x05D3;&#x05E8; &#x05D4;&#x05E2;&#x05E8;&#x05D9;&#x05DE;&#x05D4; &#x05D5;&#x05E2;&#x05DC; &#x05DB;&#x05DC; &#x05DE;&#x05D0;&#x05E4;&#x05D9;&#x05D9;&#x05E0;&#x05D9; &#x05D4;&#x05E9;&#x05DB;&#x05D1;&#x05D5;&#x05EA;.</li>
-        <li><b>&#x05EA;&#x05D9;&#x05E7;&#x05D5;&#x05E0;&#x05D9;&#x05DD;:</b> &#x05E7;&#x05E6;&#x05D5;&#x05D5;&#x05EA; &#x05E9;&#x05DC; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05DB;&#x05D1;&#x05E8; &#x05DC;&#x05D0; &#x05DE;&#x05EA;&#x05E7;&#x05E4;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D0;&#x05D7;&#x05D5;&#x05E8; &#x05DB;&#x05E9;&#x05D4;&#x05E9;&#x05E4;&#x05E2;&#x05EA; &#x05E0;&#x05E7;&#x05D5;&#x05D3;&#x05EA; &#x05D4;&#x05D1;&#x05E7;&#x05E8;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4;, &#x05D5;&#x05D4;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05DC;&#x05D9;&#x05D3; &#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA; &#x05DE;&#x05D3;&#x05D5;&#x05D9;&#x05E7;&#x05D9;&#x05DD; &#x05D9;&#x05D5;&#x05EA;&#x05E8;.</li>
     </ul>
     </div>
     <hr>
@@ -3018,9 +2598,6 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
         <li><b>Звуки интерфейса:</b> Кнопки, меню, вкладки и режимы теперь издают короткие звуки. Настроить или выключить их можно в общих настройках.</li>
         <li><b>Режим «Вращать»:</b> Треугольники отмечают концы, которые можно повернуть, а шкала показывает, на сколько вы повернули.</li>
         <li><b>Проекты сохраняют вид:</b> Проект теперь сохраняет свои настройки рисования и открывается таким, каким вы его сохранили.</li>
-        <li><b>Маски:</b> Стёртые части маски теперь двигаются вместе со своим пересечением, а «Изменить маску» работает в любом режиме.</li>
-        <li><b>Дублировать группу:</b> Копия теперь сохраняет уровни, порядок наложения и все свойства слоёв.</li>
-        <li><b>Исправления:</b> Концы прядей больше не загибаются назад при сильном влиянии контрольных точек, а тени рядом с масками стали точнее.</li>
     </ul>
     <hr>
     <!-- Finnish -->
@@ -3036,9 +2613,6 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
         <li><b>Käyttöliittymän äänet:</b> Painikkeet, valikot, välilehdet ja tilat soittavat nyt lyhyitä ääniä. Säädä tai mykistä ne Yleisissä asetuksissa.</li>
         <li><b>Kierrä-tila:</b> Kolmiot merkitsevät päät, joita voit kiertää, ja asteikko näyttää, kuinka paljon olet kiertänyt.</li>
         <li><b>Projektit säilyttävät ulkoasunsa:</b> Projekti tallentaa nyt piirtoasetuksensa ja aukeaa sellaisena kuin sen tallensit.</li>
-        <li><b>Maskit:</b> Maskista pyyhityt kohdat liikkuvat nyt risteyksensä mukana, ja Muokkaa maskia toimii kaikissa tiloissa.</li>
-        <li><b>Monista ryhmä:</b> Kopio säilyttää nyt kerroksensa, pinoamisjärjestyksen ja kaikki tasojen ominaisuudet.</li>
-        <li><b>Korjaukset:</b> Säikeiden päät eivät enää taitu takaisin, kun ohjauspisteen vaikutus on suuri, ja varjot maskien vieressä ovat tarkempia.</li>
     </ul>
     <hr>
     <!-- Swedish -->
@@ -3054,9 +2628,6 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
         <li><b>Gränssnittsljud:</b> Knappar, menyer, flikar och lägen spelar nu korta ljud. Ändra eller stäng av dem i Allmänna inställningar.</li>
         <li><b>Läget Rotera:</b> Trianglar markerar ändarna du kan rotera, och en skala visar hur långt du har vridit.</li>
         <li><b>Projekt behåller sitt utseende:</b> Ett projekt sparar nu sina ritinställningar och öppnas som du sparade det.</li>
-        <li><b>Masker:</b> Raderade delar av en mask följer nu med sin korsning, och Redigera mask fungerar i alla lägen.</li>
-        <li><b>Duplicera grupp:</b> Kopian behåller nu sina nivåer, staplingsordningen och alla lagrens egenskaper.</li>
-        <li><b>Åtgärdade fel:</b> Strängändar viker sig inte längre tillbaka vid högt inflytande för kontrollpunkterna, och skuggor intill masker är mer exakta.</li>
     </ul>
     <hr>
     <!-- Japanese -->
@@ -3072,9 +2643,6 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
         <li><b>インターフェース音:</b> ボタン、メニュー、タブ、モードで短い音が鳴るようになりました。一般設定で変更やオフができます。</li>
         <li><b>回転モード:</b> 回転できる端に三角形が表示され、ダイヤルで回した角度がわかります。</li>
         <li><b>見た目を保つプロジェクト:</b> プロジェクトに描画設定が保存され、保存したときと同じ見た目で開きます。</li>
-        <li><b>マスク:</b> マスクの消した部分が交差と一緒に動くようになり、「マスクを編集」がどのモードでも使えます。</li>
-        <li><b>グループを複製:</b> コピーがレベル、重ね順、すべてのレイヤーのプロパティを保つようになりました。</li>
-        <li><b>修正:</b> 制御点の影響を強くしてもストランドの端が折り返さなくなり、マスク付近の影がより正確になりました。</li>
     </ul>
 </body>
 </html>

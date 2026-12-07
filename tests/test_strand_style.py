@@ -355,6 +355,54 @@ def test_attached_strand_is_shaded_too():
     assert any(x > 215 and y < 100 for (x, y) in changed)
 
 
+def _joined(canvas, child_end):
+    """1_1 running right to (200, 120), and 1_2 attached at its end, going
+    to ``child_end``: a joint with its rounded disc."""
+    parent = canvas.add(make_strand(start=(40, 120), end=(200, 120), cp1=(90, 120), cp2=(150, 120)))
+    child = AttachedStrand(parent, parent.end, 1)
+    child.update(QPointF(*child_end))
+    child.layer_name = "1_2"
+    child.shadow_only = False
+    parent.has_circles = [False, True]
+    child.has_circles = [True, False]
+    if child not in parent.attached_strands:
+        parent.attached_strands.append(child)
+    canvas.add(child)
+    for strand in (parent, child):
+        strand.update_shape()
+    return parent, child
+
+
+def test_straight_joint_has_no_notch_in_the_bands():
+    canvas = StyleCanvas()
+    parent, child = _joined(canvas, (300, 120))
+    parent.strand_style = child.strand_style = strand_style.preset_style('tube')
+    image = render([parent, child])
+    canvas.strand_style_enabled = False
+    plain = render([parent, child])
+    for y in (100, 140):  # the lit and the shaded band
+        # (skipping the joint's C-shaped outline, which the classic look has too)
+        row = [lightness(image, x, y) for x in range(150, 251)
+               if all(lightness(plain, x + dx, y) > 150 for dx in range(-2, 3))]
+        assert len(row) > 70
+        assert max(row) - min(row) <= 4, (y, min(row), max(row))
+
+
+def test_u_turn_joint_carries_the_bands_round_the_disc():
+    canvas = StyleCanvas()
+    parent, child = _joined(canvas, (60, 166))
+    styled = render([parent, child])
+    canvas.strand_style_enabled = False
+    plain = render([parent, child])
+    canvas.strand_style_enabled = True
+    # Right of the joint, on the rim of the disc: facing away from the
+    # light (from the top left), so darker than the plain fill
+    x, y = 200 + 23 - 3, 120
+    assert lightness(styled, x, y) < lightness(plain, x, y) - 10
+    # and above the joint the rim faces the light: lighter
+    assert lightness(styled, 200, 120 - 23 + 3) > lightness(plain, 200, 120 - 23 + 3) + 10
+
+
 def test_styled_end_is_shaded_inside_its_shape():
     import end_style  # noqa: F401  (the Stylize End Side feature)
     canvas = StyleCanvas()

@@ -359,11 +359,14 @@ def _group_runs(samples, band, fill, style):
 def band_runs(centerline, width, fill, style, extend=(0.0, 0.0)):
     """The bands to paint for a centre line: a list of
     (QColor, band width, [(x, y), ...]) runs, both sides together."""
-    style = normalize_style(style)
-    if style is None or is_flat(style) or width <= 0:
-        return []
     points = _polyline(centerline)
-    if len(points) < 2:
+    return band_runs_for_points(points, width, fill, style, extend)
+
+
+def band_runs_for_points(points, width, fill, style, extend=(0.0, 0.0)):
+    """band_runs for a centre line given as (x, y) points."""
+    style = normalize_style(style)
+    if style is None or is_flat(style) or width <= 0 or len(points) < 2:
         return []
     points = _densify(_extend(points, *extend), max(2.0, width / 6.0))
     normals = _normals(points)
@@ -492,6 +495,16 @@ def _half_disc(center, direction, radius):
     return disc.intersected(half)
 
 
+def _near(points, center, reach):
+    """The stretch of ``points`` within ``reach`` of ``center`` (one point
+    either side kept, so the stretch passes right through the reach)."""
+    inside = [i for i, (x, y) in enumerate(points) if math.hypot(x - center[0], y - center[1]) <= reach]
+    if not inside:
+        return []
+    first, last = max(0, inside[0] - 1), min(len(points) - 1, inside[-1] + 1)
+    return points[first:last + 1]
+
+
 def _joint_partners(strand, point, tolerance=0.75):
     """The other strands (not masks) with an end at ``point``."""
     canvas = getattr(strand, 'canvas', None)
@@ -538,8 +551,10 @@ def paint_joint_caps(painter, strand, fill, style, clip_paths, sides=(0, 1)):
             body = _body(partner_path, partner_width)
             bodies.addPath(body)
             # The partner's bands where this strand's disc covered them, in
-            # this strand's colour (the disc is painted in it)
-            runs = band_runs(partner_path, partner_width, fill, style)
+            # this strand's colour (the disc is painted in it): only the
+            # piece of its centre line near the joint is needed
+            runs = band_runs_for_points(_near(_polyline(partner_path), center, width + partner_width),
+                                        partner_width, fill, style)
             paint_runs(painter, runs, tuple(clip_paths) + (cap.intersected(body),))
         outside = cap.subtracted(bodies) if not bodies.isEmpty() else cap
         if outside.isEmpty():

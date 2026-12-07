@@ -190,8 +190,8 @@ CUES = [
     ("harp_i", 420, -13, "A small harp brushed upward through a bright C major chord, C E G C, four quick soft rising plucks with a gentle magical shimmer, like an AI agent ready to help"),
     # The AI button in the toolbar shows and hides the bar: a harp G7 (G D F B) to open that resolves
     # to C major (C G E C) on close, each voice moving to its nearest note. Shipped take 2 of each
-    ("agent_panel_on", 700, -13, "harp arpeggio, G D F B"),
-    ("agent_panel_off", 700, -13, "harp arpeggio, C G E C"),
+    ("agent_panel_on", 700, -16, "harp arpeggio, G D F B"),
+    ("agent_panel_off", 700, -16, "harp arpeggio, C G E C"),
     # Dropdown lists (the language list of flags): skimming past small plastic cards, then setting one down
     ("hover_dropdown", 30, -26, "An extremely faint tiny tick of a fingertip skimming past the edge of a small plastic card in a stack, airy, almost silent, very short"),
     ("dropdown_pick", 50, -15, "One small soft snap of a little plastic card pressed down into a slot, short crisp tap with no tail"),
@@ -352,7 +352,7 @@ FINAL_PEAKS = {
     "hover_level": -20.3, "hover_level_fold": -19.2, "hover_group": -20, "hover_tab": -22,
     "hover_tab_button": -23.8, "hover_dialog": -22, "hover_settings": -20, "hover_menu": -21,
     "hover_menu_group": -21, "hover_menu_level": -21, "hover_combo": -20.9, "hover_dropdown": -20,
-    "hover_strand": -20, "hover_agent": -19, "agent_click": -11, "agent_send": -12, "agent_toggle_on": -12, "agent_toggle_off": -12, "agent_menu_open": -17, "agent_panel_on": -13, "agent_panel_off": -13, "hover_attach_point": -22, "hover_move_point": -22, "hover_rotate_point": -15,
+    "hover_strand": -20, "hover_agent": -19, "agent_click": -11, "agent_send": -12, "agent_toggle_on": -12, "agent_toggle_off": -12, "agent_menu_open": -17, "agent_panel_on": -16, "agent_panel_off": -16, "hover_attach_point": -22, "hover_move_point": -22, "hover_rotate_point": -15,
     "dial_pin": -20, "dial_pin_quarter": -20, "snap_grid": -21, "menu_open": -17, "menu_open_level": -17.8,
     "dialog_open": -17, "dialog_close": -18, "save_done": -13, "denied": -14, "ui_click": -11,
     "right_click": -15, "ui_toggle_on": -12, "ui_toggle_off": -12, "toggle_blue_on": -13.5,

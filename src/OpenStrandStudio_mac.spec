@@ -1,5 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 import os
+import sys
 
 # Stretch Group's solver (stretch_group.py) uses the knot tools beside src/: openstrand/ at the
 # repository root and scripts/sample_geometry.py, with numpy. It imports them inside a function,
@@ -9,6 +10,21 @@ KNOT_TOOLS = ['stretch_group', 'stretch_group_dialog', 'numpy', 'sample_geometry
               'openstrand.bends', 'openstrand.colors', 'openstrand.draw', 'openstrand.identify',
               'openstrand.invariants', 'openstrand.progress', 'openstrand.recipes', 'openstrand.simulate',
               'openstrand.steps']
+
+# The OpenStrand agent runs in this same program (agent_bundle.py): its code is named here,
+# and its data is added below.
+sys.path.insert(0, SPECPATH)
+import agent_bundle
+AGENT_IMPORTS = agent_bundle.hidden_imports()
+
+# Kept out of the bundle so the app stays small. The agent runs in the installed app, so
+# its packages stay in: anthropic and its HTTP stack, keyring (the API keys in the system's
+# password store) and Pillow (the picture of what a search found). cryptography only seals
+# what is shared with the developer, which has no address yet (agent_sharing.SHARE_URL).
+# If one of these is installed in the build's Python anyway, PyInstaller would pull it in.
+EXCLUDES = ['cryptography', 'cffi',
+            'tkinter', '_tkinter', 'matplotlib', 'scipy', 'pandas', 'IPython', 'jedi',
+            'pytest']
 
 
 a = Analysis(
@@ -28,14 +44,21 @@ a = Analysis(
         ('images/*.png', 'images/'),  # the assistant's Image button picture
         ('sounds/*.wav', 'sounds/')  # UI sound effects
     ],
-    hiddenimports=['PyQt5', 'PyQt5.QtCore', 'PyQt5.QtGui', 'PyQt5.QtWidgets', 'PyQt5.QtSvg', 'PyQt5.QtMultimedia', 'PyQt5.QtMultimediaWidgets', 'PIL'] + KNOT_TOOLS,
+    hiddenimports=['PyQt5', 'PyQt5.QtCore', 'PyQt5.QtGui', 'PyQt5.QtWidgets', 'PyQt5.QtSvg', 'PyQt5.QtMultimedia', 'PyQt5.QtMultimediaWidgets', 'PIL'] + KNOT_TOOLS + AGENT_IMPORTS,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=EXCLUDES,
     noarchive=False,
     optimize=0,
 )
+# The agent: the knot shapes inside the package, and its data (agent_data) in the bundle.
+a.datas += agent_bundle.PACKAGE_DATA
+a.datas += Tree(str(agent_bundle.stage(workpath)), prefix='agent_data')
+
+# Qt's own translations (PyQt5/Qt5/translations, about 6 MB) are not shipped: the app shows its
+# own texts (translations.py) and never loads a QTranslator.
+a.datas = [d for d in a.datas if not d[0].replace('\\', '/').startswith('PyQt5/Qt5/translations/')]
 pyz = PYZ(a.pure)
 
 exe = EXE(

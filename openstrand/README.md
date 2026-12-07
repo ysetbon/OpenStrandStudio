@@ -278,8 +278,10 @@ Manager or the Secret Service, when the `keyring` package finds one, else in
 `claude.json` in the OpenStrand settings folder, readable by the user alone),
 the model, web search, the spending limit per request, and what the agent has
 cost in all with a Reset button. Its first switch, **Use the OpenStrand
-agent**, turns the agent off altogether (see below). For now the agent works when the app runs from source; the installed
-app needs the openstrand package bundled first.
+agent**, turns the agent off altogether (see below). The installed app runs the agent too: it
+starts its own program again with `--openstrand-agent`, which runs this `agent` command and
+nothing else, with the package, the anthropic SDK and the agent's data (`agent_data/`, from
+`src/agent_bundle.py`) packed with it.
 
 A key only ever goes to its own provider (`providers.py`, "Safe requests"):
 each request is checked as it leaves (HTTPS, to the host its endpoint names,

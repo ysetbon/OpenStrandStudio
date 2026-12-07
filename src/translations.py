@@ -364,15 +364,14 @@ Examples:<br>
         'whats_new_info': '''
         <h2>What's New in Version 2.1</h2>
 
-            <li style="font-size:14px;"><b>Interface Sounds:</b> Every button, menu, tab and list now plays a short sound, and each mode has its own sound when you turn it on and off. Each area of the app has its own soft hover sound. In Rotate mode you hear a sound when you grab and release a strand end, and a tick at each mark of the dial. At the bottom of General Settings, use Play interface sounds, Sound volume and Play hover sounds to turn the sounds off, change their volume or turn off only the hover sounds.</li>
-            <li style="font-size:14px;"><b>Rotate Mode Triangles and Dial:</b> Triangles now mark every strand end you can rotate: red at strand starts, blue at strand ends and yellow under the pointer. While you drag, a dial with a mark every 15° appears around the pivot and shades how far you have turned. Inside the dial the end turns more slowly, for fine control. A faded copy of the strand stays where it started until you let go.</li>
-            <li style="font-size:14px;"><b>Fixes:</b> Strand ends no longer fold back on themselves at a high Control Point Influence. A strand no longer loses its shadow where a mask only touches it along an edge. Releasing a strand is faster while shadows are off.</li>
-
-            <h3>What's New in Version 2.0</h3>
-            <p style="font-size:14px;">Why 2.0? Masks now feel much more natural to use. Weaving is key to tying knots, and masks are a big part of weaving, so this is a major step for OpenStrand Studio.</p>
-            <li style="font-size:14px;"><b>Strands and Masks Tabs:</b> The layer list is now split into two tabs, Strands and Masks, with a switch just above Draw Names. The Masks tab has its own New Mask, Delete Mask, Deselect All and Delete All buttons, and New Mask replaces the Mask button in the toolbar. Delete All on this tab removes only the masks, after a confirmation, in one undo step. Masks are now always kept above all strands, so where a mask sits in the list no longer matters, and selecting a layer from the other tab opens that tab for you.</li>
-            <li style="font-size:14px;"><b>Fixed Shadow Issues:</b> Fixed shadow issues from older versions. Shadows for masks now behave more naturally.</li>
-            <li style="font-size:14px;"><b>Seven New Samples:</b> In Settings, under Samples, you will find seven new projects to open and learn from: Straight Weave 12×12, Curved Weave 6×6, Plait, Thick and Thin, Bridge, Twisted Pairs and Kagome Weave. The sample buttons now sit two to a row, so the whole list fits on the page.</li>
+            <li style="font-size:14px;"><b>Levels:</b> Put strands on levels with New Level. A mask never cuts a strand on a higher level. The new Levels &amp; Masks page in Settings shows when you need one.</li>
+            <li style="font-size:14px;"><b>Stretch Group:</b> Pull a group's strands tight like a real knot. Every crossing keeps its over and under.</li>
+            <li style="font-size:14px;"><b>Bigger Samples Page:</b> 139 designs with pictures, found by any of their names. Many knots come with their tying steps.</li>
+            <li style="font-size:14px;"><b>Tabs:</b> Tabs now fit the bar, scroll when there are many and can be dragged into a new order. Several tabs can be saved together in one file.</li>
+            <li style="font-size:14px;"><b>OpenStrand Agent:</b> Describe a design and the agent draws it for you, or draws a knot step by step. Choose a model and add your key in Settings, under Models.</li>
+            <li style="font-size:14px;"><b>Interface Sounds:</b> Buttons, menus, tabs and modes now play short sounds. Change them or turn them off in General Settings.</li>
+            <li style="font-size:14px;"><b>Rotate Mode:</b> Triangles mark the ends you can rotate, and a dial shows how far you have turned.</li>
+            <li style="font-size:14px;"><b>Projects Keep Their Look:</b> A project now saves its drawing settings, so it opens the way you saved it.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - Version 2.1</p>
         ''',
@@ -1069,15 +1068,14 @@ Exemples :<br>
         'whats_new_info': '''
         <h2>Nouveautés de la version 2.1</h2>
 
-            <li style="font-size:14px;"><b>Sons de l'interface:</b> Chaque bouton, menu, onglet et liste joue maintenant un petit son, et chaque mode a son propre son quand vous l'activez et le désactivez. Chaque zone de l'application a son propre son discret au survol. En mode Pivoter, un son accompagne la prise et le relâchement d'une extrémité de brin, et un tic marque chaque graduation du cadran. En bas des Paramètres généraux, utilisez « Jouer les sons de l'interface », « Volume des sons » et « Jouer les sons au survol » pour couper les sons, régler leur volume ou couper seulement les sons au survol.</li>
-            <li style="font-size:14px;"><b>Triangles et cadran en mode Pivoter:</b> Des triangles marquent maintenant chaque extrémité de brin que vous pouvez faire pivoter : rouges au début des brins, bleus à leur fin et jaunes sous le pointeur. Pendant le glissement, un cadran gradué tous les 15° apparaît autour du pivot et colore l'angle parcouru. À l'intérieur du cadran, l'extrémité tourne plus lentement, pour un réglage fin. Une copie estompée du brin reste à sa position de départ jusqu'à ce que vous relâchiez.</li>
-            <li style="font-size:14px;"><b>Corrections:</b> Les extrémités des brins ne se replient plus sur elles-mêmes avec une forte Influence du Point de Contrôle. Un brin ne perd plus son ombre là où un masque ne le touche que par un bord. Relâcher un brin est plus rapide quand les ombres sont désactivées.</li>
-
-            <h3>Nouveautés de la version 2.0</h3>
-            <p style="font-size:14px;">Pourquoi 2.0 ? Les masques sont maintenant beaucoup plus naturels à utiliser. Le tissage est essentiel pour faire des nœuds, et les masques en sont une grande partie : c'est une étape majeure pour OpenStrand Studio.</p>
-            <li style="font-size:14px;"><b>Onglets Brins et Masques:</b> La liste des calques est maintenant séparée en deux onglets, Brins et Masques, avec un sélecteur juste au-dessus de Dessin. Noms. L'onglet Masques a ses propres boutons Nouv. Masque, Suppr. Masque, Désél. Tous et Suppr. Tout, et Nouv. Masque remplace le bouton Masque de la barre d'outils. Suppr. Tout sur cet onglet ne supprime que les masques, après confirmation, en une seule étape d'annulation. Les masques restent toujours au-dessus de tous les brins, donc leur place dans la liste n'a plus d'importance, et sélectionner un calque de l'autre onglet ouvre cet onglet pour vous.</li>
-            <li style="font-size:14px;"><b>Ombres corrigées:</b> Des problèmes d'ombres des versions précédentes ont été corrigés. Les ombres des masques se comportent maintenant de façon plus naturelle.</li>
-            <li style="font-size:14px;"><b>Sept nouveaux exemples:</b> Dans Paramètres, sous Exemples, vous trouverez sept nouveaux projets à ouvrir et à étudier : Tissage droit 12×12, Tissage courbe 6×6, Natte, Épais et fin, Pont, Paires torsadées et Tissage kagome. Les boutons des exemples sont maintenant deux par ligne, pour que toute la liste tienne sur la page.</li>
+            <li style="font-size:14px;"><b>Niveaux:</b> Placez les brins sur des niveaux avec Nouv. Niveau. Un masque ne coupe jamais un brin d'un niveau plus haut. La nouvelle page Niveaux et masques des Paramètres montre quand en ajouter un.</li>
+            <li style="font-size:14px;"><b>Étirer le groupe:</b> Serrez les brins d'un groupe comme un vrai nœud. Chaque croisement garde son dessus et son dessous.</li>
+            <li style="font-size:14px;"><b>Page Exemples agrandie:</b> 139 motifs avec image, trouvés par n'importe lequel de leurs noms. Beaucoup de nœuds viennent avec leurs étapes.</li>
+            <li style="font-size:14px;"><b>Onglets:</b> Les onglets tiennent dans la barre, défilent quand ils sont nombreux et se réordonnent par glisser. Plusieurs onglets peuvent être enregistrés ensemble dans un seul fichier.</li>
+            <li style="font-size:14px;"><b>Agent OpenStrand:</b> Décrivez un motif et l'agent le dessine pour vous, ou dessine un nœud étape par étape. Choisissez un modèle et ajoutez votre clé dans les Paramètres, sous Modèles.</li>
+            <li style="font-size:14px;"><b>Sons de l'interface:</b> Boutons, menus, onglets et modes jouent maintenant de courts sons. Réglez-les ou coupez-les dans les Paramètres généraux.</li>
+            <li style="font-size:14px;"><b>Mode Pivoter:</b> Des triangles marquent les extrémités que vous pouvez faire pivoter, et un cadran montre de combien vous avez tourné.</li>
+            <li style="font-size:14px;"><b>Des projets fidèles:</b> Un projet enregistre maintenant ses réglages de dessin et s'ouvre tel que vous l'avez enregistré.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - Version 2.1</p>
         ''',
@@ -1857,15 +1855,14 @@ Beispiele:<br>
         'whats_new_info': '''
         <h2>Neu in Version 2.1</h2>
 
-            <li style="font-size:14px;"><b>Oberflächenklänge:</b> Jede Schaltfläche, jedes Menü, jeder Tab und jede Liste spielt jetzt einen kurzen Klang, und jeder Modus hat einen eigenen Klang beim Ein- und Ausschalten. Jeder Bereich der App hat einen eigenen leisen Klang beim Überfahren. Im Modus Drehen hören Sie einen Klang, wenn Sie ein Strangende greifen und loslassen, und ein Ticken an jeder Markierung der Skala. Unten in den Einstellungen schalten Sie mit „Oberflächenklänge abspielen“, „Lautstärke der Klänge“ und „Klänge beim Überfahren abspielen“ die Klänge aus, ändern ihre Lautstärke oder schalten nur die Klänge beim Überfahren aus.</li>
-            <li style="font-size:14px;"><b>Dreiecke und Skala im Modus Drehen:</b> Dreiecke markieren jetzt jedes Strangende, das Sie drehen können: rot am Anfang eines Strangs, blau am Ende und gelb unter dem Mauszeiger. Beim Ziehen erscheint um den Drehpunkt eine Skala mit einer Markierung alle 15°, die farbig zeigt, wie weit Sie gedreht haben. Innerhalb der Skala dreht sich das Ende langsamer, für feine Einstellungen. Eine blasse Kopie des Strangs bleibt an seiner Ausgangsposition, bis Sie loslassen.</li>
-            <li style="font-size:14px;"><b>Fehlerbehebungen:</b> Strangenden klappen bei hohem Kontrollpunkt-Einfluss nicht mehr auf sich selbst zurück. Ein Strang verliert seinen Schatten nicht mehr dort, wo eine Maske ihn nur an einer Kante berührt. Das Loslassen eines Strangs ist schneller, wenn Schatten ausgeschaltet sind.</li>
-
-            <h3>Neu in Version 2.0</h3>
-            <p style="font-size:14px;">Warum 2.0? Masken fühlen sich jetzt viel natürlicher an. Weben ist entscheidend beim Knüpfen von Knoten, und Masken sind ein großer Teil davon – ein wichtiger Schritt für OpenStrand Studio.</p>
-            <li style="font-size:14px;"><b>Tabs Stränge und Masken:</b> Die Ebenenliste ist jetzt in zwei Tabs aufgeteilt, Stränge und Masken, mit einem Umschalter direkt über Namen zeigen. Der Tab Masken hat eigene Schaltflächen für Neue Maske, Maske entf., Alle abwählen und Alle löschen, und Neue Maske ersetzt die Maske-Schaltfläche in der Werkzeugleiste. Alle löschen löscht in diesem Tab nur die Masken, nach einer Bestätigung und in einem einzigen Rückgängig-Schritt. Masken liegen jetzt immer über allen Strängen, ihre Position in der Liste spielt also keine Rolle mehr, und wer eine Ebene des anderen Tabs auswählt, wird automatisch zu diesem Tab gebracht.</li>
-            <li style="font-size:14px;"><b>Schattenprobleme behoben:</b> Schattenprobleme aus älteren Versionen wurden behoben. Schatten von Masken verhalten sich jetzt natürlicher.</li>
-            <li style="font-size:14px;"><b>Sieben neue Beispiele:</b> In den Einstellungen unter Beispiele finden Sie sieben neue Projekte zum Öffnen und Lernen: Gerades Geflecht 12×12, Geschwungenes Geflecht 6×6, Flechtzopf, Dick und dünn, Brücke, Verdrehte Paare und Kagome-Geflecht. Die Beispiel-Schaltflächen stehen jetzt zu zweit in einer Reihe, sodass die ganze Liste auf die Seite passt.</li>
+            <li style="font-size:14px;"><b>Stufen:</b> Mit Neue Stufe legen Sie Stränge auf Stufen. Eine Maske schneidet nie einen Strang auf einer höheren Stufe. Die neue Seite Stufen &amp; Masken in den Einstellungen zeigt, wann Sie eine brauchen.</li>
+            <li style="font-size:14px;"><b>Gruppe straffen:</b> Ziehen Sie die Stränge einer Gruppe fest wie einen echten Knoten. Jede Kreuzung behält ihr Oben und Unten.</li>
+            <li style="font-size:14px;"><b>Größere Beispielseite:</b> 139 Entwürfe mit Bild, auffindbar unter jedem ihrer Namen. Viele Knoten kommen mit ihren Knüpfschritten.</li>
+            <li style="font-size:14px;"><b>Tabs:</b> Tabs passen jetzt in die Leiste, scrollen, wenn es viele sind, und lassen sich durch Ziehen neu ordnen. Mehrere Tabs lassen sich zusammen in einer Datei speichern.</li>
+            <li style="font-size:14px;"><b>OpenStrand-Agent:</b> Beschreiben Sie einen Entwurf, und der Agent zeichnet ihn für Sie oder zeichnet einen Knoten Schritt für Schritt. Wählen Sie ein Modell und tragen Sie Ihren Schlüssel in den Einstellungen unter Modelle ein.</li>
+            <li style="font-size:14px;"><b>Oberflächenklänge:</b> Schaltflächen, Menüs, Tabs und Modi spielen jetzt kurze Klänge. In den Einstellungen können Sie sie ändern oder ausschalten.</li>
+            <li style="font-size:14px;"><b>Modus Drehen:</b> Dreiecke markieren die Enden, die Sie drehen können, und eine Skala zeigt, wie weit Sie gedreht haben.</li>
+            <li style="font-size:14px;"><b>Projekte behalten ihr Aussehen:</b> Ein Projekt speichert jetzt seine Zeicheneinstellungen und öffnet sich so, wie Sie es gespeichert haben.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - Version 2.1</p>
         ''',
@@ -2579,15 +2576,14 @@ Esempi:<br>
         'whats_new_info': '''
         <h2>Novità della versione 2.1</h2>
 
-            <li style="font-size:14px;"><b>Suoni dell'interfaccia:</b> Ogni pulsante, menu, scheda ed elenco ora riproduce un breve suono, e ogni modalità ha il suo suono quando la attivi e la disattivi. Ogni area dell'app ha il suo suono leggero al passaggio del mouse. In modalità Ruota senti un suono quando afferri e rilasci l'estremità di un trefolo, e un tic a ogni tacca del quadrante. In fondo a Impostazioni Generali, usa «Riproduci i suoni dell'interfaccia», «Volume dei suoni» e «Riproduci i suoni al passaggio del mouse» per disattivare i suoni, cambiarne il volume o disattivare solo i suoni al passaggio del mouse.</li>
-            <li style="font-size:14px;"><b>Triangoli e quadrante in modalità Ruota:</b> Dei triangoli ora segnano ogni estremità di trefolo che puoi ruotare: rossi all'inizio dei trefoli, blu alla fine e gialli sotto il puntatore. Mentre trascini, attorno al perno appare un quadrante con una tacca ogni 15° che colora l'angolo percorso. Dentro il quadrante l'estremità ruota più lentamente, per una regolazione fine. Una copia sbiadita del trefolo resta nella posizione di partenza finché non rilasci.</li>
-            <li style="font-size:14px;"><b>Correzioni:</b> Le estremità dei trefoli non si ripiegano più su se stesse con un'alta Influenza Punto di Controllo. Un trefolo non perde più la sua ombra dove una maschera lo tocca solo lungo un bordo. Rilasciare un trefolo è più veloce quando le ombre sono disattivate.</li>
-
-            <h3>Novità della versione 2.0</h3>
-            <p style="font-size:14px;">Perché 2.0? Le maschere ora sono molto più naturali da usare. L'intreccio è fondamentale per fare i nodi e le maschere ne sono una parte importante: è un passo importante per OpenStrand Studio.</p>
-            <li style="font-size:14px;"><b>Schede Trefoli e Maschere:</b> L'elenco dei livelli è ora diviso in due schede, Trefoli e Maschere, con un selettore subito sopra Disegna Nomi. La scheda Maschere ha i suoi pulsanti Nuova Masch., Elim. Maschera, Desel. Tutto ed Elimina Tutto, e Nuova Masch. sostituisce il pulsante Maschera della barra degli strumenti. Elimina Tutto in questa scheda elimina solo le maschere, dopo una conferma, in un unico passo di annullamento. Le maschere restano sempre sopra tutti i trefoli, quindi la loro posizione nell'elenco non conta più, e selezionare un livello dell'altra scheda apre quella scheda per voi.</li>
-            <li style="font-size:14px;"><b>Problemi delle ombre risolti:</b> Sono stati risolti problemi delle ombre presenti nelle versioni precedenti. Le ombre delle maschere ora si comportano in modo più naturale.</li>
-            <li style="font-size:14px;"><b>Sette nuovi esempi:</b> In Impostazioni, sotto Esempi, trovi sette nuovi progetti da aprire e da cui imparare: Intreccio dritto 12×12, Intreccio curvo 6×6, Treccia piatta, Spesso e sottile, Ponte, Coppie ritorte e Intreccio kagome. I pulsanti degli esempi ora sono due per riga, così l'elenco intero sta nella pagina.</li>
+            <li style="font-size:14px;"><b>Piani:</b> Con Nuovo Piano metti i trefoli su piani diversi. Una maschera non taglia mai un trefolo di un piano più alto. La nuova pagina Piani e maschere nelle Impostazioni mostra quando ne serve uno.</li>
+            <li style="font-size:14px;"><b>Tendi gruppo:</b> Stringi i trefoli di un gruppo come un vero nodo. Ogni incrocio mantiene il suo sopra e sotto.</li>
+            <li style="font-size:14px;"><b>Pagina Esempi più grande:</b> 139 disegni con immagine, che trovi con qualsiasi loro nome. Molti nodi hanno i passaggi per farli.</li>
+            <li style="font-size:14px;"><b>Schede:</b> Le schede ora stanno nella barra, scorrono quando sono tante e si riordinano trascinandole. Più schede si possono salvare insieme in un solo file.</li>
+            <li style="font-size:14px;"><b>Agente OpenStrand:</b> Descrivi un disegno e l'agente lo disegna per te, o disegna un nodo passo per passo. Scegli un modello e aggiungi la tua chiave nelle Impostazioni, alla voce Modelli.</li>
+            <li style="font-size:14px;"><b>Suoni dell'interfaccia:</b> Pulsanti, menu, schede e modalità ora riproducono brevi suoni. Regolali o disattivali in Impostazioni Generali.</li>
+            <li style="font-size:14px;"><b>Modalità Ruota:</b> Dei triangoli segnano le estremità che puoi ruotare, e un quadrante mostra di quanto hai girato.</li>
+            <li style="font-size:14px;"><b>Progetti fedeli:</b> Un progetto ora salva le sue impostazioni di disegno e si apre come l'hai salvato.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - Versione 2.1</p>
         ''',
@@ -3338,15 +3334,14 @@ Ejemplos:<br>
         'whats_new_info': '''
         <h2>Novedades de la versión 2.1</h2>
 
-            <li style="font-size:14px;"><b>Sonidos de la interfaz:</b> Cada botón, menú, pestaña y lista reproduce ahora un sonido corto, y cada modo tiene su propio sonido al activarlo y desactivarlo. Cada zona de la aplicación tiene su propio sonido suave al pasar el cursor. En el modo Rotar oirás un sonido al agarrar y soltar el extremo de un cordón, y un tic en cada marca del dial. Al final de Configuración General, usa «Reproducir sonidos de la interfaz», «Volumen de los sonidos» y «Reproducir sonidos al pasar el cursor» para apagar los sonidos, cambiar su volumen o apagar solo los sonidos al pasar el cursor.</li>
-            <li style="font-size:14px;"><b>Triángulos y dial en el modo Rotar:</b> Ahora unos triángulos marcan cada extremo de cordón que puedes girar: rojos al inicio de los cordones, azules al final y amarillos bajo el puntero. Mientras arrastras, aparece alrededor del pivote un dial con una marca cada 15° que sombrea cuánto has girado. Dentro del dial el extremo gira más despacio, para un ajuste fino. Una copia atenuada del cordón se queda donde empezó hasta que sueltas.</li>
-            <li style="font-size:14px;"><b>Correcciones:</b> Los extremos de los cordones ya no se doblan sobre sí mismos con una Influencia del Punto de Control alta. Un cordón ya no pierde su sombra donde una máscara solo lo toca por un borde. Soltar un cordón es más rápido cuando las sombras están desactivadas.</li>
-
-            <h3>Novedades de la versión 2.0</h3>
-            <p style="font-size:14px;">¿Por qué 2.0? Las máscaras ahora son mucho más naturales de usar. El tejido es clave para hacer nudos y las máscaras son una gran parte del tejido, así que es un gran paso para OpenStrand Studio.</p>
-            <li style="font-size:14px;"><b>Pestañas Cordones y Máscaras:</b> La lista de capas ahora se divide en dos pestañas, Cordones y Máscaras, con un selector justo encima de Ver Nombres. La pestaña Máscaras tiene sus propios botones Nueva Másc., Elim. Máscara, Deselec. Todo y Eliminar Todo, y Nueva Másc. reemplaza el botón Máscara de la barra de herramientas. Eliminar Todo en esta pestaña elimina solo las máscaras, tras una confirmación y en un único paso de deshacer. Las máscaras ahora se mantienen siempre por encima de todos los cordones, así que su posición en la lista ya no importa, y al seleccionar una capa de la otra pestaña se abre esa pestaña automáticamente.</li>
-            <li style="font-size:14px;"><b>Problemas de sombras corregidos:</b> Se corrigieron problemas de sombras de versiones anteriores. Las sombras de las máscaras ahora se comportan de forma más natural.</li>
-            <li style="font-size:14px;"><b>Siete ejemplos nuevos:</b> En Configuración, bajo Ejemplos, encontrarás siete proyectos nuevos para abrir y aprender: Tejido recto 12×12, Tejido curvo 6×6, Trenza plana, Grueso y fino, Puente, Pares torcidos y Tejido kagome. Los botones de ejemplos ahora van de dos en dos por fila, así la lista entera cabe en la página.</li>
+            <li style="font-size:14px;"><b>Niveles:</b> Con Nuevo Nivel colocas los cordones en niveles. Una máscara nunca corta un cordón de un nivel más alto. La nueva página Niveles y máscaras de la Configuración muestra cuándo necesitas uno.</li>
+            <li style="font-size:14px;"><b>Estirar grupo:</b> Aprieta los cordones de un grupo como un nudo real. Cada cruce conserva lo que va arriba y lo que va abajo.</li>
+            <li style="font-size:14px;"><b>Página de Ejemplos más grande:</b> 139 diseños con imagen, que encuentras por cualquiera de sus nombres. Muchos nudos traen sus pasos para atarlos.</li>
+            <li style="font-size:14px;"><b>Pestañas:</b> Las pestañas ahora caben en la barra, se desplazan cuando hay muchas y se reordenan arrastrándolas. Puedes guardar varias pestañas juntas en un solo archivo.</li>
+            <li style="font-size:14px;"><b>Agente OpenStrand:</b> Describe un diseño y el agente lo dibuja por ti, o dibuja un nudo paso a paso. Elige un modelo y añade tu clave en la Configuración, en Modelos.</li>
+            <li style="font-size:14px;"><b>Sonidos de la interfaz:</b> Botones, menús, pestañas y modos reproducen ahora sonidos cortos. Ajústalos o apágalos en Configuración General.</li>
+            <li style="font-size:14px;"><b>Modo Rotar:</b> Unos triángulos marcan los extremos que puedes girar, y un dial muestra cuánto has girado.</li>
+            <li style="font-size:14px;"><b>Proyectos fieles:</b> Un proyecto guarda ahora sus ajustes de dibujo y se abre tal como lo guardaste.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - Versión 2.1</p>
         ''',
@@ -4097,15 +4092,14 @@ Exemplos:<br>
         'whats_new_info': '''
         <h2>Novidades da versão 2.1</h2>
 
-            <li style="font-size:14px;"><b>Sons da interface:</b> Cada botão, menu, separador e lista toca agora um som curto, e cada modo tem o seu próprio som ao ligá-lo e desligá-lo. Cada área da aplicação tem o seu próprio som suave ao passar o cursor. No modo Girar ouve um som ao agarrar e largar a ponta de uma mecha, e um tique em cada marca do mostrador. No fim de Configurações Gerais, use «Reproduzir sons da interface», «Volume dos sons» e «Reproduzir sons ao passar o cursor» para desligar os sons, mudar o volume ou desligar apenas os sons ao passar o cursor.</li>
-            <li style="font-size:14px;"><b>Triângulos e mostrador no modo Girar:</b> Agora há triângulos a marcar cada ponta de mecha que pode girar: vermelhos no início das mechas, azuis no fim e amarelos sob o cursor. Enquanto arrasta, aparece à volta do pivô um mostrador com uma marca a cada 15° que sombreia quanto já girou. Dentro do mostrador a ponta gira mais devagar, para um ajuste fino. Uma cópia esbatida da mecha fica onde começou até largar.</li>
-            <li style="font-size:14px;"><b>Correções:</b> As pontas das mechas já não se dobram sobre si mesmas com uma Influência do Ponto de Controle alta. Uma mecha já não perde a sua sombra onde uma máscara só lhe toca por uma aresta. Largar uma mecha é mais rápido quando as sombras estão desligadas.</li>
-
-            <h3>Novidades da versão 2.0</h3>
-            <p style="font-size:14px;">Porquê 2.0? As máscaras agora são muito mais naturais de usar. A tecelagem é essencial para fazer nós e as máscaras são uma grande parte dela, por isso é um grande passo para o OpenStrand Studio.</p>
-            <li style="font-size:14px;"><b>Separadores Mechas e Máscaras:</b> A lista de camadas agora está dividida em dois separadores, Mechas e Máscaras, com um seletor mesmo acima de Exib. Nomes. O separador Máscaras tem os seus próprios botões Nova Másc., Excl. Máscara, Desmar. Tudo e Excluir Tudo, e Nova Másc. substitui o botão Máscara da barra de ferramentas. Excluir Tudo neste separador elimina apenas as máscaras, após uma confirmação e num único passo de anular. As máscaras ficam sempre acima de todas as mechas, por isso a sua posição na lista já não importa, e selecionar uma camada do outro separador abre esse separador por si.</li>
-            <li style="font-size:14px;"><b>Problemas de sombras corrigidos:</b> Foram corrigidos problemas de sombras de versões anteriores. As sombras das máscaras agora comportam-se de forma mais natural.</li>
-            <li style="font-size:14px;"><b>Sete novos exemplos:</b> Em Configurações, em Exemplos, encontra sete novos projetos para abrir e aprender: Tecelagem reta 12×12, Tecelagem curva 6×6, Trança plana, Grosso e fino, Ponte, Pares torcidos e Tecelagem kagome. Os botões dos exemplos agora ficam dois por linha, para que a lista inteira caiba na página.</li>
+            <li style="font-size:14px;"><b>Níveis:</b> Com Novo Nível, as mechas ficam em níveis. Uma máscara nunca corta uma mecha de um nível mais alto. A nova página Níveis e máscaras nas Configurações mostra quando usar um.</li>
+            <li style="font-size:14px;"><b>Esticar grupo:</b> Aperte as mechas de um grupo como um nó de verdade. Cada cruzamento mantém o que fica por cima e por baixo.</li>
+            <li style="font-size:14px;"><b>Página de Exemplos maior:</b> 139 desenhos com imagem, encontrados por qualquer um dos seus nomes. Muitos nós vêm com os passos para atá-los.</li>
+            <li style="font-size:14px;"><b>Abas:</b> As abas agora cabem na barra, rolam quando são muitas e podem ser arrastadas para mudar a ordem. Várias abas podem ser salvas juntas num só arquivo.</li>
+            <li style="font-size:14px;"><b>Agente OpenStrand:</b> Descreva um desenho e o agente o desenha para você, ou desenha um nó passo a passo. Escolha um modelo e adicione a sua chave nas Configurações, em Modelos.</li>
+            <li style="font-size:14px;"><b>Sons da interface:</b> Botões, menus, abas e modos tocam agora sons curtos. Ajuste-os ou desligue-os em Configurações Gerais.</li>
+            <li style="font-size:14px;"><b>Modo Girar:</b> Triângulos marcam as pontas que pode girar, e um mostrador mostra quanto já girou.</li>
+            <li style="font-size:14px;"><b>Projetos fiéis:</b> Um projeto agora salva as suas configurações de desenho e abre como foi salvo.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio – Versão 2.1</p>
         ''',
@@ -4864,15 +4858,14 @@ Exemplos:<br>
         <div dir="rtl" style="text-align: right;">
         <h2>מה חדש בגרסה 2.1</h2>
 
-            <li style="font-size:14px;"><b>צלילי ממשק:</b> כל כפתור, תפריט, לשונית ורשימה משמיעים עכשיו צליל קצר, ולכל מצב יש צליל משלו כשמפעילים ומכבים אותו. לכל אזור באפליקציה יש צליל רך משלו במעבר עכבר. במצב סיבוב נשמע צליל כשתופסים ומשחררים קצה של חוט, ותקתוק בכל סימון על החוגה. בתחתית ההגדרות הכלליות, השתמשו ב״השמע צלילי ממשק״, ״עוצמת הצלילים״ ו״השמע צלילים במעבר עכבר״ כדי לכבות את הצלילים, לשנות את עוצמתם או לכבות רק את צלילי מעבר העכבר.</li>
-            <li style="font-size:14px;"><b>משולשים וחוגה במצב סיבוב:</b> משולשים מסמנים עכשיו כל קצה חוט שאפשר לסובב: אדום בתחילת חוט, כחול בסופו וצהוב מתחת לסמן. בזמן הגרירה מופיעה סביב נקודת הציר חוגה עם סימון כל 15°, שצובעת כמה סובבתם. בתוך החוגה הקצה מסתובב לאט יותר, לכוונון עדין. עותק דהוי של החוט נשאר במקום שבו התחיל עד שמשחררים.</li>
-            <li style="font-size:14px;"><b>תיקונים:</b> קצוות של חוטים כבר לא מתקפלים לאחור על עצמם כשהשפעת נקודת הבקרה גבוהה. חוט כבר לא מאבד את הצל שלו במקום שבו מסכה נוגעת בו רק לאורך קצה. שחרור חוט מהיר יותר כשהצללים כבויים.</li>
-
-            <h3>מה חדש בגרסה 2.0</h3>
-            <p style="font-size:14px;">למה 2.0? המסכות מרגישות עכשיו הרבה יותר טבעיות לשימוש. אריגה היא מרכיב מרכזי בקשירת קשרים, ומסכות הן חלק גדול מהאריגה, ולכן זהו צעד משמעותי עבור OpenStrand Studio.</p>
-            <li style="font-size:14px;"><b>לשוניות חוטים ומסכות:</b> רשימת השכבות מחולקת עכשיו לשתי לשוניות, חוטים ומסכות, עם מתג ממש מעל צייר שמות. בלשונית מסכות יש כפתורים משלה: מסכה חדשה, מחק מסכה, בטל בחירה ומחק הכל, והכפתור מסכה חדשה מחליף את כפתור המסכה בסרגל הכלים. מחק הכל בלשונית הזו מוחקת רק את המסכות, אחרי אישור, ובשלב ביטול אחד. המסכות נשארות תמיד מעל כל החוטים, ולכן מיקומן ברשימה כבר לא משנה, ובחירת שכבה מהלשונית השנייה פותחת אותה אוטומטית.</li>
-            <li style="font-size:14px;"><b>תיקוני צללים:</b> תוקנו בעיות צללים מגרסאות קודמות. הצללים של מסכות מתנהגים עכשיו בצורה טבעית יותר.</li>
-            <li style="font-size:14px;"><b>שבע דוגמאות חדשות:</b> בהגדרות, תחת דוגמאות, יש שבעה פרויקטים חדשים לפתוח וללמוד מהם: אריגה ישרה 12×12, אריגה מעוקלת 6×6, צמה שטוחה, עבה ודק, גשר, זוגות מפותלים ואריגת קגומה. כפתורי הדוגמאות מסודרים עכשיו שניים בשורה, כך שכל הרשימה נכנסת בעמוד.</li>
+            <li style="font-size:14px;"><b>רמות:</b> עם ״רמה חדשה״ מניחים חוטים ברמות. מסכה אף פעם לא חותכת חוט שנמצא ברמה גבוהה יותר. הדף החדש ״רמות ומסכות״ בהגדרות מראה מתי צריך רמה.</li>
+            <li style="font-size:14px;"><b>מתיחת קבוצה:</b> מותחים את החוטים של קבוצה כמו קשר אמיתי. כל הצטלבות שומרת על מה שמעל ומה שמתחת.</li>
+            <li style="font-size:14px;"><b>דף דוגמאות גדול יותר:</b> 139 עיצובים עם תמונה, שאפשר למצוא בכל אחד מהשמות שלהם. לקשרים רבים יש גם שלבי קשירה.</li>
+            <li style="font-size:14px;"><b>לשוניות:</b> הלשוניות נכנסות עכשיו בסרגל, נגללות כשיש הרבה, ואפשר לגרור אותן כדי לשנות את הסדר. אפשר לשמור כמה לשוניות יחד בקובץ אחד.</li>
+            <li style="font-size:14px;"><b>הסוכן של OpenStrand:</b> מתארים עיצוב והסוכן מצייר אותו בשבילכם, או מצייר קשר שלב אחר שלב. בוחרים מודל ומוסיפים מפתח בהגדרות, תחת ״מודלים״.</li>
+            <li style="font-size:14px;"><b>צלילי ממשק:</b> כפתורים, תפריטים, לשוניות ומצבים משמיעים עכשיו צלילים קצרים. אפשר לשנות או לכבות אותם בהגדרות הכלליות.</li>
+            <li style="font-size:14px;"><b>מצב סיבוב:</b> משולשים מסמנים את הקצוות שאפשר לסובב, וחוגה מראה כמה סובבתם.</li>
+            <li style="font-size:14px;"><b>פרויקטים שומרים על המראה:</b> פרויקט שומר עכשיו את הגדרות הציור שלו ונפתח בדיוק כפי ששמרתם אותו.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - גרסה 2.1</p>
         </div>
@@ -5668,15 +5661,14 @@ Exemplos:<br>
         'whats_new_info': '''
         <h2>Что нового в версии 2.1</h2>
 
-            <li style="font-size:14px;"><b>Звуки интерфейса:</b> Каждая кнопка, меню, вкладка и список теперь издают короткий звук, а у каждого режима есть свой звук включения и выключения. У каждой области приложения свой тихий звук при наведении. В режиме «Вращать» слышен звук, когда вы берёте и отпускаете конец пряди, и щелчок на каждой отметке шкалы. Внизу общих настроек с помощью «Воспроизводить звуки интерфейса», «Громкость звуков» и «Воспроизводить звуки при наведении» можно выключить звуки, изменить их громкость или выключить только звуки при наведении.</li>
-            <li style="font-size:14px;"><b>Треугольники и шкала в режиме «Вращать»:</b> Треугольники теперь отмечают каждый конец пряди, который можно повернуть: красные в начале прядей, синие в конце и жёлтые под указателем. Во время перетаскивания вокруг точки поворота появляется шкала с отметкой каждые 15°, которая закрашивает пройденный угол. Внутри шкалы конец поворачивается медленнее, для точной настройки. Бледная копия пряди остаётся на исходном месте, пока вы не отпустите.</li>
-            <li style="font-size:14px;"><b>Исправления:</b> Концы прядей больше не загибаются назад при сильном влиянии контрольных точек. Прядь больше не теряет тень там, где маска касается её только краем. Отпускание пряди работает быстрее, когда тени выключены.</li>
-
-            <h3>Что нового в версии 2.0</h3>
-            <p style="font-size:14px;">Почему 2.0? Маски теперь гораздо естественнее в работе. Плетение — основа завязывания узлов, а маски — большая его часть, поэтому это важный шаг для OpenStrand Studio.</p>
-            <li style="font-size:14px;"><b>Вкладки «Пряди» и «Маски»:</b> Список слоёв теперь разделён на две вкладки, «Пряди» и «Маски», с переключателем прямо над кнопкой «Показ имён». У вкладки «Маски» свои кнопки: «Новая маска», «Удалить маску», «Снять выбор» и «Удалить все», а «Новая маска» заменяет кнопку «Маска» на панели инструментов. «Удалить все» на этой вкладке удаляет только маски, после подтверждения и одним шагом отмены. Маски теперь всегда лежат над всеми прядями, поэтому их место в списке больше не важно, а выбор слоя с другой вкладки сам открывает эту вкладку.</li>
-            <li style="font-size:14px;"><b>Исправлены проблемы с тенями:</b> Исправлены проблемы с тенями из прошлых версий. Тени масок теперь ведут себя естественнее.</li>
-            <li style="font-size:14px;"><b>Семь новых примеров:</b> в настройках, в разделе «Примеры», появилось семь новых проектов, которые можно открыть и изучить: Прямое плетение 12×12, Изогнутое плетение 6×6, Плоская коса, Толстые и тонкие, Мост, Скрученные пары и Плетение кагомэ. Кнопки примеров теперь стоят по две в ряд, поэтому весь список помещается на странице.</li>
+            <li style="font-size:14px;"><b>Уровни:</b> Кнопкой «Новый уровень» пряди раскладываются по уровням. Маска никогда не режет прядь на более высоком уровне. Новая страница «Уровни и маски» в настройках показывает, когда нужен уровень.</li>
+            <li style="font-size:14px;"><b>Затянуть группу:</b> Затяните пряди группы, как настоящий узел. Каждое пересечение сохраняет, что сверху и что снизу.</li>
+            <li style="font-size:14px;"><b>Больше примеров:</b> 139 узоров с картинками, которые находятся по любому их названию. У многих узлов есть шаги завязывания.</li>
+            <li style="font-size:14px;"><b>Вкладки:</b> Вкладки теперь помещаются на панели, прокручиваются, когда их много, и переставляются перетаскиванием. Несколько вкладок можно сохранить вместе в одном файле.</li>
+            <li style="font-size:14px;"><b>Агент OpenStrand:</b> Опишите узор, и агент нарисует его за вас или нарисует узел шаг за шагом. Выберите модель и добавьте ключ в настройках, в разделе «Модели».</li>
+            <li style="font-size:14px;"><b>Звуки интерфейса:</b> Кнопки, меню, вкладки и режимы теперь издают короткие звуки. Настроить или выключить их можно в общих настройках.</li>
+            <li style="font-size:14px;"><b>Режим «Вращать»:</b> Треугольники отмечают концы, которые можно повернуть, а шкала показывает, на сколько вы повернули.</li>
+            <li style="font-size:14px;"><b>Проекты сохраняют вид:</b> Проект теперь сохраняет свои настройки рисования и открывается таким, каким вы его сохранили.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - Версия 2.1</p>
         ''',
@@ -6412,15 +6404,14 @@ Vinkki: napsauta tasopaneelin kuvakkeita hiiren oikealla painikkeella nähdäkse
         'whats_new_info': '''
         <h2>Mitä uutta versiossa 2.1</h2>
 
-            <li style="font-size:14px;"><b>Käyttöliittymän äänet:</b> Jokainen painike, valikko, välilehti ja luettelo soittaa nyt lyhyen äänen, ja jokaisella tilalla on oma äänensä, kun se otetaan käyttöön ja poistetaan käytöstä. Sovelluksen jokaisella alueella on oma hiljainen äänensä osoitettaessa. Kierrä-tilassa kuuluu ääni, kun tartut säikeen päähän ja päästät irti, ja naksahdus asteikon jokaisen merkin kohdalla. Yleisten asetusten alareunassa voit valinnoilla Toista käyttöliittymän äänet, Äänten voimakkuus ja Toista äänet osoitettaessa mykistää äänet, muuttaa niiden voimakkuutta tai mykistää vain osoitusäänet.</li>
-            <li style="font-size:14px;"><b>Kolmiot ja asteikko Kierrä-tilassa:</b> Kolmiot merkitsevät nyt jokaisen säikeen pään, jota voit kiertää: punainen säikeen alussa, sininen lopussa ja keltainen osoittimen alla. Vetäessäsi kiertopisteen ympärille ilmestyy asteikko, jossa on merkki 15°:n välein ja joka värittää, kuinka paljon olet kiertänyt. Asteikon sisällä pää kiertyy hitaammin tarkkaa säätöä varten. Säikeestä jää haalea kopio sen alkuperäiselle paikalle, kunnes päästät irti.</li>
-            <li style="font-size:14px;"><b>Korjaukset:</b> Säikeiden päät eivät enää taitu takaisin itsensä päälle, kun ohjauspisteen vaikutus on suuri. Säie ei enää menetä varjoaan kohdasta, jossa maski koskettaa sitä vain reunalta. Säikeen päästäminen irti on nopeampaa, kun varjot ovat pois päältä.</li>
-
-            <h3>Mitä uutta versiossa 2.0</h3>
-            <p style="font-size:14px;">Miksi 2.0? Maskit tuntuvat nyt paljon luonnollisemmilta käyttää. Kudonta on keskeistä solmujen tekemisessä, ja maskit ovat suuri osa kudontaa, joten tämä on iso askel OpenStrand Studiolle.</p>
-            <li style="font-size:14px;"><b>Säikeet- ja Maskit-välilehdet:</b> Kerroslista on nyt jaettu kahteen välilehteen, Säikeet ja Maskit, ja valitsin on heti Näytä nimet -painikkeen yläpuolella. Maskit-välilehdellä on omat painikkeensa: Uusi maski, Poista maski, Poista valinnat ja Poista kaikki, ja Uusi maski korvaa työkalupalkin Maski-painikkeen. Poista kaikki poistaa tällä välilehdellä vain maskit, vahvistuksen jälkeen ja yhdellä kumoamisaskeleella. Maskit pysyvät nyt aina kaikkien säikeiden päällä, joten maskin paikalla listassa ei ole enää väliä, ja toisen välilehden kerroksen valinta avaa kyseisen välilehden puolestasi.</li>
-            <li style="font-size:14px;"><b>Varjo-ongelmat korjattu:</b> Vanhojen versioiden varjo-ongelmat on korjattu. Maskien varjot käyttäytyvät nyt luonnollisemmin.</li>
-            <li style="font-size:14px;"><b>Seitsemän uutta esimerkkiä:</b> asetuksissa, kohdassa Esimerkit, on seitsemän uutta projektia avattavaksi ja opittavaksi: Suora kudos 12×12, Kaareva kudos 6×6, Palmikko, Paksu ja ohut, Silta, Kierretyt parit ja Kagome-kudos. Esimerkkipainikkeet ovat nyt kaksi rinnakkain, joten koko luettelo mahtuu sivulle.</li>
+            <li style="font-size:14px;"><b>Kerrokset:</b> Uusi kerros -painikkeella säikeet sijoitetaan kerroksiin. Maski ei koskaan leikkaa ylemmän kerroksen säiettä. Asetusten uusi Kerrokset ja maskit -sivu näyttää, milloin kerros tarvitaan.</li>
+            <li style="font-size:14px;"><b>Kiristä ryhmä:</b> Kiristä ryhmän säikeet kuin oikea solmu. Jokainen risteys säilyttää sen, mikä on päällä ja mikä alla.</li>
+            <li style="font-size:14px;"><b>Laajempi esimerkkisivu:</b> 139 kuviota kuvineen, ja ne löytyvät millä tahansa nimellään. Monessa solmussa on mukana sitomisen vaiheet.</li>
+            <li style="font-size:14px;"><b>Välilehdet:</b> Välilehdet mahtuvat nyt palkkiin, vierivät kun niitä on paljon, ja niiden järjestystä voi muuttaa vetämällä. Useita välilehtiä voi tallentaa yhdessä samaan tiedostoon.</li>
+            <li style="font-size:14px;"><b>OpenStrand-agentti:</b> Kuvaile kuvio, niin agentti piirtää sen puolestasi tai piirtää solmun vaihe vaiheelta. Valitse malli ja lisää avaimesi asetuksissa, kohdassa Mallit.</li>
+            <li style="font-size:14px;"><b>Käyttöliittymän äänet:</b> Painikkeet, valikot, välilehdet ja tilat soittavat nyt lyhyitä ääniä. Säädä tai mykistä ne Yleisissä asetuksissa.</li>
+            <li style="font-size:14px;"><b>Kierrä-tila:</b> Kolmiot merkitsevät päät, joita voit kiertää, ja asteikko näyttää, kuinka paljon olet kiertänyt.</li>
+            <li style="font-size:14px;"><b>Projektit säilyttävät ulkoasunsa:</b> Projekti tallentaa nyt piirtoasetuksensa ja aukeaa sellaisena kuin sen tallensit.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - Versio 2.1</p>
         ''',
@@ -7154,15 +7145,14 @@ Tips: högerklicka på ikonerna i lagerpanelen för att se deras förklaringar!'
         'whats_new_info': '''
         <h2>Vad är nytt i version 2.1</h2>
 
-            <li style="font-size:14px;"><b>Gränssnittsljud:</b> Varje knapp, meny, flik och lista spelar nu ett kort ljud, och varje läge har ett eget ljud när du slår på och stänger av det. Varje del av appen har ett eget mjukt ljud vid hovring. I läget Rotera hörs ett ljud när du tar tag i och släpper en strängände, och ett tick vid varje markering på skalan. Längst ned i Allmänna inställningar använder du Spela gränssnittsljud, Ljudvolym och Spela ljud vid hovring för att stänga av ljuden, ändra volymen eller stänga av bara hovringsljuden.</li>
-            <li style="font-size:14px;"><b>Trianglar och skala i läget Rotera:</b> Trianglar markerar nu varje strängände som du kan rotera: röda i början av strängar, blå i slutet och gula under pekaren. Medan du drar visas en skala runt vridpunkten med en markering var 15:e grad, och den färgar hur långt du har vridit. Innanför skalan vrids änden långsammare, för finjustering. En blek kopia av strängen ligger kvar där den började tills du släpper.</li>
-            <li style="font-size:14px;"><b>Åtgärdade fel:</b> Strängändar viker sig inte längre tillbaka över sig själva vid högt inflytande för kontrollpunkterna. En sträng tappar inte längre sin skugga där en mask bara rör vid den längs en kant. Att släppa en sträng går snabbare när skuggorna är avstängda.</li>
-
-            <h3>Vad är nytt i version 2.0</h3>
-            <p style="font-size:14px;">Varför 2.0? Masker känns nu mycket mer naturliga att använda. Vävning är nyckeln till att knyta knutar och masker är en stor del av vävningen, så detta är ett stort steg för OpenStrand Studio.</p>
-            <li style="font-size:14px;"><b>Flikarna Strängar och Masker:</b> Lagerlistan är nu uppdelad i två flikar, Strängar och Masker, med en växlare precis ovanför Visa namn. Fliken Masker har egna knappar: Ny mask, Ta bort mask, Avmarkera alla och Ta bort alla, och Ny mask ersätter Mask-knappen i verktygsfältet. Ta bort alla på den här fliken tar bara bort maskerna, efter en bekräftelse och i ett enda ångra-steg. Masker ligger nu alltid ovanför alla strängar, så var en mask står i listan spelar ingen roll längre, och när du markerar ett lager på den andra fliken öppnas den fliken åt dig.</li>
-            <li style="font-size:14px;"><b>Skuggproblem åtgärdade:</b> Skuggproblem från äldre versioner har åtgärdats. Skuggor för masker beter sig nu mer naturligt.</li>
-            <li style="font-size:14px;"><b>Sju nya exempel:</b> i Inställningar, under Exempel, finns sju nya projekt att öppna och lära sig av: Rak väv 12×12, Böjd väv 6×6, Platt fläta, Tjock och tunn, Bro, Tvinnade par och Kagomeväv. Exempelknapparna står nu två i varje rad, så hela listan får plats på sidan.</li>
+            <li style="font-size:14px;"><b>Nivåer:</b> Med Ny nivå lägger du strängar på nivåer. En mask skär aldrig en sträng på en högre nivå. Den nya sidan Nivåer och masker i Inställningar visar när du behöver en.</li>
+            <li style="font-size:14px;"><b>Sträck gruppen:</b> Dra åt en grupps strängar som en riktig knut. Varje korsning behåller vad som ligger över och under.</li>
+            <li style="font-size:14px;"><b>Större exempelsida:</b> 139 mönster med bild, som du hittar under vilket av deras namn som helst. Många knutar har med stegen för att knyta dem.</li>
+            <li style="font-size:14px;"><b>Flikar:</b> Flikarna får nu plats i fältet, rullar när de är många och kan dras till en ny ordning. Flera flikar kan sparas tillsammans i en fil.</li>
+            <li style="font-size:14px;"><b>OpenStrand-agenten:</b> Beskriv ett mönster så ritar agenten det åt dig, eller ritar en knut steg för steg. Välj en modell och lägg till din nyckel i Inställningar, under Modeller.</li>
+            <li style="font-size:14px;"><b>Gränssnittsljud:</b> Knappar, menyer, flikar och lägen spelar nu korta ljud. Ändra eller stäng av dem i Allmänna inställningar.</li>
+            <li style="font-size:14px;"><b>Läget Rotera:</b> Trianglar markerar ändarna du kan rotera, och en skala visar hur långt du har vridit.</li>
+            <li style="font-size:14px;"><b>Projekt behåller sitt utseende:</b> Ett projekt sparar nu sina ritinställningar och öppnas som du sparade det.</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - Version 2.1</p>
         ''',
@@ -7894,15 +7884,14 @@ Varning: att ladda historik rensar dina nuvarande ångra/gör om-steg.''',
         'whats_new_info': '''
         <h2>新機能: バージョン 2.1</h2>
 
-            <li style="font-size:14px;"><b>インターフェース音:</b> すべてのボタン、メニュー、タブ、リストで短い音が鳴るようになり、各モードにはオンとオフでそれぞれ専用の音があります。アプリのエリアごとに、ホバー時の控えめな音も用意されています。回転モードでは、ストランドの端をつかむときと離すときに音が鳴り、ダイヤルの目盛りごとにカチッと鳴ります。一般設定の一番下にある「インターフェース音を再生」「効果音の音量」「ホバー時に音を再生」で、音をオフにしたり、音量を変えたり、ホバー音だけをオフにしたりできます。</li>
-            <li style="font-size:14px;"><b>回転モードの三角形とダイヤル:</b> 回転できるストランドの端に三角形が表示されるようになりました: ストランドの始点は赤、終点は青、ポインターの下は黄色です。ドラッグ中は回転の中心の周りに15°ごとの目盛りが付いたダイヤルが現れ、回した角度に色が付きます。ダイヤルの内側では端がゆっくり回るので、細かく調整できます。マウスを離すまで、ストランドの薄いコピーが元の位置に残ります。</li>
-            <li style="font-size:14px;"><b>修正:</b> 制御点の影響を強くしたときに、ストランドの端が折り返してしまう問題を修正しました。マスクが端だけで接している場所で、ストランドの影が消えなくなりました。影がオフのときは、ストランドを離す操作が速くなりました。</li>
-
-            <h3>新機能: バージョン 2.0</h3>
-            <p style="font-size:14px;">なぜ2.0なのか: マスクがずっと自然に使えるようになりました。結び目を作るには織りが重要で、マスクは織りの大きな部分を占めるため、OpenStrand Studioにとって大きな一歩です。</p>
-            <li style="font-size:14px;"><b>ストランド/マスクタブ:</b> レイヤーリストが「ストランド」と「マスク」の2つのタブに分かれ、「名前を表示」のすぐ上に切り替えが付きました。マスクタブには専用の「新しいマスク」「マスクを削除」「すべて選択解除」「すべて削除」ボタンがあり、「新しいマスク」はツールバーのマスクボタンの代わりになります。このタブの「すべて削除」はマスクだけを、確認のあとに1回の元に戻す操作で削除します。マスクは常にすべてのストランドの上に保たれるため、リスト内の位置は気にする必要がなくなり、もう一方のタブのレイヤーを選ぶとそのタブが自動で開きます。</li>
-            <li style="font-size:14px;"><b>影の問題を修正:</b> 以前のバージョンにあった影の問題を修正しました。マスクの影がより自然な動きになりました。</li>
-            <li style="font-size:14px;"><b>7つの新しいサンプル:</b> 設定の「サンプル」に、開いて学べる新しいプロジェクトが7つ加わりました: 直線の織り 12×12、曲線の織り 6×6、平編み、太い線と細い線、橋、ねじれたペア、かごめ編み。サンプルのボタンは1行に2つずつ並ぶようになり、一覧全体がページに収まります。</li>
+            <li style="font-size:14px;"><b>レベル:</b> 「新しいレベル」でストランドをレベルに分けられます。マスクが上のレベルのストランドを切ることはありません。設定の新しい「レベルとマスク」ページで、レベルが必要な場面を説明しています。</li>
+            <li style="font-size:14px;"><b>グループを引き締める:</b> グループのストランドを本物の結び目のように引き締めます。どの交差も上下の順番を保ちます。</li>
+            <li style="font-size:14px;"><b>サンプルページの拡充:</b> 画像付きの 139 のデザインを、どの呼び名でも検索できます。多くの結び目には結び方の手順も付いています。</li>
+            <li style="font-size:14px;"><b>タブ:</b> タブがバーに収まり、多いときはスクロールでき、ドラッグで並べ替えられます。複数のタブを 1 つのファイルにまとめて保存できます。</li>
+            <li style="font-size:14px;"><b>OpenStrand エージェント:</b> デザインを説明すると、エージェントが描いてくれます。結び目を手順ごとに描くこともできます。設定の「モデル」でモデルを選び、キーを追加してください。</li>
+            <li style="font-size:14px;"><b>インターフェース音:</b> ボタン、メニュー、タブ、モードで短い音が鳴るようになりました。一般設定で変更やオフができます。</li>
+            <li style="font-size:14px;"><b>回転モード:</b> 回転できる端に三角形が表示され、ダイヤルで回した角度がわかります。</li>
+            <li style="font-size:14px;"><b>見た目を保つプロジェクト:</b> プロジェクトに描画設定が保存され、保存したときと同じ見た目で開きます。</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - バージョン 2.1</p>
         ''',
@@ -8634,15 +8623,14 @@ ESC で終了''',
         'whats_new_info': '''
         <h2>新功能: 版本 2.1</h2>
 
-            <li style="font-size:14px;"><b>界面音效:</b> 每个按钮、菜单、标签页和列表现在都会播放简短的音效，每种模式在开启和关闭时也有各自的音效。应用的每个区域都有自己轻柔的悬停音效。在旋转模式中，抓起和松开绳股端点时会有音效，转到表盘的每个刻度时会有滴答声。在常规设置的底部，可以用“播放界面音效”“音效音量”和“悬停时播放音效”来关闭音效、调整音量，或只关闭悬停音效。</li>
-            <li style="font-size:14px;"><b>旋转模式的三角形和表盘:</b> 现在每个可以旋转的绳股端点都会显示三角形: 绳股起点为红色，终点为蓝色，指针下方为黄色。拖动时，枢轴周围会出现每 15° 一个刻度的表盘，并为已转过的角度着色。在表盘内侧，端点转得更慢，便于精细调整。松开之前，绳股的淡色副本会留在原来的位置。</li>
-            <li style="font-size:14px;"><b>修复:</b> 控制点影响力较高时，绳股端点不再向回折叠。遮罩只沿边缘接触绳股时，绳股不再丢失阴影。关闭阴影时，松开绳股的速度更快。</li>
-
-            <h3>新功能: 版本 2.0</h3>
-            <p style="font-size:14px;">为什么是2.0？遮罩现在用起来自然得多。编织是打绳结的关键，而遮罩是编织的重要组成部分，因此这是 OpenStrand Studio 的重要一步。</p>
-            <li style="font-size:14px;"><b>绳股/遮罩标签页:</b> 图层列表现在分为“绳股”和“遮罩”两个标签页，切换按钮就在“显示名称”上方。“遮罩”标签页有自己的“新建遮罩”“删除遮罩”“取消全选”和“全部删除”按钮，“新建遮罩”取代了工具栏中的遮罩按钮。在此标签页中“全部删除”只会删除遮罩，需确认，并且只算一次撤销。遮罩现在始终位于所有绳股之上，因此它在列表中的位置不再重要，选择另一个标签页中的图层时会自动打开该标签页。</li>
-            <li style="font-size:14px;"><b>修复阴影问题:</b> 修复了旧版本中的阴影问题，遮罩的阴影现在表现得更自然。</li>
-            <li style="font-size:14px;"><b>七个新示例:</b> 在“设置”的“示例”中，新增了七个可以打开学习的项目: 直线编织 12×12、曲线编织 6×6、扁平辫、粗与细、桥、扭绞线对和笼目编织。示例按钮现在每行两个，整个列表可以完整显示在页面上。</li>
+            <li style="font-size:14px;"><b>层级:</b> 用“新建层级”把绳股放到不同层级上。遮罩永远不会切断更高层级上的绳股。设置中新增的“层级与遮罩”页面说明何时需要层级。</li>
+            <li style="font-size:14px;"><b>拉紧组:</b> 像拉紧真正的绳结一样拉紧一个组的绳股。每个交叉点都保持原来的上下关系。</li>
+            <li style="font-size:14px;"><b>更大的示例页面:</b> 139 个带图片的设计，可以用任何名称搜索。许多绳结还附有打结步骤。</li>
+            <li style="font-size:14px;"><b>标签页:</b> 标签页现在会适应标签栏，过多时可以滚动，并可拖动调整顺序。多个标签页可以一起保存到一个文件中。</li>
+            <li style="font-size:14px;"><b>OpenStrand 智能体:</b> 描述一个设计，智能体就会为你画出来，也可以一步一步画出一个绳结。在设置的“模型”中选择模型并添加你的密钥。</li>
+            <li style="font-size:14px;"><b>界面音效:</b> 按钮、菜单、标签页和模式现在都会播放简短的音效。可以在常规设置中调整或关闭。</li>
+            <li style="font-size:14px;"><b>旋转模式:</b> 三角形标出可以旋转的端点，表盘显示你转了多少。</li>
+            <li style="font-size:14px;"><b>项目保持原样:</b> 项目现在会保存自己的绘图设置，打开时与保存时一模一样。</li>
 
         <p style="font-size:14px;">© 2026 OpenStrand Studio - 版本 2.1</p>
         ''',
@@ -9033,4 +9021,9 @@ for _language, _strings in _STRETCH_TRANSLATIONS.items():
 # The Strand Style menu item, dialog and Settings page strings live in their own file too.
 from strand_style_translations import STRAND_STYLE_TRANSLATIONS as _STRAND_STYLE_TRANSLATIONS
 for _language, _strings in _STRAND_STYLE_TRANSLATIONS.items():
+    translations.setdefault(_language, {}).update(_strings)
+
+# The Button Guide lines for the 2.1 features (tab bar, agent button, Stretch Group).
+from guide_translations import GUIDE_TRANSLATIONS as _GUIDE_TRANSLATIONS
+for _language, _strings in _GUIDE_TRANSLATIONS.items():
     translations.setdefault(_language, {}).update(_strings)

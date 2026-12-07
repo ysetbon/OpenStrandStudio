@@ -1,208 +1,87 @@
-# Installation Guide for Windows
+# OpenStrand Studio 2.1 - Building the Windows installer
 
-## **Best Practice**
+One script builds everything: a clean virtual environment, the exe and the
+installer. Use only this method: the clean environment is what keeps the exe as
+small as it can be. Anaconda or your everyday Python would add every package
+they hold to the exe, so they are not used.
 
-For developers building OpenStrand Studio on Windows, use the provided virtual-environment script:
+## What you need (once)
+
+- **Python 3.13** from https://www.python.org/downloads/windows/ (3.10–3.13 also
+  work; **3.14 does not**, PyQt5 crashes on it). Keep "py launcher" ticked in
+  the installer.
+- **Inno Setup 6** from https://jrsoftware.org/isdl.php (for the installer).
+- The repository:
+  ```powershell
+  git clone --filter=blob:limit=5m https://github.com/ysetbon/OpenStrandStudio
+  ```
+
+## Build
+
+In Command Prompt or PowerShell:
 
 ```powershell
 cd C:\path\to\OpenStrandStudio\src
-.\build_with_venv.bat
+.\build_with_venv_2_1.bat
 ```
 
-This is the recommended build method because it creates a clean, isolated Python environment and avoids common PyQt and Anaconda DLL conflicts.
+The script:
 
-For regular users, the recommended installation method is to run the finished Windows installer (`OpenStrandStudioSetup_<date>_<version>.exe`). A Python virtual environment is only needed when running from source or building the application.
+1. Makes a fresh virtual environment, `src\build_env_2_1`, and installs only
+   what the app needs, from `src\requirements_build_2_1.txt`:
+   - PyQt5 (5.15.10 or newer)
+   - **numpy**: new in 2.1, for Stretch Group and the knot tools
+   - PyInstaller, which builds the exe and is not shipped inside it
+2. Builds `src\dist\OpenStrandStudio.exe` from `OpenStrandStudio.spec`.
+3. Compiles the installer with Inno Setup:
+   `src\dist\OpenStrandStudioSetup_07_Dec_2026_2_1.exe`.
 
-## Version 1.109 - Released July 26, 2026
+To choose which Python builds it:
 
-## Prerequisites
+```powershell
+set PYTHON=C:\Python313\python.exe
+.\build_with_venv_2_1.bat
+```
 
-- Python 3.8 or higher
-- Git (for cloning the repository)
+If Inno Setup is not installed, the script stops after the exe. To make the
+installer yourself, open `src\inno setup\OpenStrand Studio2_1.iss` in Inno
+Setup and click **Compile**.
 
-## Installation Methods
+## What makes 2.1 small
 
-### Method 1: Using Anaconda (Recommended for beginners)
+- **One file:** `OpenStrandStudio.exe` holds everything: flags, icons,
+  pictures, tutorial videos, samples, sounds and numpy. The installer adds only
+  the exe and its icon. Up to 2.0 it also copied the folders, so every file was
+  in the installer twice. When 2.1 is installed over 2.0, it removes those old
+  folders.
+- **The agent's data beside the exe:** the OpenStrand agent runs in the
+  installed app. Its craft library, samples and guides (about 90 MB) are in
+  `agent_data\` next to the exe, not inside it, so the app does not unpack them
+  every time it starts. The build writes `dist\agent_data`, and the installer
+  installs it.
+- **Not in the exe:**
+  - cryptography: it only seals what is shared with the developer, which is
+    not set up yet.
+  - Qt's own translation files. The app has its own texts.
+  - tkinter, matplotlib, scipy and pandas.
 
-1. Install Anaconda from https://www.anaconda.com/download
+  These are listed under `EXCLUDES` in `OpenStrandStudio.spec`.
 
-2. Open Anaconda Prompt
+## Before a release
 
-3. Clone the repository:
-   ```bash
-   git clone --filter=blob:limit=5m https://github.com/ysetbon/OpenStrandStudio
-   cd OpenStrandStudio/src
-   ```
-
-4. Install dependencies:
-   ```bash
-   conda install pyqt pillow
-   ```
-
-5. Run the application:
-   ```bash
-   python main.py
-   ```
-
-### Method 2: Using pip with virtual environment
-
-1. Open Command Prompt or PowerShell
-
-2. Clone the repository:
-   ```bash
-   git clone --filter=blob:limit=5m https://github.com/ysetbon/OpenStrandStudio
-   cd OpenStrandStudio/src
-   ```
-
-3. Create a virtual environment:
-   ```bash
-   python -m venv venv
-   venv\Scripts\activate
-   ```
-
-4. Install dependencies:
-   ```bash
-   pip install -r ..\requirements.txt
-   ```
-
-5. Run the application:
-   ```bash
-   python main.py
-   ```
-
-## Building Executable (.exe)
-
-### Method 1: Using spec file with virtual environment 
-
-1. Open Command Prompt or PowerShell and navigate to the src directory:
-   ```bash
-   cd C:\path\to\OpenStrandStudio\src
-   ```
-**(BEST METHOD - Recommended)**:
-2. Run the provided build script:
-   - In Command Prompt:
-     ```cmd
-     build_with_venv.bat
-     ```
-   - In PowerShell:
-     ```powershell
-     .\build_with_venv.bat
-     ```
-
-   This script will:
-   - Create a clean virtual environment
-   - Install required dependencies
-   - Build the executable using the OpenStrandStudio.spec file
-   - Include all resources (icons, flags, mp4, samples, SVG images)
-   - Place the .exe in the `dist` folder
-
-   **Why this is the BEST method:**
-   - Uses a spec file for consistent builds
-   - Automatically includes all SVG files from images folder
-   - Clean virtual environment prevents DLL conflicts
-   - All resources properly bundled in one executable
-
-### Method 2: Using Anaconda environment
-
-1. Open Anaconda Prompt and navigate to the src directory:
-   ```bash
-   cd C:\path\to\OpenStrandStudio\src
-   ```
-
-2. Run the Windows-specific build script:
-   - In Anaconda Prompt/Command Prompt:
-     ```cmd
-     build_windows.bat
-     ```
-   - In PowerShell:
-     ```powershell
-     .\build_windows.bat
-     ```
-
-   This script will:
-   - Set up the proper PATH for Anaconda's Qt libraries
-   - Build the executable using the OpenStrandStudio.spec file
-   - Include all resources (icons, flags, mp4, samples, SVG images)
-   - Place the .exe in the `dist` folder
-
-### Method 3: Manual PyInstaller build using spec file
-
-1. If using Anaconda, first set the PATH:
-   ```powershell
-   $env:PATH = "C:\ProgramData\Anaconda3\Library\bin;$env:PATH"
-   ```
-
-2. Install PyInstaller:
-   ```bash
-   pip install pyinstaller
-   ```
-
-3. Build the executable using the spec file:
-   ```bash
-   pyinstaller OpenStrandStudio.spec
-   ```
-   
-   Note: The spec file includes all necessary resources:
-   - Icons (box_stitch.ico, settings_icon.png)
-   - Flags folder with country flags
-   - MP4 tutorial videos
-   - Sample JSON files
-   - SVG images (shapes and guides)
+- The date is in the installer's file name: `MyAppDate` in
+  `src\inno setup\OpenStrand Studio2_1.iss`. Change it if you release on
+  another day.
+- Try the installer on a clean Windows. Open a sample, use Stretch Group on a
+  group (this needs numpy), and play a tutorial video in Settings. Add an API
+  key in Settings > Models and send the agent one request.
 
 ## Troubleshooting
 
-### DLL Load Failed Error
-
-If you encounter "DLL load failed while importing QtWidgets", this is typically due to PyQt5 DLL conflicts with Anaconda. Solutions:
-
-1. Use the `build_with_venv.bat` script which creates a clean environment
-2. Or manually add Anaconda's library path before building:
-   ```powershell
-   $env:PATH = "C:\ProgramData\Anaconda3\Library\bin;$env:PATH"
-   ```
-
-### Missing Dependencies
-
-If the application fails to start, ensure all dependencies are installed:
-```bash
-pip install --upgrade PyQt5 pillow
-```
-
-### Icon Not Showing
-
-Ensure `box_stitch.ico` and `settings_icon.png` are in the same directory as `main.py`
-
-### Missing Flag Images
-
-Ensure the `flags` directory with country flag PNG files (us.png, fr.png, it.png, es.png, pt.png, il.png) is in the same directory as `main.py`
-
-## Creating a Windows Installer
-
-After building the .exe, create a professional installer using Inno Setup (Recommended):
-
-### Using Inno Setup (RECOMMENDED)
-
-1. Install Inno Setup from https://jrsoftware.org/isdl.php
-
-2. Use the provided Inno Setup script:
-   - Navigate to `src\inno setup\`
-   - Open `OpenStrand Studio1_109.iss` in Inno Setup Compiler
-   - Click "Compile" to create the installer
-
-   > The `.iss` for each release is generated by `scripts/make_release_files.py`
-   > (see `src/RELEASE_HOWTO.md`) — don't write it by hand.
-
-3. The installer will be created in the `dist` folder with features:
-   - Multi-language support (7 languages)
-   - Start Menu shortcuts
-   - Desktop icon (optional)
-   - File associations for .oss project files
-   - Clean uninstall
-   - User or admin installation options
-
-### Alternative installer tools:
-- NSIS (Nullsoft Scriptable Install System)
-- WiX Toolset
-- InstallShield
-
-The executable will be in the `dist` folder after a successful build.
+- **"no supported Python found":** install Python 3.13, or set `PYTHON` to a
+  3.10–3.13 `python.exe`.
+- **"DLL load failed while importing QtWidgets":** the script was run from an
+  Anaconda prompt with Anaconda's Qt on the PATH. Run it from a plain Command
+  Prompt.
+- **Windows Defender quarantines the new exe:** this sometimes happens with
+  unsigned PyInstaller builds. Allow it, or sign the exe and the installer.

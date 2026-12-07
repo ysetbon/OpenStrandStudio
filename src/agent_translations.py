@@ -27,7 +27,6 @@ AGENT_TRANSLATIONS = {
         'agent_opened': 'Opened in a new tab: {name}',
         'agent_failed': 'The agent stopped: {error}',
         'agent_stopped': 'Stopped.',
-        'agent_source_only': 'For now the agent works when OpenStrand Studio runs from its source code.',
     },
     'fr': {
         'agent_show_key': 'Afficher',
@@ -51,7 +50,6 @@ AGENT_TRANSLATIONS = {
         'agent_opened': 'Ouvert dans un nouvel onglet : {name}',
         'agent_failed': "L'agent s'est arrêté : {error}",
         'agent_stopped': 'Arrêté.',
-        'agent_source_only': "Pour l'instant, l'agent fonctionne quand OpenStrand Studio est lancé depuis son code source.",
     },
     'de': {
         'agent_show_key': 'Anzeigen',
@@ -75,7 +73,6 @@ AGENT_TRANSLATIONS = {
         'agent_opened': 'In neuem Tab geöffnet: {name}',
         'agent_failed': 'Der Agent hat angehalten: {error}',
         'agent_stopped': 'Angehalten.',
-        'agent_source_only': 'Vorerst funktioniert der Agent, wenn OpenStrand Studio aus dem Quellcode läuft.',
     },
     'it': {
         'agent_show_key': 'Mostra',
@@ -99,7 +96,6 @@ AGENT_TRANSLATIONS = {
         'agent_opened': 'Aperto in una nuova scheda: {name}',
         'agent_failed': "L'agente si è fermato: {error}",
         'agent_stopped': 'Fermato.',
-        'agent_source_only': "Per ora l'agente funziona quando OpenStrand Studio è avviato dal codice sorgente.",
     },
     'es': {
         'agent_show_key': 'Mostrar',
@@ -123,7 +119,6 @@ AGENT_TRANSLATIONS = {
         'agent_opened': 'Abierto en una pestaña nueva: {name}',
         'agent_failed': 'El agente se detuvo: {error}',
         'agent_stopped': 'Detenido.',
-        'agent_source_only': 'Por ahora el agente funciona cuando OpenStrand Studio se ejecuta desde su código fuente.',
     },
     'pt': {
         'agent_show_key': 'Mostrar',
@@ -147,7 +142,6 @@ AGENT_TRANSLATIONS = {
         'agent_opened': 'Aberto em uma nova aba: {name}',
         'agent_failed': 'O agente parou: {error}',
         'agent_stopped': 'Parado.',
-        'agent_source_only': 'Por enquanto o agente funciona quando o OpenStrand Studio roda a partir do código-fonte.',
     },
     'he': {
         'agent_show_key': 'הצג',
@@ -171,7 +165,6 @@ AGENT_TRANSLATIONS = {
         'agent_opened': 'נפתח בכרטיסייה חדשה: {name}',
         'agent_failed': 'הסוכן עצר: {error}',
         'agent_stopped': 'נעצר.',
-        'agent_source_only': 'בינתיים הסוכן עובד כש-OpenStrand Studio רץ מקוד המקור.',
     },
     'ru': {
         'agent_show_key': 'Показать',
@@ -195,7 +188,6 @@ AGENT_TRANSLATIONS = {
         'agent_opened': 'Открыто в новой вкладке: {name}',
         'agent_failed': 'Агент остановился: {error}',
         'agent_stopped': 'Остановлено.',
-        'agent_source_only': 'Пока агент работает, когда OpenStrand Studio запущена из исходного кода.',
     },
     'fi': {
         'agent_show_key': 'Näytä',
@@ -219,7 +211,6 @@ AGENT_TRANSLATIONS = {
         'agent_opened': 'Avattu uudessa välilehdessä: {name}',
         'agent_failed': 'Agentti pysähtyi: {error}',
         'agent_stopped': 'Pysäytetty.',
-        'agent_source_only': 'Toistaiseksi agentti toimii, kun OpenStrand Studio ajetaan lähdekoodista.',
     },
     'sv': {
         'agent_show_key': 'Visa',
@@ -243,7 +234,6 @@ AGENT_TRANSLATIONS = {
         'agent_opened': 'Öppnad i en ny flik: {name}',
         'agent_failed': 'Agenten stannade: {error}',
         'agent_stopped': 'Stoppad.',
-        'agent_source_only': 'Tills vidare fungerar agenten när OpenStrand Studio körs från källkoden.',
     },
     'ja': {
         'agent_show_key': '表示',
@@ -267,7 +257,6 @@ AGENT_TRANSLATIONS = {
         'agent_opened': '新しいタブで開きました: {name}',
         'agent_failed': 'エージェントが停止しました: {error}',
         'agent_stopped': '停止しました。',
-        'agent_source_only': '現在、エージェントは OpenStrand Studio をソースコードから実行したときに使えます。',
     },
     'zh': {
         'agent_show_key': '显示',
@@ -291,7 +280,6 @@ AGENT_TRANSLATIONS = {
         'agent_opened': '已在新标签页中打开：{name}',
         'agent_failed': '智能体已停止：{error}',
         'agent_stopped': '已停止。',
-        'agent_source_only': '目前，智能体需要从源代码运行 OpenStrand Studio 才能使用。',
     },
 }
 

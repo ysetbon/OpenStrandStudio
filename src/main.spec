@@ -1,5 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 import os
+import sys
 
 # Stretch Group's solver (stretch_group.py) uses the knot tools beside src/: openstrand/ at the
 # repository root and scripts/sample_geometry.py, with numpy. It imports them inside a function,
@@ -9,6 +10,12 @@ KNOT_TOOLS = ['stretch_group', 'stretch_group_dialog', 'numpy', 'sample_geometry
               'openstrand.bends', 'openstrand.colors', 'openstrand.draw', 'openstrand.identify',
               'openstrand.invariants', 'openstrand.progress', 'openstrand.recipes', 'openstrand.simulate',
               'openstrand.steps']
+
+# The OpenStrand agent runs in this same program (agent_bundle.py): its code is named here,
+# and its data is added below.
+sys.path.insert(0, SPECPATH)
+import agent_bundle
+AGENT_IMPORTS = agent_bundle.hidden_imports()
 
 
 
@@ -28,7 +35,7 @@ a = Analysis(
         ('samples/library', 'samples/library'),  # the Samples page library
         ('sounds/*.wav', 'sounds/')
     ],
-    hiddenimports=KNOT_TOOLS,
+    hiddenimports=KNOT_TOOLS + AGENT_IMPORTS,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -36,6 +43,11 @@ a = Analysis(
     noarchive=False,
     optimize=0,
 )
+# The agent: the knot shapes inside the program; its data (agent_data) beside it in dist/,
+# where the installer takes it from, rather than unpacked from the one file at every start.
+a.datas += agent_bundle.PACKAGE_DATA
+agent_bundle.stage(DISTPATH)
+
 pyz = PYZ(a.pure)
 
 exe = EXE(

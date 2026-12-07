@@ -72,9 +72,19 @@ python -c "import ast; ast.parse(open('translations.py', encoding='utf-8').read(
 
 ## Building the installers
 
+For 2.1, `src/build_with_venv_2_1.bat` (Windows) and `src/build_mac_2_1.sh` (macOS) build
+in a fresh virtual environment from `src/requirements_build_2_1.txt`. The OpenStrand agent
+runs inside the installed app, so its packages (anthropic, keyring, Pillow) are in that list.
+
 **Windows** (after `pyinstaller main.spec` produced `src/dist/OpenStrandStudio.exe`):
 open `src/inno setup/OpenStrand StudioX_XXX.iss` in Inno Setup and compile.
 Output goes to `src/dist/OpenStrandStudioSetup_<date>_X_XXX.exe`.
+The spec also writes `src/dist/agent_data/` (the agent's craft library, samples and
+guides, from `src/agent_bundle.py`); the installer puts it next to the program.
+
+**The agent in an installed app.** The app starts itself again with
+`--openstrand-agent` to run a request (`main.py`); that runs only the `openstrand agent`
+command. Before releasing, try one request in the installed app on each system.
 
 **macOS** (on a Mac, from `src/`):
 

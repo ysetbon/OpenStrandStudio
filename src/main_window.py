@@ -43,6 +43,22 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtCore import QPointF
 
+
+def tab_switch_keys(platform=None):
+    """The keys that switch to the next and the previous tab, as Qt key sequences.
+
+    Qt reads "Ctrl" as Command on macOS, and macOS keeps Command+Tab for switching
+    apps, so on a Mac the Control key itself ("Meta" to Qt) switches tabs too, as it
+    does in Safari and Chrome. Shift+Tab arrives as Backtab on some platforms, so
+    both spellings are bound."""
+    platform = sys.platform if platform is None else platform
+    next_keys = ("Ctrl+Tab",)
+    previous_keys = ("Ctrl+Shift+Tab", "Ctrl+Shift+Backtab")
+    if platform == 'darwin':
+        next_keys += ("Meta+Tab",)
+        previous_keys += ("Meta+Shift+Tab", "Meta+Shift+Backtab")
+    return next_keys, previous_keys
+
 # main_window.py
 
 class MainWindow(QMainWindow):
@@ -675,13 +691,13 @@ class MainWindow(QMainWindow):
         if undo_mgr is not None:
             undo_mgr.state_saved.connect(self.tab_manager.mark_active_dirty)
 
-        # Keyboard: Ctrl+Tab / Ctrl+Shift+Tab switch tabs, Ctrl+Shift+PgUp / PgDn
-        # move the active tab along the bar. Shift+Tab arrives as Backtab on some
-        # platforms, so both spellings are bound.
+        # Keyboard: Ctrl+Tab / Ctrl+Shift+Tab switch tabs (Control+Tab on a Mac, see
+        # tab_switch_keys), Ctrl+Shift+PgUp / PgDn move the active tab along the bar.
         self.tab_shortcuts = []
+        next_keys, previous_keys = tab_switch_keys()
         for keys, handler in (
-                (("Ctrl+Tab",), lambda: self._tab_shortcut(self.tab_manager.switch_relative, 1, 'tab_switch')),
-                (("Ctrl+Shift+Tab", "Ctrl+Shift+Backtab"),
+                (next_keys, lambda: self._tab_shortcut(self.tab_manager.switch_relative, 1, 'tab_switch')),
+                (previous_keys,
                  lambda: self._tab_shortcut(self.tab_manager.switch_relative, -1, 'tab_switch')),
                 (("Ctrl+Shift+PgUp",), lambda: self._tab_shortcut(self.tab_manager.move_active_tab, -1, 'tab_edge_drop')),
                 (("Ctrl+Shift+PgDown",), lambda: self._tab_shortcut(self.tab_manager.move_active_tab, 1, 'tab_edge_drop'))):

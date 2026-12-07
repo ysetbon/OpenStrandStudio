@@ -114,12 +114,17 @@ class StrandStyleDialog(QDialog):
     _restyle_checkbox = EndStyleDialog._restyle_checkbox
     _slider_row = EndStyleDialog._slider_row
 
-    def __init__(self, strand, layer_panel, parent=None):
+    def __init__(self, strand, layer_panel, parent=None, scope='layer'):
         super().__init__(parent)
         self.strand = strand
         self.layer_panel = layer_panel
         self.canvas = getattr(layer_panel, 'canvas', None) or getattr(strand, 'canvas', None)
         self.is_mask = strand_style.is_mask(strand)
+        # 'set': every layer of the strand's set (its strands and the masks named after
+        # them, X_…), as Change Color does; 'layer': this layer only. A mask is one layer.
+        name = str(getattr(strand, 'layer_name', '') or '')
+        self.scope = 'set' if scope == 'set' and not self.is_mask and '_' in name else 'layer'
+        self.set_number = name.split('_')[0] if self.scope == 'set' else None
         self._updating = False
         self._accepted = False
         self._preset = 'custom'
@@ -166,6 +171,21 @@ class StrandStyleDialog(QDialog):
         if self.strand not in layers:
             layers.append(self.strand)
         return layers
+
+    def set_layers(self):
+        """The layers a set-wide edit styles: the strands of the set and their masks (every
+        layer named X_…), the clicked strand first."""
+        if self.scope != 'set':
+            return [self.strand]
+        prefix = f"{self.set_number}_"
+        layers = [layer for layer in self._all_layers()
+                  if str(getattr(layer, 'layer_name', '') or '').startswith(prefix)]
+        return [self.strand] + [layer for layer in layers if layer is not self.strand]
+
+    def _write_own(self, record):
+        """Give the edited layers (this one, or the whole set) the record; None makes them follow."""
+        for layer in self.set_layers():
+            layer.strand_style = strand_style.copy_style(record) if record is not None else None
 
     def _take_snapshot(self):
         return {
@@ -446,8 +466,9 @@ class StrandStyleDialog(QDialog):
         self._update_own_count()
 
     def _own_style_layers(self):
+        edited = self.set_layers()
         return [layer for layer in self._all_layers()
-                if layer is not self.strand and strand_style.get_strand_style(layer) is not None]
+                if all(layer is not e for e in edited) and strand_style.get_strand_style(layer) is not None]
 
     def _update_own_count(self):
         _ = translations.get(self.language_code, translations['en'])
@@ -473,9 +494,9 @@ class StrandStyleDialog(QDialog):
         if self.apply_all_box.isChecked():
             if self.canvas is not None:
                 self.canvas.default_strand_style = strand_style.copy_style(record)
-            self.strand.strand_style = None
+            self._write_own(None)
         elif not self._controls_locked():
-            self.strand.strand_style = strand_style.copy_style(record)
+            self._write_own(record)
         self._refresh_canvas()
         self._refresh_preview()
 
@@ -516,7 +537,7 @@ class StrandStyleDialog(QDialog):
                 self.canvas.default_strand_style = (strand_style.copy_style(self._snapshot['default'])
                                                     if self._snapshot['enabled'] else strand_style.preset_style('classic'))
             if not self._controls_locked():
-                self.strand.strand_style = strand_style.copy_style(self.current_style())
+                self._write_own(self.current_style())
             else:
                 self.strand.strand_style = None
                 self._load_controls(self._shown_record())
@@ -552,7 +573,7 @@ class StrandStyleDialog(QDialog):
         if self.follow_box is not None:
             self.follow_box.setChecked(True)  # runs _on_follow_toggled
             return
-        self.strand.strand_style = None
+        self._write_own(None)
         self._load_controls(self._shown_record())
         self._refresh_canvas()
         self._refresh_preview()
@@ -574,10 +595,14 @@ class StrandStyleDialog(QDialog):
             manager = getattr(canvas, 'undo_redo_manager', None)
             if manager is not None:
                 manager._last_save_time = 0
+                if self.apply_all_box.isChecked():
+                    detail = 'all strands'
+                else:
+                    detail = 'whole set' if self.scope == 'set' else 'this layer'
                 manager.save_state(
                     action='strand.strand_style', source='dialog',
-                    targets=[getattr(self.strand, 'layer_name', None)],
-                    detail='all strands' if self.apply_all_box.isChecked() else 'this layer')
+                    targets=[getattr(layer, 'layer_name', None) for layer in self.set_layers()],
+                    detail=detail)
         super().accept()
 
     def reject(self):
@@ -597,11 +622,14 @@ class StrandStyleDialog(QDialog):
         _ = translations.get(self.language_code, translations['en'])
         layer = getattr(self.strand, 'layer_name', '')
         key = 'strand_style_header_mask' if self.is_mask else 'strand_style_header_strand'
+        fallback = 'Layer {layer} — strand style'
+        if self.scope == 'set':
+            key, fallback = 'strand_style_header_set', 'Set {set} — strand style'
         if getattr(self, 'apply_all_box', None) is not None and self.apply_all_box.isChecked():
             key = 'strand_style_header_all'
-        header = _tr(_, key, 'Layer {layer} — strand style')
+        header = _tr(_, key, fallback)
         try:
-            header = header.format(layer=layer)
+            header = header.format(layer=layer, set=self.set_number or '')
         except (KeyError, IndexError):
             header = f"{layer}"
         self.setWindowTitle(_tr(_, 'strand_style_title', 'Strand Style'))

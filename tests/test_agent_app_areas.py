@@ -272,6 +272,30 @@ def test_agent_sets_the_strand_style_of_the_whole_design_in_one_step(tab):
     assert all(strand_style.get_strand_style(live(canvas, n)) is None for n in names)
 
 
+def test_agent_styles_one_set_as_the_menus_strand_style_does(tab):
+    import strand_style
+    canvas = tab.canvas
+    members = [s for s in canvas.strands if s.layer_name.startswith("1_")]
+    masks = [s for s in members if hasattr(s, "get_mask_path")]
+    assert masks, "the overhand's masks are named after set 1"
+    before = tab.steps()
+    summary, text = layers(tab, "strand_style", ["1_2"], value="tube", scope="set")
+    assert tab.steps() == before + 1
+    assert f"set 1 strand style tube: {len(members) - len(masks)} strands and {len(masks)} masks" in text
+    assert "turned on for the project" in text and strand_style.project_default(canvas)["preset"] == "classic"
+    assert all(strand_style.get_strand_style(s)["preset"] == "tube" for s in members)
+    history = tab.runner.app_tool("read_tab", {"tab_id": tab.id})[1]
+    assert any("whole set" in line for line in history.splitlines() if line.strip().startswith("step"))
+    summary, text = layers(tab, "strand_style", ["1_1"], value="tube", scope="set")
+    assert "already so" in text
+    # null: the whole set follows again
+    layers(tab, "strand_style", ["1_3"], value=None, scope="set")
+    assert all(strand_style.get_strand_style(s) is None for s in members)
+    from openstrand.app import AppError
+    with pytest.raises(AppError, match="is a mask"):
+        layers(tab, "strand_style", [masks[0].layer_name], value="tube", scope="set")
+
+
 def test_bad_strand_and_end_style_requests_say_what_is_wrong(tab):
     from openstrand.app import AppError
     from openstrand.errors import ToolError
@@ -281,7 +305,7 @@ def test_bad_strand_and_end_style_requests_say_what_is_wrong(tab):
             ("strand_style", ["1_1"], {"value": {"edge": 80}}, "edge: 0 to 45"),
             ("strand_style", ["1_1"], {"value": {"glow": 3}}, "glow"),
             ("strand_style", ["1_1"], {"value": None, "scope": "all"}, "strand_style"),
-            ("strand_style", ["1_1"], {"value": "tube", "scope": "set"}, "layer"),
+            ("strand_style", ["1_1"], {"value": "tube", "scope": "group"}, "layer"),
             ("end_style", [free.layer_name], {"side": "end", "value": {"shape": "pointed", "tilt": 90}}, "tilt: -60 to 60"),
             ("end_style", [free.layer_name], {"side": "end", "value": {"shape": "pointy"}}, "pointed"),
             ("end_style", [free.layer_name], {"side": "end", "value": {"shape": "rounded", "depth": 2}}, "depth: 0 to 1"),

@@ -1190,8 +1190,17 @@ def menu_for(layer, monkeypatch):
     return captured[0], button
 
 
-def strand_style_action(menu):
-    label = translations['en']['strand_style_menu']
+def menu_labels(menu):
+    labels = []
+    for action in menu.actions():
+        widget = action.defaultWidget() if isinstance(action, QWidgetAction) else None
+        labels.append('---' if action.isSeparator() else
+                      widget.text() if widget is not None and hasattr(widget, 'text') else action.text())
+    return labels
+
+
+def strand_style_action(menu, key='strand_style_menu'):
+    label = translations['en'][key]
     for action in menu.actions():
         widget = action.defaultWidget() if isinstance(action, QWidgetAction) else None
         if widget is not None and hasattr(widget, 'text') and widget.text() == label:
@@ -1201,6 +1210,8 @@ def strand_style_action(menu):
 
 @pytest.mark.parametrize("kind", ['strand', 'attached', 'mask'])
 def test_layer_menu_offers_strand_style_for_every_layer_type(kind, monkeypatch):
+    """A strand has the pair Change Color, Stroke Color and Width have: Strand Style… for its
+    whole set and Strand Style (This Layer Only)…, right after them. A mask has one entry."""
     a = make_strand()
     a.closed_connections = [False, False]
     layer = a
@@ -1212,12 +1223,22 @@ def test_layer_menu_offers_strand_style_for_every_layer_type(kind, monkeypatch):
         b = make_strand(start=(160, 10), end=(160, 230), layer_name="2_1")
         layer = MaskedStrand(a, b)
     menu, button = menu_for(layer, monkeypatch)
-    action = strand_style_action(menu)
-    assert action is not None
     opened = []
-    monkeypatch.setattr(type(button), 'open_strand_style_dialog', lambda self, s, p: opened.append(s))
-    action.trigger()
-    assert opened == [layer]
+    monkeypatch.setattr(type(button), 'open_strand_style_dialog',
+                        lambda self, s, p, scope='layer': opened.append((s, scope)))
+    _ = translations['en']
+    labels = menu_labels(menu)
+    if kind == 'mask':
+        assert strand_style_action(menu, 'strand_style_layer_menu') is None
+        strand_style_action(menu).trigger()
+        assert opened == [(layer, 'layer')]
+        return
+    width_at = labels.index(_['change_layer_width'])
+    assert labels[width_at + 1:width_at + 3] == [_['strand_style_menu'], _['strand_style_layer_menu']]
+    assert labels.count(_['strand_style_menu']) == 1
+    strand_style_action(menu).trigger()
+    strand_style_action(menu, 'strand_style_layer_menu').trigger()
+    assert opened == [(layer, 'set'), (layer, 'layer')]
 
 
 # ----------------------------------------------------------------------------
@@ -1227,14 +1248,94 @@ class MainWindow(QWidget):
     current_theme = 'default'
 
 
-def open_dialog(layer, canvas, language='en', theme='default'):
+def open_dialog(layer, canvas, language='en', theme='default', scope='layer'):
     panel = SimpleNamespace(language_code=language, canvas=canvas)
     window = MainWindow()
     window.current_theme = theme
     host = QWidget(window)
-    dialog = StrandStyleDialog(layer, panel, host)
+    dialog = StrandStyleDialog(layer, panel, host, scope=scope)
     _KEEP.extend([window, host, dialog, canvas])
     return dialog
+
+
+def two_sets(canvas):
+    """Set 1 (1_1, 1_2) and set 2 (2_1); mask 1_1_2_1 (set 1 on top) and 2_1_1_2 (set 2 on top)."""
+    a = make_strand(cp1=(110, 100), cp2=(210, 140), layer_name="1_1")
+    a2 = make_strand(start=(30, 60), end=(290, 60), cp1=(110, 60), cp2=(210, 60), layer_name="1_2")
+    b = make_strand(start=(160, 10), end=(160, 230), cp1=(190, 80), cp2=(130, 160), layer_name="2_1", color=FILL2)
+    over = MaskedStrand(a, b)
+    under = MaskedStrand(b, a2)
+    canvas.add(a, a2, b, over, under)
+    return a, a2, b, over, under
+
+
+def test_set_dialog_styles_the_whole_set_and_its_masks_only():
+    canvas = StyleCanvas(enabled=False)
+    a, a2, b, over, under = two_sets(canvas)
+    assert (over.layer_name, under.layer_name) == ("1_1_2_1", "2_1_1_2")
+    dialog = open_dialog(a, canvas, scope='set')
+    assert dialog.header_label.text() == 'Set 1 — strand style'
+    assert dialog.set_layers() == [a, a2, over]
+    dialog.preset_buttons['tube'].click()
+    assert canvas.strand_style_enabled is True
+    for layer in (a, a2, over):   # every X_ layer: the strands and the mask named after them
+        assert layer.strand_style['preset'] == 'tube'
+    assert b.strand_style is None and under.strand_style is None   # set 2 untouched ...
+    assert strand_style.effective_style(b) is None                  # ... and still plain
+    dialog.light_slider.setValue(60)
+    assert {layer.strand_style['light'] for layer in (a, a2, over)} == {60}
+    dialog.accept()
+    save = canvas.undo_redo_manager.saves[-1]
+    assert save['detail'] == 'whole set' and save['targets'] == ['1_1', '1_2', '1_1_2_1']
+    assert len(canvas.undo_redo_manager.saves) == 1
+
+
+def test_set_dialog_cancel_reset_and_apply_all():
+    canvas = StyleCanvas(enabled=True, default='bevel')
+    a, a2, b, over, under = two_sets(canvas)
+    b.strand_style = strand_style.preset_style('soft')
+    dialog = open_dialog(a2, canvas, scope='set')
+    assert dialog.header_label.text() == 'Set 1 — strand style'
+    dialog.preset_buttons['tube'].click()
+    assert a.strand_style['preset'] == 'tube' and over.strand_style['preset'] == 'tube'
+    # Reset: the whole set follows the project default again
+    dialog.reset_button.click()
+    assert a.strand_style is None and a2.strand_style is None and over.strand_style is None
+    # Apply to all strands: the project default, the set following it; set 2 keeps its own
+    dialog.preset_buttons['tube'].click()
+    dialog.apply_all_box.setChecked(True)
+    assert canvas.default_strand_style['preset'] == 'tube'
+    assert a.strand_style is None and over.strand_style is None and b.strand_style['preset'] == 'soft'
+    assert dialog._own_style_layers() == [b]
+    dialog.apply_all_box.setChecked(False)
+    assert a.strand_style['preset'] == 'tube' and canvas.default_strand_style['preset'] == 'bevel'
+    # Cancel: everything as it was
+    dialog.reject()
+    assert canvas.default_strand_style['preset'] == 'bevel'
+    assert [l.strand_style for l in (a, a2, over, under)] == [None] * 4
+    assert b.strand_style['preset'] == 'soft' and not canvas.undo_redo_manager.saves
+
+
+def test_layer_dialog_still_styles_one_layer_and_a_mask_ignores_set_scope():
+    canvas = StyleCanvas(enabled=True, default='classic')
+    a, a2, b, over, under = two_sets(canvas)
+    dialog = open_dialog(a, canvas)
+    dialog.preset_buttons['tube'].click()
+    assert a.strand_style['preset'] == 'tube' and a2.strand_style is None and over.strand_style is None
+    dialog.accept()
+    assert canvas.undo_redo_manager.saves[-1]['detail'] == 'this layer'
+    mask_dialog = open_dialog(over, canvas, scope='set')
+    assert mask_dialog.scope == 'layer' and mask_dialog.set_layers() == [over]
+
+
+def test_set_header_in_every_language():
+    canvas = StyleCanvas()
+    a, a2, b, over, under = two_sets(canvas)
+    for language in translations:
+        if 'strand_style_header_set' not in translations[language]:
+            continue
+        dialog = open_dialog(a, canvas, language=language, scope='set')
+        assert '1' in dialog.header_label.text() and '{' not in dialog.header_label.text(), language
 
 
 def test_dialog_previews_live_and_cancel_restores_everything():
@@ -1438,7 +1539,11 @@ def test_settings_dialog_page_is_strands_and_style():
     assert dialog.categories_list.item(2).text() == translations['en']['strands_style_settings']
     assert dialog.strand_style_section.parent() is not None
     html = dialog.button_explanations_text_browser.toHtml()
-    assert html.count(translations['en']['ctx_strand_style_desc']) == 3
+    _ = translations['en']
+    # The mask menu's one entry; the main and attached strand menus' pair
+    assert html.count(_['ctx_strand_style_desc']) == 1
+    assert html.count(_['ctx_strand_style_set_desc']) == 2 and html.count(_['ctx_strand_style_layer_desc']) == 2
+    assert html.count(_['strand_style_layer_menu']) == 2
     dialog.hide()
 
 

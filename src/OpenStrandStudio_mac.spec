@@ -17,6 +17,15 @@ sys.path.insert(0, SPECPATH)
 import agent_bundle
 AGENT_IMPORTS = agent_bundle.hidden_imports()
 
+# Kept out of the bundle so the app stays small. The agent runs in the installed app, so
+# its packages stay in: anthropic and its HTTP stack, keyring (the API keys in the system's
+# password store) and Pillow (the picture of what a search found). cryptography only seals
+# what is shared with the developer, which has no address yet (agent_sharing.SHARE_URL).
+# If one of these is installed in the build's Python anyway, PyInstaller would pull it in.
+EXCLUDES = ['cryptography', 'cffi',
+            'tkinter', '_tkinter', 'matplotlib', 'scipy', 'pandas', 'IPython', 'jedi',
+            'pytest']
+
 
 a = Analysis(
     ['main.py'],
@@ -39,7 +48,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=EXCLUDES,
     noarchive=False,
     optimize=0,
 )
@@ -47,6 +56,9 @@ a = Analysis(
 a.datas += agent_bundle.PACKAGE_DATA
 a.datas += Tree(str(agent_bundle.stage(workpath)), prefix='agent_data')
 
+# Qt's own translations (PyQt5/Qt5/translations, about 6 MB) are not shipped: the app shows its
+# own texts (translations.py) and never loads a QTranslator.
+a.datas = [d for d in a.datas if not d[0].replace('\\', '/').startswith('PyQt5/Qt5/translations/')]
 pyz = PYZ(a.pure)
 
 exe = EXE(

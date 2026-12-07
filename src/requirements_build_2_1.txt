@@ -1,0 +1,17 @@
+# OpenStrand Studio 2.1 - what the installed app (.exe / .app) is built from.
+#
+# build_with_venv_2_1.bat (Windows) and build_mac_2_1.sh (macOS) install exactly
+# these into a fresh virtual environment, so nothing else ends up in the bundle.
+# Keep this list short: every package here is shipped inside the app.
+#
+# The installed app runs the OpenStrand agent (agent_bundle.py), so its packages are
+# here. cryptography is left out: it only seals what is shared with the developer,
+# which has no address yet (agent_sharing.SHARE_URL). See ../requirements.txt for
+# running from source with everything.
+
+PyQt5>=5.15.10,<5.16   # 5.15.10+ has Apple Silicon (arm64) wheels; Windows gets Qt 5.15.2
+numpy>=1.26,<3         # Stretch Group's solver and the knot tools (openstrand/)
+anthropic>=2.4,<3      # the agent's model client (with httpx and certifi for verified HTTPS)
+keyring>=24            # the API keys in the system's password store, not in a settings file
+pillow>=8.0.0          # the agent's picture of the designs a search found
+pyinstaller>=6.10      # the bundler; it is not shipped inside the app

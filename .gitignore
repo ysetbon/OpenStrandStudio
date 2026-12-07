@@ -42,6 +42,11 @@ src/dist/
 venv/
 build_env/
 src/build_env/
+src/build_env_2_1/
+src/build_env_mac_2_1/
+
+# macOS installer output
+src/installer_output/
 
 # openstrand command output (see .claude/skills/openstrand-designer)
 designs/

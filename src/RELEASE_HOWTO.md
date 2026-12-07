@@ -72,9 +72,9 @@ python -c "import ast; ast.parse(open('translations.py', encoding='utf-8').read(
 
 ## Building the installers
 
-Install the build's packages first, in the Python that runs PyInstaller:
-`pip install -r requirements.txt pyinstaller`. The OpenStrand agent runs inside the
-installed app, so its packages (anthropic, numpy, certifi) must be there when it is built.
+For 2.1, `src/build_with_venv_2_1.bat` (Windows) and `src/build_mac_2_1.sh` (macOS) build
+in a fresh virtual environment from `src/requirements_build_2_1.txt`. The OpenStrand agent
+runs inside the installed app, so its packages (anthropic, keyring, Pillow) are in that list.
 
 **Windows** (after `pyinstaller main.spec` produced `src/dist/OpenStrandStudio.exe`):
 open `src/inno setup/OpenStrand StudioX_XXX.iss` in Inno Setup and compile.

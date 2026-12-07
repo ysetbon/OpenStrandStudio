@@ -46,20 +46,28 @@ except ImportError:
 
 
 _DATA_ATTRIBUTE = re.compile(r'(src="[^"]*")')
-_CTRL_KEY = re.compile(r'\b(?:Ctrl|Strg)\+')
+# Ctrl (Strg in German), then any Shift or Alt, each in the words the guide's languages use.
+_CTRL_COMBO = re.compile(r'\b(?:Ctrl|Strg)((?:\+(?:Shift|Umschalt|Maj|Maiusc|Mayús|Vaihto|Skift|Alt))*)\+')
+
+
+def _mac_symbols(match):
+    """Ctrl+Shift+ as a Mac writes it: ⌘⇧ (Alt is ⌥), straight before the key."""
+    mods = match.group(1).split('+')[1:]
+    return '⌘' + ''.join('⌥' if mod == 'Alt' else '⇧' for mod in mods)
 
 
 def platform_shortcut_names(page, platform=None):
     """The Button Guide's key names as this computer's keyboard has them.
 
-    Qt reads "Ctrl" in a shortcut as Command on macOS, so on a Mac the guide says
-    Cmd where it says Ctrl (or Strg, in German). Pictures (src="...") are left as
-    they are, so no image data is touched."""
+    Qt reads "Ctrl" in a shortcut as Command on macOS, so on a Mac the guide writes
+    the keys with the Mac's own symbols: ⌘J for Ctrl+J, ⌘⇧D for Ctrl+Shift+D (or
+    Strg+Umschalt+D, in German). Pictures (src="...") are left as they are, so no
+    image data is touched."""
     platform = sys.platform if platform is None else platform
     if platform != 'darwin':
         return page
     parts = _DATA_ATTRIBUTE.split(page)
-    return ''.join(part if part.startswith('src="') else _CTRL_KEY.sub('Cmd+', part) for part in parts)
+    return ''.join(part if part.startswith('src="') else _CTRL_COMBO.sub(_mac_symbols, part) for part in parts)
 
 class SettingsDialog(QDialog):
     theme_changed = pyqtSignal(str)
@@ -6215,7 +6223,7 @@ class SettingsDialog(QDialog):
         name, _sep, desc = _[key].format(**self.guide_names(_)).partition(' - ')
         if sys.platform == 'darwin':
             if key == 'shortcut_switch_tab_desc':  # the Control key itself (tab_switch_keys)
-                name = name.replace('Ctrl+', 'Control+')
+                name = name.replace('Ctrl+Shift+', '⌃⇧').replace('Ctrl+', '⌃')
             elif key == 'shortcut_move_tab_desc':  # Mac laptops have no PgUp / PgDn keys
                 name += ' (Fn+↑ / Fn+↓)'
         return (f'<li><span class="button-name">{html.escape(name, quote=False)}</span> - '

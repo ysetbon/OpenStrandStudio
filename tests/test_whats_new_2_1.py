@@ -80,9 +80,11 @@ def test_a_mac_switches_tabs_with_the_control_key_too():
 
 def test_the_guide_names_mac_keys_on_a_mac():
     from settings_dialog import platform_shortcut_names
-    page = '<b>Ctrl+S</b> - Save <b>Strg+G</b> Control Points <img src="data:image/png;base64,AbCtrl+x">'
+    page = ('<b>Ctrl+S</b> - Save <b>Strg+G</b> <b>Ctrl+Shift+D</b> <b>Strg+Umschalt+D</b> <b>Ctrl+Maj+D</b> '
+            'Control Points <img src="data:image/png;base64,AbCtrl+x">')
     mac = platform_shortcut_names(page, 'darwin')
-    assert '<b>Cmd+S</b>' in mac and '<b>Cmd+G</b>' in mac and 'Control Points' in mac
+    assert '<b>⌘S</b>' in mac and '<b>⌘G</b>' in mac and 'Control Points' in mac
+    assert mac.count('<b>⌘⇧D</b>') == 3  # Shift in English, German and French
     assert 'AbCtrl+x' in mac  # picture data is never touched
     assert platform_shortcut_names(page, 'win32') == page
 
@@ -97,7 +99,7 @@ def test_the_dialog_guide_on_a_mac(monkeypatch):
         dialog.update_translations()
         guide = dialog.button_explanations_text_browser.toPlainText()
         assert 'Ctrl+' not in guide and 'Strg+' not in guide, language
-        assert 'Cmd+J' in guide and 'Cmd+S' in guide, language
-        assert 'Control+Tab / Control+Shift+Tab' in guide, language
+        assert '⌘J' in guide and '⌘S' in guide and 'Cmd' not in guide, language
+        assert '⌃Tab / ⌃⇧Tab' in guide and '⌘⇧PgUp' in guide, language
         assert '(Fn+↑ / Fn+↓)' in guide, language
     dialog.hide()

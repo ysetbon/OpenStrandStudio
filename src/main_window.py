@@ -147,7 +147,7 @@ class MainWindow(QMainWindow):
         toolbar_cues = {
             self.load_button: 'toolbar_action',
             self.settings_button: 'toolbar_settings',
-            self.agent_button: 'toolbar_settings',
+            self.agent_button: 'agent_panel_{state}',
             self.save_image_button: 'toolbar_image',
             self.toggle_shadow_button: 'toggle_shadow_{state}',
             self.tabs_button: 'toggle_tabs_{state}',
@@ -2883,6 +2883,8 @@ class MainWindow(QMainWindow):
         """Ctrl+J: show or hide the agent, unless Settings > Models has turned it off."""
         if self.agent_button.isVisible():
             self.agent_panel.set_open(not self.agent_panel.is_open())
+            # the AI button's own sound, as a click on it would play
+            sound_manager.play('agent_panel_on' if self.agent_panel.is_open() else 'agent_panel_off')
 
     def set_agent_on(self, on):
         """Settings > Models, the one switch for the agent: on, its button is in the toolbar;

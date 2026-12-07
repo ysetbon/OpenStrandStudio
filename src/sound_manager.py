@@ -48,6 +48,7 @@ CUES = {
     'hover_attach_point': 80, 'hover_move_point': 80, 'hover_rotate_point': 80, 'hover_combo': 80,
     'hover_agent': 80,
     'agent_click': 40, 'agent_send': 80, 'agent_toggle_on': 40, 'agent_toggle_off': 40, 'agent_menu_open': 80,
+    'agent_panel_on': 80, 'agent_panel_off': 80,
     'mode_view': 60, 'mode_select': 60, 'mode_move': 60, 'mode_attach': 60,
     'mode_view_off': 60, 'mode_select_off': 60, 'mode_attach_off': 60,
     'mode_rotate': 60, 'mode_angle': 60,

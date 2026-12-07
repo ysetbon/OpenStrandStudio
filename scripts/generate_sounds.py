@@ -188,9 +188,10 @@ CUES = [
     # Harp chords for the AI button: V7 then I in C, a dominant seventh (G7) that resolves home to C major
     ("harp_v7", 420, -13, "A small harp brushed upward through a G dominant seventh chord, G B D F, four quick soft rising plucks with a gentle magical shimmer, like an AI agent waking up"),
     ("harp_i", 420, -13, "A small harp brushed upward through a bright C major chord, C E G C, four quick soft rising plucks with a gentle magical shimmer, like an AI agent ready to help"),
-    # The AI button in the toolbar shows and hides the bar: a little wooden box lid opened and shut
-    ("agent_panel_on", 120, -14, "The small lid of a little wooden box lifted open, one soft hollow wooden pop with a light lift at the end, warm and short"),
-    ("agent_panel_off", 110, -14, "The small lid of a little wooden box closed gently, one soft hollow wooden tap shut, warm and short"),
+    # The AI button in the toolbar shows and hides the bar: a harp G7 (G D F B) to open that resolves
+    # to C major (C G E C) on close, each voice moving to its nearest note. Shipped take 2 of each
+    ("agent_panel_on", 700, -13, "harp arpeggio, G D F B"),
+    ("agent_panel_off", 700, -13, "harp arpeggio, C G E C"),
     # Dropdown lists (the language list of flags): skimming past small plastic cards, then setting one down
     ("hover_dropdown", 30, -26, "An extremely faint tiny tick of a fingertip skimming past the edge of a small plastic card in a stack, airy, almost silent, very short"),
     ("dropdown_pick", 50, -15, "One small soft snap of a little plastic card pressed down into a slot, short crisp tap with no tail"),
@@ -247,7 +248,6 @@ STYLE_OVERRIDE = {
     "agent_toggle_on": "warm and soft, close-up, dry, no reverb, no music, no voice",
     "agent_toggle_off": "warm and soft, close-up, dry, no reverb, no music, no voice",
     "agent_menu_open": "warm and soft, close-up, dry, no reverb, no music, no voice",
-    "agent_panel_on": "warm and soft, close-up, dry, no reverb, no music, no voice",
     "ai_on_1": "soft, gentle and friendly, close-up, short, no music, no voice",
     "ai_off_1": "soft, gentle and friendly, close-up, short, no music, no voice",
     "ai_on_2": "soft, gentle and friendly, close-up, short, no music, no voice",
@@ -276,7 +276,6 @@ STYLE_OVERRIDE = {
     "ai_off_13": "warm, friendly and magical, close-up, short, no music, no voice",
     "harp_v7": "warm, friendly and magical, close-up, short, no voice",
     "harp_i": "warm, friendly and magical, close-up, short, no voice",
-    "agent_panel_off": "warm and soft, close-up, dry, no reverb, no music, no voice",
     "delete": "soft and gentle, close-up, dry, no reverb, no music, no voice",
     "delete_all": "soft and gentle, close-up, dry, no reverb, no music, no voice",
     "layer_tab": "soft and gentle, close-up, dry, no reverb, no music, no voice",
@@ -395,8 +394,9 @@ def generate(raw_dir, takes, only, prompt_influence):
             if os.path.exists(path):
                 continue
             body = json.dumps({
-                "text": f"{prompt}. {STYLE_OVERRIDE.get(cue_id, STYLE)}",
-                "duration_seconds": 0.5,  # API minimum; trimmed to the target length later
+                "text": prompt if cue_id in AS_WRITTEN else f"{prompt}. {STYLE_OVERRIDE.get(cue_id, STYLE)}",
+                # API minimum, trimmed to the target length later; a whole chord needs a second
+                "duration_seconds": 1.0 if cue_id in AS_WRITTEN else 0.5,
                 "prompt_influence": prompt_influence,
             }).encode("utf-8")
             request = urllib.request.Request(API_URL, data=body, headers=headers, method="POST")
@@ -421,7 +421,14 @@ def decode(path, lowpass=None):
     return np.frombuffer(pcm, dtype=np.float32).copy()
 
 
-def shape(samples, target_ms, peak_db):
+# Cues sent exactly as written, with no style added, over one second (run with --prompt-influence 0.8)
+AS_WRITTEN = {"agent_panel_on", "agent_panel_off"}
+
+# Cues whose takes start already loud: a longer, smooth fade-in so they do not pop at the start
+FADE_IN_MS = {"agent_panel_on": 8, "agent_panel_off": 8}
+
+
+def shape(samples, target_ms, peak_db, fade_in_ms=1):
     """Trim leading silence, cut to target length with a smooth fade-out and normalize the peak."""
     if not samples.size or np.max(np.abs(samples)) == 0:
         return samples
@@ -431,8 +438,12 @@ def shape(samples, target_ms, peak_db):
     length = int(target_ms / 1000 * SAMPLE_RATE)
     out = samples[start:start + length].astype(np.float64)
 
-    fade_in = min(int(0.001 * SAMPLE_RATE), out.size)
-    out[:fade_in] *= np.linspace(0.0, 1.0, fade_in)
+    fade_in = min(int(fade_in_ms / 1000 * SAMPLE_RATE), out.size)
+    if fade_in_ms > 1:
+        out -= out.mean()
+        out[:fade_in] *= np.sin(np.linspace(0.0, np.pi / 2, fade_in)) ** 2
+    else:
+        out[:fade_in] *= np.linspace(0.0, 1.0, fade_in)
     fade_out = min(max(int(0.005 * SAMPLE_RATE), out.size // 4), out.size)
     out[-fade_out:] *= 0.5 * (1 + np.cos(np.linspace(0, np.pi, fade_out)))
 
@@ -577,7 +588,7 @@ def process(raw_dir, out_dir):
             samples = decode(os.path.join(cue_dir, name), LOWPASS.get(cue_id))
             if cue_id in PITCH:
                 samples = pitch_shift(samples, PITCH[cue_id])
-            shaped = shape(samples, ms, peak_db)
+            shaped = shape(samples, ms, peak_db, FADE_IN_MS.get(cue_id, 1))
             write_wav(os.path.join(out_dir, f"{cue_id}_{take}.wav"), shaped)
             print(f"processed {cue_id} take {take}")
             for name, semitones in PITCH_VARIANTS.get(cue_id, []):

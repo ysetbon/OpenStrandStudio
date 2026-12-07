@@ -8,6 +8,7 @@ Strand Style dialog, the Settings section and the translations.
 """
 
 import json
+import math
 import os
 import sys
 from pathlib import Path
@@ -282,28 +283,76 @@ def _fill_path(strand):
     return stroker.createStroke(strand.get_path())
 
 
-def test_bevel_follows_a_tight_curve_without_gaps():
-    canvas = StyleCanvas()
-    strand = canvas.add(make_strand(start=(60, 225), end=(260, 225), cp1=(30, 70), cp2=(290, 70)))
-    strand.strand_style = strand_style.preset_style('tube')
-    runs = strand_style.band_runs(strand.get_path(), strand.width, QColor(strand.color), strand.strand_style)
-    assert len(runs) > 4  # the colour changes along the loop
+def _breaks(runs):
+    """How many runs do not start on the run before them."""
+    return sum(1 for first, second in zip(runs, runs[1:]) if second[2][0] not in first[2][:-1])
+
+
+# A strand's centre line goes through the point between its two control
+# points, and turns there: sharply (tighter than the strand's half width)
+# when they are pulled far out, as here
+PEAK = dict(start=(60, 225), end=(260, 225), cp1=(30, 70), cp2=(290, 70))
+# and only gently when they are near the straight line
+SWAY = dict(start=(30, 120), end=(290, 120), cp1=(110, 112), cp2=(210, 128))
+
+
+def test_bevel_follows_a_curve_without_gaps():
+    arch = QPainterPath(QPointF(40, 200))
+    arch.cubicTo(QPointF(100, 40), QPointF(220, 40), QPointF(280, 200))
+    width = 46
+    runs = strand_style.band_runs(arch, width, QColor(FILL), strand_style.preset_style('tube'))
+    assert len(runs) > 4  # the colour changes along the arch
     # Consecutive runs on one side overlap: each starts on a sample the run
     # before it already covers (two samples back from its end), so no
     # anti-aliased seam shows between them. The only run that does not is
     # the first one on the other side of the strand.
-    breaks = sum(1 for first, second in zip(runs, runs[1:]) if second[2][0] not in first[2][:-1])
-    assert breaks == 1
-    # At the top of the loop (lit from the top left) the outside edge is
+    assert _breaks(runs) == 1
+    assert all(len(run) == 3 for run in runs), "no band is cut on a gentle curve"
+    # At the top of the arch (lit from the top left) the outside edge is
     # lighter and the inside edge darker
-    image = render([strand])
-    plain_image = render([make_strand(start=(60, 225), end=(260, 225), cp1=(30, 70), cp2=(290, 70))])
-    apex = strand.get_path().pointAtPercent(0.5)
-    assert 30 < apex.y() < SIZE[1] - 30, apex
+    image = QImage(SIZE[0], SIZE[1], QImage.Format_ARGB32_Premultiplied)
+    image.fill(QColor(FILL))
+    painter = QPainter(image)
+    painter.setRenderHint(QPainter.Antialiasing)
+    strand_style.paint_runs(painter, runs)
+    painter.end()
+    apex = arch.pointAtPercent(0.5)
     x, y = int(round(apex.x())), apex.y()
-    outer, inner = (x, int(round(y - strand.width / 2 + 3))), (x, int(round(y + strand.width / 2 - 3)))
-    assert lightness(image, *outer) > lightness(plain_image, *outer) + 10
-    assert lightness(image, *inner) < lightness(plain_image, *inner) - 10
+    plain = QColor(FILL).lightness()
+    assert lightness(image, x, int(round(y - width / 2 + 3))) > plain + 10
+    assert lightness(image, x, int(round(y + width / 2 - 3))) < plain - 10
+    assert lightness(image, x, int(round(y))) == plain  # the middle stays plain
+    # A strand that only sways is whole too
+    strand = make_strand(**SWAY)
+    runs = strand_style.band_runs(strand.get_path(), strand.width, QColor(FILL), strand_style.preset_style('tube'))
+    assert _breaks(runs) == 1 and all(len(run) == 3 for run in runs)
+
+
+def test_a_bend_tighter_than_the_strand_breaks_the_inside_band_and_mitres_it():
+    """Where the strand turns tighter than its half width, its inside edge
+    is a notch, not a curve: the inside band stops on each side of it and
+    the two ends are cut on the line that halves the notch."""
+    strand = make_strand(**PEAK)
+    style = strand_style.preset_style('tube')
+    runs = strand_style.band_runs(strand.get_path(), strand.width, QColor(strand.color), style)
+    assert _breaks(runs) == 2  # the other side, and the notch
+    clipped = [run for run in runs if len(run) > 3]
+    assert len(clipped) == 2  # the two ends that meet at the notch
+    apex = strand.get_path().pointAtPercent(0.5)
+    notch = QPointF(apex.x(), apex.y() + strand.width / 2.0)
+    for run in clipped:
+        # both are inside-band runs, next to the notch
+        assert min((x - notch.x()) ** 2 + (y - notch.y()) ** 2 for x, y in run[2]) < strand.width ** 2
+    # The two cuts are the two sides of one line: no point is kept by both
+    first, second = clipped[0][3][0], clipped[1][3][0]
+    assert first.intersected(second).boundingRect().width() * first.intersected(second).boundingRect().height() < 1.0
+    # The outside band is whole: it still goes over the top, lighter than the fill
+    canvas = StyleCanvas()
+    styled = canvas.add(make_strand(**PEAK))
+    styled.strand_style = style
+    image, plain_image = render([styled]), render([make_strand(**PEAK)])
+    top = (int(round(apex.x())), int(round(apex.y() - strand.width / 2 + 3)))
+    assert lightness(image, *top) > lightness(plain_image, *top) + 10
 
 
 def test_classic_and_switch_off_are_pixel_identical_to_the_plain_rendering():
@@ -326,12 +375,37 @@ def test_transparent_fills_are_left_plain():
     assert not diff(render([strand]), render([plain]))
 
 
-def test_free_ends_are_shaded_to_the_tip_and_joints_are_not_extended():
+def test_bands_run_just_past_each_end_and_to_the_tip_of_a_styled_end():
+    import end_style  # noqa: F401  (the Stylize End Side feature)
+    overlap = strand_style.JOINT_OVERLAP
     strand = make_strand()
-    width = strand.width + 2 * strand.stroke_width
-    assert strand_style._free_end_extension(strand) == (width, width)
+    # A plain end: 2 px past it, under the clip, so the band is solid to the
+    # end line. (Further would show as a bar where the end lies over the
+    # strand's own body.)
+    assert strand_style._free_end_extension(strand) == (overlap, overlap)
     strand.has_circles = [True, False]
-    assert strand_style._free_end_extension(strand) == (strand_style.JOINT_OVERLAP, width)
+    assert strand_style._free_end_extension(strand) == (overlap, overlap)
+    # A styled end that reaches past the end point is shaded to its tip
+    strand.set_end_style(1, {'shape': 'pointed', 'depth': 0.8})
+    reach = strand.get_end_extent_shift(1)
+    assert reach > 5
+    assert strand_style._free_end_extension(strand) == (overlap, reach + overlap)
+
+
+def test_band_ends_are_square_to_a_wide_curved_strand():
+    """The bands start on the strand's end line: the two band ends are level
+    across the strand (they used to miss it on a wide strand, whose
+    direction at the end was taken from the flattened curve)."""
+    strand = make_strand(start=(40, 200), end=(280, 200), cp1=(40, 60), cp2=(200, 40), width=120)
+    points, normals = strand_style._sample_path(strand.get_path(), strand_style._band_step(strand.width))
+    # the curve leaves (40, 200) straight up, towards its first control point
+    assert points[0] == (40.0, 200.0)
+    assert abs(normals[0][0]) == pytest.approx(1.0, abs=1e-6) and abs(normals[0][1]) < 1e-6
+    runs = strand_style.band_runs(strand.get_path(), strand.width, QColor(strand.color),
+                                  strand_style.preset_style('tube'), (2.0, 2.0))
+    starts = sorted(run[2][0] for run in runs if abs(run[2][0][1] - 202.0) < 1e-6)
+    assert len(starts) == 2, starts  # one band a side, both 2 px before the end line
+    assert starts[1][0] - starts[0][0] == pytest.approx(120 - 120 * 0.30, abs=1e-6)  # Tube: a 30 % band
 
 
 def test_attached_strand_is_shaded_too():
@@ -373,19 +447,136 @@ def _joined(canvas, child_end):
     return parent, child
 
 
-def test_straight_joint_has_no_notch_in_the_bands():
+def _hide_joint_outline(child):
+    """What the app does for a joint drawn without its rounded outline."""
+    child.start_circle_stroke_color = QColor(0, 0, 0, 0)
+
+
+def _plan(strand):
+    path = strand.get_path()
+    return strand_style._joint_plan(strand, path, strand_style._path_signature(path), QColor(strand.color),
+                                    strand_style.effective_style(strand))
+
+
+def test_joint_without_its_outline_has_no_notch_in_the_bands():
+    canvas = StyleCanvas()
+    parent, child = _joined(canvas, (300, 120))
+    _hide_joint_outline(child)
+    parent.strand_style = child.strand_style = strand_style.preset_style('tube')
+    image = render([parent, child])
+    for y in (100, 140):  # the lit and the shaded band
+        row = [lightness(image, x, y) for x in range(150, 251)]
+        assert max(row) - min(row) <= 4, (y, min(row), max(row))
+    # nothing is cut away from the strand's own bands at a straight joint
+    assert _plan(child)['keep'] is None
+
+
+def test_joint_with_its_outline_is_a_rounded_cap_with_the_bands_round_it():
+    """With the outline drawn the child's end reads as a rounded cap lying
+    over its parent: the bands follow that outline, round the rim."""
     canvas = StyleCanvas()
     parent, child = _joined(canvas, (300, 120))
     parent.strand_style = child.strand_style = strand_style.preset_style('tube')
-    image = render([parent, child])
-    canvas.strand_style_enabled = False
-    plain = render([parent, child])
-    for y in (100, 140):  # the lit and the shaded band
-        # (skipping the joint's C-shaped outline, which the classic look has too)
-        row = [lightness(image, x, y) for x in range(150, 251)
-               if all(lightness(plain, x + dx, y) > 150 for dx in range(-2, 3))]
-        assert len(row) > 70
-        assert max(row) - min(row) <= 4, (y, min(row), max(row))
+    styled = render([parent, child])
+    plain = _render_off(canvas, [parent, child])
+    # The cap's tip points back along the parent, at (200 - 23, 120): its rim
+    # there faces left, towards the light
+    x, y = 200 - 23 + 3, 120
+    assert lightness(plain, x, y) == QColor(FILL).lightness()
+    assert lightness(styled, x, y) > lightness(plain, x, y) + 5
+    # and the middle of the cap is left plain
+    assert styled.pixel(192, 120) == plain.pixel(192, 120)
+    # The plan is one ring over the whole cap, and nothing borrowed from the parent
+    assert len(_plan(child)['ops']) == 1
+
+
+@pytest.mark.parametrize("child_end, mitred", [((300, 120), False), ((300, 40), True), ((200, 20), True),
+                                                ((140, 40), True), ((110, 60), False), ((60, 100), False)])
+def test_seamless_bend_meets_its_partner_on_a_mitre_line(child_end, mitred):
+    """Without the outline two strands of one width read as one: where the
+    joint bends, their inside bands meet on the line that halves the bend
+    (the strand's own bands are cut away beyond it). A straight joint, and a
+    strand folded back over its partner (under 45° between the two), are cut
+    on the strand's own end."""
+    canvas = StyleCanvas()
+    parent, child = _joined(canvas, child_end)
+    _hide_joint_outline(child)
+    plan = _plan(child)
+    assert (plan['keep'] is not None) == mitred
+    # the parent's bands are put back over the child's disc
+    assert len(plan['ops']) >= 2
+    # and the picture has no stray colours and nothing outside the fills
+    _assert_only_shades_the_fill(canvas, [parent, child])
+
+
+def test_seamless_bend_keeps_the_partner_band_on_its_side_of_the_mitre():
+    """A 60° bend to the lower right: the parent's shaded bottom band stops
+    on the mitre line. Past it, inside the child, the child's own (lit)
+    inside band shows, not a dark bar to the parent's end."""
+    canvas = StyleCanvas(default='tube')
+    parent, child = _joined(canvas, (255, 215))
+    _hide_joint_outline(child)
+    styled = render([parent, child])
+    plain = QColor(FILL).lightness()
+    # the parent's bottom band, well before the joint
+    assert lightness(styled, 150, 136) < plain - 10
+    # 12 px into the child, on its inside band (which faces the light)
+    assert lightness(styled, 197, 136) > plain + 5
+    # and the child's own bands start at the mitre, not at the joint's far side
+    assert lightness(styled, 214, 128) == plain
+
+
+def test_joint_of_another_width_keeps_its_own_cap():
+    canvas = StyleCanvas()
+    parent, child = _joined(canvas, (300, 60))
+    child.width = 30
+    child.update_shape()
+    _hide_joint_outline(child)
+    plan = _plan(child)
+    # no partner bands inside a cap of another width: only its own ring
+    assert len(plan['ops']) == 1 and plan['keep'] is None
+    _assert_only_shades_the_fill(canvas, [parent, child])
+
+
+@pytest.mark.parametrize("flag", ["is_hidden", "shadow_only"])
+def test_a_partner_that_is_not_painted_is_not_continued(flag):
+    canvas = StyleCanvas()
+    parent, child = _joined(canvas, (300, 60))
+    _hide_joint_outline(child)
+    assert len(_plan(child)['ops']) >= 2
+    setattr(parent, flag, True)
+    plan = _plan(child)
+    assert len(plan['ops']) == 1 and plan['keep'] is None
+
+
+def test_oval_cap_carries_the_bands_round_the_oval():
+    """With elliptical end caps the cap reaches half the partner's width
+    past the joint: the ring follows that ellipse."""
+    width, depth, band = 46.0, 70.0, 46.0 * 0.30
+    runs = strand_style.cap_runs((100.0, 100.0), (1.0, 0.0), width, QColor(FILL), strand_style.preset_style('tube'), depth)
+    points = [point for run in runs for point in run[2]]
+    assert max(x for x, _y in points) == pytest.approx(100 + depth - band / 2, abs=0.05)
+    assert max(y for _x, y in points) == pytest.approx(100 + width / 2 - band / 2, abs=0.05)
+    for x, y in points:
+        assert ((x - 100) / (depth - band / 2)) ** 2 + ((y - 100) / (width / 2 - band / 2)) ** 2 == pytest.approx(1.0)
+    round_cap = strand_style.cap_runs((100.0, 100.0), (1.0, 0.0), width, QColor(FILL), strand_style.preset_style('tube'))
+    assert max(x for run in round_cap for x, _y in run[2]) == pytest.approx(100 + width / 2 - band / 2, abs=0.05)
+
+
+def test_three_strands_on_one_joint_render():
+    canvas = StyleCanvas(default='tube')
+    parent, child = _joined(canvas, (300, 60))
+    other = AttachedStrand(parent, parent.end, 1)
+    other.update(QPointF(290, 200))
+    other.layer_name = "1_3"
+    other.shadow_only = False
+    other.has_circles = [True, False]
+    parent.attached_strands.append(other)
+    canvas.add(other)
+    other.update_shape()
+    for strand in (child, other):
+        _hide_joint_outline(strand)
+    _assert_only_shades_the_fill(canvas, [parent, child, other])
 
 
 def test_u_turn_joint_carries_the_bands_round_the_disc():
@@ -419,6 +610,289 @@ def test_styled_end_is_shaded_inside_its_shape():
     background = {(x, y) for y in range(SIZE[1]) for x in range(SIZE[0])
                   if plain_image.pixelColor(x, y) == QColor('white')}
     assert len(changed & background) <= 3
+
+
+# ----------------------------------------------------------------------------
+# Extreme shapes
+# ----------------------------------------------------------------------------
+BIG = (400, 320)
+SHAPES = {
+    'peak': dict(start=(100, 285), end=(300, 285), cp1=(70, 130), cp2=(330, 130)),
+    'hairpin': dict(start=(170, 300), end=(230, 300), cp1=(170, -150), cp2=(230, -150)),
+    'loop': dict(start=(60, 280), end=(340, 280), cp1=(480, 20), cp2=(-80, 20)),
+    'cusp': dict(start=(100, 260), end=(300, 260), cp1=(300, 80), cp2=(100, 80)),
+    'near_cusp': dict(start=(100, 260), end=(300, 260), cp1=(280, 80), cp2=(120, 80)),
+    'tiny_loop': dict(start=(100, 200), end=(300, 200), cp1=(330, 120), cp2=(70, 120)),
+    's_bend': dict(start=(60, 80), end=(340, 240), cp1=(460, 80), cp2=(-60, 240)),
+    'doubled_back': dict(start=(100, 160), end=(300, 160), cp1=(380, 160), cp2=(20, 160)),
+    'hook': dict(start=(60, 260), end=(200, 200), cp1=(520, 260), cp2=(220, -120)),
+    'point': dict(start=(200, 160), end=(200, 160), cp1=(200, 160), cp2=(200, 160)),
+    'stub': dict(start=(200, 160), end=(203, 160), cp1=(201, 160), cp2=(202, 160)),
+}
+HARSH = {'preset': 'custom', 'edge': 50, 'highlight': 100, 'shade': 100, 'light': 60}
+
+
+def _assert_only_shades_the_fill(canvas, layers, size=SIZE, fills=(FILL, FILL2)):
+    """The bevel only ever tints fill pixels: it leaves the background and
+    the strokes alone, and every pixel it changes is a fill colour mixed
+    towards white or black, never another colour."""
+    styled = render(layers, size)
+    plain = _render_off(canvas, layers, size)
+    changed = diff(styled, plain)
+    def tinted(rgb):  # not a grey: some fill colour is in this pixel
+        colour = QColor(rgb)
+        return max(colour.red(), colour.green(), colour.blue()) - min(colour.red(), colour.green(), colour.blue()) >= 2
+    fill_pixels = {(x, y) for y in range(size[1]) for x in range(size[0]) if tinted(plain.pixel(x, y))}
+    assert not (changed - grow(fill_pixels, 1)), sorted(changed - grow(fill_pixels, 1))[:5]
+    hues = [QColor(fill).hsvHue() for fill in fills]
+    for (x, y) in changed & fill_pixels:
+        colour = QColor(styled.pixel(x, y))
+        if colour.hsvSaturation() > 40 and colour.value() > 60:  # (near white / black has no hue)
+            assert min(min(abs(colour.hsvHue() - hue), 360 - abs(colour.hsvHue() - hue)) for hue in hues) <= 15, (x, y)
+    return changed
+
+
+@pytest.mark.parametrize("shape", sorted(SHAPES))
+@pytest.mark.parametrize("width", [3, 16, 46, 90])
+def test_extreme_shapes_only_shade_their_own_fill(shape, width):
+    for style in (strand_style.preset_style('tube'), HARSH):
+        canvas = StyleCanvas()
+        strand = canvas.add(make_strand(width=width, stroke_width=3, **SHAPES[shape]))
+        strand.strand_style = dict(style)
+        changed = _assert_only_shades_the_fill(canvas, [strand], BIG)
+        if shape not in ('point', 'stub') and width >= 16:
+            assert len(changed) > 50, "the strand is shaded"
+
+
+def test_band_reaches_the_end_line_where_a_wide_strand_hooks_at_its_end():
+    """A wide strand whose centre line turns tighter than its half width
+    right at its end: the inside band is carried straight on to the end
+    line (it used to stop short, leaving a plain wedge in the corner)."""
+    canvas = StyleCanvas()
+    strand = canvas.add(make_strand(width=90, stroke_width=3, **SHAPES['peak']))
+    strand.strand_style = dict(HARSH)
+    points, normals = strand_style._sample_path(strand.get_path(), strand_style._band_step(strand.width))
+    assert max(abs(c) for c in strand_style._curvature(points, normals)[-4:]) * strand.width / 2 > 1, "hooked end"
+    (ex, ey), (nx, ny) = points[-1], normals[-1]
+    tx, ty = ny, -nx
+    side = 1 if nx < 0 else -1  # the inside of the turn, on the left of the picture
+    styled, plain = render([strand], BIG), _render_off(canvas, [strand], BIG)
+    for across in (8, 14, 20, 30):
+        for back in (2.5, 5.0):
+            x = int(round(ex + nx * side * (strand.width / 2 - across) - tx * back))
+            y = int(round(ey + ny * side * (strand.width / 2 - across) - ty * back))
+            assert lightness(plain, x, y) == QColor(FILL).lightness(), (x, y)
+            assert lightness(styled, x, y) < lightness(plain, x, y) - 40, (across, back)
+
+
+def test_a_strand_lying_over_itself_has_no_band_on_the_covered_edge():
+    """A loop: where the strand crosses itself, the edges that end up inside
+    its own body are no edges, and get no band."""
+    canvas = StyleCanvas()
+    strand = canvas.add(make_strand(**SHAPES['loop']))
+    strand.strand_style = strand_style.preset_style('tube')
+    points, normals = strand_style._sample_path(strand.get_path(), 2.0)
+    # where the centre line crosses itself
+    crossing_point = None
+    for i in range(len(points) - 1):
+        for j in range(i + 20, len(points) - 1):
+            (ax, ay), (bx, by), (cx, cy), (dx, dy) = points[i], points[i + 1], points[j], points[j + 1]
+            det = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx)
+            if abs(det) < 1e-9:
+                continue
+            t = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / det
+            u = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / det
+            if 0 <= t <= 1 and 0 <= u <= 1:
+                crossing_point = (ax + (bx - ax) * t, ay + (by - ay) * t)
+    assert crossing_point is not None
+    styled, plain = render([strand], BIG), _render_off(canvas, [strand], BIG)
+    cx, cy = (int(round(v)) for v in crossing_point)
+    # round the crossing both passes cover each other: all plain
+    for dx in range(-8, 9):
+        for dy in range(-8, 9):
+            assert styled.pixel(cx + dx, cy + dy) == plain.pixel(cx + dx, cy + dy), (dx, dy)
+    # and no band sample has its edge inside the strand's own body
+    body = strand_style._body(points, strand.width - 6.0)
+    body.setFillRule(Qt.WindingFill)
+    runs = strand_style.band_runs(strand.get_path(), strand.width, QColor(strand.color), strand.strand_style)
+    assert runs
+    half_band = strand.width * 0.30 / 2.0
+    centre = strand_style._path_of(points)
+    for run in runs:
+        if len(run) > 3:
+            continue  # a mitred end is carried past the notch on purpose (and clipped)
+        for x, y in run[2]:
+            # a band's middle is half a band inside its edge; push it back out
+            nearest = centre.pointAtPercent(centre.percentAtLength(_nearest_length(points, (x, y))))
+            away = math.hypot(x - nearest.x(), y - nearest.y()) or 1.0
+            ex, ey = x + (x - nearest.x()) / away * half_band, y + (y - nearest.y()) / away * half_band
+            assert not body.contains(QPointF(ex, ey)), (x, y)
+
+
+def _nearest_length(points, point):
+    best, best_distance, travelled = 0.0, float('inf'), 0.0
+    for (ax, ay), (bx, by) in zip(points, points[1:]):
+        length = math.hypot(bx - ax, by - ay)
+        distance = math.hypot(point[0] - ax, point[1] - ay)
+        if distance < best_distance:
+            best, best_distance = travelled, distance
+        travelled += length
+    return best
+
+
+def test_degenerate_lines_make_no_bands_and_do_not_fail():
+    style = strand_style.preset_style('tube')
+    fill = QColor(FILL)
+    assert strand_style.band_runs(QPainterPath(), 46, fill, style) == []
+    dot = QPainterPath(QPointF(10, 10))
+    dot.lineTo(QPointF(10, 10))
+    assert strand_style.band_runs(dot, 46, fill, style) == []
+    line = QPainterPath(QPointF(10, 10))
+    line.lineTo(QPointF(200, 10))
+    assert strand_style.band_runs(line, 0, fill, style) == []
+    assert strand_style.band_runs(line, -5, fill, style) == []
+    assert strand_style.band_runs(line, 46, fill, None) == []
+    assert strand_style.band_runs(line, 46, fill, {'edge': float('inf')}) == []
+    assert strand_style.cap_runs((0, 0), (1, 0), 0, fill, style) == []
+    assert len(strand_style.band_runs(line, 0.5, fill, style)) == 2
+    assert len(strand_style.band_runs(line, 5000, fill, style)) == 2
+
+
+@pytest.mark.parametrize("zoom", [0.1, 0.5, 3.0, 12.0])
+def test_bevel_scales_with_the_view(zoom):
+    """Zoomed in or out the bands keep their share of the strand."""
+    canvas = StyleCanvas()
+    strand = canvas.add(make_strand())
+    strand.strand_style = strand_style.preset_style('tube')
+
+    def view(enabled):
+        canvas.strand_style_enabled = enabled
+        image = QImage(SIZE[0], SIZE[1], QImage.Format_ARGB32_Premultiplied)
+        image.fill(QColor('white'))
+        painter = QPainter(image)
+        painter.setRenderHint(QPainter.Antialiasing)
+        painter.translate(160, 120)
+        painter.scale(zoom, zoom)
+        painter.translate(-160, -120)
+        strand.draw(painter)
+        painter.end()
+        return image
+    styled, plain = view(True), view(False)
+    column = [y for y in range(SIZE[1]) if styled.pixel(160, y) != plain.pixel(160, y)]
+    if zoom < 0.2:
+        assert 0 < len(column) <= 7  # a 4.6 px strand, shaded edge to edge at most
+        return
+    top = [y for y in column if y < 120]
+    bottom = [y for y in column if y > 120]
+    band = strand.width * 0.30 * zoom
+    assert top or band > SIZE[1]
+    if top and 120 - strand.width / 2 * zoom > 2:
+        assert len(top) == pytest.approx(band, abs=2.5)
+        assert len(bottom) == pytest.approx(band, abs=2.5)
+
+
+# ----------------------------------------------------------------------------
+# The kept bands (cache)
+# ----------------------------------------------------------------------------
+def _count_builds(monkeypatch):
+    calls = []
+    real = strand_style._bands
+    monkeypatch.setattr(strand_style, '_bands', lambda *a, **k: (calls.append(1), real(*a, **k))[1])
+    return calls
+
+
+def test_bands_are_made_once_and_kept_between_repaints(monkeypatch):
+    calls = _count_builds(monkeypatch)
+    canvas = StyleCanvas(default='tube')
+    parent, child = _joined(canvas, (300, 60))
+    _hide_joint_outline(child)
+    a, b, mask = crossing(canvas)
+    layers = [parent, child, a, b, mask]
+    first = render(layers)
+    made = len(calls)
+    assert made >= 5
+    for _ in range(3):
+        assert not diff(render(layers), first)
+    assert len(calls) == made, "repainting an unchanged picture makes no bands"
+
+
+@pytest.mark.parametrize("change", ["move", "bend", "width", "colour", "style", "default", "light"])
+def test_kept_bands_are_never_stale(change):
+    """After any change the strand paints exactly as a strand that was never
+    painted before would."""
+    def build():
+        canvas = StyleCanvas(default='tube')
+        return canvas, canvas.add(make_strand(**SWAY))
+
+    def apply(canvas, strand):
+        if change == "move":
+            strand.end = QPointF(270, 180)
+        elif change == "bend":
+            strand.control_point1 = QPointF(60, 20)
+        elif change == "width":
+            strand.width = 30
+        elif change == "colour":
+            strand.color = QColor(FILL2)
+        elif change == "style":
+            strand.strand_style = strand_style.preset_style('soft')
+        elif change == "default":
+            canvas.default_strand_style = strand_style.preset_style('bevel')
+        elif change == "light":
+            strand.strand_style = dict(strand_style.preset_style('tube'), light=300)
+        strand.update_shape()
+        strand.update_side_line()
+
+    canvas, strand = build()
+    before = render([strand])  # fills the cache
+    apply(canvas, strand)
+    after = render([strand])
+    fresh_canvas, fresh = build()
+    apply(fresh_canvas, fresh)
+    assert diff(before, after), "the change shows"
+    assert not diff(after, render([fresh]))
+
+
+@pytest.mark.parametrize("change", ["partner moves", "partner colour", "partner width", "outline shown", "partner hidden"])
+def test_kept_joint_bands_follow_the_partner(change):
+    def build():
+        canvas = StyleCanvas(default='tube')
+        parent, child = _joined(canvas, (300, 60))
+        _hide_joint_outline(child)
+        return canvas, parent, child
+
+    def apply(parent, child):
+        if change == "partner moves":
+            parent.control_point2 = QPointF(150, 190)
+            parent.control_point1 = QPointF(90, 160)
+        elif change == "partner colour":
+            parent.color = QColor(FILL2)
+        elif change == "partner width":
+            parent.width = 30
+        elif change == "outline shown":
+            child.start_circle_stroke_color = QColor(0, 0, 0, 255)
+        elif change == "partner hidden":
+            parent.is_hidden = True
+        for strand in (parent, child):
+            strand.update_shape()
+
+    canvas, parent, child = build()
+    before = render([parent, child])
+    apply(parent, child)
+    after = render([parent, child])
+    _fresh_canvas, fresh_parent, fresh_child = build()
+    apply(fresh_parent, fresh_child)
+    assert diff(before, after)
+    assert not diff(after, render([fresh_parent, fresh_child]))
+
+
+def test_kept_bands_do_not_get_into_a_saved_project():
+    canvas = StyleCanvas(default='tube')
+    a, b, mask = crossing(canvas)
+    render([a, b, mask])
+    assert a._strand_style_cache
+    from save_load_manager import serialize_strand
+    text = json.dumps([serialize_strand(layer, canvas, index) for index, layer in enumerate(canvas.strands)])
+    assert '_strand_style_cache' not in text
 
 
 # ----------------------------------------------------------------------------
@@ -479,10 +953,10 @@ def test_edited_mask_keeps_the_erased_part_clear():
     assert not (mask_changed & erased_pixels)
 
 
-def _render_off(canvas, layers):
+def _render_off(canvas, layers, size=SIZE):
     canvas.strand_style_enabled = False
     try:
-        return render(layers)
+        return render(layers, size)
     finally:
         canvas.strand_style_enabled = True
 

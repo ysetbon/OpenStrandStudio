@@ -36,7 +36,7 @@ them.
 import math
 
 from PyQt5.QtCore import QPointF, Qt
-from PyQt5.QtGui import QColor, QPainterPath, QPen, QTransform
+from PyQt5.QtGui import QColor, QPainterPath, QPainterPathStroker
 
 
 FIELDS = ('edge', 'highlight', 'shade', 'light')
@@ -108,8 +108,8 @@ def normalize_style(style):
     try:
         for field in FIELDS:
             record[field] = _clamp(field, style.get(field, base[field]))
-    except (TypeError, ValueError):
-        return None
+    except (TypeError, ValueError, OverflowError):
+        return None  # OverflowError: an infinite number from a damaged file
     record['preset'] = matching_preset(record)
     return record
 
@@ -269,34 +269,67 @@ def band_color(fill, style, lit):
 # ----------------------------------------------------------------------------
 # Geometry
 # ----------------------------------------------------------------------------
-def _polyline(path):
-    """The centre line as one list of (x, y) points (the longest subpath)."""
-    best = []
-    for polygon in path.toSubpathPolygons(QTransform()):
-        points = [(polygon[i].x(), polygon[i].y()) for i in range(polygon.count())]
-        # drop repeated points: they have no direction
-        clean = []
-        for p in points:
-            if not clean or abs(p[0] - clean[-1][0]) > 1e-6 or abs(p[1] - clean[-1][1]) > 1e-6:
-                clean.append(p)
-        if len(clean) > len(best):
-            best = clean
-    return best
+def _sample_path(path, step):
+    """The centre line as (points, unit normals), no two points further
+    apart than ``step``. The normals come from the curve itself, not from
+    the flattened line: off a wide strand a small error in direction shows
+    as a band that misses the end line."""
+    points, tangents = [], []
 
+    def add(x, y, tx, ty):
+        if points and abs(x - points[-1][0]) < 1e-6 and abs(y - points[-1][1]) < 1e-6:
+            return
+        length = math.hypot(tx, ty)
+        points.append((x, y))
+        tangents.append((tx / length, ty / length) if length > 1e-9 else None)
 
-def _densify(points, step):
-    """Insert points so no segment is longer than ``step``: the colour can
-    then change along a long straight piece too."""
+    current = None
+    count = path.elementCount()
+    i = 0
+    while i < count:
+        element = path.elementAt(i)
+        kind = int(element.type)
+        if kind == 0 or current is None:
+            current = (element.x, element.y)
+        elif kind == 2 and i + 2 < count:
+            c1 = (element.x, element.y)
+            second, third = path.elementAt(i + 1), path.elementAt(i + 2)
+            c2, p3 = (second.x, second.y), (third.x, third.y)
+            i += 2
+            p0 = current
+            legs = ((c1[0] - p0[0], c1[1] - p0[1]), (c2[0] - c1[0], c2[1] - c1[1]), (p3[0] - c2[0], p3[1] - c2[1]))
+            # the curve never moves faster than 3 x its longest control leg
+            longest = max(math.hypot(dx, dy) for dx, dy in legs)
+            pieces = max(4, min(2000, int(math.ceil(3.0 * longest / step))))
+            last = None
+            for k in range(pieces + 1):
+                t = k / pieces
+                u = 1.0 - t
+                x = u * u * u * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p3[0]
+                y = u * u * u * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p3[1]
+                # thin out where the curve moves slowly (always keep its ends)
+                if 0 < k < pieces and last is not None and math.hypot(x - last[0], y - last[1]) < step * 0.6:
+                    continue
+                a, b, c = u * u, 2 * u * t, t * t
+                add(x, y, a * legs[0][0] + b * legs[1][0] + c * legs[2][0],
+                    a * legs[0][1] + b * legs[1][1] + c * legs[2][1])
+                last = (x, y)
+            current = p3
+        else:
+            dx, dy = element.x - current[0], element.y - current[1]
+            length = math.hypot(dx, dy)
+            if length > 1e-9:
+                pieces = max(1, int(math.ceil(length / step)))
+                for k in range(pieces + 1):
+                    add(current[0] + dx * k / pieces, current[1] + dy * k / pieces, dx, dy)
+            current = (element.x, element.y)
+        i += 1
     if len(points) < 2:
-        return points
-    out = [points[0]]
-    for (x0, y0), (x1, y1) in zip(points, points[1:]):
-        length = math.hypot(x1 - x0, y1 - y0)
-        pieces = max(1, int(math.ceil(length / step)))
-        for k in range(1, pieces + 1):
-            t = k / pieces
-            out.append((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t))
-    return out
+        return points, []
+    fallback = _normals(points)
+    normals = [(-tangent[1], tangent[0]) if tangent is not None else fallback[index]
+               for index, tangent in enumerate(tangents)]
+    return points, normals
 
 
 def _normals(points):
@@ -312,21 +345,36 @@ def _normals(points):
     return normals
 
 
-def _extend(points, start_by, end_by):
-    """Lengthen the line straight past its ends (so a styled or trimmed end
-    is shaded to its tip; the fill clip cuts the rest)."""
-    if len(points) < 2:
-        return points
-    out = list(points)
-    if start_by > 0:
-        (x0, y0), (x1, y1) = points[0], points[1]
-        length = math.hypot(x1 - x0, y1 - y0) or 1.0
-        out.insert(0, (x0 - (x1 - x0) / length * start_by, y0 - (y1 - y0) / length * start_by))
-    if end_by > 0:
-        (x0, y0), (x1, y1) = points[-2], points[-1]
-        length = math.hypot(x1 - x0, y1 - y0) or 1.0
-        out.append((x1 + (x1 - x0) / length * end_by, y1 + (y1 - y0) / length * end_by))
-    return out
+_STEP_COLORS = {}
+
+
+def _color_steps(fill, style, is_highlight):
+    """How many colour steps a band of this fill needs from plain to its
+    full tint: enough that one step is about 1.5 levels of its strongest
+    colour channel (no banding to see), and no more, as every step along a
+    curve is one more piece to paint."""
+    if is_highlight:
+        span = (255 - min(fill.red(), fill.green(), fill.blue())) * style['highlight'] / 100.0 * HIGHLIGHT_MIX
+    else:
+        span = max(fill.red(), fill.green(), fill.blue()) * style['shade'] / 100.0 * SHADE_MIX
+    return max(4, min(COLOR_STEPS, int(math.ceil(span / 1.5))))
+
+
+def _step_color(fill, style, is_highlight, step, steps):
+    """The band colour for one colour step of ``steps`` (cached: the same
+    few colours are asked for on every repaint)."""
+    key = (fill.rgba(), style['highlight'], style['shade'], is_highlight, step, steps)
+    color = _STEP_COLORS.get(key)
+    if color is None:
+        if len(_STEP_COLORS) > 4096:
+            _STEP_COLORS.clear()
+        strength = step / float(steps)
+        if is_highlight:
+            color = mix(fill, QColor(255, 255, 255), style['highlight'] / 100.0 * HIGHLIGHT_MIX * strength)
+        else:
+            color = mix(fill, QColor(0, 0, 0), style['shade'] / 100.0 * SHADE_MIX * strength)
+        _STEP_COLORS[key] = color
+    return color
 
 
 def _group_runs(samples, band, fill, style):
@@ -337,110 +385,420 @@ def _group_runs(samples, band, fill, style):
     it, then starts on top of its solid colour. (Runs that only met at one
     sample showed their two anti-aliased ends there as a faint hairline
     across the band.)"""
-    groups = []  # [color, first index, last index]
+    steps = {True: _color_steps(fill, style, True), False: _color_steps(fill, style, False)}
+    groups = []  # [key, first index, last index]
     current_key = None
-    for index, (point, lit) in enumerate(samples):
+    for index, (_point, lit) in enumerate(samples):
         strength, is_highlight = band_tint(lit)
-        key = (is_highlight, int(round(strength * COLOR_STEPS)))
+        key = (is_highlight, int(round(strength * steps[is_highlight])))
         if key != current_key:
-            groups.append([band_color(fill, style, lit), index, index])
+            groups.append([key, index, index])
             current_key = key
         else:
             groups[-1][2] = index
     last = len(samples) - 1
     runs = []
-    for color, first, end in groups:
+    for (is_highlight, step), first, end in groups:
         end = min(last, end + 2)
         if end > first:
-            runs.append((color, band, [samples[i][0] for i in range(first, end + 1)]))
+            runs.append((_step_color(fill, style, is_highlight, step, steps[is_highlight]), band,
+                         [samples[i][0] for i in range(first, end + 1)]))
     return runs
+
+
+def _band_step(width):
+    return max(2.0, min(4.0, width / 6.0))
 
 
 def band_runs(centerline, width, fill, style, extend=(0.0, 0.0)):
-    """The bands to paint for a centre line: a list of
-    (QColor, band width, [(x, y), ...]) runs, both sides together."""
-    points = _polyline(centerline)
-    return band_runs_for_points(points, width, fill, style, extend)
-
-
-def band_runs_for_points(points, width, fill, style, extend=(0.0, 0.0)):
-    """band_runs for a centre line given as (x, y) points."""
-    style = normalize_style(style)
-    if style is None or is_flat(style) or width <= 0 or len(points) < 2:
+    """The bands to paint for a centre line (a QPainterPath): a list of
+    (QColor, band width, [(x, y), ...]) runs, both sides together. A run
+    that has to be clipped carries its clip paths as a fourth item."""
+    if width <= 0:
         return []
-    points = _densify(_extend(points, *extend), max(2.0, width / 6.0))
-    normals = _normals(points)
+    points, normals = _sample_path(centerline, _band_step(width))
+    return _bands(points, normals, width, fill, style, extend)
+
+
+# An edge point this much (px) inside the strand's own body is not an edge
+EDGE_SLACK = 1.0
+
+
+def _folds_on_itself(points, normals, width):
+    """Whether the body of this centre line can cover its own edge: it turns
+    tighter than its half width somewhere, or turns right back on itself."""
+    total = 0.0
+    half = width / 2.0
+    for i in range(1, len(points)):
+        (ax, ay), (bx, by) = normals[i - 1], normals[i]
+        turn = abs(math.atan2(ax * by - ay * bx, ax * bx + ay * by))
+        total += turn
+        if turn > 1e-9:
+            step = math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1])
+            if step / turn < half + 1.0:
+                return True
+    return total > math.radians(170)
+
+
+def _refine(points, normals, cusps, max_turn=math.radians(4)):
+    """Extra samples where the line turns fast, so the colour of a band on
+    the outside of a tight bend changes in fine steps, not in facets."""
+    out_points, out_normals, out_cusps = [points[0]], [normals[0]], set()
+    if 0 in cusps:
+        out_cusps.add(0)
+    for i in range(1, len(points)):
+        (ax, ay), (bx, by) = normals[i - 1], normals[i]
+        turn = math.atan2(ax * by - ay * bx, ax * bx + ay * by)
+        if abs(turn) > max_turn and i not in cusps and (i - 1) not in cusps:
+            pieces = min(24, int(math.ceil(abs(turn) / max_turn)))
+            base = math.atan2(ay, ax)
+            for k in range(1, pieces):
+                t = k / pieces
+                angle = base + turn * t
+                out_points.append((points[i - 1][0] + (points[i][0] - points[i - 1][0]) * t,
+                                   points[i - 1][1] + (points[i][1] - points[i - 1][1]) * t))
+                out_normals.append((math.cos(angle), math.sin(angle)))
+        if i in cusps:
+            out_cusps.add(len(out_points))
+        out_points.append(points[i])
+        out_normals.append(normals[i])
+    return out_points, out_normals, out_cusps
+
+
+def _curvature(points, normals):
+    """Signed curvature (1 / radius) at each sample: positive where the line
+    turns towards its normal."""
+    count = len(points)
+    out = []
+    for i in range(count):
+        a, b = max(0, i - 1), min(count - 1, i + 1)
+        (ax, ay), (bx, by) = normals[a], normals[b]
+        turn = math.atan2(ax * by - ay * bx, ax * bx + ay * by)
+        length = sum(math.hypot(points[k + 1][0] - points[k][0], points[k + 1][1] - points[k][1]) for k in range(a, b))
+        out.append(turn / length if length > 1e-9 else 0.0)
+    return out
+
+
+def _length(points, first, last):
+    """Length of the line from sample ``first`` to sample ``last``."""
+    return sum(math.hypot(points[i + 1][0] - points[i][0], points[i + 1][1] - points[i][1]) for i in range(first, last))
+
+
+def _cusps(points):
+    """Indices where the line doubles back sharply (a cusp of the curve):
+    it has no direction there, so the bands are broken round it."""
+    found = set()
+    for i in range(1, len(points) - 1):
+        ax, ay = points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]
+        bx, by = points[i + 1][0] - points[i][0], points[i + 1][1] - points[i][1]
+        if abs(math.atan2(ax * by - ay * bx, ax * bx + ay * by)) > math.radians(45):
+            found.update((i - 1, i, i + 1))
+    return found
+
+
+def _half_plane(point, normal, reach):
+    """A (large) polygon covering the side of the line through ``point``
+    that ``normal`` points to."""
+    nx, ny = normal
+    tx, ty = -ny, nx
+    path = QPainterPath(QPointF(point[0] + tx * reach, point[1] + ty * reach))
+    path.lineTo(QPointF(point[0] + tx * reach + nx * reach, point[1] + ty * reach + ny * reach))
+    path.lineTo(QPointF(point[0] - tx * reach + nx * reach, point[1] - ty * reach + ny * reach))
+    path.lineTo(QPointF(point[0] - tx * reach, point[1] - ty * reach))
+    path.closeSubpath()
+    return path
+
+
+def _fold_mitre(before, after, side, band, width):
+    """Where a band is broken by a fold (its edge runs inside the strand's
+    own body between the samples ``before`` and ``after``): how to make the
+    two ends meet. Returns ((extra length, clip) for the end before the fold,
+    the same for the end after it), or None to leave both ends as they are.
+
+    The two edges cross at the notch of the fold. Each end is carried on
+    past the notch and cut on the line that halves the notch, so the two
+    bands meet like the corner of a picture frame."""
+    (ax, ay), (anx, any_) = before
+    (bx, by), (bnx, bny) = after
+    half = width / 2.0
+    # edge points and directions of travel
+    ea = (ax + anx * half * side, ay + any_ * half * side)
+    eb = (bx + bnx * half * side, by + bny * half * side)
+    ta = (any_, -anx)
+    tb = (bny, -bnx)
+    cross = ta[0] * tb[1] - ta[1] * tb[0]
+    if abs(cross) < 0.17:
+        return None  # nearly parallel edges (a long hairpin): no corner to make
+    # ea + s * ta == eb - u * tb
+    dx, dy = eb[0] - ea[0], eb[1] - ea[1]
+    s = (dx * tb[1] - dy * tb[0]) / cross
+    u = (dx * ta[1] - dy * ta[0]) / cross
+    limit = 3.0 * width
+    if not (-2.0 <= s <= limit and -2.0 <= u <= limit):
+        return None
+    notch = (ea[0] + ta[0] * s, ea[1] + ta[1] * s)
+    # into the body, halfway between the two edges' inward directions
+    mx, my = -side * (anx + bnx), -side * (any_ + bny)
+    length = math.hypot(mx, my)
+    if length < 1e-6:
+        return None
+    mx, my = mx / length, my / length
+    qx, qy = -my, mx
+    if ta[0] * qx + ta[1] * qy > 0:
+        qx, qy = -qx, -qy  # q points back along the first edge
+    dot = max(-1.0, min(1.0, ta[0] * tb[0] + ta[1] * tb[1]))
+    past = min(2.5 * band, band * abs(math.tan(math.acos(dot) / 2.0))) + 1.0
+    reach = 4.0 * width + 50.0
+    return ((max(0.0, s) + past, _half_plane(notch, (qx, qy), reach)),
+            (max(0.0, u) + past, _half_plane(notch, (-qx, -qy), reach)))
+
+
+def _bands(points, normals, width, fill, style, extend=(0.0, 0.0)):
+    """The band runs for a sampled centre line (see band_runs).
+
+    A band is only painted where the strand's edge really is an edge: where
+    the strand folds or loops over itself (a hairpin tighter than its own
+    width, a loop) the edge that ends up inside the body gets none, as it has
+    no outline there either. At a fold the two ends of the broken band are
+    mitred (see _fold_mitre); the run at such an end carries the clip to
+    paint it in as a fourth item."""
+    style = normalize_style(style)
+    if style is None or is_flat(style) or width <= 0 or len(points) < 2 or len(normals) != len(points):
+        return []
+    points, normals, cusps = _refine(list(points), list(normals), _cusps(points))
+    bend = _curvature(points, normals)
+    # straight on past the ends (a styled end is shaded to its tip, and the
+    # bands run a little into a joint's disc; the fill clip cuts the rest)
+    if extend[0] > 0:
+        (x, y), (nx, ny) = points[0], normals[0]
+        points.insert(0, (x - ny * extend[0], y + nx * extend[0]))
+        normals.insert(0, (nx, ny))
+        bend.insert(0, bend[0])
+        cusps = {index + 1 for index in cusps}
+    if extend[1] > 0:
+        (x, y), (nx, ny) = points[-1], normals[-1]
+        points.append((x + ny * extend[1], y - nx * extend[1]))
+        normals.append((nx, ny))
+        bend.append(bend[-1])
     band = width * style['edge'] / 100.0
     offset = width / 2.0 - band / 2.0
+    half = width / 2.0
     lx, ly = light_vector(style)
+    inside = None
+    if width > 2.0 * EDGE_SLACK and _folds_on_itself(points, normals, width):
+        inside = _body(points, width - 2.0 * EDGE_SLACK)
+        inside.setFillRule(Qt.WindingFill)
     runs = []
     for side in (1, -1):
-        samples = [((x + nx * offset * side, y + ny * offset * side), side * (nx * lx + ny * ly))
-                   for (x, y), (nx, ny) in zip(points, normals)]
-        runs.extend(_group_runs(samples, band, fill, style))
+        # The edge on this side is no edge where the strand turns tighter
+        # than its half width towards it (the edge would run backwards), or
+        # where it lies inside another part of the strand's body
+        open_edge = [side * curvature * half < 1.0 for curvature in bend]
+        valid = open_edge
+        if inside is not None:
+            valid = [ok and not inside.contains(QPointF(x + nx * half * side, y + ny * half * side))
+                     for ok, (x, y), (nx, ny) in zip(valid, points, normals)]
+        # pieces of the band: [first index, last index] of unbroken samples
+        pieces = []
+        for index in range(len(points)):
+            if index in cusps or not valid[index]:
+                continue
+            if pieces and pieces[-1][1] == index - 1:
+                pieces[-1][1] = index
+            else:
+                pieces.append([index, index])
+        ends = {}  # piece number -> {'start': (length, clip), 'end': (length, clip)}
+        for number in range(len(pieces) - 1):
+            last, first = pieces[number][1], pieces[number + 1][0]
+            mitre = _fold_mitre((points[last], normals[last]), (points[first], normals[first]), side, band, width)
+            if mitre is not None:
+                ends.setdefault(number, {})['end'] = mitre[0]
+                ends.setdefault(number + 1, {})['start'] = mitre[1]
+        # A line that turns tightly right at its end: the band is carried
+        # straight on to the end (the fill clip cuts it to the end line)
+        if pieces:
+            count = len(points)
+            first, last = pieces[0][0], pieces[-1][1]
+            if 0 < first and all(not open_edge[i] and i not in cusps for i in range(first)):
+                ends.setdefault(0, {})['start'] = (_length(points, 0, first) + 1.0, None)
+            if last < count - 1 and all(not open_edge[i] and i not in cusps for i in range(last + 1, count)):
+                ends.setdefault(len(pieces) - 1, {})['end'] = (_length(points, last, count - 1) + 1.0, None)
+        for number, (first, last) in enumerate(pieces):
+            samples = [((points[i][0] + normals[i][0] * offset * side, points[i][1] + normals[i][1] * offset * side),
+                        side * (normals[i][0] * lx + normals[i][1] * ly)) for i in range(first, last + 1)]
+            mitred = ends.get(number, {})
+            if 'start' in mitred:
+                (x, y), lit = samples[0]
+                nx, ny = normals[first]
+                length = mitred['start'][0]
+                samples.insert(0, ((x - ny * length, y + nx * length), lit))
+            if 'end' in mitred:
+                (x, y), lit = samples[-1]
+                nx, ny = normals[last]
+                length = mitred['end'][0]
+                samples.append(((x + ny * length, y - nx * length), lit))
+            piece_runs = _group_runs(samples, band, fill, style)
+            if piece_runs and mitred.get('start', (0, None))[1] is not None:
+                piece_runs[0] = piece_runs[0][:3] + ((mitred['start'][1],),)
+            if piece_runs and mitred.get('end', (0, None))[1] is not None:
+                clips = (piece_runs[-1][3] if len(piece_runs[-1]) > 3 else ()) + (mitred['end'][1],)
+                piece_runs[-1] = piece_runs[-1][:3] + (clips,)
+            runs.extend(piece_runs)
     return runs
 
 
-def cap_runs(center, direction, width, fill, style):
+def cap_runs(center, direction, width, fill, style, depth=None):
     """The bands round a rounded joint: an arc over the half of the joint's
     disc that faces ``direction`` (outward, away from the strand), shaded by
-    which way the rim faces, so the bands of a U-turn go round it."""
+    which way the rim faces, so the bands of a U-turn go round it.
+
+    ``depth`` is how far the cap reaches outward when it is an ellipse (the
+    elliptical end caps option); None for a round cap."""
     style = normalize_style(style)
     if style is None or is_flat(style) or width <= 0:
         return []
     band = width * style['edge'] / 100.0
     radius = width / 2.0 - band / 2.0
+    reach = radius if depth is None else max(0.5, float(depth) - band / 2.0)
     lx, ly = light_vector(style)
-    heading = math.atan2(direction[1], direction[0])
+    dx, dy = direction
+    px, py = -dy, dx
     # Fine steps: round a tight turn the light changes fast, and coarse
     # steps showed as facets
-    steps = max(48, int(math.ceil(math.pi * radius / 1.5)))
+    steps = max(48, int(math.ceil(math.pi * max(radius, reach) / 1.5)))
     samples = []
     for k in range(steps + 1):
-        angle = heading - math.pi / 2.0 + math.pi * k / steps
-        nx, ny = math.cos(angle), math.sin(angle)
-        samples.append(((center[0] + nx * radius, center[1] + ny * radius), nx * lx + ny * ly))
+        angle = -math.pi / 2.0 + math.pi * k / steps
+        along, across = math.cos(angle), math.sin(angle)
+        # outward normal of the ellipse at this point
+        nx = dx * along / reach + px * across / radius
+        ny = dy * along / reach + py * across / radius
+        length = math.hypot(nx, ny) or 1.0
+        samples.append(((center[0] + dx * along * reach + px * across * radius,
+                         center[1] + dy * along * reach + py * across * radius),
+                        (nx * lx + ny * ly) / length))
     return _group_runs(samples, band, fill, style)
 
 
 # ----------------------------------------------------------------------------
 # Painting
 # ----------------------------------------------------------------------------
-def paint_runs(painter, runs, clip_paths=()):
-    """Stroke the runs, clipped to every path in ``clip_paths``."""
-    if not runs:
+def _path_of(points):
+    path = QPainterPath(QPointF(*points[0]))
+    for p in points[1:]:
+        path.lineTo(QPointF(*p))
+    return path
+
+
+def _prepare(runs):
+    """Runs as (QColor, outline) pairs, ready to draw: each run's band as a
+    filled outline, already cut to the run's own clips (made once here, not
+    on every repaint)."""
+    prepared = []
+    stroker = QPainterPathStroker()
+    stroker.setCapStyle(Qt.FlatCap)
+    stroker.setJoinStyle(Qt.RoundJoin)
+    for run in runs:
+        color, band, points = run[:3]
+        if color.alpha() == 0 or len(points) < 2 or band <= 0:
+            continue
+        stroker.setWidth(band)
+        outline = stroker.createStroke(_path_of(points))
+        outline.setFillRule(Qt.WindingFill)
+        for clip in (run[3] if len(run) > 3 else ()):
+            outline = outline.intersected(clip)
+        if not outline.isEmpty():
+            prepared.append((color, outline))
+    return prepared
+
+
+def _draw(painter, prepared, clip_paths=()):
+    """Fill prepared runs, clipped to every path in ``clip_paths``."""
+    if not prepared:
         return
     painter.save()
     try:
         for clip in clip_paths:
             if clip is not None:
                 painter.setClipPath(clip, Qt.IntersectClip)
-        painter.setBrush(Qt.NoBrush)
-        for color, band, points in runs:
-            if color.alpha() == 0:
-                continue
-            pen = QPen(color, band)
-            pen.setCapStyle(Qt.FlatCap)
-            pen.setJoinStyle(Qt.RoundJoin)
-            painter.setPen(pen)
-            path = QPainterPath(QPointF(*points[0]))
-            for p in points[1:]:
-                path.lineTo(QPointF(*p))
-            painter.drawPath(path)
+        painter.setPen(Qt.NoPen)
+        for color, outline in prepared:
+            painter.setBrush(color)
+            painter.drawPath(outline)
     finally:
         painter.restore()
 
 
+def paint_runs(painter, runs, clip_paths=()):
+    """Stroke the runs, clipped to every path in ``clip_paths``."""
+    _draw(painter, _prepare(runs), clip_paths)
+
+
+def _has_rounded_end(strand, side):
+    """Whether the strand may paint a rounded disc at this end: a joint
+    (has_circles) or a closed knot connection."""
+    circles = getattr(strand, 'has_circles', None) or ()
+    closed = getattr(strand, 'closed_connections', None) or ()
+    return bool((len(circles) > side and circles[side]) or (len(closed) > side and closed[side]))
+
+
 def _free_end_extension(strand):
-    """How far past each end the bands should run: a free end shaded to its
-    tip, a joint left alone (its circle keeps the plain fill)."""
-    reach = float(getattr(strand, 'width', 0)) + 2.0 * float(getattr(strand, 'stroke_width', 0))
-    circles = getattr(strand, 'has_circles', [False, False]) or [False, False]
-    # At a joint the bands run JOINT_OVERLAP px into the joint's disc, under
-    # the bands paint_joint_caps puts there: no seam where they meet
-    start = JOINT_OVERLAP if (len(circles) > 0 and circles[0]) else reach
-    end = JOINT_OVERLAP if (len(circles) > 1 and circles[1]) else reach
-    return start, end
+    """How far past each end the bands should run: 2 px into a joint's disc
+    (under the bands painted there, so no seam shows where they meet), and
+    past a free end only as far as a styled end reaches beyond it."""
+    reach = []
+    for side in (0, 1):
+        if _has_rounded_end(strand, side):
+            reach.append(JOINT_OVERLAP)
+            continue
+        shift = 0.0
+        try:
+            shift = float(strand.get_end_extent_shift(side))
+        except Exception:
+            pass
+        reach.append(max(0.0, shift) + JOINT_OVERLAP)
+    return reach[0], reach[1]
+
+
+def _path_signature(path):
+    """A path's elements as a tuple: what its cached bands were made from."""
+    return tuple((element.x, element.y, int(element.type))
+                 for element in (path.elementAt(i) for i in range(path.elementCount())))
+
+
+def _style_key(style):
+    return style['edge'], style['highlight'], style['shade'], style['light']
+
+
+def _cache(strand, name):
+    store = getattr(strand, '_strand_style_cache', None)
+    if store is None:
+        store = {}
+        try:
+            strand._strand_style_cache = store
+        except Exception:
+            pass
+    return store.setdefault(name, {})
+
+
+def _remember(store, key, value, limit=3):
+    if len(store) >= limit:
+        store.clear()
+    store[key] = value
+    return value
+
+
+def _body_bands(strand, path, signature, fill, style):
+    """The strand's own bands, prepared (kept until its shape, colour or
+    style changes: making them is most of the work of a repaint)."""
+    extend = _free_end_extension(strand)
+    width = float(strand.width)
+    key = (signature, width, fill.rgba(), _style_key(style), extend)
+    store = _cache(strand, 'body')
+    prepared = store.get(key)
+    if prepared is None:
+        prepared = _remember(store, key, _prepare(band_runs(path, width, fill, style, extend)))
+    return prepared
 
 
 def paint_strand_bevel(painter, strand, fill_path, extra_clip=None):
@@ -452,32 +810,29 @@ def paint_strand_bevel(painter, strand, fill_path, extra_clip=None):
     fill = QColor(strand.color)
     if fill.alpha() < 255:
         return  # bands over a see-through fill would show their overlaps
-    runs = band_runs(strand.get_path(), float(strand.width), fill, style, _free_end_extension(strand))
-    paint_runs(painter, runs, (fill_path, extra_clip))
-    paint_joint_caps(painter, strand, fill, style, (fill_path, extra_clip))
+    path = strand.get_path()
+    signature = _path_signature(path)
+    plan = _joint_plan(strand, path, signature, fill, style)
+    _draw(painter, _body_bands(strand, path, signature, fill, style), (fill_path, extra_clip, plan['keep']))
+    _draw_joints(painter, plan, (extra_clip,), fill_path)
 
 
-def _end_frame(points, side):
-    """(endpoint, outward unit direction) of a polyline's start (0) or end (1)."""
-    if side == 0:
-        tip, inner = points[0], next((p for p in points[1:] if p != points[0]), points[0])
-    else:
-        tip, inner = points[-1], next((p for p in reversed(points[:-1]) if p != points[-1]), points[-1])
-    dx, dy = tip[0] - inner[0], tip[1] - inner[1]
-    length = math.hypot(dx, dy)
-    if length == 0:
-        return tip, None
-    return tip, (dx / length, dy / length)
+def _end_frame(points, normals, side):
+    """(endpoint, outward unit direction) of a sampled line's start (0) or
+    end (1)."""
+    index = 0 if side == 0 else len(points) - 1
+    nx, ny = normals[index]
+    # the direction of travel is (ny, -nx); outward is against it at the start
+    return points[index], ((-ny, nx) if side == 0 else (ny, -nx))
 
 
-def _body(points_path, width):
+def _body(points, width):
     """A strand's body without caps: its centre line stroked flat."""
-    from PyQt5.QtGui import QPainterPathStroker
     stroker = QPainterPathStroker()
     stroker.setWidth(width)
     stroker.setCapStyle(Qt.FlatCap)
     stroker.setJoinStyle(Qt.RoundJoin)
-    return stroker.createStroke(points_path)
+    return stroker.createStroke(_path_of(points))
 
 
 def _half_disc(center, direction, radius):
@@ -496,21 +851,43 @@ def _half_disc(center, direction, radius):
 
 
 def _near(points, center, reach):
-    """The stretch of ``points`` within ``reach`` of ``center`` (one point
-    either side kept, so the stretch passes right through the reach)."""
-    inside = [i for i, (x, y) in enumerate(points) if math.hypot(x - center[0], y - center[1]) <= reach]
-    if not inside:
-        return []
-    first, last = max(0, inside[0] - 1), min(len(points) - 1, inside[-1] + 1)
-    return points[first:last + 1]
+    """(first, stop) indices of the stretch of ``points`` round the end that
+    sits at ``center``, as far as it stays within ``reach`` (one point more
+    kept, so the stretch passes right through the reach)."""
+    if len(points) < 2:
+        return 0, 0
+    from_start = (math.hypot(points[0][0] - center[0], points[0][1] - center[1])
+                  <= math.hypot(points[-1][0] - center[0], points[-1][1] - center[1]))
+    count = 1
+    total = len(points)
+    while count < total:
+        p = points[count] if from_start else points[total - 1 - count]
+        if math.hypot(p[0] - center[0], p[1] - center[1]) > reach:
+            break
+        count += 1
+    count = min(total, count + 1)
+    return (0, count) if from_start else (total - count, total)
 
 
-def _joint_partners(strand, point, tolerance=0.75):
-    """The other strands (not masks) with an end at ``point``."""
-    canvas = getattr(strand, 'canvas', None)
+def _joint_partners(strand, side, point, tolerance=0.75):
+    """The other strands (not masks) joined to ``strand`` at this end, with
+    an end at ``point``: its parent and the strands attached to the same
+    point, its own attached strands, and a knot connection."""
+    candidates = []
+    parent = getattr(strand, 'parent', None)
+    if side == 0 and parent is not None:
+        candidates.append(parent)
+        candidates.extend(getattr(parent, 'attached_strands', None) or [])
+    candidates.extend(getattr(strand, 'attached_strands', None) or [])
+    knots = getattr(strand, 'knot_connections', None)
+    if knots:
+        info = knots.get('start' if side == 0 else 'end')
+        if info and info.get('connected_strand') is not None:
+            candidates.append(info['connected_strand'])
     found = []
-    for other in getattr(canvas, 'strands', []) or []:
-        if other is strand or is_mask(other) or getattr(other, 'is_hidden', False):
+    for other in candidates:
+        if (other is strand or other in found or is_mask(other)
+                or getattr(other, 'is_hidden', False) or getattr(other, 'shadow_only', False)):
             continue
         for end in (getattr(other, 'start', None), getattr(other, 'end', None)):
             if end is not None and abs(end.x() - point[0]) <= tolerance and abs(end.y() - point[1]) <= tolerance:
@@ -519,47 +896,194 @@ def _joint_partners(strand, point, tolerance=0.75):
     return found
 
 
-def paint_joint_caps(painter, strand, fill, style, clip_paths, sides=(0, 1)):
-    """Shade the rounded joint discs at ``strand``'s ends (has_circles).
+def _joint_is_seamless(strand, side):
+    """True when the joint's rounded outline is not drawn: the strands then
+    read as one, and their bands run through the joint. With the outline
+    drawn the end reads as a rounded cap, and the bands go round it."""
+    color = getattr(strand, 'start_circle_stroke_color' if side == 0 else 'end_circle_stroke_color', None)
+    try:
+        return color is not None and QColor(color).alpha() == 0
+    except Exception:
+        return False
+
+
+# A seamless joint that bends: the two strands' inside bands meet on the line
+# that halves the bend (a mitre). Past a right angle the strand lies more and
+# more over its partner, and the cut turns back to the strand's own end line;
+# at MITRE_END_COS (45° between the two strands) it is there.
+MITRE_END_COS = math.cos(math.radians(45))
+
+
+def _mitre_normal(inward, partner_inward):
+    """Unit normal of the line through a seamless joint that cuts this
+    strand's bands from its partner's (it points to the partner's side), or
+    None when the cut is the strand's own end line (a straight joint, or a
+    strand folded back over its partner)."""
+    cos = inward[0] * partner_inward[0] + inward[1] * partner_inward[1]
+    if cos <= -0.999 or cos >= MITRE_END_COS:
+        return None
+    turn = max(0.0, cos / MITRE_END_COS)
+    turn = turn * turn * (3.0 - 2.0 * turn)
+    bx, by = partner_inward[0] - inward[0], partner_inward[1] - inward[1]
+    length = math.hypot(bx, by) or 1.0
+    nx = bx / length * (1.0 - turn) - inward[0] * turn
+    ny = by / length * (1.0 - turn) - inward[1] * turn
+    length = math.hypot(nx, ny)
+    if length < 1e-9:
+        return None
+    return nx / length, ny / length
+
+
+def _joint_plan(strand, path, signature, fill, style):
+    """What to paint at the strand's rounded ends, prepared and kept until
+    something it depends on changes: {'keep': clip for the strand's own
+    bands (None unless a seamless joint is mitred), 'ops': [(side, prepared
+    runs, region, soft)]}.
 
     A strand paints a plain disc round each joint it owns, over the strands
-    that meet it there. Inside the outward half of that disc this puts back
-    the bands of the strands meeting at the joint, and where none of them
-    passes (the outside of a turn) continues the bands round the rim."""
-    circles = getattr(strand, 'has_circles', None) or [False, False]
-    points = None
+    that meet it there. Where the joint's outline is drawn, the end reads as
+    a rounded cap and the bands go round its rim. Where the outline is hidden
+    (a seamless joint) the strands read as one: inside the disc the bands of
+    the strand it meets are put back (in this strand's colour, as it painted
+    over them), and carried round the rim on the outside of a turn; where the
+    joint bends, the inside bands of the two meet on a mitre line.
+
+    ``soft`` marks runs that may be painted to the edge of their region and
+    not only inside the strand's own fill (see _draw_joints)."""
     width = float(strand.width)
-    for side in sides:
-        if not (len(circles) > side and circles[side]):
+    sides = []
+    for side in (0, 1):
+        if not _has_rounded_end(strand, side):
+            sides.append(None)
             continue
-        if points is None:
-            points = _polyline(strand.get_path())
-            if len(points) < 2:
-                return
-        center, direction = _end_frame(points, side)
-        if direction is None:
+        seamless = _joint_is_seamless(strand, side)
+        partners = ()
+        if seamless:
+            end = strand.start if side == 0 else strand.end
+            partners = tuple(
+                (id(partner), _path_signature(partner.get_path()), float(partner.width),
+                 QColor(partner.color).rgba() == fill.rgba())
+                for partner in _joint_partners(strand, side, (end.x(), end.y())))
+        lowered = side == 0 and bool(getattr(strand, '_start_cap_lowered', False))
+        depth = None  # of an elliptical cap (the partner's width); None: round
+        try:
+            partner_width = strand._partner_cap_dims(side)[1]
+            if partner_width is not None:
+                depth = round(float(partner_width) / 2.0, 2)
+        except Exception:
+            pass
+        sides.append((seamless, lowered, partners, depth))
+    key = (signature, width, fill.rgba(), _style_key(style), tuple(sides))
+    store = _cache(strand, 'joints')
+    plan = store.get(key)
+    if plan is None:
+        plan = _remember(store, key, _build_joint_plan(path, width, fill, style, sides))
+    return plan
+
+
+def _build_joint_plan(path, width, fill, style, sides):
+    plan = {'keep': None, 'ops': []}
+    if not any(sides):
+        return plan
+    step = _band_step(width)
+    points, normals = _sample_path(path, step)
+    if len(points) < 2:
+        return plan
+    cuts = []
+    reach = width * 2.5
+    for side, described in enumerate(sides):
+        if described is None:
             continue
-        cap = _half_disc(center, direction, width / 2.0 + 1.0)
+        _seamless, lowered, partners, depth = described
+        center, direction = _end_frame(points, normals, side)
+        cap = _half_disc(center, direction, max(width / 2.0, depth or 0.0) + 1.0)
         bodies = QPainterPath()
         bodies.setFillRule(Qt.WindingFill)
-        for partner in _joint_partners(strand, center):
-            try:
-                partner_path = partner.get_path()
-                partner_width = float(partner.width)
-            except Exception:
-                continue
-            body = _body(partner_path, partner_width)
+        same_width = []
+        for _id, partner_signature, partner_width, same_colour in partners:
+            if abs(partner_width - width) > 0.5:
+                continue  # another width: this end is a cap of its own
+            partner_points, partner_normals = _sample_path(_path_from_signature(partner_signature), step)
+            first, stop = _near(partner_points, center, reach)
+            if stop - first >= 2:
+                near, near_normals = partner_points[first:stop], partner_normals[first:stop]
+                same_width.append((near, near_normals, first == 0, _body(near, partner_width), same_colour))
+        wedge = None
+        if len(same_width) == 1:
+            near, near_normals, at_start, body, _same = same_width[0]
+            _tip, partner_out = _end_frame(near, near_normals, 0 if at_start else 1)
+            normal = _mitre_normal((-direction[0], -direction[1]), (-partner_out[0], -partner_out[1]))
+            if normal is not None:
+                wedge = _half_disc(center, normal, reach).intersected(body)
+                # The strand's own bands stop 1 px inside the wedge, so
+                # the partner's bands start on top of them: no hairline
+                inset = (center[0] + normal[0], center[1] + normal[1])
+                cuts.append(_half_disc(inset, normal, reach).intersected(body))
+        for near, near_normals, _at_start, body, same_colour in same_width:
             bodies.addPath(body)
-            # The partner's bands where this strand's disc covered them, in
-            # this strand's colour (the disc is painted in it): only the
-            # piece of its centre line near the joint is needed
-            runs = band_runs_for_points(_near(_polyline(partner_path), center, width + partner_width),
-                                        partner_width, fill, style)
-            paint_runs(painter, runs, tuple(clip_paths) + (cap.intersected(body),))
+            prepared = _prepare(_bands(near, near_normals, width, fill, style))
+            # The disc's soft edge let the plain fill show as a hairline
+            # across the bands: with the same colour on both sides, these
+            # may be painted to the edge of the cap (1 px larger than the disc)
+            plan['ops'].append((side, prepared, cap.intersected(body), same_colour and not lowered))
+            if wedge is not None:
+                plan['ops'].append((side, prepared, wedge, False))
         outside = cap.subtracted(bodies) if not bodies.isEmpty() else cap
-        if outside.isEmpty():
+        if not outside.isEmpty():
+            plan['ops'].append((side, _prepare(cap_runs(center, direction, width, fill, style, depth)), outside, False))
+    cuts = [cut for cut in cuts if not cut.isEmpty()]
+    if cuts:
+        margin = 4.0 * width + 100.0
+        keep = QPainterPath()
+        keep.addRect(path.boundingRect().adjusted(-margin, -margin, margin, margin))
+        for cut in cuts:
+            keep = keep.subtracted(cut)
+        plan['keep'] = keep
+    return plan
+
+
+def _path_from_signature(signature):
+    """The path a signature was taken from."""
+    path = QPainterPath()
+    i = 0
+    while i < len(signature):
+        x, y, kind = signature[i]
+        if kind == 0:
+            path.moveTo(x, y)
+        elif kind == 2 and i + 2 < len(signature):
+            path.cubicTo(x, y, signature[i + 1][0], signature[i + 1][1], signature[i + 2][0], signature[i + 2][1])
+            i += 2
+        else:
+            path.lineTo(x, y)
+        i += 1
+    return path
+
+
+def _draw_joints(painter, plan, clip_paths, fill_path=None, sides=(0, 1)):
+    """Paint a joint plan inside ``clip_paths`` and, when the strand has
+    just painted its own fill, inside that ``fill_path`` too."""
+    clip_paths = tuple(clip_paths)
+    # (The regions are clipped by the painter, not cut out of the bands
+    # beforehand: a band's edge lies exactly on its region's edge, and path
+    # intersection gets such touching edges wrong.)
+    for side, prepared, region, soft in plan['ops']:
+        if side not in sides:
             continue
-        paint_runs(painter, cap_runs(center, direction, width, fill, style), tuple(clip_paths) + (outside,))
+        if soft and fill_path is not None:
+            _draw(painter, prepared, clip_paths + (region,))
+        else:
+            _draw(painter, prepared, clip_paths + (fill_path, region))
+
+
+def paint_joint_caps(painter, strand, fill, style, clip_paths, sides=(0, 1), fill_path=None):
+    """Shade the rounded joint discs at ``strand``'s ends, inside
+    ``clip_paths`` (see _joint_plan)."""
+    style = normalize_style(style)
+    if style is None or is_flat(style):
+        return
+    path = strand.get_path()
+    plan = _joint_plan(strand, path, _path_signature(path), QColor(fill), style)
+    _draw_joints(painter, plan, clip_paths, fill_path, sides)
 
 
 def paint_mask_bevel(painter, mask, mask_fill_path):
@@ -575,5 +1099,8 @@ def paint_mask_bevel(painter, mask, mask_fill_path):
     fill = QColor(top.color)
     if fill.alpha() < 255:
         return
-    runs = band_runs(top.get_path(), float(top.width), fill, style, _free_end_extension(top))
-    paint_runs(painter, runs, (mask_fill_path,))
+    path = top.get_path()
+    signature = _path_signature(path)
+    plan = _joint_plan(top, path, signature, fill, style)
+    _draw(painter, _body_bands(top, path, signature, fill, style), (mask_fill_path, plan['keep']))
+    _draw_joints(painter, plan, (mask_fill_path,))

@@ -21,6 +21,7 @@ from PyQt5.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QDialog, QFr
                              QVBoxLayout, QWidget)
 
 import end_style
+import end_style_settings
 from mask_grid_dialog import MaskGridDialog
 from checkbox_style import apply_large_indicator
 from segmented_spin_box import upgrade_spinbox, style_segmented_spinbox
@@ -206,12 +207,16 @@ class EndStyleDialog(QDialog):
             'end_line_visible': bool(getattr(strand, 'end_line_visible', True)),
         }
 
-        current = end_style.normalize_style(strand.get_end_style(side)) or end_style.default_style()
+        # An end with no style yet starts from the default end style (Settings,
+        # Strands & Style, End Style), shown on the canvas at once like any change
+        current, self._started_from_default = end_style_settings.start_style(strand, side, self.canvas)
         self._shape = current['shape']
         self._pinned_color = QColor(current['line_color']) if current['line_color'] is not None else QColor(strand.stroke_color)
 
         self._build_ui(_, current)
         self._sync_enabled_state()
+        if self._started_from_default:
+            self._apply_live()
         self._refresh_preview()
         fit_to_screen(self)
 
@@ -656,30 +661,17 @@ class EndStyleDialog(QDialog):
 
     def _refresh_canvas(self):
         strand = self.strand
-        if hasattr(strand, 'update_shape'):
-            try:
-                strand.update_shape()
-            except Exception:
-                pass
         canvas = self.canvas
         if canvas is None:
+            if hasattr(strand, 'update_shape'):
+                try:
+                    strand.update_shape()
+                except Exception:
+                    pass
             return
         # Masks built on this strand recompute from its live footprint; drop
         # their cached shadow blockers so the intersection follows the end.
-        for other in getattr(canvas, 'strands', []) or []:
-            if (getattr(other, 'first_selected_strand', None) is strand
-                    or getattr(other, 'second_selected_strand', None) is strand):
-                if hasattr(other, 'force_shadow_update'):
-                    try:
-                        other.force_shadow_update()
-                    except Exception:
-                        pass
-                if hasattr(other, '_shadow_blocker_cache'):
-                    try:
-                        delattr(other, '_shadow_blocker_cache')
-                    except Exception:
-                        pass
-        canvas.update()
+        end_style_settings.refresh_strands(canvas, [strand])
 
     def accept(self):
         self._accepted = True

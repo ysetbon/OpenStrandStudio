@@ -6,6 +6,8 @@ unshown. Settings belong to the app, not to a tab: no undo step; the reply gives
 the old values, to set them back. The one exception is the Strand Style section
 (strand_style, strand_style_default): it is the open project's look (and the
 values new projects start with), so OK makes an undo step in the tab showing.
+The default end style (end_style_default) is an app setting like the rest: it
+only sets where Stylize End Side starts, no end changes.
 
 settings_read   every setting: page, key, label, value, what it takes
 settings        values {key: value, ...}
@@ -109,6 +111,8 @@ SETTINGS = (
             "strand's fill; new projects start with it too)", 'style_switch'),
     Setting('strand_style_default', 'selected_strand', 'Default strand style of this project (and of new '
             'projects): what every strand without a style of its own paints with', 'style'),
+    Setting('end_style_default', 'selected_strand', 'Default end style: what Stylize End Side starts from on an '
+            'end with no style yet (an app setting; the open project does not change)', 'end_style'),
     Setting('language', 'language', 'Language', 'combo', 'language_combobox'),
 )
 SPEC = {s.key: s for s in SETTINGS}
@@ -159,6 +163,8 @@ class SettingsActions:
             record = dialog.strand_style_section.current_style()
             return {'preset': record['preset'], **{field: record[field] for field in ('edge', 'highlight', 'shade',
                                                                                         'light')}}
+        if spec.kind == 'end_style':
+            return dict(dialog.end_style_section.current_record())
         color, stroke = dialog.default_strand_width, dialog.default_stroke_width
         total = color + 2 * stroke
         return {'squares': dialog.default_width_grid_units, 'color_percent': round(100 * color / total) if total else 50,
@@ -188,6 +194,13 @@ class SettingsActions:
                     + ', '.join(f'"{f}": {strand_style.LIMITS[f][0]}..{strand_style.LIMITS[f][1]}'
                                 for f in strand_style.FIELDS)
                     + '} (light in degrees; values not given are kept)')
+        if spec.kind == 'end_style':
+            import end_style
+            import end_style_settings
+            return (f'{{"shape": {" / ".join(end_style.SHAPES)}, "tilt": -{end_style.TILT_MAX:g}..{end_style.TILT_MAX:g}, '
+                    f'"depth": 0..1, "offset": {end_style_settings.OFFSET_RANGE[0]}..{end_style_settings.OFFSET_RANGE[1]} px, '
+                    f'"line_width": {end_style_settings.LINE_WIDTH_RANGE[0]}..{end_style_settings.LINE_WIDTH_RANGE[1]} px '
+                    'or null for the stroke width} (values not given are kept)')
         return ('{"squares": total thickness in grid squares, even 2..20, "color_percent": 10..90 of it the color} '
                 'as the dialog offers, or exact {"color_px", "stroke_px"} (stroke: each side)')
 
@@ -227,6 +240,8 @@ class SettingsActions:
                 return strand_style_record(value, self.settings_dialog.strand_style_section.current_style())
             except BridgeError as e:
                 raise BridgeError(f'{key}: {self.takes(spec)} ({e})') from None
+        if spec.kind == 'end_style':
+            return self.end_style_input(value, wrong)
         keys = {'squares', 'color_percent', 'color_px', 'stroke_px'}
         if not isinstance(value, dict) or not value or set(value) - keys:
             raise wrong
@@ -248,6 +263,28 @@ class SettingsActions:
                 and not isinstance(percent, bool) and 10 <= percent <= 90):
             raise wrong
         return 'share', squares, int(round(percent))
+
+    def end_style_input(self, value, wrong):
+        import end_style
+        import end_style_settings
+        if not isinstance(value, dict) or not value or set(value) - set(end_style_settings.FIELDS):
+            raise wrong
+        number = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+        limits = {'tilt': (-end_style.TILT_MAX, end_style.TILT_MAX), 'depth': (0.0, 1.0),
+                  'offset': end_style_settings.OFFSET_RANGE, 'line_width': end_style_settings.LINE_WIDTH_RANGE}
+        for key, v in value.items():
+            if key == 'shape':
+                if v not in end_style.SHAPES:
+                    raise wrong
+            elif key == 'line_width' and v is None:
+                continue
+            elif not (number(v) and limits[key][0] <= v <= limits[key][1]):
+                raise wrong
+        record = dict(self.settings_dialog.end_style_section.current_record())
+        record.update(value)
+        if value.get('shape') == 'straight':
+            record['tilt'] = 0.0
+        return end_style_settings.clean_default(record)
 
     def showing_session(self):
         try:
@@ -285,9 +322,10 @@ class SettingsActions:
         """The Strand Style section shows the open project, as opening Settings makes it
         (its showEvent): OK applies the section to the project, and a section left over from
         another tab or from before an undo would overwrite the project's look."""
-        section = getattr(self.settings_dialog, 'strand_style_section', None)
-        if section is not None:
-            section.load_from_canvas()
+        for name in ('strand_style_section', 'end_style_section'):
+            section = getattr(self.settings_dialog, name, None)
+            if section is not None:
+                section.load_from_canvas()
 
     def settings_read(self, args, session):
         self.sync_strand_style()
@@ -323,6 +361,8 @@ class SettingsActions:
             elif spec.kind == 'style':
                 section = dialog.strand_style_section
                 section.load(section.use_box.isChecked(), value)  # the preset and sliders, as dragged
+            elif spec.kind == 'end_style':
+                dialog.end_style_section.load(value)
             else:
                 self.choose_width(*value)
                 continue

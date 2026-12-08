@@ -173,6 +173,9 @@ class StrandDrawingCanvas(QWidget):
         self.default_strand_style = _factory_strand_style()
         self.new_project_strand_style_enabled = False
         self.new_project_default_strand_style = _factory_strand_style()
+        # Default end style (Settings, Strands & Style, End Style): what Stylize End
+        # Side starts from on an end with no style. An app preference, not project data.
+        self.default_end_style = None
         self.view_hide_highlight = False  # When True, suppress selection highlight while in view mode
         self.view_hide_control_points = False  # When True, suppress control points while in view mode
         self._cp_filter_strand = None  # Fallback reference strand for CP family filter (used during attach)

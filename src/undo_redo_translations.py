@@ -33,6 +33,7 @@ strand.close_knot|Nœud fermé|Knoten geschlossen|Chiuso un nodo|Nudo cerrado|N�
 strand.paste|Données du brin collées|Strangdaten eingefügt|Incollati i dati del filo|Datos de hebra pegados|Dados do fio colados|הודבקו נתוני גדיל
 strand.width|Largeur du brin modifiée|Strangbreite geändert|Modificata la larghezza del filo|Ancho de hebra cambiado|Largura do fio alterada|שונה רוחב הגדיל
 strand.end_style|Extrémité stylisée|Endseite gestaltet|Modificato lo stile dell’estremità|Estilo del extremo cambiado|Estilo da extremidade alterado|שונה עיצוב הקצה
+project.end_style|Style d’extrémité par défaut appliqué|Standard-Endenstil angewendet|Applicato lo stile predefinito dell’estremità|Estilo de extremo predeterminado aplicado|Estilo de extremidade padrão aplicado|הוחל עיצוב הקצה המוגדר כברירת מחדל
 strand.shadow|Ombre du brin modifiée|Strangschatten bearbeitet|Modificata l’ombra del filo|Sombra de hebra editada|Sombra do fio editada|נערך צל הגדיל
 group.create|Groupe créé|Gruppe erstellt|Creato un gruppo|Grupo creado|Grupo criado|נוצרה קבוצה
 group.delete|Groupe supprimé|Gruppe gelöscht|Eliminato un gruppo|Grupo eliminado|Grupo excluído|נמחקה קבוצה

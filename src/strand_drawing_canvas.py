@@ -6134,7 +6134,19 @@ class StrandDrawingCanvas(QWidget):
             if new_name != strand.layer_name:
                 pass
                 strand.layer_name = new_name
-        
+
+        # A mask is named after its two strands, and loading (and so undo)
+        # finds those strands by that name: keep it in step, or a renumbered
+        # strand drops its mask on the next reload (or binds it to another).
+        for strand in self.strands:
+            if isinstance(strand, MaskedStrand):
+                first = getattr(strand, 'first_selected_strand', None)
+                second = getattr(strand, 'second_selected_strand', None)
+                if first is not None and second is not None:
+                    name = f"{first.layer_name}_{second.layer_name}"
+                    if name != strand.layer_name:
+                        strand.layer_name = name
+
         # Update the layer panel for all sets
         if self.layer_panel:
             pass
@@ -7497,8 +7509,11 @@ class StrandDrawingCanvas(QWidget):
             self.erase_start_pos = None
             self.current_erase_rect = None
             self.setCursor(Qt.ArrowCursor)
-            pass
-            
+            # Undo / redo were held while editing (UndoRedoManager.undo)
+            manager = getattr(self, 'undo_redo_manager', None)
+            if manager is not None and hasattr(manager, '_update_button_states'):
+                manager._update_button_states()
+
             # Get the parent window directly through the stored reference
             if hasattr(self, 'parent_window'):
                 self.parent_window.exit_mask_edit_mode()

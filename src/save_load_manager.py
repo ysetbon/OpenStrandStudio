@@ -1,3 +1,4 @@
+import copy
 import json
 from PyQt5.QtCore import QPointF, Qt, QTimer
 from PyQt5.QtGui import QColor
@@ -266,7 +267,9 @@ def serialize_strand(strand, canvas, index=None):
         # They are already in absolute coordinates relative to the canvas
         deletion_rects = getattr(strand, 'deletion_rectangles', [])
         
-        data["deletion_rectangles"] = deletion_rects
+        # A copy: a saved state (undo, a tab, the agent) is a snapshot, and
+        # must not change when the mask is erased afterwards
+        data["deletion_rectangles"] = copy.deepcopy(deletion_rects)
         
         # Ensure we persist the current center point so that deletion rectangles remain
         # at the correct absolute coordinates after re-loading.  MaskedStrand does not
@@ -1098,7 +1101,8 @@ def load_strands_from_data(data, canvas):
                     strand.using_absolute_coords = True
                     
                     # Directly assign the deletion rectangles from JSON
-                    strand.deletion_rectangles = masked_data["deletion_rectangles"]
+                    # A copy: the state may be loaded again (undo, tabs)
+                    strand.deletion_rectangles = copy.deepcopy(masked_data["deletion_rectangles"])
                     
                     # Set the control_point_center from JSON as the base_center_point to prevent transformations
                     if "control_point_center" in masked_data:

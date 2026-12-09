@@ -1738,8 +1738,13 @@ class GroupPanel(QWidget):
                           # Nullify control points for MaskedStrand as they are not used
                           strand.control_point1 = None
                           strand.control_point2 = None
-                          # For MaskedStrand, call its update method with the new center
-                          if hasattr(strand, 'original_base_center_point') and strand.original_base_center_point:
+                          # For MaskedStrand, call its update method with the new center.
+                          # Not when the Move dialog has already put the erase boxes
+                          # at their originals + delta (GroupMoveDialog.update_positions):
+                          # update() would shift them a second time.
+                          if getattr(strand, 'original_deletion_rectangles', None):
+                               pass
+                          elif hasattr(strand, 'original_base_center_point') and strand.original_base_center_point:
                                new_center = strand.original_base_center_point + delta
                                pass
                                strand.update(new_center)
@@ -3483,6 +3488,10 @@ class GroupPanel(QWidget):
             # Copy other properties
             if hasattr(original, 'has_circles'):
                 new_strand.has_circles = list(original.has_circles)  # Copy list without deepcopy
+            # A circle the user hid (or showed) stays so on the copy; without
+            # this the copy's circles are worked out again and come back
+            if getattr(original, 'manual_circle_visibility', None) is not None:
+                new_strand.manual_circle_visibility = list(original.manual_circle_visibility)
             if hasattr(original, 'is_start_side'):
                 new_strand.is_start_side = original.is_start_side
             if hasattr(original, 'side_line_color'):
@@ -3595,11 +3604,11 @@ class GroupPanel(QWidget):
                         )
                 else:
                     new_strand.bias_control = None
-                # Store original connections for later remapping
-                new_strand._original_knot_connections = original.knot_connections.copy() if original.knot_connections else {}
             else:
                 new_strand.knot_connections = {}
-                new_strand._original_knot_connections = {}
+            # Store original connections for later remapping (a closed knot's
+            # copy closes the same way), whether or not the bias control is on
+            new_strand._original_knot_connections = dict(getattr(original, 'knot_connections', None) or {})
         
             # IMPORTANT: Update side lines after copying control points to ensure correct angles
             # The side line angles are calculated based on the tangent vectors at the strand endpoints,
@@ -3658,7 +3667,8 @@ class GroupPanel(QWidget):
                             # Create the connection with the duplicated strand
                             new_strand.knot_connections[end_type] = {
                                 'connected_strand': new_connected_strand,
-                                'connected_end': connection_info.get('connected_end', 'start')
+                                'connected_end': connection_info.get('connected_end', 'start'),
+                                'is_closing_strand': connection_info.get('is_closing_strand', False),
                             }
 
                             pass
@@ -3686,7 +3696,10 @@ class GroupPanel(QWidget):
     def open_group_shadow_editor(self, group_name):
         """Open the group shadow editor dialog for all strands in the group."""
         try:
-            group_data = self.canvas.groups.get(group_name)
+            # canvas.groups keeps only main_strands; the strand list is rebuilt
+            # from them (a cached 'strands' list exists only after a move or
+            # rotate, and can be out of date)
+            group_data = self.resolve_group_data(group_name)
             if not group_data:
                 return
 

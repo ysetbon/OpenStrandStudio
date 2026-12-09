@@ -792,7 +792,7 @@ class EndStyleGeometry:
     # clipped to everything but the cut polygons. Clip paths honour fill
     # rules and are antialiased, so this is exact where the clipper is not.
     def fill_body(self):
-        """The uncut fill body (paint it under keep_inner_clip)."""
+        """The uncut fill body (paint it under keep_inner_clips)."""
         if self._fill_body is None:
             self._fill_body = self._paint_body(
                 self.width, [p for e in self.ends.values() for p in e.ahead_fill_pieces()])
@@ -814,13 +814,24 @@ class EndStyleGeometry:
             clip.addPath(polygon)
         return clip
 
-    def keep_outer_clip(self):
-        """Everything but the cuts: clip for painting the stroke body."""
-        return self._keep_clip([p for e in self.ends.values() for p in e.behind_cuts()])
+    # One clip per styled end, to be intersected on the painter. A single
+    # winding clip for both ends goes wrong where their cuts overlap (an end
+    # trimmed past the other's cut): the rectangle's +1 and two -1 cuts make
+    # -1 there, which winding fill counts as inside, so the more the ends
+    # were trimmed the more of the strand came back. One end's own cut
+    # polygons never overlap each other.
+    def keep_outer_clips(self, except_side=None):
+        """Everything but the cuts: clips for painting the stroke body.
 
-    def keep_inner_clip(self):
-        """Everything but the fill cuts: clip for painting the fill body."""
-        return self._keep_clip([p for e in self.ends.values() for p in e.behind_fill_cuts()])
+        except_side leaves out one end's own clip: a side line lies right
+        against its own end's cut, but must still give way to the other
+        end's cut when that end was trimmed back past it."""
+        return [self._keep_clip(e.behind_cuts()) for side, e in self.ends.items()
+                if side != except_side]
+
+    def keep_inner_clips(self):
+        """Everything but the fill cuts: clips for painting the fill body."""
+        return [self._keep_clip(e.behind_fill_cuts()) for e in self.ends.values()]
 
     # -- boolean footprints -------------------------------------------------
     def inner(self):

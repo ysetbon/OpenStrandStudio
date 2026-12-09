@@ -544,3 +544,60 @@ def test_footprints_hold_on_a_dead_straight_strand_at_any_angle(angle):
                 outer = area(geometry.outer, (330, 270))
                 inner = area(geometry.inner(), (330, 270))
                 assert outer > 0.7 * classic and inner > 0.6 * outer, (shape, tilt, depth, outer, inner)
+
+
+@pytest.mark.parametrize("offset", [-120, -200, -1000])
+def test_trimming_both_ends_past_each_other_paints_less_not_more(offset):
+    """Where the two ends' cuts overlapped, a single winding clip counted the
+    overlap as inside (+1 for the frame, -1 per cut): the further both ends
+    were trimmed, the more of the strand was painted again."""
+    painted = []
+    for trim in (-60, offset):
+        strand = make_strand(start=(40, 100), end=(260, 100), cp1=(100, 100), cp2=(200, 100))
+        strand.set_end_style(0, {'shape': 'straight', 'offset': trim})
+        strand.set_end_style(1, {'shape': 'straight', 'offset': trim})
+        image = render([strand])
+        count = sum(1 for y in range(220) for x in range(320) if image.pixelColor(x, y) != QColor('white'))
+        footprint = len(rasterize(strand.get_footprint_path()))
+        assert count <= footprint + 700, (trim, count, footprint)  # the footprint, plus the bands' edges
+        painted.append(count)
+    assert painted[1] < painted[0]
+
+
+def _non_white(image, w=320, h=220):
+    return sum(1 for y in range(h) for x in range(w) if image.pixelColor(x, y) != QColor('white'))
+
+
+@pytest.mark.parametrize('trim', [-200, -215])
+def test_ends_trimmed_past_each_other_leave_no_side_lines(trim):
+    """With both ends trimmed past each other the footprint is empty, but each
+    end's side-line band was clipped only to the uncut body: two stray bars
+    were left standing where the strand had been."""
+    strand = make_strand(start=(40, 100), end=(260, 100), cp1=(100, 100), cp2=(200, 100))
+    strand.set_end_style(0, {'shape': 'straight', 'offset': trim})
+    strand.set_end_style(1, {'shape': 'straight', 'offset': trim})
+    assert strand.get_footprint_path().isEmpty() or len(rasterize(strand.get_footprint_path())) == 0
+    assert _non_white(render([strand])) == 0
+
+
+def test_classic_end_gives_way_to_the_other_end_trimmed_past_it():
+    """Only one end styled, trimmed back past the whole strand: the classic
+    side line at the other end used to keep painting on its own."""
+    strand = make_strand(start=(40, 100), end=(260, 100), cp1=(100, 100), cp2=(200, 100))
+    strand.set_end_style(1, {'shape': 'straight', 'offset': -400})
+    assert strand._end_side_line_visible(0)
+    assert _non_white(render([strand])) == 0
+
+
+def test_side_lines_unchanged_when_the_cuts_are_far_apart():
+    """The new clip must not touch side lines on an ordinary styled strand:
+    styling the far end leaves the start end, side line and all, pixel-exact."""
+    def start_region(strand):
+        image = render([strand])
+        return [image.pixel(x, y) for y in range(220) for x in range(120)]
+
+    classic = make_strand(start=(40, 100), end=(260, 100), cp1=(100, 100), cp2=(200, 100))
+    styled = make_strand(start=(40, 100), end=(260, 100), cp1=(100, 100), cp2=(200, 100))
+    styled.set_end_style(1, {'shape': 'pointed', 'depth': 0.5})
+    assert styled._end_side_line_visible(0)
+    assert start_region(styled) == start_region(classic)

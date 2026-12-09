@@ -461,6 +461,19 @@ def test_a_fixed_side_line_equal_to_the_stroke_width_stays_fixed():
     assert strand.get_end_style(1)['line_width'] == 4.0
 
 
+@pytest.mark.parametrize("width", [4.4, 4.5, 3.6, 7.25])
+def test_a_fractional_fixed_side_line_is_kept_exactly(width):
+    # The thickness spin shows whole pixels; an untouched fractional width
+    # neither follows the stroke nor gets rounded.
+    strand = make_strand(stroke_width=4)
+    strand.set_end_style(1, dict(POINTED, line_width=width))
+    canvas = Recorder([strand])
+    dialog = open_dialog(strand, 1, canvas)
+    dialog.offset_spin.setValue(3)
+    dialog.accept()
+    assert strand.get_end_style(1)['line_width'] == width
+
+
 def test_choosing_the_stroke_width_in_the_dialog_still_means_follow_the_stroke():
     strand = make_strand(stroke_width=4)
     canvas = Recorder([strand])

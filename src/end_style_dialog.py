@@ -562,9 +562,10 @@ class EndStyleDialog(QDialog):
         """The style record described by the controls (may normalize to None)."""
         stroke_width = float(self.strand.stroke_width)
         thickness = float(self.thickness_spin.value())
-        kept = self._kept_line_width
-        if kept is not None and abs(thickness - float(kept)) < 1e-6:
-            line_width = float(kept)
+        if self._kept_line_width is not None:
+            # Thickness untouched: keep the exact starting width (the spin
+            # shows it rounded to whole pixels)
+            line_width = float(self._kept_line_width)
         else:
             line_width = None if abs(thickness - stroke_width) < 1e-6 else thickness
         line_color = None if self.use_stroke_color_box.isChecked() else QColor(self._pinned_color)

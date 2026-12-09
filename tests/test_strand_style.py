@@ -1312,7 +1312,7 @@ def test_set_dialog_cancel_reset_and_apply_all():
     # Cancel: everything as it was
     dialog.reject()
     assert canvas.default_strand_style['preset'] == 'bevel'
-    assert [l.strand_style for l in (a, a2, over, under)] == [None] * 4
+    assert [layer.strand_style for layer in (a, a2, over, under)] == [None] * 4
     assert b.strand_style['preset'] == 'soft' and not canvas.undo_redo_manager.saves
 
 

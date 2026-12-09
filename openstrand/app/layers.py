@@ -51,8 +51,10 @@ TOOLS = [
             '"tube" or "soft", or {"preset", "edge": 0..45 % of the width, "highlight": 0..100, "shade": 0..100, '
             '"light": 0..359 degrees the light comes from, 135 = top left} (values not given come from the preset, '
             'else from what the layer paints with now), or null: the layer follows again (a strand the project '
-            'default, a mask its top strand). scope "layer" (default): this layer\'s own style; when the project '
-            'has the look off, it is turned on with the other strands kept plain. scope "all": the value becomes '
+            'default, a mask its top strand). scope "layer" (default, Strand Style (This Layer Only)…): this '
+            'layer\'s own style; when the project has the look off, it is turned on with the other strands kept '
+            'plain. scope "set" (Strand Style…, strands only): every strand of the layer\'s set and their masks '
+            '(X_…) get it as their own, the other sets stay as they are. scope "all": the value becomes '
             'the project default (look on), the layers given follow it; layers with a style of their own keep it '
             '(null on them to make them follow). Also on masks. One undo step for all the layers given.\n'
             '- close_knot: the strand\'s one free end joins the nearest free end of its set.\n'
@@ -66,7 +68,8 @@ TOOLS = [
             'value': {'description': 'what the op takes (see above)'},
             'side': {'type': 'string', 'enum': ['start', 'end']},
             'scope': {'type': 'string', 'enum': ['set', 'layer', 'all'],
-                      'description': '"set"/"layer" for color, stroke_color, width; "layer"/"all" for strand_style'},
+                      'description': '"set"/"layer" for color, stroke_color, width; "layer"/"set"/"all" for '
+                                     'strand_style'},
         }, 'required': ['tab_id', 'layers', 'op']},
     },
 ]
@@ -83,7 +86,8 @@ INSTRUCTIONS = """- To change how layers of the person's tab look (colors, width
   3D / shiny / rounded / like a cord" means the strand style; "cut / point / round
   the end" means the end style. read_tab shows both, and the project's strand style
   on its last line.
-- The strand style of the whole design: edit_layers_in_tab strand_style with scope
+- The strand style of one set (one cord and its masks): edit_layers_in_tab
+  strand_style with scope "set" on one of its strands. Of the whole design: scope
   "all" (or app_settings strand_style / strand_style_default, which also sets what
   new projects start with). Turning it off for the project: app_settings
   {"strand_style": false}.

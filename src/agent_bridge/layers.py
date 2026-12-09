@@ -19,8 +19,9 @@ ops (args: layers, op, and value / side / scope as each needs):
   closing_side value "transparent" or "default" (a closed knot's ending edge)
   end_style    side, value {shape, tilt, depth, offset, line_width, line_color, show_line, both_ends}
   strand_style value a preset name, {preset, edge, highlight, shade, light} or null (follow again);
-               scope "layer" (default: this layer's own style, as the Strand Style dialog's OK)
-               or "all" (the project default, every given layer following it) (also masks)
+               scope "layer" (default: Strand Style (This Layer Only)), "set" (Strand Style: every
+               strand of the layer's set and their masks, X_…) or "all" (the project default,
+               every given layer following it) (also masks, scope "layer" or "all")
   close_knot   (the strand's one free end joins the nearest free end of its set)
   paste_from   value {source, properties, anchor}: Copy / Paste Strand Data
 """
@@ -172,9 +173,14 @@ class LayerActions:
         if op == 'end_style':
             self.check_end_style(layer, args['side'], value)
         if op == 'strand_style':
-            if args.get('scope', 'layer') not in ('layer', 'all'):
-                raise BridgeError('strand_style: scope is "layer" (its own style, default) or "all" (the project '
-                                  'default, which every layer without a style of its own follows)')
+            if args.get('scope', 'layer') not in ('layer', 'set', 'all'):
+                raise BridgeError('strand_style: scope is "layer" (its own style, default), "set" (every strand '
+                                  'of its set and their masks) or "all" (the project default, which every layer '
+                                  'without a style of its own follows)')
+            import strand_style as _style
+            if args.get('scope') == 'set' and _style.is_mask(layer):
+                raise BridgeError(f'{name} is a mask: its menu styles this layer only (scope "layer"), or give '
+                                  'the strand on top for its set')
             if value is None and args.get('scope', 'layer') == 'all':
                 raise BridgeError('strand_style scope "all": value is a preset or values (to turn the look off '
                                   'for the project, app_settings {"strand_style": false})')
@@ -321,9 +327,9 @@ class LayerActions:
         self.canvas.update()
         changed = [n for n in notes if n]
         if op == 'strand_style' and changed:  # one undo step for them all, as the dialog's OK saves it
-            every = args.get('scope') == 'all'
-            self.save_undo_as('strand.strand_style', None if every else list(args['layers']),
-                              'all strands' if every else 'this layer')
+            scope = args.get('scope', 'layer')
+            self.save_undo_as('strand.strand_style', None if scope == 'all' else list(args['layers']),
+                              {'all': 'all strands', 'set': 'whole set'}.get(scope, 'this layer'))
         after = getattr(manager, 'current_step', None)
         result = {'tab_id': session.id, 'op': op, 'note': '; '.join(changed) or 'nothing to change: already so'}
         if changed and manager is not None and after == before:
@@ -593,6 +599,8 @@ class LayerActions:
                 notes.append(f"{name} had its own style and follows "
                              f"{'its top strand' if mask else 'the project'} now")
             return '; '.join(notes)
+        if args.get('scope') == 'set':
+            return self.set_strand_style(layer, value)
         if value is None:
             if own is None:
                 return ''
@@ -609,6 +617,34 @@ class LayerActions:
             return ''
         strand_style.set_strand_style(layer, record)
         return f'{name} strand style {strand_style_words(record)}{note}'
+
+    def set_strand_style(self, layer, value):
+        """Strand Style (the set-wide entry): every layer of the strand's set, its strands and
+        the masks named after them (X_…), gets the style, or (null) follows again."""
+        import strand_style
+        canvas = self.canvas
+        prefix = f"{layer.layer_name.split('_')[0]}_"
+        members = [s for s in canvas.strands if str(getattr(s, 'layer_name', '')).startswith(prefix)]
+        if value is None:
+            changed = [s for s in members if strand_style.get_strand_style(s) is not None]
+            for s in changed:
+                s.strand_style = None
+            return (f"set {prefix[:-1]}: {len(changed)} layer{'s' if len(changed) != 1 else ''} follow again"
+                    if changed else '')
+        record = strand_style_record(value, strand_style.style_source(layer))
+        note = ''
+        if not strand_style.project_enabled(canvas):
+            canvas.strand_style_enabled = True
+            canvas.default_strand_style = strand_style.preset_style('classic')
+            note = ' (Strand Style turned on for the project; the other sets keep the plain look)'
+        changed = [s for s in members if not strand_style.styles_equal(strand_style.get_strand_style(s), record)]
+        for s in changed:
+            strand_style.set_strand_style(s, record)
+        if not changed and not note:
+            return ''
+        masks = sum(1 for s in members if strand_style.is_mask(s))
+        return (f"set {prefix[:-1]} strand style {strand_style_words(record)}: {len(members) - masks} strands"
+                f"{f' and {masks} masks' if masks else ''}{note}")
 
     def layer_close_knot(self, layer, args):
         free = self.free_end(layer)

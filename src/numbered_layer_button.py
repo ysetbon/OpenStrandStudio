@@ -804,17 +804,19 @@ class NumberedLayerButton(QPushButton):
         edit_shadows_action.triggered.connect(lambda: self.open_shadow_editor(layer_panel, index))
         context_menu.addAction(edit_shadows_action)
 
-        # Strand Style (bevel shading of the fill) for strands and masks alike.
-        strand_style_text = _['strand_style_menu'] if 'strand_style_menu' in _ else "Strand Style…"
-        strand_style_label = HoverLabel(strand_style_text, self, theme)
-        strand_style_label.setMinimumHeight(35)
-        if is_hebrew:
-            strand_style_label.setLayoutDirection(Qt.RightToLeft)
-            strand_style_label.setAlignment(Qt.AlignLeft)
-        strand_style_action = QWidgetAction(context_menu)
-        strand_style_action.setDefaultWidget(strand_style_label)
-        strand_style_action.triggered.connect(lambda: self.open_strand_style_dialog(strand, layer_panel))
-        context_menu.addAction(strand_style_action)
+        # Strand Style (bevel shading of the fill). A mask has its one entry here; a strand has
+        # the set-wide and This Layer Only pair beside Change Color, Stroke Color and Width.
+        if is_masked_layer:
+            strand_style_text = _['strand_style_menu'] if 'strand_style_menu' in _ else "Strand Style…"
+            strand_style_label = HoverLabel(strand_style_text, self, theme)
+            strand_style_label.setMinimumHeight(35)
+            if is_hebrew:
+                strand_style_label.setLayoutDirection(Qt.RightToLeft)
+                strand_style_label.setAlignment(Qt.AlignLeft)
+            strand_style_action = QWidgetAction(context_menu)
+            strand_style_action.setDefaultWidget(strand_style_label)
+            strand_style_action.triggered.connect(lambda: self.open_strand_style_dialog(strand, layer_panel))
+            context_menu.addAction(strand_style_action)
 
         if is_masked_layer:
             context_menu.addSeparator()
@@ -923,6 +925,19 @@ class NumberedLayerButton(QPushButton):
             change_layer_width_action.setDefaultWidget(change_layer_width_label)
             change_layer_width_action.triggered.connect(lambda: self.change_layer_width(strand, layer_panel))
             context_menu.addAction(change_layer_width_action)
+
+            # Strand Style for the whole set (its strands and their masks), then for this layer only
+            for key, fallback, scope in (('strand_style_menu', "Strand Style…", 'set'),
+                                         ('strand_style_layer_menu', "Strand Style (This Layer Only)…", 'layer')):
+                style_label = HoverLabel(_[key] if key in _ else fallback, self, theme)
+                if is_hebrew:
+                    style_label.setLayoutDirection(Qt.RightToLeft)
+                    style_label.setAlignment(Qt.AlignLeft)
+                style_action = QWidgetAction(context_menu)
+                style_action.setDefaultWidget(style_label)
+                style_action.triggered.connect(
+                    lambda checked=False, sc=scope: self.open_strand_style_dialog(strand, layer_panel, scope=sc))
+                context_menu.addAction(style_action)
 
             context_menu.addSeparator()
             # Check if the strand has the necessary attribute before adding stroke actions
@@ -3961,12 +3976,13 @@ class NumberedLayerButton(QPushButton):
         if layer_panel and hasattr(layer_panel, 'canvas'):
             layer_panel.canvas.update()
 
-    def open_strand_style_dialog(self, strand, layer_panel):
-        """Open the Strand Style dialog for a strand or a mask. Like the End
-        Style dialog it previews live, restores on Cancel and saves one undo
+    def open_strand_style_dialog(self, strand, layer_panel, scope='layer'):
+        """Open the Strand Style dialog for a strand or a mask: ``scope`` 'set' styles
+        every strand of the strand's set and their masks, 'layer' this layer only. Like
+        the End Style dialog it previews live, restores on Cancel and saves one undo
         step on OK."""
         from strand_style_dialog import StrandStyleDialog
-        dialog = StrandStyleDialog(strand, layer_panel, self)
+        dialog = StrandStyleDialog(strand, layer_panel, self, scope=scope)
         exec_and_free(dialog)
         if layer_panel and hasattr(layer_panel, 'canvas'):
             layer_panel.canvas.update()

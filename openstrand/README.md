@@ -393,7 +393,9 @@ calls them:
   Strand Style, fold the start edge, close the knot, copy and paste strand
   data). `strand_style` takes a preset (`classic`, `bevel`, `tube`, `soft`), the
   values `{edge, highlight, shade, light}` or null (follow the project or the
-  top strand); scope `"all"` makes it the project default. `read_tab` shows each
+  top strand); scope `"layer"` is Strand Style (This Layer Only)…, `"set"` is
+  Strand Style… (every strand of the set and their masks), and `"all"` makes it
+  the project default. `read_tab` shows each
   end style with its values, each layer's own strand style and, last, the
   project's.
 - `edit_groups_in_tab` and `show_group`: the group panel (create, rename,

@@ -21,6 +21,7 @@ from PyQt5.QtWidgets import (QButtonGroup, QCheckBox, QColorDialog, QDialog, QFr
                              QVBoxLayout, QWidget)
 
 import end_style
+import end_style_settings
 from mask_grid_dialog import MaskGridDialog
 from checkbox_style import apply_large_indicator
 from segmented_spin_box import upgrade_spinbox, style_segmented_spinbox
@@ -206,12 +207,23 @@ class EndStyleDialog(QDialog):
             'end_line_visible': bool(getattr(strand, 'end_line_visible', True)),
         }
 
-        current = end_style.normalize_style(strand.get_end_style(side)) or end_style.default_style()
+        # An end with no style yet starts from the default end style (Settings,
+        # Strands & Style, End Style), shown on the canvas at once like any change
+        current, self._started_from_default = end_style_settings.start_style(strand, side, self.canvas)
         self._shape = current['shape']
+        # The side-line width the end starts with (its own, or the default's;
+        # None follows the stroke) is kept exactly until the thickness is
+        # changed here: the spin shows whole pixels from 1 to 40, so it cannot
+        # always show it. Once changed, a width that matches the stroke width
+        # means "follow the stroke".
+        self._start_line_width = current['line_width']
+        self._thickness_edited = False
         self._pinned_color = QColor(current['line_color']) if current['line_color'] is not None else QColor(strand.stroke_color)
 
         self._build_ui(_, current)
         self._sync_enabled_state()
+        if self._started_from_default:
+            self._apply_live()
         self._refresh_preview()
         fit_to_screen(self)
 
@@ -407,7 +419,7 @@ class EndStyleDialog(QDialog):
         stroke_width = int(round(float(self.strand.stroke_width)))
         thickness = int(round(current['line_width'])) if current['line_width'] is not None else stroke_width
         self.thickness_spin = self._stepper(max(1, thickness), 1, 40)
-        self.thickness_spin.valueChanged.connect(lambda _v: self._apply_live())
+        self.thickness_spin.valueChanged.connect(self._on_thickness_changed)
         thickness_row.addWidget(self.thickness_spin)
         self.thickness_px = QLabel(_tr(_, 'px', 'px'))
         thickness_row.addWidget(self.thickness_px)
@@ -552,7 +564,11 @@ class EndStyleDialog(QDialog):
         """The style record described by the controls (may normalize to None)."""
         stroke_width = float(self.strand.stroke_width)
         thickness = float(self.thickness_spin.value())
-        line_width = None if abs(thickness - stroke_width) < 1e-6 else thickness
+        if not self._thickness_edited:
+            start = self._start_line_width
+            line_width = None if start is None else float(start)
+        else:
+            line_width = None if abs(thickness - stroke_width) < 1e-6 else thickness
         line_color = None if self.use_stroke_color_box.isChecked() else QColor(self._pinned_color)
         return {
             'shape': self._shape,
@@ -628,7 +644,16 @@ class EndStyleDialog(QDialog):
                 self._update_swatch()
                 self._apply_live()
 
+    def _on_thickness_changed(self, _value):
+        if self._updating:  # set by Reset, not by the user
+            return
+        self._thickness_edited = True
+        self._apply_live()
+
     def _reset_to_straight(self):
+        # The classic end follows the stroke
+        self._start_line_width = None
+        self._thickness_edited = False
         self._updating = True
         try:
             self._shape = 'straight'
@@ -656,30 +681,17 @@ class EndStyleDialog(QDialog):
 
     def _refresh_canvas(self):
         strand = self.strand
-        if hasattr(strand, 'update_shape'):
-            try:
-                strand.update_shape()
-            except Exception:
-                pass
         canvas = self.canvas
         if canvas is None:
+            if hasattr(strand, 'update_shape'):
+                try:
+                    strand.update_shape()
+                except Exception:
+                    pass
             return
         # Masks built on this strand recompute from its live footprint; drop
         # their cached shadow blockers so the intersection follows the end.
-        for other in getattr(canvas, 'strands', []) or []:
-            if (getattr(other, 'first_selected_strand', None) is strand
-                    or getattr(other, 'second_selected_strand', None) is strand):
-                if hasattr(other, 'force_shadow_update'):
-                    try:
-                        other.force_shadow_update()
-                    except Exception:
-                        pass
-                if hasattr(other, '_shadow_blocker_cache'):
-                    try:
-                        delattr(other, '_shadow_blocker_cache')
-                    except Exception:
-                        pass
-        canvas.update()
+        end_style_settings.refresh_strands(canvas, [strand])
 
     def accept(self):
         self._accepted = True

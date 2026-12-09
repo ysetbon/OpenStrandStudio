@@ -33,7 +33,10 @@ TOOLS = [
             '{"strand_style": true/false} turns the bevel shading of the open project on or off, '
             '{"strand_style_default": "tube"} (a preset classic/bevel/tube/soft, or {"preset", "edge", '
             '"highlight", "shade", "light"}) is its default; both are also what new projects start with, and '
-            'change the open project with one undo step in its tab (strands with a style of their own keep it).\n'
+            'change the open project with one undo step in its tab (strands with a style of their own keep it). '
+            '{"end_style_default": {"shape": "pointed", "depth": 0.6, "offset": 4, "line_width": null}} is what '
+            'Stylize End Side starts from on an end with no style yet (an app setting: no end of the open project '
+            'changes; style ends with edit_layers_in_tab end_style).\n'
             '- show: page, one of ' + ', '.join(PAGES) + ': Settings opened there, for the person to see.'),
         'input_schema': {'type': 'object', 'properties': {
             'op': {'type': 'string', 'enum': ['set', 'show']},
@@ -52,6 +55,10 @@ INSTRUCTIONS = """- Settings (theme and dark mode, language, control points, sna
   strand_style / strand_style_default: the open project and new ones), and a
   layer's own style (edit_layers_in_tab strand_style). Use the layer op for some
   strands, the settings for the whole look.
+- end_style_default (same page, End Style) is only the starting point of the
+  person's Stylize End Side dialog; it styles no end. To style ends, use
+  edit_layers_in_tab end_style. Set the default when the person asks for their
+  ends to start a certain way from now on.
 - When control points crowd (many strands' handles close together) and the
   person needs to see or move one strand's, set control_points_selected_only
   true and select that layer with app_window (or hide them all with app_window

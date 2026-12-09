@@ -11,7 +11,7 @@ Strand Style…) keep it; "Apply to all strands in this project" clears those.
 
 import json
 
-from PyQt5.QtCore import Qt, QPointF, QSize
+from PyQt5.QtCore import QEvent, Qt, QPointF, QSize
 from PyQt5.QtGui import QColor, QPainter, QPainterPath, QPen
 from PyQt5.QtWidgets import (QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton,
                              QSizePolicy, QSlider, QVBoxLayout, QWidget)
@@ -135,7 +135,6 @@ class StrandStyleSettingsSection(QFrame):
         self.settings_dialog = settings_dialog
         self.setObjectName('strandStyleSettings')
         self._updating = False
-        self.is_dark = getattr(settings_dialog, 'current_theme', 'default') == 'dark'
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 8, 0, 0)
@@ -211,7 +210,6 @@ class StrandStyleSettingsSection(QFrame):
 
         self.hint_label = QLabel()
         self.hint_label.setWordWrap(True)
-        self.hint_label.setStyleSheet('color: %s;' % ('#BBBBBB' if self.is_dark else '#5E5850'))
         layout.addWidget(self.hint_label)
 
         buttons = QHBoxLayout()
@@ -225,7 +223,6 @@ class StrandStyleSettingsSection(QFrame):
         layout.addLayout(buttons)
 
         self.status_label = QLabel()
-        self.status_label.setStyleSheet('color: %s;' % ('#8AB4F8' if self.is_dark else '#2F5F9E'))
         self.status_label.hide()
         layout.addWidget(self.status_label)
 
@@ -235,6 +232,22 @@ class StrandStyleSettingsSection(QFrame):
     @property
     def canvas(self):
         return getattr(self.settings_dialog, 'canvas', None)
+
+    @property
+    def is_dark(self):
+        """Read when painting: the Settings dialog's theme can change while it is open."""
+        return getattr(self.settings_dialog, 'current_theme', 'default') == 'dark'
+
+    def apply_theme_colors(self):
+        self.hint_label.setStyleSheet('color: %s;' % ('#BBBBBB' if self.is_dark else '#5E5850'))
+        self.status_label.setStyleSheet('color: %s;' % ('#8AB4F8' if self.is_dark else '#2F5F9E'))
+        self.preview.update()
+
+    def changeEvent(self, event):
+        # The dialog restyles itself on a theme change: follow it
+        if event.type() == QEvent.StyleChange and hasattr(self, 'status_label'):
+            self.apply_theme_colors()
+        super().changeEvent(event)
 
     def _language(self):
         from translations import translations
@@ -367,3 +380,4 @@ class StrandStyleSettingsSection(QFrame):
         self.apply_all_button.setText(_tr(_, 'strand_style_apply_default_all', 'Apply to all strands in this project'))
         self.reset_button.setText(_tr(_, 'strand_style_reset_factory', 'Reset to factory default'))
         self.set_rtl(getattr(self.settings_dialog, 'current_language', 'en') == 'he')
+        self.apply_theme_colors()

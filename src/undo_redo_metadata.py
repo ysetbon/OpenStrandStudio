@@ -69,6 +69,7 @@ ACTIONS = {
     "strand.paste": "Pasted strand data",
     "strand.width": "Changed strand width",
     "strand.end_style": "Stylized an end side",
+    "project.end_style": "Applied the default end style",
     "strand.shadow": "Edited strand shadow",
 
     # Groups

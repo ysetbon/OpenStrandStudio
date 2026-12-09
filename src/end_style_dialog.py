@@ -645,6 +645,8 @@ class EndStyleDialog(QDialog):
                 self._apply_live()
 
     def _on_thickness_changed(self, _value):
+        if self._updating:  # set by Reset, not by the user
+            return
         self._thickness_edited = True
         self._apply_live()
 

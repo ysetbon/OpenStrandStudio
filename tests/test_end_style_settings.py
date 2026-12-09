@@ -493,6 +493,22 @@ def test_an_untouched_follow_stroke_side_line_keeps_following(stroke):
     assert strand.get_end_style(0)['line_width'] is None
 
 
+@pytest.mark.parametrize("stroke", [4.5, 50])
+def test_reset_to_straight_follows_a_stroke_the_spin_cannot_show(stroke):
+    strand = make_strand(stroke_width=stroke)
+    canvas = Recorder([strand])
+    canvas.default_end_style = POINTED
+    dialog = open_dialog(strand, 1, canvas)
+    dialog.thickness_spin.setValue(9)  # an edit, then Reset moves the spin back
+    assert strand.get_end_style(1)['line_width'] == 9.0
+    dialog._reset_to_straight()
+    assert strand.get_end_style(1) is None
+    dialog.shape_buttons['pointed'].click()
+    assert strand.get_end_style(1)['line_width'] is None
+    dialog.accept()
+    assert strand.get_end_style(1)['line_width'] is None
+
+
 def test_choosing_the_stroke_width_in_the_dialog_still_means_follow_the_stroke():
     strand = make_strand(stroke_width=4)
     canvas = Recorder([strand])

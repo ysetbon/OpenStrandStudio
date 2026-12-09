@@ -385,6 +385,25 @@ def test_undo_history_names_the_step_in_every_language():
         assert undo_redo_metadata.short_label(meta, language) != 'Applied the default end style'
 
 
+def test_every_language_names_every_undo_action_in_its_own_row():
+    # Five languages list their labels by position: a missing one would give
+    # every later action its neighbour's name.
+    from undo_redo_translations import ACTION_TRANSLATIONS
+    actions = list(ACTION_TRANSLATIONS['fr'])
+    for language, labels in ACTION_TRANSLATIONS.items():
+        assert list(labels) == actions, language
+    expected = {
+        'ru': ('Применён стиль конца по умолчанию', 'Изменена тень пряди', 'Группа натянута', 'Группа изменена'),
+        'ja': ('既定の端のスタイルを適用', 'ストランドの影を編集', 'グループを伸長', 'グループを編集'),
+        'zh': ('应用了默认端部样式', '编辑了绳股阴影', '拉伸了组', '编辑了组'),
+        'sv': ('Tillämpade standardändstil', 'Redigerade trådskugga', 'Sträckte en grupp', 'Redigerade en grupp'),
+        'fi': ('Käytettiin oletuspäätytyyliä', 'Muokattiin säikeen varjoa', 'Venytettiin ryhmää', 'Muokattiin ryhmää'),
+    }
+    keys = ('project.end_style', 'strand.shadow', 'group.stretch', 'group.edit')
+    for language, labels in expected.items():
+        assert tuple(ACTION_TRANSLATIONS[language][k] for k in keys) == labels, language
+
+
 # ----------------------------------------------------------------------------
 # Stylize End Side starts from the default
 # ----------------------------------------------------------------------------
@@ -421,6 +440,43 @@ def test_an_end_with_its_own_style_ignores_the_default():
     assert dialog.shape_buttons['concave'].isChecked() and dialog.depth_slider.value() == 40
     dialog.reject()
     assert strand.get_end_style(1)['shape'] == 'concave'
+
+
+def test_a_fixed_side_line_equal_to_the_stroke_width_stays_fixed():
+    # Default with a fixed 4 px side line on a strand whose stroke is 4 px:
+    # opening the dialog and pressing OK keeps it fixed, so a later stroke
+    # width change does not move it.
+    strand = make_strand(stroke_width=4)
+    canvas = Recorder([strand])
+    canvas.default_end_style = dict(POINTED, line_width=4)
+    dialog = open_dialog(strand, 1, canvas)
+    assert strand.get_end_style(1)['line_width'] == 4.0  # on the canvas at once
+    dialog.accept()
+    assert strand.get_end_style(1)['line_width'] == 4.0
+    # The end's own fixed width is kept the same way on a second visit
+    dialog = open_dialog(strand, 1, canvas)
+    dialog.depth_slider.setValue(40)
+    assert strand.get_end_style(1)['line_width'] == 4.0
+    dialog.accept()
+    assert strand.get_end_style(1)['line_width'] == 4.0
+
+
+def test_choosing_the_stroke_width_in_the_dialog_still_means_follow_the_stroke():
+    strand = make_strand(stroke_width=4)
+    canvas = Recorder([strand])
+    canvas.default_end_style = dict(POINTED, line_width=4)
+    dialog = open_dialog(strand, 1, canvas)
+    dialog.thickness_spin.setValue(6)
+    assert strand.get_end_style(1)['line_width'] == 6.0
+    dialog.thickness_spin.setValue(4)
+    assert strand.get_end_style(1)['line_width'] is None
+    dialog.accept()
+    assert strand.get_end_style(1)['line_width'] is None
+    # Reset to Straight follows the stroke too
+    strand.set_end_style(0, dict(POINTED, line_width=4))
+    dialog = open_dialog(strand, 0, canvas)
+    dialog._reset_to_straight()
+    assert strand.get_end_style(0) is None
 
 
 def test_the_straight_default_changes_nothing_on_open():
@@ -709,8 +765,13 @@ BRAID = ROOT / "src" / "samples" / "three_strand_braid.json"
 
 @pytest.fixture(scope="module")
 def window(tmp_path_factory):
-    old_appdata = os.environ.get("APPDATA")
+    # The app keeps user_settings.txt under APPDATA, or on macOS under
+    # ~/Library/Application Support: point both at temporary folders so the
+    # tests never touch the developer's own settings.
+    old_env = {name: os.environ.get(name) for name in ("APPDATA", "HOME")}
     os.environ["APPDATA"] = str(tmp_path_factory.mktemp("appdata"))
+    if sys.platform.startswith("darwin"):
+        os.environ["HOME"] = str(tmp_path_factory.mktemp("home"))
     local_settings = ROOT / "user_settings.txt"
     kept = local_settings.read_bytes() if local_settings.exists() else None
     cwd = os.getcwd()
@@ -728,10 +789,11 @@ def window(tmp_path_factory):
     w.close()
     if kept is not None:
         local_settings.write_bytes(kept)
-    if old_appdata is None:
-        os.environ.pop("APPDATA", None)
-    else:
-        os.environ["APPDATA"] = old_appdata
+    for name, value in old_env.items():
+        if value is None:
+            os.environ.pop(name, None)
+        else:
+            os.environ[name] = value
 
 
 def open_design(window, tmp_path, source=BRAID, title="End styles"):

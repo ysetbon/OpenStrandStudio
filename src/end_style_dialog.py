@@ -211,11 +211,13 @@ class EndStyleDialog(QDialog):
         # Strands & Style, End Style), shown on the canvas at once like any change
         current, self._started_from_default = end_style_settings.start_style(strand, side, self.canvas)
         self._shape = current['shape']
-        # A fixed side-line width the end starts with (its own, or the
-        # default's) stays fixed even when it equals the stroke width, until
-        # the thickness is changed here; only a width chosen here that matches
-        # the stroke width means "follow the stroke".
-        self._kept_line_width = current['line_width']
+        # The side-line width the end starts with (its own, or the default's;
+        # None follows the stroke) is kept exactly until the thickness is
+        # changed here: the spin shows whole pixels from 1 to 40, so it cannot
+        # always show it. Once changed, a width that matches the stroke width
+        # means "follow the stroke".
+        self._start_line_width = current['line_width']
+        self._thickness_edited = False
         self._pinned_color = QColor(current['line_color']) if current['line_color'] is not None else QColor(strand.stroke_color)
 
         self._build_ui(_, current)
@@ -562,10 +564,9 @@ class EndStyleDialog(QDialog):
         """The style record described by the controls (may normalize to None)."""
         stroke_width = float(self.strand.stroke_width)
         thickness = float(self.thickness_spin.value())
-        if self._kept_line_width is not None:
-            # Thickness untouched: keep the exact starting width (the spin
-            # shows it rounded to whole pixels)
-            line_width = float(self._kept_line_width)
+        if not self._thickness_edited:
+            start = self._start_line_width
+            line_width = None if start is None else float(start)
         else:
             line_width = None if abs(thickness - stroke_width) < 1e-6 else thickness
         line_color = None if self.use_stroke_color_box.isChecked() else QColor(self._pinned_color)
@@ -644,11 +645,13 @@ class EndStyleDialog(QDialog):
                 self._apply_live()
 
     def _on_thickness_changed(self, _value):
-        self._kept_line_width = None
+        self._thickness_edited = True
         self._apply_live()
 
     def _reset_to_straight(self):
-        self._kept_line_width = None  # the classic end follows the stroke
+        # The classic end follows the stroke
+        self._start_line_width = None
+        self._thickness_edited = False
         self._updating = True
         try:
             self._shape = 'straight'

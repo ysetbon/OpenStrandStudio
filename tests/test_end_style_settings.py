@@ -474,6 +474,25 @@ def test_a_fractional_fixed_side_line_is_kept_exactly(width):
     assert strand.get_end_style(1)['line_width'] == width
 
 
+@pytest.mark.parametrize("stroke", [4.5, 50, 0.4])
+def test_an_untouched_follow_stroke_side_line_keeps_following(stroke):
+    # A stroke width the whole-pixel 1-40 spin cannot show must not turn a
+    # follow-stroke side line into a fixed width.
+    strand = make_strand(stroke_width=stroke)
+    canvas = Recorder([strand])
+    canvas.default_end_style = POINTED  # line_width None: follow the stroke
+    dialog = open_dialog(strand, 1, canvas)
+    assert strand.get_end_style(1)['line_width'] is None
+    dialog.depth_slider.setValue(40)
+    dialog.accept()
+    assert strand.get_end_style(1)['line_width'] is None
+    strand.set_end_style(0, dict(POINTED, offset=2))
+    dialog = open_dialog(strand, 0, canvas)
+    dialog.offset_spin.setValue(5)
+    dialog.accept()
+    assert strand.get_end_style(0)['line_width'] is None
+
+
 def test_choosing_the_stroke_width_in_the_dialog_still_means_follow_the_stroke():
     strand = make_strand(stroke_width=4)
     canvas = Recorder([strand])

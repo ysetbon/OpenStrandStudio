@@ -218,6 +218,14 @@ class EndStyleDialog(QDialog):
         # means "follow the stroke".
         self._start_line_width = current['line_width']
         self._thickness_edited = False
+        # Tilt, depth and extend / trim likewise: the slider and the spin hold
+        # whole numbers in a range that suits the strand, so a value set by the
+        # agent, the default end style or an older file (a fractional tilt, an
+        # extend past the spin's range) is kept exactly while its control still
+        # shows the value it opened with. Changing another control (the colour,
+        # say) must not move the edge.
+        self._exact = {'tilt': float(current['tilt']), 'depth': float(current['depth']),
+                       'offset': float(current['offset'])}
         self._pinned_color = QColor(current['line_color']) if current['line_color'] is not None else QColor(strand.stroke_color)
 
         self._build_ui(_, current)
@@ -387,7 +395,14 @@ class EndStyleDialog(QDialog):
         total_width = float(self.strand.width) + 2.0 * float(self.strand.stroke_width)
         offset_min = -int(math.floor(total_width / 2.0))
         offset_max = int(math.ceil(total_width * 2.0))
-        offset_value = int(round(max(offset_min, min(offset_max, current['offset']))))
+        if not self._started_from_default:
+            # The end's own extend / trim (the agent allows +-1000 px) stays
+            # in range: opening the dialog and changing, say, the colour must
+            # not move the edge. The default end style is fitted to the strand.
+            offset_min = min(offset_min, int(math.floor(current['offset'])))
+            offset_max = max(offset_max, int(math.ceil(current['offset'])))
+        self._exact['offset'] = float(max(offset_min, min(offset_max, current['offset'])))
+        offset_value = int(round(self._exact['offset']))
         extend_row = QHBoxLayout()
         self.extend_label = QLabel(_tr(_, 'end_extend_trim', 'Extend / Trim'))
         self.extend_label.setMinimumWidth(100)
@@ -572,12 +587,24 @@ class EndStyleDialog(QDialog):
         line_color = None if self.use_stroke_color_box.isChecked() else QColor(self._pinned_color)
         return {
             'shape': self._shape,
-            'tilt': float(self.tilt_slider.value()),
-            'depth': self.depth_slider.value() / 100.0,
-            'offset': float(self.offset_spin.value()),
+            'tilt': self._exact_or('tilt', float(self.tilt_slider.value()), lambda v: int(round(v))),
+            'depth': self._exact_or('depth', self.depth_slider.value() / 100.0, lambda v: int(round(v * 100))),
+            'offset': self._exact_or('offset', float(self.offset_spin.value()), lambda v: int(round(v))),
             'line_width': line_width,
             'line_color': line_color,
         }
+
+    def _exact_or(self, field, shown, as_control):
+        """The value the end opened with while its control still shows it
+        (see _exact), else what the control shows."""
+        exact = self._exact.get(field)
+        if exact is None:
+            return shown
+        control = {'tilt': self.tilt_slider, 'depth': self.depth_slider, 'offset': self.offset_spin}[field]
+        if control.value() == max(control.minimum(), min(control.maximum(), as_control(exact))):
+            return exact
+        self._exact.pop(field, None)  # changed here: from now on the control decides
+        return shown
 
     def _sync_enabled_state(self):
         # Straight is always square to the strand: Tilt belongs to Angled and
@@ -654,6 +681,7 @@ class EndStyleDialog(QDialog):
         # The classic end follows the stroke
         self._start_line_width = None
         self._thickness_edited = False
+        self._exact = {}
         self._updating = True
         try:
             self._shape = 'straight'

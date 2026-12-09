@@ -58,12 +58,16 @@ def _clamp(value, lo, hi):
 
 
 def _as_float(value, fallback):
+    """``value`` as a finite float, else ``fallback``: a NaN or an infinity
+    (a damaged or hand-edited file, json reads both) would reach the
+    geometry and stop the strand from painting at all."""
     try:
-        if value is None:
+        if value is None or isinstance(value, bool):
             return fallback
-        return float(value)
-    except (TypeError, ValueError):
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
         return fallback
+    return number if math.isfinite(number) else fallback
 
 
 def _as_color(value):
@@ -106,8 +110,9 @@ def normalize_style(style):
         clean['tilt'] = 0.0  # Straight is always square to the strand; Angled is the tilted cut
     clean['depth'] = _clamp(_as_float(style.get('depth'), 0.5), 0.0, 1.0)
     clean['offset'] = _as_float(style.get('offset'), 0.0)
-    line_width = style.get('line_width')
-    clean['line_width'] = None if line_width is None else max(MIN_LINE_WIDTH, _as_float(line_width, 0.0))
+    # An unreadable width follows the stroke, like no width at all
+    line_width = _as_float(style.get('line_width'), None)
+    clean['line_width'] = None if line_width is None else max(MIN_LINE_WIDTH, line_width)
     clean['line_color'] = _as_color(style.get('line_color'))
     if is_default_style(clean):
         return None
@@ -216,6 +221,8 @@ def profile_points(shape, half, depth, tilt_deg, base_x, steps=24):
     the extend/trim offset)."""
     pts = []
     width = 2.0 * half
+    if half <= 1e-9:
+        shape = 'straight'  # no width (a damaged file): the curved shapes divide by it
     if shape in ('straight', 'angled'):
         pts = [QPointF(0.0, -half), QPointF(0.0, half)]
     elif shape == 'rounded':
@@ -258,13 +265,34 @@ def _fit_to_band(pts, half):
     if len(pts) < 2:
         return pts
     half = half + _EDGE_CLEARANCE
+    # The end's own cross-line (the profile's chord: the y axis turned by the
+    # tilt) crosses the band edges at no less than 30 degrees.
+    chord = pts[-1] - pts[0]
+
+    def along(b, d, target_y):
+        if abs(d.y()) < 1e-9:
+            return None
+        t = (target_y - b.y()) / d.y()
+        return QPointF(b.x() + d.x() * t, target_y)
 
     def hit(a, b, target_y):
-        d = b - a
-        if abs(d.y()) < 1e-9:
-            return b
-        t = (target_y - a.y()) / d.y()
-        return QPointF(a.x() + d.x() * t, target_y)
+        # Continue the first / last segment straight on, so a tilted flank
+        # stays one straight edge. A curve meets the edge almost tangentially,
+        # though, and once tilted its end segment can run nearly parallel to
+        # the edge: continuing it would throw the corner hundreds of pixels
+        # along the strand (a slash cut through the body, or a spike past the
+        # end). Then continue along the chord, which reaches the edge at once.
+        by_chord = along(b, chord, target_y)
+        by_segment = along(b, b - a, target_y)
+        if by_segment is None:
+            return by_chord if by_chord is not None else b
+        if by_chord is None:
+            return by_segment
+        reach_segment = math.hypot(by_segment.x() - b.x(), by_segment.y() - b.y())
+        reach_chord = math.hypot(by_chord.x() - b.x(), by_chord.y() - b.y())
+        if reach_segment > 4.0 * reach_chord + 0.5:
+            return by_chord
+        return by_segment
 
     ascending = pts[0].y() < pts[-1].y()
     first = hit(pts[1], pts[0], -half if ascending else half)
@@ -698,15 +726,65 @@ class EndStyleGeometry:
             body.addPath(piece)
         return body
 
+    # Nudges for a retry when Qt's clipper drops part of the footprint
+    _JITTER = ((0.0, 0.0), (0.031, 0.017), (-0.023, 0.029), (0.019, -0.037), (-0.041, -0.013))
+
     def _boolean_footprint(self, width, join, pieces, cuts):
-        """(classic − cuts) ∪ pieces, for the path consumers."""
-        result = self._classic(width, join)
-        for cut in cuts:
-            result = result.subtracted(cut)
-        for piece in pieces:
-            result = result.united(piece)
-        result.setFillRule(Qt.WindingFill)
-        return result
+        """(classic − cuts) ∪ pieces, for the path consumers.
+
+        Qt's clipper now and then drops most of the result when an edge of a
+        cut or a piece lies almost on an edge of the body (an angled end on a
+        dead straight strand at some angles, a notch at others): the strand
+        could then not be selected and lost its shadow and its masks. The
+        result is checked against what it must hold, and the operations are
+        redone with the pieces and cuts nudged by a few hundredths of a pixel
+        until it does."""
+        classic = self._classic(width, join)
+        probes = self._probes(classic, cuts)
+        first = None
+        for dx, dy in self._JITTER:
+            if dx or dy:
+                shift = QTransform.fromTranslate(dx, dy)
+                use_pieces = [shift.map(p) for p in pieces]
+                use_cuts = [shift.map(c) for c in cuts]
+            else:
+                use_pieces, use_cuts = pieces, cuts
+            result = classic
+            for cut in use_cuts:
+                result = result.subtracted(cut)
+            for piece in use_pieces:
+                result = result.united(piece)
+            result.setFillRule(Qt.WindingFill)
+            if first is None:
+                first = result
+            if self._holds(result, probes, use_pieces):
+                return result
+        return first
+
+    def _probes(self, classic, cuts):
+        """Points along the centre line that are inside the body and clear of
+        every cut (with a margin): the footprint must keep them."""
+        probes = []
+        path = self.base_path
+        if path.isEmpty() or path.length() <= 0:
+            return probes
+        for i in range(1, 12):
+            point = path.pointAtPercent(i / 12.0)
+            if not classic.contains(point):
+                continue
+            near = QPainterPath()
+            near.addEllipse(point, 1.5, 1.5)
+            if any(cut.intersects(near) for cut in cuts):
+                continue
+            probes.append(point)
+        return probes
+
+    @staticmethod
+    def _holds(result, probes, pieces):
+        if any(not result.contains(point) for point in probes):
+            return False
+        bounds = result.boundingRect().adjusted(-1.0, -1.0, 1.0, 1.0)
+        return all(bounds.contains(piece.boundingRect()) for piece in pieces if not piece.isEmpty())
 
     # -- painting without the clipper ------------------------------------
     # What the canvas paints never goes through QPainterPath's boolean ops:

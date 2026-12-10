@@ -1,3 +1,4 @@
+import copy
 import time
 import math
 from strand import Strand
@@ -11,6 +12,70 @@ from PyQt5.QtCore import QPointF, Qt
 from PyQt5.QtGui import (
     QColor, QPainter, QPen, QBrush, QPainterPath, QPainterPathStroker
 )
+def deletion_box_corners(rect):
+    """The four corners (tl, tr, br, bl) of an erase box, or None when it
+    cannot be read. Boxes come as four corners (the usual form), as two
+    corners (top_left / bottom_right: the other two complete the rectangle)
+    or as x / y / width / height. A box with a missing or non-finite number
+    (a damaged file) is None: it erases nothing rather than an arbitrary part
+    of the mask."""
+    def point(value):
+        x, y = float(value[0]), float(value[1])
+        if not (math.isfinite(x) and math.isfinite(y)):
+            raise ValueError('not finite')
+        return QPointF(x, y)
+
+    try:
+        if 'top_left' in rect and 'bottom_right' in rect:
+            tl, br = point(rect['top_left']), point(rect['bottom_right'])
+            tr = point(rect['top_right']) if 'top_right' in rect else QPointF(br.x(), tl.y())
+            bl = point(rect['bottom_left']) if 'bottom_left' in rect else QPointF(tl.x(), br.y())
+            return tl, tr, br, bl
+        if all(k in rect for k in ('x', 'y', 'width', 'height')):
+            origin = point((rect['x'], rect['y']))
+            x, y = origin.x(), origin.y()
+            w, h = float(rect['width']), float(rect['height'])
+            if not (math.isfinite(w) and math.isfinite(h)):
+                return None
+            return QPointF(x, y), QPointF(x + w, y), QPointF(x + w, y + h), QPointF(x, y + h)
+    except (TypeError, ValueError, IndexError, KeyError, OverflowError):
+        return None
+    return None
+
+
+def four_corner_boxes(rects):
+    """Erase boxes as the app itself writes them: a new list of new boxes, each
+    with its four corners. A file may hold a box as two corners or as x / y /
+    width / height; Move Group, Rotate Group and the shadow read the four
+    corners. A box that cannot be read (see deletion_box_corners) erases
+    nothing, so it is left out."""
+    boxes = []
+    for rect in rects or []:
+        corners = deletion_box_corners(rect) if isinstance(rect, dict) else None
+        if corners is None:
+            continue
+        box = {key: copy.deepcopy(value) for key, value in rect.items()
+               if 'top_left' in rect or key not in ('x', 'y', 'width', 'height')}
+        for key, corner in zip(('top_left', 'top_right', 'bottom_right', 'bottom_left'), corners):
+            if key not in box:
+                box[key] = (corner.x(), corner.y())
+        boxes.append(box)
+    return boxes
+
+
+def deletion_box_path(rect):
+    """The erase box as a closed path (empty when it cannot be read)."""
+    path = QPainterPath()
+    corners = deletion_box_corners(rect) if isinstance(rect, dict) else None
+    if corners is None:
+        return path
+    path.moveTo(corners[0])
+    for corner in corners[1:]:
+        path.lineTo(corner)
+    path.closeSubpath()
+    return path
+
+
 class MaskedStrand(Strand):
     
     """
@@ -217,25 +282,8 @@ class MaskedStrand(Strand):
         # Apply any saved deletion rectangles
         if hasattr(self, 'deletion_rectangles') and self.deletion_rectangles:
             for rect in self.deletion_rectangles:
-                deletion_path = QPainterPath()
-                try:
-                    # Corner-based rectangle
-                    if 'top_left' in rect and 'bottom_right' in rect:
-                        tl = QPointF(*rect['top_left'])
-                        tr = QPointF(*rect.get('top_right', rect['bottom_right']))
-                        br = QPointF(*rect['bottom_right'])
-                        bl = QPointF(*rect.get('bottom_left', rect['top_left']))
-                        deletion_path.moveTo(tl)
-                        deletion_path.lineTo(tr)
-                        deletion_path.lineTo(br)
-                        deletion_path.lineTo(bl)
-                        deletion_path.closeSubpath()
-                    # Simple axis-aligned rectangle
-                    elif all(k in rect for k in ('x', 'y', 'width', 'height')):
-                        deletion_path.addRect(QRectF(rect['x'], rect['y'], rect['width'], rect['height']))
-                    else:
-                        continue
-                except Exception as e:
+                deletion_path = deletion_box_path(rect)
+                if deletion_path.isEmpty():
                     continue
                 mask_path = mask_path.subtracted(deletion_path)
         # Return fresh mask including deletions
@@ -292,25 +340,8 @@ class MaskedStrand(Strand):
         # Apply any saved deletion rectangles
         if hasattr(self, 'deletion_rectangles') and self.deletion_rectangles:
             for rect in self.deletion_rectangles:
-                deletion_path = QPainterPath()
-                try:
-                    # Corner-based rectangle
-                    if 'top_left' in rect and 'bottom_right' in rect:
-                        tl = QPointF(*rect['top_left'])
-                        tr = QPointF(*rect.get('top_right', rect['bottom_right']))
-                        br = QPointF(*rect['bottom_right'])
-                        bl = QPointF(*rect.get('bottom_left', rect['top_left']))
-                        deletion_path.moveTo(tl)
-                        deletion_path.lineTo(tr)
-                        deletion_path.lineTo(br)
-                        deletion_path.lineTo(bl)
-                        deletion_path.closeSubpath()
-                    # Simple axis-aligned rectangle
-                    elif all(k in rect for k in ('x', 'y', 'width', 'height')):
-                        deletion_path.addRect(QRectF(rect['x'], rect['y'], rect['width'], rect['height']))
-                    else:
-                        continue
-                except Exception as e:
+                deletion_path = deletion_box_path(rect)
+                if deletion_path.isEmpty():
                     continue
                 mask_path = mask_path.subtracted(deletion_path)
         # Return fresh mask including deletions
@@ -569,10 +600,7 @@ class MaskedStrand(Strand):
                 if hasattr(self.canvas, 'shadow_enabled') and not self.canvas.shadow_enabled:
                     pass
                 # Only draw shadows if this strand should draw its own shadow
-                elif (not hasattr(self, 'should_draw_shadow') or self.should_draw_shadow) and not getattr(self, 'hide_shadow', False) and not (
-                    getattr(self.canvas, 'shadow_selected_only', False) and
-                    self is not getattr(self.canvas, 'selected_strand', None) and
-                    self is not getattr(self.canvas, 'selected_attached_strand', None)):
+                elif self._casts_own_shadow():
                 
                     # Resolve shadow colour: canvas setting → existing strand colour fallback
                     shadow_color = None
@@ -720,6 +748,20 @@ class MaskedStrand(Strand):
         except Exception:
             pass
 
+    def _casts_own_shadow(self):
+        """Whether draw() and _draw_direct() (zoomed or panned) paint this
+        mask's shadow: one test for both, so zooming never changes it."""
+        if hasattr(self, 'should_draw_shadow') and not self.should_draw_shadow:
+            return False
+        if getattr(self, 'hide_shadow', False):
+            return False
+        canvas = getattr(self, 'canvas', None)
+        if (getattr(canvas, 'shadow_selected_only', False)
+                and self is not getattr(canvas, 'selected_strand', None)
+                and self is not getattr(canvas, 'selected_attached_strand', None)):
+            return False
+        return True
+
     def _draw_direct(self, painter):
         """Draw the masked strand directly to the painter without temporary image optimization.
         This method is used when zoomed to avoid clipping issues with bounds calculations."""
@@ -751,7 +793,7 @@ class MaskedStrand(Strand):
                 # Check if shadowing is disabled in the canvas
                 if hasattr(self.canvas, 'shadow_enabled') and not self.canvas.shadow_enabled:
                     pass
-                elif (not hasattr(self, 'should_draw_shadow') or self.should_draw_shadow) and not getattr(self, 'hide_shadow', False):
+                elif self._casts_own_shadow():
                 
                     # Resolve shadow colour: canvas setting → existing strand colour fallback
                     shadow_color = None
@@ -863,12 +905,12 @@ class MaskedStrand(Strand):
             if not hasattr(self, 'base_center_point') or not self.base_center_point:
                 return
 
-        # If no new position is provided, use the current edited_center_point if available
-        if not new_position:
-            if hasattr(self, 'edited_center_point') and self.edited_center_point:
-                new_position = self.edited_center_point
-            else:
-                return
+        # No new position: nothing moved. (The edited centre is not a
+        # position to move to: it is the centre with the boxes cut out, the
+        # base centre the one without, so the two differ whenever a box
+        # erases anything and the boxes would drift.)
+        if new_position is None:
+            return
 
         # Calculate the movement delta
         delta_x = new_position.x() - self.base_center_point.x()
@@ -879,10 +921,13 @@ class MaskedStrand(Strand):
 
             # Shift each deletion rectangle's corners by (delta_x, delta_y)
             for rect in self.deletion_rectangles:
-                top_left = QPointF(*rect['top_left'])
-                top_right = QPointF(*rect['top_right'])
-                bottom_left = QPointF(*rect['bottom_left'])
-                bottom_right = QPointF(*rect['bottom_right'])
+                corners = deletion_box_corners(rect) if isinstance(rect, dict) else None
+                if corners is None:
+                    continue
+                top_left, top_right, bottom_right, bottom_left = corners
+                if 'x' in rect and 'y' in rect:
+                    rect['x'] = float(rect['x']) + delta_x
+                    rect['y'] = float(rect['y']) + delta_y
 
                 # Update corner positions
                 rect['top_left'] = (top_left.x() + delta_x, top_left.y() + delta_y)
@@ -1029,25 +1074,13 @@ class MaskedStrand(Strand):
             # Apply deletion rectangles if they exist
             if hasattr(self, 'deletion_rectangles'):
                 for rect in self.deletion_rectangles:
-                    # Build a bounding rect from corner data
-                    top_left = QPointF(*rect['top_left'])
-                    top_right = QPointF(*rect['top_right'])
-                    bottom_left = QPointF(*rect['bottom_left'])
-                    bottom_right = QPointF(*rect['bottom_right'])
-
-                    # Create deletion path using exact corners for precision
+                    # The box's bounding rectangle (any of its forms; an
+                    # unreadable box erases nothing)
+                    box = deletion_box_path(rect) if isinstance(rect, dict) else QPainterPath()
+                    if box.isEmpty():
+                        continue
                     deletion_path = QPainterPath()
-
-                    min_x = min(top_left.x(), top_right.x(), bottom_left.x(), bottom_right.x())
-                    max_x = max(top_left.x(), top_right.x(), bottom_left.x(), bottom_right.x())
-                    min_y = min(top_left.y(), top_right.y(), bottom_left.y(), bottom_right.y())
-                    max_y = max(top_left.y(), top_right.y(), bottom_left.y(), bottom_right.y())
-
-                    width = max_x - min_x
-                    height = max_y - min_y
-
-                    deletion_path = QPainterPath()
-                    deletion_path.addRect(QRectF(min_x, min_y, width, height))
+                    deletion_path.addRect(box.boundingRect())
                     self.custom_mask_path = self.custom_mask_path.subtracted(deletion_path)
             
         
@@ -1085,10 +1118,11 @@ class MaskedStrand(Strand):
                 if abs(dx) > 0.01 or abs(dy) > 0.01:
                     pass
         else:
-            # Use control_point_center from JSON if available
-            if hasattr(self, 'control_point_center'):
-                self.base_center_point = QPointF(self.control_point_center)
-                self.edited_center_point = QPointF(self.control_point_center)
+            # Keep the centre the loader restored (from the file's
+            # control_point_center). The mask's own control_point_center is
+            # its top strand's start, not a centre of the mask.
+            if getattr(self, 'base_center_point', None) is None or getattr(self, 'edited_center_point', None) is None:
+                self.calculate_center_point()
 
 
     # --- Erased boxes follow their own crossing ---------------------------
@@ -1514,15 +1548,15 @@ class MaskedStrand(Strand):
             return
         elif skip_recalculation:
             
-            # Ensure we have base_center_point and edited_center_point from JSON's control_point_center
-            if hasattr(self, 'control_point_center'):
-                self.base_center_point = QPointF(self.control_point_center)
-                self.edited_center_point = QPointF(self.control_point_center)
-            
             # Only update the mask path without recalculating center points
             path1 = self.get_stroked_path_for_strand(self.first_selected_strand)
             path2 = self.get_stroked_path_for_strand(self.second_selected_strand)
             self.custom_mask_path = path1.intersected(path2)
+
+            # Keep the centre the loader restored (see update_mask_path): the
+            # mask's own control_point_center is its top strand's start.
+            if getattr(self, 'base_center_point', None) is None or getattr(self, 'edited_center_point', None) is None:
+                self.calculate_center_point()
             
             # Clear the flag after loading is complete
             self.skip_center_recalculation = False

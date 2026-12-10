@@ -775,14 +775,16 @@ class Strand:
             return
         painter.save()
         try:
-            painter.setClipPath(geometry.keep_outer_clip(), Qt.IntersectClip)
+            for clip in geometry.keep_outer_clips():
+                painter.setClipPath(clip, Qt.IntersectClip)
             painter.setBrush(self.stroke_color)
             painter.drawPath(stroke_path)
         finally:
             painter.restore()
         painter.save()
         try:
-            painter.setClipPath(geometry.keep_inner_clip(), Qt.IntersectClip)
+            for clip in geometry.keep_inner_clips():
+                painter.setClipPath(clip, Qt.IntersectClip)
             painter.setBrush(self.color)
             painter.drawPath(fill_path)
             self._paint_style_bevel(painter, fill_path)
@@ -802,9 +804,13 @@ class Strand:
     def _draw_side_lines(self, painter):
         """Paint the side line of each free end: the classic stroke_width line
         in the stroke colour, or the styled band in its own colour."""
+        geometry = self._end_geometry()
         for side in (0, 1):
             if not self._end_side_line_visible(side):
                 continue
+            # The other styled end's cut wins over this end's side line: an
+            # end trimmed back past this one takes its side line with it.
+            other_clips = geometry.keep_outer_clips(except_side=side) if geometry is not None else []
             if self._end_style_active(side):
                 band = self.get_end_band_path(side)
                 if band.isEmpty():
@@ -812,13 +818,19 @@ class Strand:
                 # The band is a plain strip; the (uncut) body clips it
                 painter.save()
                 try:
-                    painter.setClipPath(self._end_geometry().body, Qt.IntersectClip)
+                    painter.setClipPath(geometry.body, Qt.IntersectClip)
+                    for clip in other_clips:
+                        painter.setClipPath(clip, Qt.IntersectClip)
                     painter.setPen(Qt.NoPen)
                     painter.setBrush(self.side_line_color_for(side))
                     painter.drawPath(band)
                 finally:
                     painter.restore()
                 continue
+            if other_clips:
+                painter.save()
+                for clip in other_clips:
+                    painter.setClipPath(clip, Qt.IntersectClip)
             side_pen = QPen(self.stroke_color, self.stroke_width)
             side_pen.setCapStyle(Qt.FlatCap)
             side_color = QColor(self.stroke_color)
@@ -830,6 +842,8 @@ class Strand:
                 painter.drawLine(self.start_line_start, self.start_line_end)
             else:
                 painter.drawLine(self.end_line_start, self.end_line_end)
+            if other_clips:
+                painter.restore()
 
     def _cap_tangent_angle(self, side):
         """Tangent angle at an end, with the same fallbacks draw() uses."""

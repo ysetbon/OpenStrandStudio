@@ -53,6 +53,10 @@ class MaskMode(QObject):
             self.selected_strands.append(strand)
             if len(self.selected_strands) == 2:
                 self.create_masked_layer()
+                # No mask made (the pair has one already, or does not cross):
+                # start over, or every later pick would be ignored
+                if len(self.selected_strands) >= 2:
+                    self.selected_strands = []
             self.canvas.update()
 
     def create_masked_layer(self):

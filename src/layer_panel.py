@@ -3032,6 +3032,10 @@ class LayerPanel(StrandDataClipboardMixin, QWidget):
 
             self.canvas.enter_mask_edit_mode(strand_index)
             self.canvas.setFocus()
+            # Undo / redo wait until Edit Mask is left (see UndoRedoManager.undo)
+            manager = getattr(self, 'undo_redo_manager', None)
+            if manager is not None:
+                manager._update_button_states()
 
     def exit_mask_edit_mode(self):
         """Clean up and exit mask editing mode."""

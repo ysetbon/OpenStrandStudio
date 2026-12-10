@@ -768,9 +768,16 @@ class UndoRedoManager(QObject):
                         if (abs(current_strand.control_point2.x() - prev_strand['control_point2']['x']) > 0.1 or
                             abs(current_strand.control_point2.y() - prev_strand['control_point2']['y']) > 0.1):
                             return False
-                    if (hasattr(current_strand, 'control_point_center') and ('control_point_center' in prev_strand)):
-                        if (abs(current_strand.control_point_center.x() - prev_strand['control_point_center']['x']) > 0.1 or
-                            abs(current_strand.control_point_center.y() - prev_strand['control_point_center']['y']) > 0.1):
+                    # A mask's saved centre is its edited (or base) centre, not
+                    # the control_point_center it inherits (save_load_manager)
+                    centre = current_strand.control_point_center if hasattr(current_strand, 'control_point_center') else None
+                    if isinstance(current_strand, MaskedStrand):
+                        centre = getattr(current_strand, 'edited_center_point', None)
+                        if centre is None:
+                            centre = getattr(current_strand, 'base_center_point', None)
+                    if centre is not None and ('control_point_center' in prev_strand):
+                        if (abs(centre.x() - prev_strand['control_point_center']['x']) > 0.1 or
+                            abs(centre.y() - prev_strand['control_point_center']['y']) > 0.1):
                             return False
 
                     # Fallback: compare "control_points" array if present in saved JSON
@@ -928,6 +935,11 @@ class UndoRedoManager(QObject):
                     from strand_style import serialize_style as _serialize_strand_style
                     if _serialize_strand_style(getattr(current_strand, 'strand_style', None)) != prev_strand.get('strand_style'):
                         return False
+
+                    # --- Shadow switches (Hide Shadow, Shadow Only) ---
+                    for flag in ('hide_shadow', 'shadow_only'):
+                        if bool(getattr(current_strand, flag, False)) != bool(prev_strand.get(flag, False)):
+                            return False
 
                     # --- ADD: Check strand width and stroke_width ---
                     if hasattr(current_strand, 'width') and 'width' in prev_strand:
@@ -1361,8 +1373,17 @@ class UndoRedoManager(QObject):
             "metadata": e["meta"],
         } for e in self.history_journal]
 
+    def _mask_being_edited(self):
+        """True during Edit Mask: undo / redo reload the strands, and the
+        mask being edited would become an orphan, so every erase after it
+        would be lost. Leave Edit Mask (Esc) first: that saves the erases as
+        one step, which undo then takes back."""
+        return bool(getattr(self.canvas, 'mask_edit_mode', False))
+
     def undo(self):
         """Undo one step, recording it in the session journal."""
+        if self._mask_being_edited():
+            return None
         # The state being left carries the action that created it — which is
         # exactly what this undo reverses.
         reversed_action = self.metadata_for_step(self.current_step)
@@ -1376,6 +1397,8 @@ class UndoRedoManager(QObject):
 
     def redo(self):
         """Redo one step, recording it in the session journal."""
+        if self._mask_being_edited():
+            return None
         before = self.current_step
         result = self._redo_impl()
         if self.current_step != before:
@@ -2936,7 +2959,7 @@ class UndoRedoManager(QObject):
         if self.undo_button:
             # Enable undo if we have a current step greater than 0
             # This allows undoing from step 1 to the empty state
-            can_undo = self.current_step > 0
+            can_undo = self.current_step > 0 and not self._mask_being_edited()
             self.undo_button.setEnabled(can_undo)
             
             # Update tooltip based on enabled state
@@ -2961,7 +2984,7 @@ class UndoRedoManager(QObject):
             pass
             
         if self.redo_button:
-            can_redo = self.current_step < self.max_step
+            can_redo = self.current_step < self.max_step and not self._mask_being_edited()
             self.redo_button.setEnabled(can_redo)
             
             # Update tooltip based on enabled state

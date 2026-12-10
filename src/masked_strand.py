@@ -1,3 +1,4 @@
+import copy
 import time
 import math
 from strand import Strand
@@ -40,6 +41,26 @@ def deletion_box_corners(rect):
     except (TypeError, ValueError, IndexError, KeyError, OverflowError):
         return None
     return None
+
+
+def four_corner_boxes(rects):
+    """Erase boxes as the app itself writes them: a new list of new boxes, each
+    with its four corners. A file may hold a box as two corners or as x / y /
+    width / height; Move Group, Rotate Group and the shadow read the four
+    corners. A box that cannot be read (see deletion_box_corners) erases
+    nothing, so it is left out."""
+    boxes = []
+    for rect in rects or []:
+        corners = deletion_box_corners(rect) if isinstance(rect, dict) else None
+        if corners is None:
+            continue
+        box = {key: copy.deepcopy(value) for key, value in rect.items()
+               if 'top_left' in rect or key not in ('x', 'y', 'width', 'height')}
+        for key, corner in zip(('top_left', 'top_right', 'bottom_right', 'bottom_left'), corners):
+            if key not in box:
+                box[key] = (corner.x(), corner.y())
+        boxes.append(box)
+    return boxes
 
 
 def deletion_box_path(rect):
@@ -888,7 +909,7 @@ class MaskedStrand(Strand):
         # position to move to: it is the centre with the boxes cut out, the
         # base centre the one without, so the two differ whenever a box
         # erases anything and the boxes would drift.)
-        if not new_position:
+        if new_position is None:
             return
 
         # Calculate the movement delta
@@ -1527,15 +1548,15 @@ class MaskedStrand(Strand):
             return
         elif skip_recalculation:
             
-            # Ensure we have base_center_point and edited_center_point from JSON's control_point_center
-            if hasattr(self, 'control_point_center'):
-                self.base_center_point = QPointF(self.control_point_center)
-                self.edited_center_point = QPointF(self.control_point_center)
-            
             # Only update the mask path without recalculating center points
             path1 = self.get_stroked_path_for_strand(self.first_selected_strand)
             path2 = self.get_stroked_path_for_strand(self.second_selected_strand)
             self.custom_mask_path = path1.intersected(path2)
+
+            # Keep the centre the loader restored (see update_mask_path): the
+            # mask's own control_point_center is its top strand's start.
+            if getattr(self, 'base_center_point', None) is None or getattr(self, 'edited_center_point', None) is None:
+                self.calculate_center_point()
             
             # Clear the flag after loading is complete
             self.skip_center_recalculation = False

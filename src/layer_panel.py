@@ -3076,7 +3076,6 @@ class LayerPanel(StrandDataClipboardMixin, QWidget):
             self.undo_redo_manager._last_save_time = 0
             self.undo_redo_manager.save_state(action='mask.edit', source='panel',
                                               detail='left mask edit mode')
-            self.undo_redo_manager._update_button_states()
         # --- END ADD ---
 
     def disable_controls(self):

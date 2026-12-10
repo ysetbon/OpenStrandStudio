@@ -114,20 +114,13 @@ def _piece_of(mask_strand, cache):
 def _erased_area(mask_strand):
     """The parts of a mask the user erased (its deletion rectangles, read as
     MaskedStrand.get_mask_path reads them), united."""
+    try:
+        from masked_strand import deletion_box_path
+    except ImportError:
+        from src.masked_strand import deletion_box_path
     area = QPainterPath()
     for rect in getattr(mask_strand, 'deletion_rectangles', None) or []:
-        piece = QPainterPath()
-        try:
-            if 'top_left' in rect and 'bottom_right' in rect:
-                piece.moveTo(QPointF(*rect['top_left']))
-                piece.lineTo(QPointF(*rect.get('top_right', rect['bottom_right'])))
-                piece.lineTo(QPointF(*rect['bottom_right']))
-                piece.lineTo(QPointF(*rect.get('bottom_left', rect['top_left'])))
-                piece.closeSubpath()
-            elif all(k in rect for k in ('x', 'y', 'width', 'height')):
-                piece.addRect(QRectF(rect['x'], rect['y'], rect['width'], rect['height']))
-        except Exception:
-            continue
+        piece = deletion_box_path(rect)
         if not piece.isEmpty():
             area = piece if area.isEmpty() else area.united(piece)
     return area

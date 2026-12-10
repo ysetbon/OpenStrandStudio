@@ -5,7 +5,7 @@ from PyQt5.QtGui import QColor
 from PyQt5.QtWidgets import QWidget, QHBoxLayout
 from strand import Strand
 from attached_strand import AttachedStrand
-from masked_strand import MaskedStrand
+from masked_strand import MaskedStrand, four_corner_boxes
 from end_style import serialize_end_styles, deserialize_end_styles
 from strand_style import (serialize_style as serialize_strand_style, deserialize_style as deserialize_strand_style,
                           serialize_project_style, apply_project_style, PROJECT_STATE_KEY as STRAND_STYLE_KEY)
@@ -695,8 +695,9 @@ def deserialize_strand(data, canvas, strand_dict=None, parent_strand=None):
             # Set a permanent flag that this strand uses absolute coordinates for deletion rectangles
             strand.using_absolute_coords = True
             
-            # Directly assign the deletion rectangles from JSON
-            strand.deletion_rectangles = data["deletion_rectangles"]
+            # The deletion rectangles from JSON, each with its four corners.
+            # New boxes: the state may be loaded again (undo, tabs)
+            strand.deletion_rectangles = four_corner_boxes(data["deletion_rectangles"])
             
             # Set the control_point_center from JSON as the base_center_point to prevent transformations
             if "control_point_center" in data:
@@ -1100,9 +1101,9 @@ def load_strands_from_data(data, canvas):
                     # Set a permanent flag that this strand uses absolute coordinates for deletion rectangles
                     strand.using_absolute_coords = True
                     
-                    # Directly assign the deletion rectangles from JSON
-                    # A copy: the state may be loaded again (undo, tabs)
-                    strand.deletion_rectangles = copy.deepcopy(masked_data["deletion_rectangles"])
+                    # The deletion rectangles from JSON, each with its four corners.
+                    # New boxes: the state may be loaded again (undo, tabs)
+                    strand.deletion_rectangles = four_corner_boxes(masked_data["deletion_rectangles"])
                     
                     # Set the control_point_center from JSON as the base_center_point to prevent transformations
                     if "control_point_center" in masked_data:

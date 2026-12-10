@@ -772,8 +772,9 @@ class UndoRedoManager(QObject):
                     # the control_point_center it inherits (save_load_manager)
                     centre = current_strand.control_point_center if hasattr(current_strand, 'control_point_center') else None
                     if isinstance(current_strand, MaskedStrand):
-                        centre = (getattr(current_strand, 'edited_center_point', None)
-                                  or getattr(current_strand, 'base_center_point', None))
+                        centre = getattr(current_strand, 'edited_center_point', None)
+                        if centre is None:
+                            centre = getattr(current_strand, 'base_center_point', None)
                     if centre is not None and ('control_point_center' in prev_strand):
                         if (abs(centre.x() - prev_strand['control_point_center']['x']) > 0.1 or
                             abs(centre.y() - prev_strand['control_point_center']['y']) > 0.1):

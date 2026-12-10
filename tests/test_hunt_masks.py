@@ -493,6 +493,25 @@ def test_a_change_to_nothing_but_the_mask_is_an_undo_step(tmp_path, change):
     assert not manager._would_be_identical_save()
 
 
+@pytest.mark.parametrize("flag", ["hide_shadow", "shadow_only"])
+def test_a_shadow_switch_on_a_canvas_without_masks_is_an_undo_step(tmp_path, flag):
+    """Hide Shadow and Shadow Only were never compared. A canvas with a mask
+    hid that (its centre always read as changed); one without a mask lost
+    the undo step."""
+    from undo_redo_manager import UndoRedoManager
+    canvas, a, b, mask = crossing()
+    canvas.strands.remove(mask)
+    manager = UndoRedoManager(canvas, canvas.layer_panel, str(tmp_path))
+    manager._last_save_time = 0
+    manager.save_state(action="init", source="test")
+    assert manager._would_be_identical_save()
+    setattr(a, flag, True)
+    assert not manager._would_be_identical_save()
+    manager._last_save_time = 0
+    manager.save_state(action=flag, source="test")
+    assert manager.current_step == 2
+
+
 def test_saving_an_unchanged_canvas_with_a_mask_adds_no_undo_step(tmp_path):
     from undo_redo_manager import UndoRedoManager
     canvas, a, b, mask = crossing()
@@ -567,6 +586,114 @@ def test_a_box_with_a_nan_corner_is_ignored():
     assert damaged == full
 
 
+TWO_CORNERS = {"top_left": (160, 110), "bottom_right": (240, 190)}
+X_Y_W_H = {"x": 160, "y": 110, "width": 80, "height": 80}
+
+
+@pytest.mark.parametrize("rect", [TWO_CORNERS, X_Y_W_H], ids=["two-corners", "x-y-width-height"])
+def test_the_outline_path_reads_every_box_format(rect):
+    """get_mask_path_stroke has its own copy of the box loop: a two-corner
+    box erased nothing from the mask's outline."""
+    canvas, a, b, mask = crossing()
+    assert area(mask.get_mask_path_stroke()) > 0
+    mask.deletion_rectangles = [copy.deepcopy(rect)]
+    assert area(mask.get_mask_path_stroke()) == 0
+
+
+def test_the_outline_path_ignores_a_box_with_a_nan_corner():
+    canvas, a, b, mask = crossing()
+    full = area(mask.get_mask_path_stroke())
+    mask.deletion_rectangles = [box(float("nan"), 120, 230, 180)]
+    assert area(mask.get_mask_path_stroke()) == full
+
+
+@pytest.mark.parametrize("rect", [box(160, 110, 240, 190), TWO_CORNERS, X_Y_W_H],
+                         ids=["four-corners", "two-corners", "x-y-width-height"])
+def test_the_shadow_is_erased_where_the_mask_is_for_every_box_format(rect):
+    """The mask's shadow is cut by the same boxes as the mask itself."""
+    canvas, a, b, mask = crossing()
+    mask.deletion_rectangles = [copy.deepcopy(rect)]
+    whole = QPainterPath()
+    whole.addRect(QRectF(160, 110, 80, 80))
+    assert (raster(shader_utils._erased_area(mask)) == raster(whole)).all()
+
+
+def test_the_shadows_erased_area_ignores_a_box_with_a_nan_corner():
+    canvas, a, b, mask = crossing()
+    mask.deletion_rectangles = [{"top_left": (160, 110), "top_right": (float("nan"), 110),
+                                 "bottom_left": (160, 190), "bottom_right": (240, 190)}]
+    assert shader_utils._erased_area(mask).isEmpty()
+
+
+@pytest.mark.parametrize("rect", [TWO_CORNERS, X_Y_W_H], ids=["two-corners", "x-y-width-height"])
+def test_a_loaded_box_always_has_its_four_corners(rect):
+    """Move Group, Rotate Group and the shadow read the four corners."""
+    canvas, a, b, mask = crossing()
+    strands = load_strands_from_data(saved_state_with(canvas, [copy.deepcopy(rect)]), Canvas())[0]
+    (loaded,) = masks_of(strands)
+    (got,) = loaded.deletion_rectangles
+    corners = [tuple(got[key]) for key in ("top_left", "top_right", "bottom_right", "bottom_left")]
+    assert corners == [(160, 110), (240, 110), (240, 190), (160, 190)]
+
+
+def test_a_loaded_box_that_cannot_be_read_is_dropped():
+    canvas, a, b, mask = crossing()
+    good = box(160, 110, 200, 190)
+    damaged = [{"top_left": [160, 110]}, {"x": 1, "y": 2, "width": "wide", "height": 3}, "box", None]
+    state = saved_state_with(canvas, [damaged[0], copy.deepcopy(good), *damaged[1:]])
+    (loaded,) = masks_of(load_strands_from_data(state, Canvas())[0])
+    assert len(loaded.deletion_rectangles) == 1
+    assert box_corners(loaded.deletion_rectangles[0]) == box_corners(good)
+
+
+def test_loading_leaves_the_saved_state_as_it_was():
+    canvas, a, b, mask = crossing()
+    state = saved_state_with(canvas, [copy.deepcopy(TWO_CORNERS), copy.deepcopy(X_Y_W_H)])
+    before = copy.deepcopy(state)
+    load_strands_from_data(state, Canvas())
+    assert state == before
+
+
+def box_corners(rect):
+    """tl, tr, br, bl of a box in any documented format (worked out here, so
+    the test does not lean on the code it checks)."""
+    if "top_left" in rect:
+        tl, br = tuple(rect["top_left"]), tuple(rect["bottom_right"])
+        tr = tuple(rect.get("top_right", (br[0], tl[1])))
+        bl = tuple(rect.get("bottom_left", (tl[0], br[1])))
+        return [tl, tr, br, bl]
+    x, y, w, h = rect["x"], rect["y"], rect["width"], rect["height"]
+    return [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+
+
+@pytest.mark.parametrize("rect", [box(160, 110, 240, 190), TWO_CORNERS, X_Y_W_H],
+                         ids=["four-corners", "two-corners", "x-y-width-height"])
+def test_moving_a_mask_moves_a_box_of_any_format_by_the_same_amount(rect):
+    """update(new centre) read four named corners only: the other formats
+    raised KeyError the first time their mask was moved."""
+    canvas, a, b, mask = crossing()
+    mask.deletion_rectangles = [copy.deepcopy(rect)]
+    mask.calculate_center_point()
+    base = QPointF(mask.base_center_point)
+    before = box_corners(rect)
+    mask.update(QPointF(base.x() + 30, base.y() - 20))
+    moved = mask.deletion_rectangles[0]
+    assert box_corners(moved) == [(x + 30, y - 20) for x, y in before]
+    if "x" in rect:  # the box's own numbers follow too, not only the corners added to it
+        assert (moved["x"], moved["y"], moved["width"], moved["height"]) == (190, 90, 80, 80)
+
+
+def test_moving_a_mask_leaves_an_unreadable_box_as_it_is():
+    canvas, a, b, mask = crossing()
+    damaged = box(float("nan"), 120, 230, 180)
+    mask.deletion_rectangles = [damaged, box(170, 110, 200, 190)]
+    mask.calculate_center_point()
+    base = QPointF(mask.base_center_point)
+    mask.update(QPointF(base.x() + 10, base.y()))
+    assert mask.deletion_rectangles[1]["top_left"] == (180, 110)
+    assert math.isnan(mask.deletion_rectangles[0]["top_left"][0])
+
+
 def test_update_without_movement_leaves_the_boxes_alone():
     canvas, a, b, mask = crossing()
     mask.deletion_rectangles.append(box(170, 110, 200, 190))
@@ -580,6 +707,17 @@ def test_update_without_movement_leaves_the_boxes_alone():
     assert mask.deletion_rectangles == before
 
 
+def test_moving_a_mask_to_the_origin_moves_its_boxes_there():
+    """QPointF(0, 0) is a position like any other (it is falsy in PyQt)."""
+    canvas, a, b, mask = crossing()
+    mask.deletion_rectangles.append(box(170, 110, 200, 190))
+    mask.calculate_center_point()
+    base = QPointF(mask.base_center_point)
+    mask.update(QPointF(0, 0))
+    assert box_corners(mask.deletion_rectangles[0]) == pytest.approx(
+        [(x - base.x(), y - base.y()) for x, y in box_corners(box(170, 110, 200, 190))])
+
+
 def test_a_loaded_mask_keeps_its_own_centre():
     canvas, a, b, mask = crossing(under_x=120)
     mask.deletion_rectangles.append(box(90, 120, 120, 180))
@@ -591,6 +729,19 @@ def test_a_loaded_mask_keeps_its_own_centre():
     saved = next(s for s in state["strands"] if s["type"] == "MaskedStrand")["control_point_center"]
     assert math.hypot(centre.x() - 120, centre.y() - 150) < 25
     assert math.hypot(saved["x"] - 120, saved["y"] - 150) < 25
+
+
+def test_a_loaded_mask_keeps_its_own_centre_through_a_full_update():
+    """What the window does after a load: clear the absolute-coordinates flag,
+    then force a complete update."""
+    canvas, a, b, mask = crossing(under_x=120)
+    mask.deletion_rectangles.append(box(90, 120, 120, 180))
+    strands, fresh = round_trip(canvas)
+    (loaded,) = masks_of(strands)
+    loaded.using_absolute_coords = False
+    loaded.force_complete_update()
+    for centre in (loaded.base_center_point, loaded.edited_center_point):
+        assert math.hypot(centre.x() - 120, centre.y() - 150) < 25
 
 
 def test_a_saved_state_is_a_snapshot_of_the_boxes():
@@ -638,6 +789,43 @@ def test_shadow_selected_only_holds_when_zoomed(monkeypatch):
             mask.hide_shadow = False
     assert counts[1.0] == 0
     assert counts[1.5] == 0
+
+
+@pytest.mark.parametrize("selected_only, selected, expected", [
+    (False, None, 1),      # shadows for every strand: the mask casts its own
+    (True, "mask", 1),     # selected only, and the mask is the selected one
+    (True, "other", 0),    # selected only, another strand selected
+    (True, None, 0),       # selected only, nothing selected
+], ids=["all", "mask-selected", "other-selected", "none-selected"])
+@pytest.mark.parametrize("zoom", [1.0, 1.5])
+def test_a_mask_casts_its_shadow_exactly_when_it_should(monkeypatch, selected_only, selected, expected, zoom):
+    """The other half of the zoom fix: one rule for the plain and the zoomed
+    draw must still paint the shadow wherever it belongs, not only drop it."""
+    canvas, a, b, mask = crossing()
+    with_shadows(canvas)
+    canvas.shadow_selected_only = selected_only
+    canvas.selected_strand = {"mask": mask, "other": a, None: None}[selected]
+    canvas.zoom_factor = zoom
+    calls = []
+    real = shader_utils.draw_mask_lift_shadow
+    monkeypatch.setattr(shader_utils, "draw_mask_lift_shadow",
+                        lambda *args, **kw: (calls.append(1), real(*args, **kw)))
+    render([a, b, mask], scale=zoom, size=(600, 450))
+    assert len(calls) == expected
+
+
+def test_hide_shadow_drops_the_masks_shadow_at_any_zoom(monkeypatch):
+    canvas, a, b, mask = crossing()
+    with_shadows(canvas)
+    mask.hide_shadow = True
+    calls = []
+    real = shader_utils.draw_mask_lift_shadow
+    monkeypatch.setattr(shader_utils, "draw_mask_lift_shadow",
+                        lambda *args, **kw: (calls.append(1), real(*args, **kw)))
+    for zoom in (1.0, 1.5):
+        canvas.zoom_factor = zoom
+        render([a, b, mask], scale=zoom, size=(600, 450))
+    assert calls == []
 
 
 @pytest.mark.xfail(strict=True, reason=(
@@ -796,6 +984,43 @@ def test_undo_during_edit_mask_does_not_orphan_the_edit(window):  # noqa: F811
         assert canvas.editing_masked_strand in canvas.strands
     press_escape(window)
     assert len(by_name(window)[name].deletion_rectangles) >= 1
+
+
+def test_undo_and_redo_are_held_during_edit_mask_and_freed_after(window):  # noqa: F811
+    """The buttons (and so the Z and X keys, which click them) are off while
+    a mask is edited, a direct call does nothing either, and both come back
+    when Edit Mask is left."""
+    canvas, panel = window.canvas, window.layer_panel
+    manager = panel.undo_redo_manager
+    manager._last_save_time = 0
+    manager.save_state(action="init", source="test")
+    # An erase and its undo: now there is a step to undo and one to redo
+    panel.request_edit_mask(first_mask_index(window))
+    edit_drag(canvas, (300, 300), (360, 350))
+    press_escape(window)
+    manager.undo_button.click()
+    pump(200)
+    assert manager.undo_button.isEnabled() and manager.redo_button.isEnabled()
+    step, last = manager.current_step, manager.max_step
+
+    panel.request_edit_mask(first_mask_index(window))
+    assert canvas.mask_edit_mode
+    assert not manager.undo_button.isEnabled() and not manager.redo_button.isEnabled()
+    edit_drag(canvas, (300, 300), (360, 350))
+    editing = canvas.editing_masked_strand
+    strands = list(canvas.strands)
+    manager.undo()
+    manager.redo()
+    pump(200)
+    assert (manager.current_step, manager.max_step) == (step, last)
+    assert canvas.strands == strands and canvas.editing_masked_strand is editing
+    assert len(editing.deletion_rectangles) == 1
+    assert not manager.undo_button.isEnabled() and not manager.redo_button.isEnabled()
+
+    press_escape(window)
+    assert not canvas.mask_edit_mode
+    assert manager.undo_button.isEnabled()
+    assert manager.current_step == step + 1  # the erase, saved on leaving
 
 
 def test_masks_survive_a_reload_after_strands_were_renamed(window):  # noqa: F811

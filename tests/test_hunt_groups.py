@@ -14,6 +14,7 @@ OSS_VISUALS_DIR (default: oss_visuals/groups in the system temp folder).
 """
 import contextlib
 import io
+import copy
 import json
 import math
 import os
@@ -353,6 +354,88 @@ def test_move_dialog_moves_mask_erase_boxes_by_exactly_the_group_offset(make_win
     for m in masks:
         expected = [(x + dx, y + dy) for x, y in before[m.layer_name]]
         assert all(close_to(a, b) for a, b in zip(corners(m), expected)), m.layer_name
+
+
+def centres(mask):
+    return pt(mask.base_center_point), pt(mask.edited_center_point)
+
+
+@pytest.mark.parametrize("steps", [[(40, -20)], [(10, 0), (20, 5), (30, 10), (40, -20)]],
+                         ids=["one_step", "four_steps"])
+def test_move_dialog_moves_a_masks_centre_with_the_group(make_window, steps):
+    """The centre is what the file stores for a mask (control_point_center)."""
+    win = make_window(OVERHAND)
+    masks = [s for s in win.canvas.strands if isinstance(s, MaskedStrand)]
+    assert masks
+    for m in masks:
+        m.calculate_center_point()
+    before = {m.layer_name: centres(m) for m in masks}
+    move_with_dialog(win, "overhand_knot", steps)
+    dx, dy = steps[-1]
+    for m in masks:
+        stored = centres(m)
+        m.calculate_center_point()
+        fresh = centres(m)
+        for kept, true, old in zip(stored, fresh, before[m.layer_name]):
+            assert close_to(kept, true, tol=0.05), m.layer_name
+            assert close_to(kept, (old[0] + dx, old[1] + dy), tol=0.05), m.layer_name
+
+
+def test_a_reopened_mask_keeps_the_centre_that_was_saved(make_window):
+    win = make_window(OVERHAND)
+    for m in win.canvas.strands:
+        if isinstance(m, MaskedStrand):
+            m.calculate_center_point()
+    saved = {m.layer_name: pt(m.edited_center_point)
+             for m in win.canvas.strands if isinstance(m, MaskedStrand)}
+    again = saved_and_reopened(win, make_window)
+    masks = [m for m in again.canvas.strands if isinstance(m, MaskedStrand)]
+    assert {m.layer_name for m in masks} == set(saved)
+    for m in masks:
+        assert close_to(pt(m.edited_center_point), saved[m.layer_name], tol=0.05), m.layer_name
+        assert close_to(pt(m.base_center_point), saved[m.layer_name], tol=0.05), m.layer_name
+
+
+def overhand_with_boxes_as(fmt):
+    """The overhand knot with every erase box rewritten in an older file format."""
+    state = copy.deepcopy(read_state(OVERHAND))
+    expected = {}
+    for entry in state["strands"]:
+        if entry["type"] != "MaskedStrand":
+            continue
+        boxes = []
+        for rect in entry["deletion_rectangles"]:
+            xs = [rect[k][0] for k in ("top_left", "top_right", "bottom_left", "bottom_right")]
+            ys = [rect[k][1] for k in ("top_left", "top_right", "bottom_left", "bottom_right")]
+            x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+            boxes.append({"top_left": [x0, y0], "bottom_right": [x1, y1]} if fmt == "two-corners"
+                         else {"x": x0, "y": y0, "width": x1 - x0, "height": y1 - y0})
+            expected.setdefault(entry["layer_name"], []).extend([(x0, y0), (x1, y0), (x0, y1), (x1, y1)])
+        entry["deletion_rectangles"] = boxes
+    assert expected
+    return state, expected
+
+
+@pytest.mark.parametrize("fmt", ["two-corners", "x-y-width-height"])
+def test_move_dialog_moves_a_box_saved_in_an_older_format(make_window, fmt):
+    state, expected = overhand_with_boxes_as(fmt)
+    win = make_window(state)
+    move_with_dialog(win, "overhand_knot", [(40, -20)])
+    for m in (s for s in win.canvas.strands if isinstance(s, MaskedStrand)):
+        want = [(x + 40, y - 20) for x, y in expected[m.layer_name]]
+        assert all(close_to(a, b) for a, b in zip(corners(m), want)), m.layer_name
+
+
+@pytest.mark.parametrize("fmt", ["two-corners", "x-y-width-height"])
+def test_rotating_a_group_turns_a_box_saved_in_an_older_format(make_window, fmt):
+    state, expected = overhand_with_boxes_as(fmt)
+    plain = make_window(OVERHAND)
+    rotate(plain, "overhand_knot", 90)
+    want = {m.layer_name: corners(m) for m in plain.canvas.strands if isinstance(m, MaskedStrand)}
+    win = make_window(state)
+    rotate(win, "overhand_knot", 90)
+    for m in (s for s in win.canvas.strands if isinstance(s, MaskedStrand)):
+        assert sorted(corners(m)) == pytest.approx(sorted(want[m.layer_name]), abs=1e-3), m.layer_name
 
 
 def test_move_dialog_moves_strands_by_exactly_the_group_offset(make_window):

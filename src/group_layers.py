@@ -1784,6 +1784,15 @@ class GroupPanel(QWidget):
                      # Reset flag
                      strand.updating_position = False
 
+                # A mask's centre (what the file stores for it) is a function of
+                # its two strands and its erase boxes. Work it out once every
+                # strand of the group stands at its new place: a mask can come
+                # before its own strands in the list.
+                for strand in strands_to_move:
+                     if isinstance(strand, MaskedStrand):
+                          strand.update_mask_path()
+                          strand.calculate_center_point()
+
                 # Update the canvas
                 print(f"[DEBUG MOVE]   calling canvas.update() after move for {group_name!r}")
                 self.canvas.update()

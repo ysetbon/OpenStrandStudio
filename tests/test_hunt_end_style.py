@@ -495,6 +495,62 @@ def test_no_shape_throws_a_corner_far_along_the_strand(shape):
             assert reach < 4.5 * half, (shape, tilt, depth, reach)
 
 
+DEPTHS = (0.1, 0.25, 0.3, 0.4, 0.5, 0.6, 0.75, 0.9, 1.0)
+
+
+@pytest.mark.parametrize("shape", ["pointed", "rounded"])
+def test_a_shape_that_sticks_out_never_keeps_strand_past_itself(shape):
+    """A steep tilt turns the lower flank of a point (or the tail of a rounded
+    end) away from the band edge it must reach. Its line still crosses that
+    edge, but out past the shape: taking that crossing as the corner kept a
+    spur of strand under the tip (a barb under a rounded end)."""
+    for tilt in range(-60, 61, 2):
+        for depth in DEPTHS:
+            prof = end_style.profile_points(shape, 27.0, depth, tilt, 4.0)
+            corner, neighbour = (prof[-1], prof[-2]) if tilt >= 0 else (prof[0], prof[1])
+            assert corner.x() <= neighbour.x() + 1e-6, (tilt, depth, corner.x(), neighbour.x())
+
+
+def test_a_notch_whose_flank_has_turned_away_is_cut_square_not_into_a_horn():
+    """Once the tilt passes the flank's own angle the flank no longer reaches
+    its band edge. The end is then cut straight from the edge to the notch
+    (no horn running on past the end), at every such tilt."""
+    for depth in DEPTHS:
+        turned = math.degrees(math.atan2(1.0, 2.0 * depth))
+        for tilt in range(int(turned) + 1, 61):
+            for sign in (1, -1):
+                prof = end_style.profile_points("notched", 27.0, depth, sign * tilt, 4.0)
+                corner, apex = (prof[0], prof[1]) if sign > 0 else (prof[-1], prof[-2])
+                assert corner.x() <= apex.x() + 1e-6, (sign * tilt, depth)
+                assert apex.x() - corner.x() < 4.5 * 27.0, (sign * tilt, depth)
+
+
+def _right_edge_by_row(image):
+    """Row -> x of the rightmost painted pixel."""
+    edge = {}
+    for y in range(image.height()):
+        for x in range(image.width() - 1, -1, -1):
+            if image.pixelColor(x, y).lightness() < 245:
+                edge[y] = x
+                break
+    return edge
+
+
+@pytest.mark.parametrize("shape,depth", [("pointed", 0.5), ("pointed", 0.3), ("rounded", 0.3),
+                                         ("rounded", 0.5), ("rounded", 1.0)])
+@pytest.mark.parametrize("tilt", [40, 46, 54, 57, 60])
+def test_a_tilted_end_is_painted_without_a_spur_along_the_band_edge(shape, depth, tilt):
+    """Painted: below the furthest point of the end, the outline only runs back
+    towards the body. A spur made it run out again along the bottom edge."""
+    strand = make_strand(start=(-60, 60), end=(170, 60), cp1=(20, 60), cp2=(100, 60))
+    strand.set_end_style(1, {'shape': shape, 'depth': depth, 'tilt': tilt})
+    edge = _right_edge_by_row(render([strand], size=(250, 110)))
+    rows = sorted(y for y in edge if y >= 60)
+    furthest = max(rows, key=lambda y: edge[y])
+    below = [edge[y] for y in rows if y >= furthest]
+    assert all(b <= a + 1 for a, b in zip(below, below[1:])), (shape, depth, tilt, below)
+
+
 @pytest.mark.parametrize("shape", CURVED)
 @pytest.mark.parametrize("tilt", [-40, -20, 20, 40])
 def test_painting_never_cuts_the_body_far_behind_the_end(shape, tilt):
@@ -528,6 +584,38 @@ def test_the_footprints_qt_used_to_drop_are_whole(base, angle, shape, tilt, dept
     assert outer > 0.85 * classic
     assert 0.7 * outer < inner < outer
     # and a strand that can be selected keeps its shadow and its masks
+    assert strand.get_selection_path().contains(strand.get_path().pointAtPercent(0.5))
+
+
+LOST_AT_THE_UNION = [  # (points, width, stroke, style): found by sweeping random strands
+    # the union with the cap piece dropped the body, with every nudge (3 % left)
+    (((60, 150), (300, 150), (120, 60), (240, 240)), 46, 4, {'shape': 'angled', 'tilt': -36}),
+    # ... and here it returned nothing at all, until the piece was nudged on its own
+    (((380, 228), (291, 150), (248, 163), (153, 117)), 70, 4, {'shape': 'notched', 'tilt': -11, 'depth': 0.2}),
+    # the union returned the body without the cap piece
+    (((83, 189), (237, 121), (134 + 1 / 3, 166 + 1 / 3), (185 + 2 / 3, 143 + 2 / 3)), 46, 6,
+     {'shape': 'pointed', 'tilt': -32, 'depth': 1.0, 'offset': 12}),
+    (((250, 280), (392, 107), (297 + 1 / 3, 222 + 1 / 3), (344 + 2 / 3, 164 + 2 / 3)), 46, 4,
+     {'shape': 'pointed', 'tilt': -13, 'depth': 1.0}),
+    (((158, 282), (116, 211), (144, 258 + 1 / 3), (130, 234 + 2 / 3)), 46, 4,
+     {'shape': 'angled', 'tilt': 53, 'depth': 0.8, 'offset': 12}),
+]
+
+
+@pytest.mark.parametrize("points,width,stroke,style", LOST_AT_THE_UNION,
+                         ids=["body-dropped", "nothing-left", "cap-dropped-1", "cap-dropped-2", "cap-dropped-3"])
+def test_the_footprint_covers_what_is_painted(points, width, stroke, style):
+    """The footprint (selection, shadow, masks) is the painted strand: the
+    body and the cap beyond it."""
+    strand = make_strand(*points, width=width, stroke_width=stroke)
+    strand.set_end_style(1, style)
+    size = (460, 360)
+    image = render([strand], size=size)
+    painted = {(x, y) for y in range(size[1]) for x in range(size[0])
+               if image.pixelColor(x, y).lightness() < 245}
+    footprint = set(rasterize(strand._end_geometry().outer, size))
+    assert len(painted) > 2000
+    assert len(painted - footprint) < 0.1 * len(painted)
     assert strand.get_selection_path().contains(strand.get_path().pointAtPercent(0.5))
 
 
@@ -601,3 +689,51 @@ def test_side_lines_unchanged_when_the_cuts_are_far_apart():
     styled.set_end_style(1, {'shape': 'pointed', 'depth': 0.5})
     assert styled._end_side_line_visible(0)
     assert start_region(styled) == start_region(classic)
+
+
+class CountingPainter(QPainter):
+    """Counts save() against restore(), which QPainter itself does not show."""
+    depth = 0
+
+    def save(self):
+        self.depth += 1
+        super().save()
+
+    def restore(self):
+        self.depth -= 1
+        super().restore()
+
+
+@pytest.mark.parametrize('styles', [
+    {},
+    {1: {'shape': 'pointed', 'depth': 0.5}},                                      # classic start, styled end
+    {0: {'shape': 'notched', 'depth': 0.5}, 1: {'shape': 'pointed', 'depth': 0.5}},
+    {1: {'shape': 'straight', 'offset': -400}},                                   # classic start, end trimmed past it
+    {0: {'shape': 'straight', 'offset': -200}, 1: {'shape': 'straight', 'offset': -200}},
+], ids=['classic', 'one-styled', 'both-styled', 'trimmed-past-classic', 'both-trimmed-past'])
+def test_drawing_a_strand_leaves_the_painter_as_it_found_it(styles):
+    """Every save() in draw() has its restore(): a clip left on the painter
+    would cut whatever is drawn next."""
+    strand = make_strand(start=(40, 100), end=(260, 100), cp1=(100, 100), cp2=(200, 100))
+    for side, style in styles.items():
+        strand.set_end_style(side, style)
+    image = QImage(320, 220, QImage.Format_ARGB32_Premultiplied)
+    image.fill(QColor('white'))
+    painter = CountingPainter(image)
+    painter.setRenderHint(QPainter.Antialiasing)
+    strand.draw(painter)
+    assert painter.depth == 0
+    assert not painter.hasClipping()
+    painter.end()
+
+
+def test_a_strand_drawn_after_a_trimmed_one_is_not_clipped_by_it():
+    """The trimmed strand's keep clip must be gone before the next strand:
+    a second strand lying where the first was cut away paints whole."""
+    first = make_strand(start=(40, 100), end=(260, 100), cp1=(100, 100), cp2=(200, 100))
+    first.set_end_style(1, {'shape': 'straight', 'offset': -400})
+    second = make_strand(start=(40, 100), end=(260, 100), cp1=(100, 100), cp2=(200, 100))
+    alone = render([second])
+    together = render([first, second])
+    assert [together.pixel(x, y) for y in range(220) for x in range(320)] == \
+           [alone.pixel(x, y) for y in range(220) for x in range(320)]

@@ -290,9 +290,19 @@ def _fit_to_band(pts, half):
             return by_segment
         reach_segment = math.hypot(by_segment.x() - b.x(), by_segment.y() - b.y())
         reach_chord = math.hypot(by_chord.x() - b.x(), by_chord.y() - b.y())
-        if reach_segment > 4.0 * reach_chord + 0.5:
+        limit = 4.0 * reach_chord + 0.5
+        if (target_y - b.y()) * (b.y() - a.y()) >= 0.0:
+            return by_chord if reach_segment > limit else by_segment
+        # A steep tilt turned the segment away from its edge: its line meets
+        # the edge behind it, on the far side of a.
+        if by_segment.x() > b.x():
+            # Out past the profile: strand would be kept beyond the shape (a
+            # spur under a point, a barb under a rounded end).
             return by_chord
-        return by_segment
+        # Back over the body: the corner is cut off straight, from the edge to
+        # a. No further back than a forward corner may reach, and never short
+        # of a (that would leave a stub of the flank standing).
+        return QPointF(min(max(by_segment.x(), b.x() - limit), a.x()), target_y)
 
     ascending = pts[0].y() < pts[-1].y()
     first = hit(pts[1], pts[0], -half if ascending else half)
@@ -726,8 +736,11 @@ class EndStyleGeometry:
             body.addPath(piece)
         return body
 
-    # Nudges for a retry when Qt's clipper drops part of the footprint
-    _JITTER = ((0.0, 0.0), (0.031, 0.017), (-0.023, 0.029), (0.019, -0.037), (-0.041, -0.013))
+    # Nudges for a retry when Qt's clipper drops part of the footprint: a few
+    # hundredths of a pixel first, then a few tenths (some results only come
+    # back with those)
+    _JITTER = ((0.0, 0.0), (0.031, 0.017), (-0.023, 0.029), (0.019, -0.037), (-0.041, -0.013),
+               (0.13, 0.07), (-0.11, 0.17), (0.09, -0.19), (-0.31, -0.23), (0.37, 0.29))
 
     def _boolean_footprint(self, width, join, pieces, cuts):
         """(classic − cuts) ∪ pieces, for the path consumers.
@@ -735,30 +748,37 @@ class EndStyleGeometry:
         Qt's clipper now and then drops most of the result when an edge of a
         cut or a piece lies almost on an edge of the body (an angled end on a
         dead straight strand at some angles, a notch at others): the strand
-        could then not be selected and lost its shadow and its masks. The
-        result is checked against what it must hold, and the operations are
-        redone with the pieces and cuts nudged by a few hundredths of a pixel
-        until it does."""
+        could then not be selected and lost its shadow and its masks. Or it
+        drops just the piece it was asked to join on. The result is checked
+        against what it must hold, and the operations are redone with the
+        pieces and cuts nudged by a fraction of a pixel until it does.
+        Sometimes it is the union that drops the body, with every nudge:
+        each nudge is also tried as piece ∪ body, then with the pieces
+        nudged and the cuts left where they are (a piece shares an edge with
+        its cut, and nudged together they still do)."""
         classic = self._classic(width, join)
         probes = self._probes(classic, cuts)
         first = None
-        for dx, dy in self._JITTER:
-            if dx or dy:
-                shift = QTransform.fromTranslate(dx, dy)
-                use_pieces = [shift.map(p) for p in pieces]
-                use_cuts = [shift.map(c) for c in cuts]
-            else:
-                use_pieces, use_cuts = pieces, cuts
-            result = classic
-            for cut in use_cuts:
-                result = result.subtracted(cut)
-            for piece in use_pieces:
-                result = result.united(piece)
-            result.setFillRule(Qt.WindingFill)
-            if first is None:
-                first = result
-            if self._holds(result, probes, use_pieces):
-                return result
+        for order in (('together', 'piece first', 'apart') if pieces else ('together',)):
+            for dx, dy in self._JITTER:
+                if order == 'apart' and not (dx or dy):
+                    continue
+                if dx or dy:
+                    shift = QTransform.fromTranslate(dx, dy)
+                    use_pieces = [shift.map(p) for p in pieces]
+                    use_cuts = cuts if order == 'apart' else [shift.map(c) for c in cuts]
+                else:
+                    use_pieces, use_cuts = pieces, cuts
+                result = classic
+                for cut in use_cuts:
+                    result = result.subtracted(cut)
+                for piece in use_pieces:
+                    result = piece.united(result) if order == 'piece first' else result.united(piece)
+                result.setFillRule(Qt.WindingFill)
+                if first is None:
+                    first = result
+                if self._holds(result, probes, use_pieces):
+                    return result
         return first
 
     def _probes(self, classic, cuts):
@@ -784,7 +804,21 @@ class EndStyleGeometry:
         if any(not result.contains(point) for point in probes):
             return False
         bounds = result.boundingRect().adjusted(-1.0, -1.0, 1.0, 1.0)
-        return all(bounds.contains(piece.boundingRect()) for piece in pieces if not piece.isEmpty())
+        for piece in pieces:
+            if piece.isEmpty():
+                continue
+            if not bounds.contains(piece.boundingRect()):
+                return False
+            # ... and the piece itself, not just room for it: points well
+            # inside it (the clipper can return the body without the piece)
+            count = piece.elementCount()
+            corners = [QPointF(piece.elementAt(i).x, piece.elementAt(i).y) for i in range(count)]
+            centre = QPointF(sum(c.x() for c in corners) / count, sum(c.y() for c in corners) / count)
+            for corner in corners:
+                inside = (centre + corner) / 2.0
+                if piece.contains(inside) and not result.contains(inside):
+                    return False
+        return True
 
     # -- painting without the clipper ------------------------------------
     # What the canvas paints never goes through QPainterPath's boolean ops:

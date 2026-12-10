@@ -522,6 +522,20 @@ def test_saving_an_unchanged_canvas_with_a_mask_adds_no_undo_step(tmp_path):
     assert manager.current_step == 1
 
 
+def test_a_mask_centred_on_the_origin_is_not_seen_as_changed(tmp_path):
+    """QPointF(0, 0) is falsy in PyQt: the comparison fell back to the base
+    centre and found a difference on every save."""
+    from undo_redo_manager import UndoRedoManager
+    canvas, a, b, mask = crossing()
+    mask.calculate_center_point()
+    mask.edited_center_point = QPointF(0, 0)
+    manager = UndoRedoManager(canvas, canvas.layer_panel, str(tmp_path))
+    for _ in range(3):
+        manager._last_save_time = 0
+        manager.save_state(action="noop", source="test")
+    assert manager.current_step == 1
+
+
 def test_saving_an_unchanged_canvas_without_a_mask_adds_no_undo_step(tmp_path):
     from undo_redo_manager import UndoRedoManager
     canvas, a, b, mask = crossing()
@@ -634,6 +648,21 @@ def test_a_loaded_box_always_has_its_four_corners(rect):
     (got,) = loaded.deletion_rectangles
     corners = [tuple(got[key]) for key in ("top_left", "top_right", "bottom_right", "bottom_left")]
     assert corners == [(160, 110), (240, 110), (240, 190), (160, 190)]
+
+
+@pytest.mark.parametrize("rect", [TWO_CORNERS, X_Y_W_H], ids=["two-corners", "x-y-width-height"])
+def test_a_single_mask_entry_is_read_with_four_corner_boxes_too(rect):
+    """deserialize_strand reads a mask entry on its own (the project loader
+    does not use it for masks, but it must not disagree with it)."""
+    from save_load_manager import deserialize_strand
+    canvas, a, b, mask = crossing()
+    state = saved_state_with(canvas, [copy.deepcopy(rect)])
+    entry = next(s for s in state["strands"] if s["type"] == "MaskedStrand")
+    loaded = deserialize_strand(entry, Canvas(), strand_dict={"1_1": a, "2_1": b})
+    (got,) = loaded.deletion_rectangles
+    assert box_corners(got) == [(160, 110), (240, 110), (240, 190), (160, 190)]
+    assert got is not entry["deletion_rectangles"][0]
+    assert set(got) >= {"top_left", "top_right", "bottom_left", "bottom_right"}
 
 
 def test_a_loaded_box_that_cannot_be_read_is_dropped():

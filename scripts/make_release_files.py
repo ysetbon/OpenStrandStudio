@@ -339,6 +339,23 @@ text = text.replace('"%s"' % OLD_VERSION, '"%s"' % NEW_VERSION)
 text = text.replace('"%s"' % OLD_DATE_ISS, '"%s"' % NEW_DATE_ISS)
 text = text.replace('_{#MyAppDate}_%s' % OLD_U, '_{#MyAppDate}_%s' % NEW_U)
 
+# From 2.1 on, What's New is shown on the Information page: whats_new_<version>/<language>.txt
+# (UTF-8 with a BOM, which Inno Setup needs to read it as UTF-8), named as each language's
+# InfoBeforeFile in [Languages]. Point those at the new folder and write the new files.
+text = text.replace('whats_new_%s\\' % OLD_U, 'whats_new_%s\\' % NEW_U)
+if 'InfoBeforeFile' in text:
+    folder = os.path.join(SRC, 'inno setup', 'whats_new_%s' % NEW_U)
+    os.makedirs(folder, exist_ok=True)
+    for iss_lang, (pre, post, lang) in ISS_WRAP.items():
+        lines = [pre.format(v=NEW_VERSION).split('%n%n')[1], '']
+        if lang in INTRO:
+            lines += [INTRO[lang], '']
+        lines += ['• %s: %s' % (t, x) for t, x in BULLETS[lang]]
+        lines += ['', post.split('%n%n')[1]]
+        with open(os.path.join(folder, iss_lang + '.txt'), 'w', encoding='utf-8-sig', newline='') as f:
+            f.write('\r\n'.join(lines) + '\r\n')
+    print('inno setup/whats_new_%s/ written (%d languages)' % (NEW_U, len(ISS_WRAP)))
+
 out = []
 for line in text.split('\n'):
     m = re.match(r'^(\w+)\.WelcomeLabel2=', line)

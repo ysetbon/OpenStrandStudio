@@ -4,6 +4,7 @@ What's New names each feature in a sentence or two and no longer carries the 2.0
 section; the buttons, menus and keys behind the features are in the Button Guide
 (guide_translations.py). Both build in every language, in the dialog itself.
 """
+import html
 import os
 import re
 import sys
@@ -131,7 +132,9 @@ def test_the_windows_installer_shows_whats_new_in_every_language():
         text = raw.decode('utf-8-sig')
         bullets = [line for line in text.splitlines() if line.startswith('• ')]
         assert len(bullets) == FEATURES, name
+        # The same features, word for word, as What's New in the app.
         page = translations[language]['whats_new_info']
-        titles = re.findall(r'<li[^>]*><b>(.*?):</b>', page)
-        assert [b[2:].split(':', 1)[0] for b in bullets] == [t.replace('&amp;', '&') for t in titles], name
+        in_app = [html.unescape(re.sub(r'<[^>]+>', '', item))
+                  for item in re.findall(r'<li[^>]*>(.*?)</li>', page)]
+        assert [b[2:] for b in bullets] == in_app, name
         assert '• %s:' % STRAND_STYLE_TRANSLATIONS[language]['strand_style_title'] in text, name

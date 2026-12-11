@@ -2,7 +2,7 @@
  "releases": [
   {
    "version": "2.1",
-   "date": "2026-12-07",
+   "date": "2026-12-11",
    "downloads": {
     "windows": "",
     "macos": ""
@@ -15,6 +15,10 @@
     {
      "title": "Stretch Group",
      "text": "Pull a group's strands tight like a real knot. Every crossing keeps its over and under."
+    },
+    {
+     "title": "Strand Style",
+     "text": "Shade strands with a lit and a shaded edge: Bevel, Tube, Soft or your own. Set it for a whole set or one layer from the right-click menu, or for the project in Settings, under Strands & Style."
     },
     {
      "title": "Bigger Samples Page",

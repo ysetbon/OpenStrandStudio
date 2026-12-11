@@ -1,0 +1,13 @@
+﻿Mitä uutta versiossa 2.1:
+
+• Kerrokset: Uusi kerros -painikkeella säikeet sijoitetaan kerroksiin. Maski ei koskaan leikkaa ylemmän kerroksen säiettä. Asetusten uusi Kerrokset ja maskit -sivu näyttää, milloin kerros tarvitaan.
+• Kiristä ryhmä: Kiristä ryhmän säikeet kuin oikea solmu. Jokainen risteys säilyttää sen, mikä on päällä ja mikä alla.
+• Säikeen tyyli: Varjosta säikeet valaistulla ja varjostetulla reunalla: Viiste, Putki, Pehmeä tai oma. Valitse se joukolle tai tasolle hiiren oikean painikkeen valikosta, tai koko projektille asetuksissa, kohdassa Säikeet ja tyyli.
+• Laajempi esimerkkisivu: 139 kuviota kuvineen, ja ne löytyvät millä tahansa nimellään. Monessa solmussa on mukana sitomisen vaiheet.
+• Välilehdet: Välilehdet mahtuvat nyt palkkiin, vierivät kun niitä on paljon, ja niiden järjestystä voi muuttaa vetämällä. Useita välilehtiä voi tallentaa yhdessä samaan tiedostoon.
+• OpenStrand-agentti: Kuvaile kuvio, niin agentti piirtää sen puolestasi tai piirtää solmun vaihe vaiheelta. Valitse malli ja lisää avaimesi asetuksissa, kohdassa Mallit.
+• Käyttöliittymän äänet: Painikkeet, valikot, välilehdet ja tilat soittavat nyt lyhyitä ääniä. Säädä tai mykistä ne Yleisissä asetuksissa.
+• Kierrä-tila: Kolmiot merkitsevät päät, joita voit kiertää, ja asteikko näyttää, kuinka paljon olet kiertänyt.
+• Projektit säilyttävät ulkoasunsa: Projekti tallentaa nyt piirtoasetuksensa ja aukeaa sellaisena kuin sen tallensit.
+
+Ohjelman on tehnyt Yonatan Setbon. Voit ottaa minuun yhteyttä osoitteessa ysetbon@gmail.com.

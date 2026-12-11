@@ -1,0 +1,13 @@
+﻿Nouveautés de la version 2.1:
+
+• Niveaux: Placez les brins sur des niveaux avec Nouv. Niveau. Un masque ne coupe jamais un brin d'un niveau plus haut. La nouvelle page Niveaux et masques des Paramètres montre quand en ajouter un.
+• Étirer le groupe: Serrez les brins d'un groupe comme un vrai nœud. Chaque croisement garde son dessus et son dessous.
+• Style du brin: Ombrez les brins d'un bord éclairé et d'un bord ombré : Biseau, Tube, Doux ou le vôtre. Réglez-le pour un ensemble ou un calque par le clic droit, ou pour le projet dans les Paramètres, sous Brins et style.
+• Page Exemples agrandie: 139 motifs avec image, trouvés par n'importe lequel de leurs noms. Beaucoup de nœuds viennent avec leurs étapes.
+• Onglets: Les onglets tiennent dans la barre, défilent quand ils sont nombreux et se réordonnent par glisser. Plusieurs onglets peuvent être enregistrés ensemble dans un seul fichier.
+• Agent OpenStrand: Décrivez un motif et l'agent le dessine pour vous, ou dessine un nœud étape par étape. Choisissez un modèle et ajoutez votre clé dans les Paramètres, sous Modèles.
+• Sons de l'interface: Boutons, menus, onglets et modes jouent maintenant de courts sons. Réglez-les ou coupez-les dans les Paramètres généraux.
+• Mode Pivoter: Des triangles marquent les extrémités que vous pouvez faire pivoter, et un cadran montre de combien vous avez tourné.
+• Des projets fidèles: Un projet enregistre maintenant ses réglages de dessin et s'ouvre tel que vous l'avez enregistré.
+
+Le programme vous est proposé par Yonatan Setbon. Vous pouvez me contacter à ysetbon@gmail.com.

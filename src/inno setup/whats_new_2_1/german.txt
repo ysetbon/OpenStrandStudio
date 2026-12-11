@@ -1,0 +1,13 @@
+﻿Neu in Version 2.1:
+
+• Stufen: Mit Neue Stufe legen Sie Stränge auf Stufen. Eine Maske schneidet nie einen Strang auf einer höheren Stufe. Die neue Seite Stufen & Masken in den Einstellungen zeigt, wann Sie eine brauchen.
+• Gruppe straffen: Ziehen Sie die Stränge einer Gruppe fest wie einen echten Knoten. Jede Kreuzung behält ihr Oben und Unten.
+• Strangstil: Schattieren Sie Stränge mit heller und dunkler Kante: Fase, Röhre, Weich oder eigene Werte. Für einen Satz oder eine Ebene im Rechtsklickmenü, für das ganze Projekt in den Einstellungen unter Stränge & Stil.
+• Größere Beispielseite: 139 Entwürfe mit Bild, auffindbar unter jedem ihrer Namen. Viele Knoten kommen mit ihren Knüpfschritten.
+• Tabs: Tabs passen jetzt in die Leiste, scrollen, wenn es viele sind, und lassen sich durch Ziehen neu ordnen. Mehrere Tabs lassen sich zusammen in einer Datei speichern.
+• OpenStrand-Agent: Beschreiben Sie einen Entwurf, und der Agent zeichnet ihn für Sie oder zeichnet einen Knoten Schritt für Schritt. Wählen Sie ein Modell und tragen Sie Ihren Schlüssel in den Einstellungen unter Modelle ein.
+• Oberflächenklänge: Schaltflächen, Menüs, Tabs und Modi spielen jetzt kurze Klänge. In den Einstellungen können Sie sie ändern oder ausschalten.
+• Modus Drehen: Dreiecke markieren die Enden, die Sie drehen können, und eine Skala zeigt, wie weit Sie gedreht haben.
+• Projekte behalten ihr Aussehen: Ein Projekt speichert jetzt seine Zeicheneinstellungen und öffnet sich so, wie Sie es gespeichert haben.
+
+Das Programm wird bereitgestellt von Yonatan Setbon. Kontakt: ysetbon@gmail.com.

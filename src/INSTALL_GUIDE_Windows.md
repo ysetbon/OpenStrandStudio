@@ -34,7 +34,7 @@ The script:
    - PyInstaller, which builds the exe and is not shipped inside it
 2. Builds `src\dist\OpenStrandStudio.exe` from `OpenStrandStudio.spec`.
 3. Compiles the installer with Inno Setup:
-   `src\dist\OpenStrandStudioSetup_07_Dec_2026_2_1.exe`.
+   `src\dist\OpenStrandStudioSetup_11_Dec_2026_2_1.exe`.
 
 To choose which Python builds it:
 
@@ -72,6 +72,10 @@ Setup and click **Compile**.
 - The date is in the installer's file name: `MyAppDate` in
   `src\inno setup\OpenStrand Studio2_1.iss`. Change it if you release on
   another day.
+- What's New shows on the installer's Information page, in the installer's
+  language, from `src\inno setup\whats_new_2_1\<language>.txt`. Keep those
+  files in step with What's New in the app (`translations.py`);
+  `tests/test_whats_new_2_1.py` checks that they match, word for word.
 - Try the installer on a clean Windows. Open a sample, use Stretch Group on a
   group (this needs numpy), and play a tutorial video in Settings. Add an API
   key in Settings > Models and send the agent one request.

@@ -1,0 +1,13 @@
+﻿Nyheter i version 2.1:
+
+• Nivåer: Med Ny nivå lägger du strängar på nivåer. En mask skär aldrig en sträng på en högre nivå. Den nya sidan Nivåer och masker i Inställningar visar när du behöver en.
+• Sträck gruppen: Dra åt en grupps strängar som en riktig knut. Varje korsning behåller vad som ligger över och under.
+• Strängstil: Skugga strängar med en belyst och en skuggad kant, som Fas, Rör, Mjuk eller din egen blandning. Välj den för en hel uppsättning eller ett enda lager i högerklicksmenyn, eller för hela projektet i Inställningar, under Strängar och stil.
+• Större exempelsida: 139 mönster med bild, som du hittar under vilket av deras namn som helst. Många knutar har med stegen för att knyta dem.
+• Flikar: Flikarna får nu plats i fältet, rullar när de är många och kan dras till en ny ordning. Flera flikar kan sparas tillsammans i en fil.
+• OpenStrand-agenten: Beskriv ett mönster så ritar agenten det åt dig, eller ritar en knut steg för steg. Välj en modell och lägg till din nyckel i Inställningar, under Modeller.
+• Gränssnittsljud: Knappar, menyer, flikar och lägen spelar nu korta ljud. Ändra eller stäng av dem i Allmänna inställningar.
+• Läget Rotera: Trianglar markerar ändarna du kan rotera, och en skala visar hur långt du har vridit.
+• Projekt behåller sitt utseende: Ett projekt sparar nu sina ritinställningar och öppnas som du sparade det.
+
+Programmet kommer från Yonatan Setbon. Du kan kontakta mig på ysetbon@gmail.com.

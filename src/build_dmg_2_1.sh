@@ -59,7 +59,7 @@
 # Set variables
 APP_NAME="OpenStrandStudio"
 VERSION="2.1"
-APP_DATE="07_December_2026"
+APP_DATE="11_December_2026"
 PUBLISHER="Yonatan Setbon"
 IDENTIFIER="com.yonatan.openstrandstudio"
 
@@ -155,6 +155,7 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
     <ul>
         <li><b>Levels:</b> Put strands on levels with New Level. A mask never cuts a strand on a higher level. The new Levels &amp; Masks page in Settings shows when you need one.</li>
         <li><b>Stretch Group:</b> Pull a group's strands tight like a real knot. Every crossing keeps its over and under.</li>
+        <li><b>Strand Style:</b> Shade strands with a lit and a shaded edge: Bevel, Tube, Soft or your own. Set it for a whole set or one layer from the right-click menu, or for the project in Settings, under Strands &amp; Style.</li>
         <li><b>Bigger Samples Page:</b> 139 designs with pictures, found by any of their names. Many knots come with their tying steps.</li>
         <li><b>Tabs:</b> Tabs now fit the bar, scroll when there are many and can be dragged into a new order. Several tabs can be saved together in one file.</li>
         <li><b>OpenStrand Agent:</b> Describe a design and the agent draws it for you, or draws a knot step by step. Choose a model and add your key in Settings, under Models.</li>
@@ -170,6 +171,7 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
     <ul>
         <li><b>Stufen:</b> Mit Neue Stufe legen Sie Stränge auf Stufen. Eine Maske schneidet nie einen Strang auf einer höheren Stufe. Die neue Seite Stufen &amp; Masken in den Einstellungen zeigt, wann Sie eine brauchen.</li>
         <li><b>Gruppe straffen:</b> Ziehen Sie die Stränge einer Gruppe fest wie einen echten Knoten. Jede Kreuzung behält ihr Oben und Unten.</li>
+        <li><b>Strangstil:</b> Schattieren Sie Stränge mit heller und dunkler Kante: Fase, Röhre, Weich oder eigene Werte. Für einen Satz oder eine Ebene im Rechtsklickmenü, für das ganze Projekt in den Einstellungen unter Stränge &amp; Stil.</li>
         <li><b>Größere Beispielseite:</b> 139 Entwürfe mit Bild, auffindbar unter jedem ihrer Namen. Viele Knoten kommen mit ihren Knüpfschritten.</li>
         <li><b>Tabs:</b> Tabs passen jetzt in die Leiste, scrollen, wenn es viele sind, und lassen sich durch Ziehen neu ordnen. Mehrere Tabs lassen sich zusammen in einer Datei speichern.</li>
         <li><b>OpenStrand-Agent:</b> Beschreiben Sie einen Entwurf, und der Agent zeichnet ihn für Sie oder zeichnet einen Knoten Schritt für Schritt. Wählen Sie ein Modell und tragen Sie Ihren Schlüssel in den Einstellungen unter Modelle ein.</li>
@@ -185,6 +187,7 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveaux:</b> Placez les brins sur des niveaux avec Nouv. Niveau. Un masque ne coupe jamais un brin d'un niveau plus haut. La nouvelle page Niveaux et masques des Paramètres montre quand en ajouter un.</li>
         <li><b>Étirer le groupe:</b> Serrez les brins d'un groupe comme un vrai nœud. Chaque croisement garde son dessus et son dessous.</li>
+        <li><b>Style du brin:</b> Ombrez les brins d'un bord éclairé et d'un bord ombré : Biseau, Tube, Doux ou le vôtre. Réglez-le pour un ensemble ou un calque par le clic droit, ou pour le projet dans les Paramètres, sous Brins et style.</li>
         <li><b>Page Exemples agrandie:</b> 139 motifs avec image, trouvés par n'importe lequel de leurs noms. Beaucoup de nœuds viennent avec leurs étapes.</li>
         <li><b>Onglets:</b> Les onglets tiennent dans la barre, défilent quand ils sont nombreux et se réordonnent par glisser. Plusieurs onglets peuvent être enregistrés ensemble dans un seul fichier.</li>
         <li><b>Agent OpenStrand:</b> Décrivez un motif et l'agent le dessine pour vous, ou dessine un nœud étape par étape. Choisissez un modèle et ajoutez votre clé dans les Paramètres, sous Modèles.</li>
@@ -200,6 +203,7 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
     <ul>
         <li><b>Piani:</b> Con Nuovo Piano metti i trefoli su piani diversi. Una maschera non taglia mai un trefolo di un piano più alto. La nuova pagina Piani e maschere nelle Impostazioni mostra quando ne serve uno.</li>
         <li><b>Tendi gruppo:</b> Stringi i trefoli di un gruppo come un vero nodo. Ogni incrocio mantiene il suo sopra e sotto.</li>
+        <li><b>Stile del filo:</b> Ombreggia i fili con un bordo chiaro e uno scuro: Smusso, Tubo, Morbido o il tuo. Sceglilo per un set o un livello dal clic destro, o per il progetto nelle Impostazioni, alla voce Fili e stile.</li>
         <li><b>Pagina Esempi più grande:</b> 139 disegni con immagine, che trovi con qualsiasi loro nome. Molti nodi hanno i passaggi per farli.</li>
         <li><b>Schede:</b> Le schede ora stanno nella barra, scorrono quando sono tante e si riordinano trascinandole. Più schede si possono salvare insieme in un solo file.</li>
         <li><b>Agente OpenStrand:</b> Descrivi un disegno e l'agente lo disegna per te, o disegna un nodo passo per passo. Scegli un modello e aggiungi la tua chiave nelle Impostazioni, alla voce Modelli.</li>
@@ -215,6 +219,7 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveles:</b> Con Nuevo Nivel colocas los cordones en niveles. Una máscara nunca corta un cordón de un nivel más alto. La nueva página Niveles y máscaras de la Configuración muestra cuándo necesitas uno.</li>
         <li><b>Estirar grupo:</b> Aprieta los cordones de un grupo como un nudo real. Cada cruce conserva lo que va arriba y lo que va abajo.</li>
+        <li><b>Estilo del cordón:</b> Sombrea los cordones con un borde claro y uno oscuro: Bisel, Tubo, Suave o el tuyo. Elígelo para un conjunto o una capa con el clic derecho, o para el proyecto en la Configuración, en Cordones y estilo.</li>
         <li><b>Página de Ejemplos más grande:</b> 139 diseños con imagen, que encuentras por cualquiera de sus nombres. Muchos nudos traen sus pasos para atarlos.</li>
         <li><b>Pestañas:</b> Las pestañas ahora caben en la barra, se desplazan cuando hay muchas y se reordenan arrastrándolas. Puedes guardar varias pestañas juntas en un solo archivo.</li>
         <li><b>Agente OpenStrand:</b> Describe un diseño y el agente lo dibuja por ti, o dibuja un nudo paso a paso. Elige un modelo y añade tu clave en la Configuración, en Modelos.</li>
@@ -230,6 +235,7 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
     <ul>
         <li><b>Níveis:</b> Com Novo Nível, as mechas ficam em níveis. Uma máscara nunca corta uma mecha de um nível mais alto. A nova página Níveis e máscaras nas Configurações mostra quando usar um.</li>
         <li><b>Esticar grupo:</b> Aperte as mechas de um grupo como um nó de verdade. Cada cruzamento mantém o que fica por cima e por baixo.</li>
+        <li><b>Estilo do fio:</b> Sombreie os fios com uma borda clara e outra escura: Bisel, Tubo, Suave ou o seu. Escolha-o para um conjunto ou uma camada no clique direito, ou para o projeto nas Configurações, em Fios e estilo.</li>
         <li><b>Página de Exemplos maior:</b> 139 desenhos com imagem, encontrados por qualquer um dos seus nomes. Muitos nós vêm com os passos para atá-los.</li>
         <li><b>Abas:</b> As abas agora cabem na barra, rolam quando são muitas e podem ser arrastadas para mudar a ordem. Várias abas podem ser salvas juntas num só arquivo.</li>
         <li><b>Agente OpenStrand:</b> Descreva um desenho e o agente o desenha para você, ou desenha um nó passo a passo. Escolha um modelo e adicione a sua chave nas Configurações, em Modelos.</li>
@@ -246,6 +252,7 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
     <ul>
         <li><b>&#x05E8;&#x05DE;&#x05D5;&#x05EA;:</b> &#x05E2;&#x05DD; &#x05F4;&#x05E8;&#x05DE;&#x05D4; &#x05D7;&#x05D3;&#x05E9;&#x05D4;&#x05F4; &#x05DE;&#x05E0;&#x05D9;&#x05D7;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D1;&#x05E8;&#x05DE;&#x05D5;&#x05EA;. &#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D0;&#x05E3; &#x05E4;&#x05E2;&#x05DD; &#x05DC;&#x05D0; &#x05D7;&#x05D5;&#x05EA;&#x05DB;&#x05EA; &#x05D7;&#x05D5;&#x05D8; &#x05E9;&#x05E0;&#x05DE;&#x05E6;&#x05D0; &#x05D1;&#x05E8;&#x05DE;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4; &#x05D9;&#x05D5;&#x05EA;&#x05E8;. &#x05D4;&#x05D3;&#x05E3; &#x05D4;&#x05D7;&#x05D3;&#x05E9; &#x05F4;&#x05E8;&#x05DE;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;&#x05F4; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DE;&#x05EA;&#x05D9; &#x05E6;&#x05E8;&#x05D9;&#x05DA; &#x05E8;&#x05DE;&#x05D4;.</li>
         <li><b>&#x05DE;&#x05EA;&#x05D9;&#x05D7;&#x05EA; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05DE;&#x05D5;&#x05EA;&#x05D7;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4; &#x05DB;&#x05DE;&#x05D5; &#x05E7;&#x05E9;&#x05E8; &#x05D0;&#x05DE;&#x05D9;&#x05EA;&#x05D9;. &#x05DB;&#x05DC; &#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05EA; &#x05E2;&#x05DC; &#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05E2;&#x05DC; &#x05D5;&#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05EA;&#x05D7;&#x05EA;.</li>
+        <li><b>&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF; &#x05D7;&#x05D5;&#x05D8;:</b> &#x05DE;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05D0;&#x05E8; &#x05D5;&#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05E6;&#x05DC;: &#x05E9;&#x05D9;&#x05E4;&#x05D5;&#x05E2;, &#x05E6;&#x05D9;&#x05E0;&#x05D5;&#x05E8;, &#x05E8;&#x05DA; &#x05D0;&#x05D5; &#x05E9;&#x05D9;&#x05DC;&#x05D5;&#x05D1; &#x05DE;&#x05E9;&#x05DC;&#x05DB;&#x05DD;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05DC;&#x05E1;&#x05D8; &#x05E9;&#x05DC;&#x05DD; &#x05D0;&#x05D5; &#x05DC;&#x05E9;&#x05DB;&#x05D1;&#x05D4; &#x05D0;&#x05D7;&#x05EA; &#x05DE;&#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8; &#x05D4;&#x05E7;&#x05DC;&#x05D9;&#x05E7; &#x05D4;&#x05D9;&#x05DE;&#x05E0;&#x05D9;, &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05DC; &#x05D4;&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D5;&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF;&#x05F4;.</li>
         <li><b>&#x05D3;&#x05E3; &#x05D3;&#x05D5;&#x05D2;&#x05DE;&#x05D0;&#x05D5;&#x05EA; &#x05D2;&#x05D3;&#x05D5;&#x05DC; &#x05D9;&#x05D5;&#x05EA;&#x05E8;:</b> 139 &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05EA;&#x05DE;&#x05D5;&#x05E0;&#x05D4;, &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05DE;&#x05E6;&#x05D5;&#x05D0; &#x05D1;&#x05DB;&#x05DC; &#x05D0;&#x05D7;&#x05D3; &#x05DE;&#x05D4;&#x05E9;&#x05DE;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;. &#x05DC;&#x05E7;&#x05E9;&#x05E8;&#x05D9;&#x05DD; &#x05E8;&#x05D1;&#x05D9;&#x05DD; &#x05D9;&#x05E9; &#x05D2;&#x05DD; &#x05E9;&#x05DC;&#x05D1;&#x05D9; &#x05E7;&#x05E9;&#x05D9;&#x05E8;&#x05D4;.</li>
         <li><b>&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA;:</b> &#x05D4;&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05E0;&#x05DB;&#x05E0;&#x05E1;&#x05D5;&#x05EA; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D1;&#x05E1;&#x05E8;&#x05D2;&#x05DC;, &#x05E0;&#x05D2;&#x05DC;&#x05DC;&#x05D5;&#x05EA; &#x05DB;&#x05E9;&#x05D9;&#x05E9; &#x05D4;&#x05E8;&#x05D1;&#x05D4;, &#x05D5;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05D2;&#x05E8;&#x05D5;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05DF; &#x05DB;&#x05D3;&#x05D9; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05EA; &#x05D4;&#x05E1;&#x05D3;&#x05E8;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05DE;&#x05D5;&#x05E8; &#x05DB;&#x05DE;&#x05D4; &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D9;&#x05D7;&#x05D3; &#x05D1;&#x05E7;&#x05D5;&#x05D1;&#x05E5; &#x05D0;&#x05D7;&#x05D3;.</li>
         <li><b>&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05E9;&#x05DC; OpenStrand:</b> &#x05DE;&#x05EA;&#x05D0;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1; &#x05D5;&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05D1;&#x05E9;&#x05D1;&#x05D9;&#x05DC;&#x05DB;&#x05DD;, &#x05D0;&#x05D5; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05E7;&#x05E9;&#x05E8; &#x05E9;&#x05DC;&#x05D1; &#x05D0;&#x05D7;&#x05E8; &#x05E9;&#x05DC;&#x05D1;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05DE;&#x05D5;&#x05D3;&#x05DC; &#x05D5;&#x05DE;&#x05D5;&#x05E1;&#x05D9;&#x05E4;&#x05D9;&#x05DD; &#x05DE;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05DE;&#x05D5;&#x05D3;&#x05DC;&#x05D9;&#x05DD;&#x05F4;.</li>
@@ -262,6 +269,7 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
     <ul>
         <li><b>Уровни:</b> Кнопкой «Новый уровень» пряди раскладываются по уровням. Маска никогда не режет прядь на более высоком уровне. Новая страница «Уровни и маски» в настройках показывает, когда нужен уровень.</li>
         <li><b>Затянуть группу:</b> Затяните пряди группы, как настоящий узел. Каждое пересечение сохраняет, что сверху и что снизу.</li>
+        <li><b>Стиль пряди:</b> Придайте прядям освещённый и затенённый край: Фаска, Трубка, Мягкий или ваше собственное сочетание. Выберите его для целого набора или одного слоя в контекстном меню, или для всего проекта в настройках, в разделе «Пряди и стиль».</li>
         <li><b>Больше примеров:</b> 139 узоров с картинками, которые находятся по любому их названию. У многих узлов есть шаги завязывания.</li>
         <li><b>Вкладки:</b> Вкладки теперь помещаются на панели, прокручиваются, когда их много, и переставляются перетаскиванием. Несколько вкладок можно сохранить вместе в одном файле.</li>
         <li><b>Агент OpenStrand:</b> Опишите узор, и агент нарисует его за вас или нарисует узел шаг за шагом. Выберите модель и добавьте ключ в настройках, в разделе «Модели».</li>
@@ -277,6 +285,7 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
     <ul>
         <li><b>Kerrokset:</b> Uusi kerros -painikkeella säikeet sijoitetaan kerroksiin. Maski ei koskaan leikkaa ylemmän kerroksen säiettä. Asetusten uusi Kerrokset ja maskit -sivu näyttää, milloin kerros tarvitaan.</li>
         <li><b>Kiristä ryhmä:</b> Kiristä ryhmän säikeet kuin oikea solmu. Jokainen risteys säilyttää sen, mikä on päällä ja mikä alla.</li>
+        <li><b>Säikeen tyyli:</b> Varjosta säikeet valaistulla ja varjostetulla reunalla: Viiste, Putki, Pehmeä tai oma. Valitse se joukolle tai tasolle hiiren oikean painikkeen valikosta, tai koko projektille asetuksissa, kohdassa Säikeet ja tyyli.</li>
         <li><b>Laajempi esimerkkisivu:</b> 139 kuviota kuvineen, ja ne löytyvät millä tahansa nimellään. Monessa solmussa on mukana sitomisen vaiheet.</li>
         <li><b>Välilehdet:</b> Välilehdet mahtuvat nyt palkkiin, vierivät kun niitä on paljon, ja niiden järjestystä voi muuttaa vetämällä. Useita välilehtiä voi tallentaa yhdessä samaan tiedostoon.</li>
         <li><b>OpenStrand-agentti:</b> Kuvaile kuvio, niin agentti piirtää sen puolestasi tai piirtää solmun vaihe vaiheelta. Valitse malli ja lisää avaimesi asetuksissa, kohdassa Mallit.</li>
@@ -292,6 +301,7 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
     <ul>
         <li><b>Nivåer:</b> Med Ny nivå lägger du strängar på nivåer. En mask skär aldrig en sträng på en högre nivå. Den nya sidan Nivåer och masker i Inställningar visar när du behöver en.</li>
         <li><b>Sträck gruppen:</b> Dra åt en grupps strängar som en riktig knut. Varje korsning behåller vad som ligger över och under.</li>
+        <li><b>Strängstil:</b> Skugga strängar med en belyst och en skuggad kant, som Fas, Rör, Mjuk eller din egen blandning. Välj den för en hel uppsättning eller ett enda lager i högerklicksmenyn, eller för hela projektet i Inställningar, under Strängar och stil.</li>
         <li><b>Större exempelsida:</b> 139 mönster med bild, som du hittar under vilket av deras namn som helst. Många knutar har med stegen för att knyta dem.</li>
         <li><b>Flikar:</b> Flikarna får nu plats i fältet, rullar när de är många och kan dras till en ny ordning. Flera flikar kan sparas tillsammans i en fil.</li>
         <li><b>OpenStrand-agenten:</b> Beskriv ett mönster så ritar agenten det åt dig, eller ritar en knut steg för steg. Välj en modell och lägg till din nyckel i Inställningar, under Modeller.</li>
@@ -307,6 +317,7 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
     <ul>
         <li><b>レベル:</b> 「新しいレベル」でストランドをレベルに分けられます。マスクが上のレベルのストランドを切ることはありません。設定の新しい「レベルとマスク」ページで、レベルが必要な場面を説明しています。</li>
         <li><b>グループを引き締める:</b> グループのストランドを本物の結び目のように引き締めます。どの交差も上下の順番を保ちます。</li>
+        <li><b>ストランドスタイル:</b> ストランドに明るい縁と暗い縁の陰影を付けます。ベベル、チューブ、ソフト、または自分好みの組み合わせを選べます。右クリックメニューからセット全体または1つのレイヤーに、設定の「ストランドとスタイル」からプロジェクト全体に適用できます。</li>
         <li><b>サンプルページの拡充:</b> 画像付きの 139 のデザインを、どの呼び名でも検索できます。多くの結び目には結び方の手順も付いています。</li>
         <li><b>タブ:</b> タブがバーに収まり、多いときはスクロールでき、ドラッグで並べ替えられます。複数のタブを 1 つのファイルにまとめて保存できます。</li>
         <li><b>OpenStrand エージェント:</b> デザインを説明すると、エージェントが描いてくれます。結び目を手順ごとに描くこともできます。設定の「モデル」でモデルを選び、キーを追加してください。</li>
@@ -322,6 +333,7 @@ cat > "$RESOURCES_DIR/welcome.html" << 'EOF'
     <ul>
         <li><b>层级:</b> 用“新建层级”把绳股放到不同层级上。遮罩永远不会切断更高层级上的绳股。设置中新增的“层级与遮罩”页面说明何时需要层级。</li>
         <li><b>拉紧组:</b> 像拉紧真正的绳结一样拉紧一个组的绳股。每个交叉点都保持原来的上下关系。</li>
+        <li><b>绳股样式:</b> 为绳股加上亮边和暗边的阴影：斜面、圆管、柔和，或你自己的组合。可在右键菜单中为整个集合或单个图层设置，也可在设置的“绳股与样式”中为整个项目设置。</li>
         <li><b>更大的示例页面:</b> 139 个带图片的设计，可以用任何名称搜索。许多绳结还附有打结步骤。</li>
         <li><b>标签页:</b> 标签页现在会适应标签栏，过多时可以滚动，并可拖动调整顺序。多个标签页可以一起保存到一个文件中。</li>
         <li><b>OpenStrand 智能体:</b> 描述一个设计，智能体就会为你画出来，也可以一步一步画出一个绳结。在设置的“模型”中选择模型并添加你的密钥。</li>
@@ -540,6 +552,7 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveaux:</b> Placez les brins sur des niveaux avec Nouv. Niveau. Un masque ne coupe jamais un brin d'un niveau plus haut. La nouvelle page Niveaux et masques des Paramètres montre quand en ajouter un.</li>
         <li><b>Étirer le groupe:</b> Serrez les brins d'un groupe comme un vrai nœud. Chaque croisement garde son dessus et son dessous.</li>
+        <li><b>Style du brin:</b> Ombrez les brins d'un bord éclairé et d'un bord ombré : Biseau, Tube, Doux ou le vôtre. Réglez-le pour un ensemble ou un calque par le clic droit, ou pour le projet dans les Paramètres, sous Brins et style.</li>
         <li><b>Page Exemples agrandie:</b> 139 motifs avec image, trouvés par n'importe lequel de leurs noms. Beaucoup de nœuds viennent avec leurs étapes.</li>
         <li><b>Onglets:</b> Les onglets tiennent dans la barre, défilent quand ils sont nombreux et se réordonnent par glisser. Plusieurs onglets peuvent être enregistrés ensemble dans un seul fichier.</li>
         <li><b>Agent OpenStrand:</b> Décrivez un motif et l'agent le dessine pour vous, ou dessine un nœud étape par étape. Choisissez un modèle et ajoutez votre clé dans les Paramètres, sous Modèles.</li>
@@ -555,6 +568,7 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Levels:</b> Put strands on levels with New Level. A mask never cuts a strand on a higher level. The new Levels &amp; Masks page in Settings shows when you need one.</li>
         <li><b>Stretch Group:</b> Pull a group's strands tight like a real knot. Every crossing keeps its over and under.</li>
+        <li><b>Strand Style:</b> Shade strands with a lit and a shaded edge: Bevel, Tube, Soft or your own. Set it for a whole set or one layer from the right-click menu, or for the project in Settings, under Strands &amp; Style.</li>
         <li><b>Bigger Samples Page:</b> 139 designs with pictures, found by any of their names. Many knots come with their tying steps.</li>
         <li><b>Tabs:</b> Tabs now fit the bar, scroll when there are many and can be dragged into a new order. Several tabs can be saved together in one file.</li>
         <li><b>OpenStrand Agent:</b> Describe a design and the agent draws it for you, or draws a knot step by step. Choose a model and add your key in Settings, under Models.</li>
@@ -570,6 +584,7 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Stufen:</b> Mit Neue Stufe legen Sie Stränge auf Stufen. Eine Maske schneidet nie einen Strang auf einer höheren Stufe. Die neue Seite Stufen &amp; Masken in den Einstellungen zeigt, wann Sie eine brauchen.</li>
         <li><b>Gruppe straffen:</b> Ziehen Sie die Stränge einer Gruppe fest wie einen echten Knoten. Jede Kreuzung behält ihr Oben und Unten.</li>
+        <li><b>Strangstil:</b> Schattieren Sie Stränge mit heller und dunkler Kante: Fase, Röhre, Weich oder eigene Werte. Für einen Satz oder eine Ebene im Rechtsklickmenü, für das ganze Projekt in den Einstellungen unter Stränge &amp; Stil.</li>
         <li><b>Größere Beispielseite:</b> 139 Entwürfe mit Bild, auffindbar unter jedem ihrer Namen. Viele Knoten kommen mit ihren Knüpfschritten.</li>
         <li><b>Tabs:</b> Tabs passen jetzt in die Leiste, scrollen, wenn es viele sind, und lassen sich durch Ziehen neu ordnen. Mehrere Tabs lassen sich zusammen in einer Datei speichern.</li>
         <li><b>OpenStrand-Agent:</b> Beschreiben Sie einen Entwurf, und der Agent zeichnet ihn für Sie oder zeichnet einen Knoten Schritt für Schritt. Wählen Sie ein Modell und tragen Sie Ihren Schlüssel in den Einstellungen unter Modelle ein.</li>
@@ -585,6 +600,7 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Piani:</b> Con Nuovo Piano metti i trefoli su piani diversi. Una maschera non taglia mai un trefolo di un piano più alto. La nuova pagina Piani e maschere nelle Impostazioni mostra quando ne serve uno.</li>
         <li><b>Tendi gruppo:</b> Stringi i trefoli di un gruppo come un vero nodo. Ogni incrocio mantiene il suo sopra e sotto.</li>
+        <li><b>Stile del filo:</b> Ombreggia i fili con un bordo chiaro e uno scuro: Smusso, Tubo, Morbido o il tuo. Sceglilo per un set o un livello dal clic destro, o per il progetto nelle Impostazioni, alla voce Fili e stile.</li>
         <li><b>Pagina Esempi più grande:</b> 139 disegni con immagine, che trovi con qualsiasi loro nome. Molti nodi hanno i passaggi per farli.</li>
         <li><b>Schede:</b> Le schede ora stanno nella barra, scorrono quando sono tante e si riordinano trascinandole. Più schede si possono salvare insieme in un solo file.</li>
         <li><b>Agente OpenStrand:</b> Descrivi un disegno e l'agente lo disegna per te, o disegna un nodo passo per passo. Scegli un modello e aggiungi la tua chiave nelle Impostazioni, alla voce Modelli.</li>
@@ -600,6 +616,7 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveles:</b> Con Nuevo Nivel colocas los cordones en niveles. Una máscara nunca corta un cordón de un nivel más alto. La nueva página Niveles y máscaras de la Configuración muestra cuándo necesitas uno.</li>
         <li><b>Estirar grupo:</b> Aprieta los cordones de un grupo como un nudo real. Cada cruce conserva lo que va arriba y lo que va abajo.</li>
+        <li><b>Estilo del cordón:</b> Sombrea los cordones con un borde claro y uno oscuro: Bisel, Tubo, Suave o el tuyo. Elígelo para un conjunto o una capa con el clic derecho, o para el proyecto en la Configuración, en Cordones y estilo.</li>
         <li><b>Página de Ejemplos más grande:</b> 139 diseños con imagen, que encuentras por cualquiera de sus nombres. Muchos nudos traen sus pasos para atarlos.</li>
         <li><b>Pestañas:</b> Las pestañas ahora caben en la barra, se desplazan cuando hay muchas y se reordenan arrastrándolas. Puedes guardar varias pestañas juntas en un solo archivo.</li>
         <li><b>Agente OpenStrand:</b> Describe un diseño y el agente lo dibuja por ti, o dibuja un nudo paso a paso. Elige un modelo y añade tu clave en la Configuración, en Modelos.</li>
@@ -615,6 +632,7 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Níveis:</b> Com Novo Nível, as mechas ficam em níveis. Uma máscara nunca corta uma mecha de um nível mais alto. A nova página Níveis e máscaras nas Configurações mostra quando usar um.</li>
         <li><b>Esticar grupo:</b> Aperte as mechas de um grupo como um nó de verdade. Cada cruzamento mantém o que fica por cima e por baixo.</li>
+        <li><b>Estilo do fio:</b> Sombreie os fios com uma borda clara e outra escura: Bisel, Tubo, Suave ou o seu. Escolha-o para um conjunto ou uma camada no clique direito, ou para o projeto nas Configurações, em Fios e estilo.</li>
         <li><b>Página de Exemplos maior:</b> 139 desenhos com imagem, encontrados por qualquer um dos seus nomes. Muitos nós vêm com os passos para atá-los.</li>
         <li><b>Abas:</b> As abas agora cabem na barra, rolam quando são muitas e podem ser arrastadas para mudar a ordem. Várias abas podem ser salvas juntas num só arquivo.</li>
         <li><b>Agente OpenStrand:</b> Descreva um desenho e o agente o desenha para você, ou desenha um nó passo a passo. Escolha um modelo e adicione a sua chave nas Configurações, em Modelos.</li>
@@ -631,6 +649,7 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>&#x05E8;&#x05DE;&#x05D5;&#x05EA;:</b> &#x05E2;&#x05DD; &#x05F4;&#x05E8;&#x05DE;&#x05D4; &#x05D7;&#x05D3;&#x05E9;&#x05D4;&#x05F4; &#x05DE;&#x05E0;&#x05D9;&#x05D7;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D1;&#x05E8;&#x05DE;&#x05D5;&#x05EA;. &#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D0;&#x05E3; &#x05E4;&#x05E2;&#x05DD; &#x05DC;&#x05D0; &#x05D7;&#x05D5;&#x05EA;&#x05DB;&#x05EA; &#x05D7;&#x05D5;&#x05D8; &#x05E9;&#x05E0;&#x05DE;&#x05E6;&#x05D0; &#x05D1;&#x05E8;&#x05DE;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4; &#x05D9;&#x05D5;&#x05EA;&#x05E8;. &#x05D4;&#x05D3;&#x05E3; &#x05D4;&#x05D7;&#x05D3;&#x05E9; &#x05F4;&#x05E8;&#x05DE;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;&#x05F4; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DE;&#x05EA;&#x05D9; &#x05E6;&#x05E8;&#x05D9;&#x05DA; &#x05E8;&#x05DE;&#x05D4;.</li>
         <li><b>&#x05DE;&#x05EA;&#x05D9;&#x05D7;&#x05EA; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05DE;&#x05D5;&#x05EA;&#x05D7;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4; &#x05DB;&#x05DE;&#x05D5; &#x05E7;&#x05E9;&#x05E8; &#x05D0;&#x05DE;&#x05D9;&#x05EA;&#x05D9;. &#x05DB;&#x05DC; &#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05EA; &#x05E2;&#x05DC; &#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05E2;&#x05DC; &#x05D5;&#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05EA;&#x05D7;&#x05EA;.</li>
+        <li><b>&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF; &#x05D7;&#x05D5;&#x05D8;:</b> &#x05DE;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05D0;&#x05E8; &#x05D5;&#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05E6;&#x05DC;: &#x05E9;&#x05D9;&#x05E4;&#x05D5;&#x05E2;, &#x05E6;&#x05D9;&#x05E0;&#x05D5;&#x05E8;, &#x05E8;&#x05DA; &#x05D0;&#x05D5; &#x05E9;&#x05D9;&#x05DC;&#x05D5;&#x05D1; &#x05DE;&#x05E9;&#x05DC;&#x05DB;&#x05DD;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05DC;&#x05E1;&#x05D8; &#x05E9;&#x05DC;&#x05DD; &#x05D0;&#x05D5; &#x05DC;&#x05E9;&#x05DB;&#x05D1;&#x05D4; &#x05D0;&#x05D7;&#x05EA; &#x05DE;&#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8; &#x05D4;&#x05E7;&#x05DC;&#x05D9;&#x05E7; &#x05D4;&#x05D9;&#x05DE;&#x05E0;&#x05D9;, &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05DC; &#x05D4;&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D5;&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF;&#x05F4;.</li>
         <li><b>&#x05D3;&#x05E3; &#x05D3;&#x05D5;&#x05D2;&#x05DE;&#x05D0;&#x05D5;&#x05EA; &#x05D2;&#x05D3;&#x05D5;&#x05DC; &#x05D9;&#x05D5;&#x05EA;&#x05E8;:</b> 139 &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05EA;&#x05DE;&#x05D5;&#x05E0;&#x05D4;, &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05DE;&#x05E6;&#x05D5;&#x05D0; &#x05D1;&#x05DB;&#x05DC; &#x05D0;&#x05D7;&#x05D3; &#x05DE;&#x05D4;&#x05E9;&#x05DE;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;. &#x05DC;&#x05E7;&#x05E9;&#x05E8;&#x05D9;&#x05DD; &#x05E8;&#x05D1;&#x05D9;&#x05DD; &#x05D9;&#x05E9; &#x05D2;&#x05DD; &#x05E9;&#x05DC;&#x05D1;&#x05D9; &#x05E7;&#x05E9;&#x05D9;&#x05E8;&#x05D4;.</li>
         <li><b>&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA;:</b> &#x05D4;&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05E0;&#x05DB;&#x05E0;&#x05E1;&#x05D5;&#x05EA; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D1;&#x05E1;&#x05E8;&#x05D2;&#x05DC;, &#x05E0;&#x05D2;&#x05DC;&#x05DC;&#x05D5;&#x05EA; &#x05DB;&#x05E9;&#x05D9;&#x05E9; &#x05D4;&#x05E8;&#x05D1;&#x05D4;, &#x05D5;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05D2;&#x05E8;&#x05D5;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05DF; &#x05DB;&#x05D3;&#x05D9; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05EA; &#x05D4;&#x05E1;&#x05D3;&#x05E8;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05DE;&#x05D5;&#x05E8; &#x05DB;&#x05DE;&#x05D4; &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D9;&#x05D7;&#x05D3; &#x05D1;&#x05E7;&#x05D5;&#x05D1;&#x05E5; &#x05D0;&#x05D7;&#x05D3;.</li>
         <li><b>&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05E9;&#x05DC; OpenStrand:</b> &#x05DE;&#x05EA;&#x05D0;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1; &#x05D5;&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05D1;&#x05E9;&#x05D1;&#x05D9;&#x05DC;&#x05DB;&#x05DD;, &#x05D0;&#x05D5; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05E7;&#x05E9;&#x05E8; &#x05E9;&#x05DC;&#x05D1; &#x05D0;&#x05D7;&#x05E8; &#x05E9;&#x05DC;&#x05D1;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05DE;&#x05D5;&#x05D3;&#x05DC; &#x05D5;&#x05DE;&#x05D5;&#x05E1;&#x05D9;&#x05E4;&#x05D9;&#x05DD; &#x05DE;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05DE;&#x05D5;&#x05D3;&#x05DC;&#x05D9;&#x05DD;&#x05F4;.</li>
@@ -647,6 +666,7 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Уровни:</b> Кнопкой «Новый уровень» пряди раскладываются по уровням. Маска никогда не режет прядь на более высоком уровне. Новая страница «Уровни и маски» в настройках показывает, когда нужен уровень.</li>
         <li><b>Затянуть группу:</b> Затяните пряди группы, как настоящий узел. Каждое пересечение сохраняет, что сверху и что снизу.</li>
+        <li><b>Стиль пряди:</b> Придайте прядям освещённый и затенённый край: Фаска, Трубка, Мягкий или ваше собственное сочетание. Выберите его для целого набора или одного слоя в контекстном меню, или для всего проекта в настройках, в разделе «Пряди и стиль».</li>
         <li><b>Больше примеров:</b> 139 узоров с картинками, которые находятся по любому их названию. У многих узлов есть шаги завязывания.</li>
         <li><b>Вкладки:</b> Вкладки теперь помещаются на панели, прокручиваются, когда их много, и переставляются перетаскиванием. Несколько вкладок можно сохранить вместе в одном файле.</li>
         <li><b>Агент OpenStrand:</b> Опишите узор, и агент нарисует его за вас или нарисует узел шаг за шагом. Выберите модель и добавьте ключ в настройках, в разделе «Модели».</li>
@@ -662,6 +682,7 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Kerrokset:</b> Uusi kerros -painikkeella säikeet sijoitetaan kerroksiin. Maski ei koskaan leikkaa ylemmän kerroksen säiettä. Asetusten uusi Kerrokset ja maskit -sivu näyttää, milloin kerros tarvitaan.</li>
         <li><b>Kiristä ryhmä:</b> Kiristä ryhmän säikeet kuin oikea solmu. Jokainen risteys säilyttää sen, mikä on päällä ja mikä alla.</li>
+        <li><b>Säikeen tyyli:</b> Varjosta säikeet valaistulla ja varjostetulla reunalla: Viiste, Putki, Pehmeä tai oma. Valitse se joukolle tai tasolle hiiren oikean painikkeen valikosta, tai koko projektille asetuksissa, kohdassa Säikeet ja tyyli.</li>
         <li><b>Laajempi esimerkkisivu:</b> 139 kuviota kuvineen, ja ne löytyvät millä tahansa nimellään. Monessa solmussa on mukana sitomisen vaiheet.</li>
         <li><b>Välilehdet:</b> Välilehdet mahtuvat nyt palkkiin, vierivät kun niitä on paljon, ja niiden järjestystä voi muuttaa vetämällä. Useita välilehtiä voi tallentaa yhdessä samaan tiedostoon.</li>
         <li><b>OpenStrand-agentti:</b> Kuvaile kuvio, niin agentti piirtää sen puolestasi tai piirtää solmun vaihe vaiheelta. Valitse malli ja lisää avaimesi asetuksissa, kohdassa Mallit.</li>
@@ -677,6 +698,7 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Nivåer:</b> Med Ny nivå lägger du strängar på nivåer. En mask skär aldrig en sträng på en högre nivå. Den nya sidan Nivåer och masker i Inställningar visar när du behöver en.</li>
         <li><b>Sträck gruppen:</b> Dra åt en grupps strängar som en riktig knut. Varje korsning behåller vad som ligger över och under.</li>
+        <li><b>Strängstil:</b> Skugga strängar med en belyst och en skuggad kant, som Fas, Rör, Mjuk eller din egen blandning. Välj den för en hel uppsättning eller ett enda lager i högerklicksmenyn, eller för hela projektet i Inställningar, under Strängar och stil.</li>
         <li><b>Större exempelsida:</b> 139 mönster med bild, som du hittar under vilket av deras namn som helst. Många knutar har med stegen för att knyta dem.</li>
         <li><b>Flikar:</b> Flikarna får nu plats i fältet, rullar när de är många och kan dras till en ny ordning. Flera flikar kan sparas tillsammans i en fil.</li>
         <li><b>OpenStrand-agenten:</b> Beskriv ett mönster så ritar agenten det åt dig, eller ritar en knut steg för steg. Välj en modell och lägg till din nyckel i Inställningar, under Modeller.</li>
@@ -692,6 +714,7 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>レベル:</b> 「新しいレベル」でストランドをレベルに分けられます。マスクが上のレベルのストランドを切ることはありません。設定の新しい「レベルとマスク」ページで、レベルが必要な場面を説明しています。</li>
         <li><b>グループを引き締める:</b> グループのストランドを本物の結び目のように引き締めます。どの交差も上下の順番を保ちます。</li>
+        <li><b>ストランドスタイル:</b> ストランドに明るい縁と暗い縁の陰影を付けます。ベベル、チューブ、ソフト、または自分好みの組み合わせを選べます。右クリックメニューからセット全体または1つのレイヤーに、設定の「ストランドとスタイル」からプロジェクト全体に適用できます。</li>
         <li><b>サンプルページの拡充:</b> 画像付きの 139 のデザインを、どの呼び名でも検索できます。多くの結び目には結び方の手順も付いています。</li>
         <li><b>タブ:</b> タブがバーに収まり、多いときはスクロールでき、ドラッグで並べ替えられます。複数のタブを 1 つのファイルにまとめて保存できます。</li>
         <li><b>OpenStrand エージェント:</b> デザインを説明すると、エージェントが描いてくれます。結び目を手順ごとに描くこともできます。設定の「モデル」でモデルを選び、キーを追加してください。</li>
@@ -707,6 +730,7 @@ cat > "$RESOURCES_DIR/fr.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>层级:</b> 用“新建层级”把绳股放到不同层级上。遮罩永远不会切断更高层级上的绳股。设置中新增的“层级与遮罩”页面说明何时需要层级。</li>
         <li><b>拉紧组:</b> 像拉紧真正的绳结一样拉紧一个组的绳股。每个交叉点都保持原来的上下关系。</li>
+        <li><b>绳股样式:</b> 为绳股加上亮边和暗边的阴影：斜面、圆管、柔和，或你自己的组合。可在右键菜单中为整个集合或单个图层设置，也可在设置的“绳股与样式”中为整个项目设置。</li>
         <li><b>更大的示例页面:</b> 139 个带图片的设计，可以用任何名称搜索。许多绳结还附有打结步骤。</li>
         <li><b>标签页:</b> 标签页现在会适应标签栏，过多时可以滚动，并可拖动调整顺序。多个标签页可以一起保存到一个文件中。</li>
         <li><b>OpenStrand 智能体:</b> 描述一个设计，智能体就会为你画出来，也可以一步一步画出一个绳结。在设置的“模型”中选择模型并添加你的密钥。</li>
@@ -733,6 +757,7 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Stufen:</b> Mit Neue Stufe legen Sie Stränge auf Stufen. Eine Maske schneidet nie einen Strang auf einer höheren Stufe. Die neue Seite Stufen &amp; Masken in den Einstellungen zeigt, wann Sie eine brauchen.</li>
         <li><b>Gruppe straffen:</b> Ziehen Sie die Stränge einer Gruppe fest wie einen echten Knoten. Jede Kreuzung behält ihr Oben und Unten.</li>
+        <li><b>Strangstil:</b> Schattieren Sie Stränge mit heller und dunkler Kante: Fase, Röhre, Weich oder eigene Werte. Für einen Satz oder eine Ebene im Rechtsklickmenü, für das ganze Projekt in den Einstellungen unter Stränge &amp; Stil.</li>
         <li><b>Größere Beispielseite:</b> 139 Entwürfe mit Bild, auffindbar unter jedem ihrer Namen. Viele Knoten kommen mit ihren Knüpfschritten.</li>
         <li><b>Tabs:</b> Tabs passen jetzt in die Leiste, scrollen, wenn es viele sind, und lassen sich durch Ziehen neu ordnen. Mehrere Tabs lassen sich zusammen in einer Datei speichern.</li>
         <li><b>OpenStrand-Agent:</b> Beschreiben Sie einen Entwurf, und der Agent zeichnet ihn für Sie oder zeichnet einen Knoten Schritt für Schritt. Wählen Sie ein Modell und tragen Sie Ihren Schlüssel in den Einstellungen unter Modelle ein.</li>
@@ -748,6 +773,7 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Levels:</b> Put strands on levels with New Level. A mask never cuts a strand on a higher level. The new Levels &amp; Masks page in Settings shows when you need one.</li>
         <li><b>Stretch Group:</b> Pull a group's strands tight like a real knot. Every crossing keeps its over and under.</li>
+        <li><b>Strand Style:</b> Shade strands with a lit and a shaded edge: Bevel, Tube, Soft or your own. Set it for a whole set or one layer from the right-click menu, or for the project in Settings, under Strands &amp; Style.</li>
         <li><b>Bigger Samples Page:</b> 139 designs with pictures, found by any of their names. Many knots come with their tying steps.</li>
         <li><b>Tabs:</b> Tabs now fit the bar, scroll when there are many and can be dragged into a new order. Several tabs can be saved together in one file.</li>
         <li><b>OpenStrand Agent:</b> Describe a design and the agent draws it for you, or draws a knot step by step. Choose a model and add your key in Settings, under Models.</li>
@@ -763,6 +789,7 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveaux:</b> Placez les brins sur des niveaux avec Nouv. Niveau. Un masque ne coupe jamais un brin d'un niveau plus haut. La nouvelle page Niveaux et masques des Paramètres montre quand en ajouter un.</li>
         <li><b>Étirer le groupe:</b> Serrez les brins d'un groupe comme un vrai nœud. Chaque croisement garde son dessus et son dessous.</li>
+        <li><b>Style du brin:</b> Ombrez les brins d'un bord éclairé et d'un bord ombré : Biseau, Tube, Doux ou le vôtre. Réglez-le pour un ensemble ou un calque par le clic droit, ou pour le projet dans les Paramètres, sous Brins et style.</li>
         <li><b>Page Exemples agrandie:</b> 139 motifs avec image, trouvés par n'importe lequel de leurs noms. Beaucoup de nœuds viennent avec leurs étapes.</li>
         <li><b>Onglets:</b> Les onglets tiennent dans la barre, défilent quand ils sont nombreux et se réordonnent par glisser. Plusieurs onglets peuvent être enregistrés ensemble dans un seul fichier.</li>
         <li><b>Agent OpenStrand:</b> Décrivez un motif et l'agent le dessine pour vous, ou dessine un nœud étape par étape. Choisissez un modèle et ajoutez votre clé dans les Paramètres, sous Modèles.</li>
@@ -778,6 +805,7 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Piani:</b> Con Nuovo Piano metti i trefoli su piani diversi. Una maschera non taglia mai un trefolo di un piano più alto. La nuova pagina Piani e maschere nelle Impostazioni mostra quando ne serve uno.</li>
         <li><b>Tendi gruppo:</b> Stringi i trefoli di un gruppo come un vero nodo. Ogni incrocio mantiene il suo sopra e sotto.</li>
+        <li><b>Stile del filo:</b> Ombreggia i fili con un bordo chiaro e uno scuro: Smusso, Tubo, Morbido o il tuo. Sceglilo per un set o un livello dal clic destro, o per il progetto nelle Impostazioni, alla voce Fili e stile.</li>
         <li><b>Pagina Esempi più grande:</b> 139 disegni con immagine, che trovi con qualsiasi loro nome. Molti nodi hanno i passaggi per farli.</li>
         <li><b>Schede:</b> Le schede ora stanno nella barra, scorrono quando sono tante e si riordinano trascinandole. Più schede si possono salvare insieme in un solo file.</li>
         <li><b>Agente OpenStrand:</b> Descrivi un disegno e l'agente lo disegna per te, o disegna un nodo passo per passo. Scegli un modello e aggiungi la tua chiave nelle Impostazioni, alla voce Modelli.</li>
@@ -793,6 +821,7 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveles:</b> Con Nuevo Nivel colocas los cordones en niveles. Una máscara nunca corta un cordón de un nivel más alto. La nueva página Niveles y máscaras de la Configuración muestra cuándo necesitas uno.</li>
         <li><b>Estirar grupo:</b> Aprieta los cordones de un grupo como un nudo real. Cada cruce conserva lo que va arriba y lo que va abajo.</li>
+        <li><b>Estilo del cordón:</b> Sombrea los cordones con un borde claro y uno oscuro: Bisel, Tubo, Suave o el tuyo. Elígelo para un conjunto o una capa con el clic derecho, o para el proyecto en la Configuración, en Cordones y estilo.</li>
         <li><b>Página de Ejemplos más grande:</b> 139 diseños con imagen, que encuentras por cualquiera de sus nombres. Muchos nudos traen sus pasos para atarlos.</li>
         <li><b>Pestañas:</b> Las pestañas ahora caben en la barra, se desplazan cuando hay muchas y se reordenan arrastrándolas. Puedes guardar varias pestañas juntas en un solo archivo.</li>
         <li><b>Agente OpenStrand:</b> Describe un diseño y el agente lo dibuja por ti, o dibuja un nudo paso a paso. Elige un modelo y añade tu clave en la Configuración, en Modelos.</li>
@@ -808,6 +837,7 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Níveis:</b> Com Novo Nível, as mechas ficam em níveis. Uma máscara nunca corta uma mecha de um nível mais alto. A nova página Níveis e máscaras nas Configurações mostra quando usar um.</li>
         <li><b>Esticar grupo:</b> Aperte as mechas de um grupo como um nó de verdade. Cada cruzamento mantém o que fica por cima e por baixo.</li>
+        <li><b>Estilo do fio:</b> Sombreie os fios com uma borda clara e outra escura: Bisel, Tubo, Suave ou o seu. Escolha-o para um conjunto ou uma camada no clique direito, ou para o projeto nas Configurações, em Fios e estilo.</li>
         <li><b>Página de Exemplos maior:</b> 139 desenhos com imagem, encontrados por qualquer um dos seus nomes. Muitos nós vêm com os passos para atá-los.</li>
         <li><b>Abas:</b> As abas agora cabem na barra, rolam quando são muitas e podem ser arrastadas para mudar a ordem. Várias abas podem ser salvas juntas num só arquivo.</li>
         <li><b>Agente OpenStrand:</b> Descreva um desenho e o agente o desenha para você, ou desenha um nó passo a passo. Escolha um modelo e adicione a sua chave nas Configurações, em Modelos.</li>
@@ -824,6 +854,7 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>&#x05E8;&#x05DE;&#x05D5;&#x05EA;:</b> &#x05E2;&#x05DD; &#x05F4;&#x05E8;&#x05DE;&#x05D4; &#x05D7;&#x05D3;&#x05E9;&#x05D4;&#x05F4; &#x05DE;&#x05E0;&#x05D9;&#x05D7;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D1;&#x05E8;&#x05DE;&#x05D5;&#x05EA;. &#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D0;&#x05E3; &#x05E4;&#x05E2;&#x05DD; &#x05DC;&#x05D0; &#x05D7;&#x05D5;&#x05EA;&#x05DB;&#x05EA; &#x05D7;&#x05D5;&#x05D8; &#x05E9;&#x05E0;&#x05DE;&#x05E6;&#x05D0; &#x05D1;&#x05E8;&#x05DE;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4; &#x05D9;&#x05D5;&#x05EA;&#x05E8;. &#x05D4;&#x05D3;&#x05E3; &#x05D4;&#x05D7;&#x05D3;&#x05E9; &#x05F4;&#x05E8;&#x05DE;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;&#x05F4; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DE;&#x05EA;&#x05D9; &#x05E6;&#x05E8;&#x05D9;&#x05DA; &#x05E8;&#x05DE;&#x05D4;.</li>
         <li><b>&#x05DE;&#x05EA;&#x05D9;&#x05D7;&#x05EA; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05DE;&#x05D5;&#x05EA;&#x05D7;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4; &#x05DB;&#x05DE;&#x05D5; &#x05E7;&#x05E9;&#x05E8; &#x05D0;&#x05DE;&#x05D9;&#x05EA;&#x05D9;. &#x05DB;&#x05DC; &#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05EA; &#x05E2;&#x05DC; &#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05E2;&#x05DC; &#x05D5;&#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05EA;&#x05D7;&#x05EA;.</li>
+        <li><b>&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF; &#x05D7;&#x05D5;&#x05D8;:</b> &#x05DE;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05D0;&#x05E8; &#x05D5;&#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05E6;&#x05DC;: &#x05E9;&#x05D9;&#x05E4;&#x05D5;&#x05E2;, &#x05E6;&#x05D9;&#x05E0;&#x05D5;&#x05E8;, &#x05E8;&#x05DA; &#x05D0;&#x05D5; &#x05E9;&#x05D9;&#x05DC;&#x05D5;&#x05D1; &#x05DE;&#x05E9;&#x05DC;&#x05DB;&#x05DD;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05DC;&#x05E1;&#x05D8; &#x05E9;&#x05DC;&#x05DD; &#x05D0;&#x05D5; &#x05DC;&#x05E9;&#x05DB;&#x05D1;&#x05D4; &#x05D0;&#x05D7;&#x05EA; &#x05DE;&#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8; &#x05D4;&#x05E7;&#x05DC;&#x05D9;&#x05E7; &#x05D4;&#x05D9;&#x05DE;&#x05E0;&#x05D9;, &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05DC; &#x05D4;&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D5;&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF;&#x05F4;.</li>
         <li><b>&#x05D3;&#x05E3; &#x05D3;&#x05D5;&#x05D2;&#x05DE;&#x05D0;&#x05D5;&#x05EA; &#x05D2;&#x05D3;&#x05D5;&#x05DC; &#x05D9;&#x05D5;&#x05EA;&#x05E8;:</b> 139 &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05EA;&#x05DE;&#x05D5;&#x05E0;&#x05D4;, &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05DE;&#x05E6;&#x05D5;&#x05D0; &#x05D1;&#x05DB;&#x05DC; &#x05D0;&#x05D7;&#x05D3; &#x05DE;&#x05D4;&#x05E9;&#x05DE;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;. &#x05DC;&#x05E7;&#x05E9;&#x05E8;&#x05D9;&#x05DD; &#x05E8;&#x05D1;&#x05D9;&#x05DD; &#x05D9;&#x05E9; &#x05D2;&#x05DD; &#x05E9;&#x05DC;&#x05D1;&#x05D9; &#x05E7;&#x05E9;&#x05D9;&#x05E8;&#x05D4;.</li>
         <li><b>&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA;:</b> &#x05D4;&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05E0;&#x05DB;&#x05E0;&#x05E1;&#x05D5;&#x05EA; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D1;&#x05E1;&#x05E8;&#x05D2;&#x05DC;, &#x05E0;&#x05D2;&#x05DC;&#x05DC;&#x05D5;&#x05EA; &#x05DB;&#x05E9;&#x05D9;&#x05E9; &#x05D4;&#x05E8;&#x05D1;&#x05D4;, &#x05D5;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05D2;&#x05E8;&#x05D5;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05DF; &#x05DB;&#x05D3;&#x05D9; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05EA; &#x05D4;&#x05E1;&#x05D3;&#x05E8;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05DE;&#x05D5;&#x05E8; &#x05DB;&#x05DE;&#x05D4; &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D9;&#x05D7;&#x05D3; &#x05D1;&#x05E7;&#x05D5;&#x05D1;&#x05E5; &#x05D0;&#x05D7;&#x05D3;.</li>
         <li><b>&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05E9;&#x05DC; OpenStrand:</b> &#x05DE;&#x05EA;&#x05D0;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1; &#x05D5;&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05D1;&#x05E9;&#x05D1;&#x05D9;&#x05DC;&#x05DB;&#x05DD;, &#x05D0;&#x05D5; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05E7;&#x05E9;&#x05E8; &#x05E9;&#x05DC;&#x05D1; &#x05D0;&#x05D7;&#x05E8; &#x05E9;&#x05DC;&#x05D1;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05DE;&#x05D5;&#x05D3;&#x05DC; &#x05D5;&#x05DE;&#x05D5;&#x05E1;&#x05D9;&#x05E4;&#x05D9;&#x05DD; &#x05DE;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05DE;&#x05D5;&#x05D3;&#x05DC;&#x05D9;&#x05DD;&#x05F4;.</li>
@@ -840,6 +871,7 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Уровни:</b> Кнопкой «Новый уровень» пряди раскладываются по уровням. Маска никогда не режет прядь на более высоком уровне. Новая страница «Уровни и маски» в настройках показывает, когда нужен уровень.</li>
         <li><b>Затянуть группу:</b> Затяните пряди группы, как настоящий узел. Каждое пересечение сохраняет, что сверху и что снизу.</li>
+        <li><b>Стиль пряди:</b> Придайте прядям освещённый и затенённый край: Фаска, Трубка, Мягкий или ваше собственное сочетание. Выберите его для целого набора или одного слоя в контекстном меню, или для всего проекта в настройках, в разделе «Пряди и стиль».</li>
         <li><b>Больше примеров:</b> 139 узоров с картинками, которые находятся по любому их названию. У многих узлов есть шаги завязывания.</li>
         <li><b>Вкладки:</b> Вкладки теперь помещаются на панели, прокручиваются, когда их много, и переставляются перетаскиванием. Несколько вкладок можно сохранить вместе в одном файле.</li>
         <li><b>Агент OpenStrand:</b> Опишите узор, и агент нарисует его за вас или нарисует узел шаг за шагом. Выберите модель и добавьте ключ в настройках, в разделе «Модели».</li>
@@ -855,6 +887,7 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Kerrokset:</b> Uusi kerros -painikkeella säikeet sijoitetaan kerroksiin. Maski ei koskaan leikkaa ylemmän kerroksen säiettä. Asetusten uusi Kerrokset ja maskit -sivu näyttää, milloin kerros tarvitaan.</li>
         <li><b>Kiristä ryhmä:</b> Kiristä ryhmän säikeet kuin oikea solmu. Jokainen risteys säilyttää sen, mikä on päällä ja mikä alla.</li>
+        <li><b>Säikeen tyyli:</b> Varjosta säikeet valaistulla ja varjostetulla reunalla: Viiste, Putki, Pehmeä tai oma. Valitse se joukolle tai tasolle hiiren oikean painikkeen valikosta, tai koko projektille asetuksissa, kohdassa Säikeet ja tyyli.</li>
         <li><b>Laajempi esimerkkisivu:</b> 139 kuviota kuvineen, ja ne löytyvät millä tahansa nimellään. Monessa solmussa on mukana sitomisen vaiheet.</li>
         <li><b>Välilehdet:</b> Välilehdet mahtuvat nyt palkkiin, vierivät kun niitä on paljon, ja niiden järjestystä voi muuttaa vetämällä. Useita välilehtiä voi tallentaa yhdessä samaan tiedostoon.</li>
         <li><b>OpenStrand-agentti:</b> Kuvaile kuvio, niin agentti piirtää sen puolestasi tai piirtää solmun vaihe vaiheelta. Valitse malli ja lisää avaimesi asetuksissa, kohdassa Mallit.</li>
@@ -870,6 +903,7 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Nivåer:</b> Med Ny nivå lägger du strängar på nivåer. En mask skär aldrig en sträng på en högre nivå. Den nya sidan Nivåer och masker i Inställningar visar när du behöver en.</li>
         <li><b>Sträck gruppen:</b> Dra åt en grupps strängar som en riktig knut. Varje korsning behåller vad som ligger över och under.</li>
+        <li><b>Strängstil:</b> Skugga strängar med en belyst och en skuggad kant, som Fas, Rör, Mjuk eller din egen blandning. Välj den för en hel uppsättning eller ett enda lager i högerklicksmenyn, eller för hela projektet i Inställningar, under Strängar och stil.</li>
         <li><b>Större exempelsida:</b> 139 mönster med bild, som du hittar under vilket av deras namn som helst. Många knutar har med stegen för att knyta dem.</li>
         <li><b>Flikar:</b> Flikarna får nu plats i fältet, rullar när de är många och kan dras till en ny ordning. Flera flikar kan sparas tillsammans i en fil.</li>
         <li><b>OpenStrand-agenten:</b> Beskriv ett mönster så ritar agenten det åt dig, eller ritar en knut steg för steg. Välj en modell och lägg till din nyckel i Inställningar, under Modeller.</li>
@@ -885,6 +919,7 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>レベル:</b> 「新しいレベル」でストランドをレベルに分けられます。マスクが上のレベルのストランドを切ることはありません。設定の新しい「レベルとマスク」ページで、レベルが必要な場面を説明しています。</li>
         <li><b>グループを引き締める:</b> グループのストランドを本物の結び目のように引き締めます。どの交差も上下の順番を保ちます。</li>
+        <li><b>ストランドスタイル:</b> ストランドに明るい縁と暗い縁の陰影を付けます。ベベル、チューブ、ソフト、または自分好みの組み合わせを選べます。右クリックメニューからセット全体または1つのレイヤーに、設定の「ストランドとスタイル」からプロジェクト全体に適用できます。</li>
         <li><b>サンプルページの拡充:</b> 画像付きの 139 のデザインを、どの呼び名でも検索できます。多くの結び目には結び方の手順も付いています。</li>
         <li><b>タブ:</b> タブがバーに収まり、多いときはスクロールでき、ドラッグで並べ替えられます。複数のタブを 1 つのファイルにまとめて保存できます。</li>
         <li><b>OpenStrand エージェント:</b> デザインを説明すると、エージェントが描いてくれます。結び目を手順ごとに描くこともできます。設定の「モデル」でモデルを選び、キーを追加してください。</li>
@@ -900,6 +935,7 @@ cat > "$RESOURCES_DIR/de.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>层级:</b> 用“新建层级”把绳股放到不同层级上。遮罩永远不会切断更高层级上的绳股。设置中新增的“层级与遮罩”页面说明何时需要层级。</li>
         <li><b>拉紧组:</b> 像拉紧真正的绳结一样拉紧一个组的绳股。每个交叉点都保持原来的上下关系。</li>
+        <li><b>绳股样式:</b> 为绳股加上亮边和暗边的阴影：斜面、圆管、柔和，或你自己的组合。可在右键菜单中为整个集合或单个图层设置，也可在设置的“绳股与样式”中为整个项目设置。</li>
         <li><b>更大的示例页面:</b> 139 个带图片的设计，可以用任何名称搜索。许多绳结还附有打结步骤。</li>
         <li><b>标签页:</b> 标签页现在会适应标签栏，过多时可以滚动，并可拖动调整顺序。多个标签页可以一起保存到一个文件中。</li>
         <li><b>OpenStrand 智能体:</b> 描述一个设计，智能体就会为你画出来，也可以一步一步画出一个绳结。在设置的“模型”中选择模型并添加你的密钥。</li>
@@ -926,6 +962,7 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Piani:</b> Con Nuovo Piano metti i trefoli su piani diversi. Una maschera non taglia mai un trefolo di un piano più alto. La nuova pagina Piani e maschere nelle Impostazioni mostra quando ne serve uno.</li>
         <li><b>Tendi gruppo:</b> Stringi i trefoli di un gruppo come un vero nodo. Ogni incrocio mantiene il suo sopra e sotto.</li>
+        <li><b>Stile del filo:</b> Ombreggia i fili con un bordo chiaro e uno scuro: Smusso, Tubo, Morbido o il tuo. Sceglilo per un set o un livello dal clic destro, o per il progetto nelle Impostazioni, alla voce Fili e stile.</li>
         <li><b>Pagina Esempi più grande:</b> 139 disegni con immagine, che trovi con qualsiasi loro nome. Molti nodi hanno i passaggi per farli.</li>
         <li><b>Schede:</b> Le schede ora stanno nella barra, scorrono quando sono tante e si riordinano trascinandole. Più schede si possono salvare insieme in un solo file.</li>
         <li><b>Agente OpenStrand:</b> Descrivi un disegno e l'agente lo disegna per te, o disegna un nodo passo per passo. Scegli un modello e aggiungi la tua chiave nelle Impostazioni, alla voce Modelli.</li>
@@ -941,6 +978,7 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Levels:</b> Put strands on levels with New Level. A mask never cuts a strand on a higher level. The new Levels &amp; Masks page in Settings shows when you need one.</li>
         <li><b>Stretch Group:</b> Pull a group's strands tight like a real knot. Every crossing keeps its over and under.</li>
+        <li><b>Strand Style:</b> Shade strands with a lit and a shaded edge: Bevel, Tube, Soft or your own. Set it for a whole set or one layer from the right-click menu, or for the project in Settings, under Strands &amp; Style.</li>
         <li><b>Bigger Samples Page:</b> 139 designs with pictures, found by any of their names. Many knots come with their tying steps.</li>
         <li><b>Tabs:</b> Tabs now fit the bar, scroll when there are many and can be dragged into a new order. Several tabs can be saved together in one file.</li>
         <li><b>OpenStrand Agent:</b> Describe a design and the agent draws it for you, or draws a knot step by step. Choose a model and add your key in Settings, under Models.</li>
@@ -956,6 +994,7 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Stufen:</b> Mit Neue Stufe legen Sie Stränge auf Stufen. Eine Maske schneidet nie einen Strang auf einer höheren Stufe. Die neue Seite Stufen &amp; Masken in den Einstellungen zeigt, wann Sie eine brauchen.</li>
         <li><b>Gruppe straffen:</b> Ziehen Sie die Stränge einer Gruppe fest wie einen echten Knoten. Jede Kreuzung behält ihr Oben und Unten.</li>
+        <li><b>Strangstil:</b> Schattieren Sie Stränge mit heller und dunkler Kante: Fase, Röhre, Weich oder eigene Werte. Für einen Satz oder eine Ebene im Rechtsklickmenü, für das ganze Projekt in den Einstellungen unter Stränge &amp; Stil.</li>
         <li><b>Größere Beispielseite:</b> 139 Entwürfe mit Bild, auffindbar unter jedem ihrer Namen. Viele Knoten kommen mit ihren Knüpfschritten.</li>
         <li><b>Tabs:</b> Tabs passen jetzt in die Leiste, scrollen, wenn es viele sind, und lassen sich durch Ziehen neu ordnen. Mehrere Tabs lassen sich zusammen in einer Datei speichern.</li>
         <li><b>OpenStrand-Agent:</b> Beschreiben Sie einen Entwurf, und der Agent zeichnet ihn für Sie oder zeichnet einen Knoten Schritt für Schritt. Wählen Sie ein Modell und tragen Sie Ihren Schlüssel in den Einstellungen unter Modelle ein.</li>
@@ -971,6 +1010,7 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveaux:</b> Placez les brins sur des niveaux avec Nouv. Niveau. Un masque ne coupe jamais un brin d'un niveau plus haut. La nouvelle page Niveaux et masques des Paramètres montre quand en ajouter un.</li>
         <li><b>Étirer le groupe:</b> Serrez les brins d'un groupe comme un vrai nœud. Chaque croisement garde son dessus et son dessous.</li>
+        <li><b>Style du brin:</b> Ombrez les brins d'un bord éclairé et d'un bord ombré : Biseau, Tube, Doux ou le vôtre. Réglez-le pour un ensemble ou un calque par le clic droit, ou pour le projet dans les Paramètres, sous Brins et style.</li>
         <li><b>Page Exemples agrandie:</b> 139 motifs avec image, trouvés par n'importe lequel de leurs noms. Beaucoup de nœuds viennent avec leurs étapes.</li>
         <li><b>Onglets:</b> Les onglets tiennent dans la barre, défilent quand ils sont nombreux et se réordonnent par glisser. Plusieurs onglets peuvent être enregistrés ensemble dans un seul fichier.</li>
         <li><b>Agent OpenStrand:</b> Décrivez un motif et l'agent le dessine pour vous, ou dessine un nœud étape par étape. Choisissez un modèle et ajoutez votre clé dans les Paramètres, sous Modèles.</li>
@@ -986,6 +1026,7 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveles:</b> Con Nuevo Nivel colocas los cordones en niveles. Una máscara nunca corta un cordón de un nivel más alto. La nueva página Niveles y máscaras de la Configuración muestra cuándo necesitas uno.</li>
         <li><b>Estirar grupo:</b> Aprieta los cordones de un grupo como un nudo real. Cada cruce conserva lo que va arriba y lo que va abajo.</li>
+        <li><b>Estilo del cordón:</b> Sombrea los cordones con un borde claro y uno oscuro: Bisel, Tubo, Suave o el tuyo. Elígelo para un conjunto o una capa con el clic derecho, o para el proyecto en la Configuración, en Cordones y estilo.</li>
         <li><b>Página de Ejemplos más grande:</b> 139 diseños con imagen, que encuentras por cualquiera de sus nombres. Muchos nudos traen sus pasos para atarlos.</li>
         <li><b>Pestañas:</b> Las pestañas ahora caben en la barra, se desplazan cuando hay muchas y se reordenan arrastrándolas. Puedes guardar varias pestañas juntas en un solo archivo.</li>
         <li><b>Agente OpenStrand:</b> Describe un diseño y el agente lo dibuja por ti, o dibuja un nudo paso a paso. Elige un modelo y añade tu clave en la Configuración, en Modelos.</li>
@@ -1001,6 +1042,7 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Níveis:</b> Com Novo Nível, as mechas ficam em níveis. Uma máscara nunca corta uma mecha de um nível mais alto. A nova página Níveis e máscaras nas Configurações mostra quando usar um.</li>
         <li><b>Esticar grupo:</b> Aperte as mechas de um grupo como um nó de verdade. Cada cruzamento mantém o que fica por cima e por baixo.</li>
+        <li><b>Estilo do fio:</b> Sombreie os fios com uma borda clara e outra escura: Bisel, Tubo, Suave ou o seu. Escolha-o para um conjunto ou uma camada no clique direito, ou para o projeto nas Configurações, em Fios e estilo.</li>
         <li><b>Página de Exemplos maior:</b> 139 desenhos com imagem, encontrados por qualquer um dos seus nomes. Muitos nós vêm com os passos para atá-los.</li>
         <li><b>Abas:</b> As abas agora cabem na barra, rolam quando são muitas e podem ser arrastadas para mudar a ordem. Várias abas podem ser salvas juntas num só arquivo.</li>
         <li><b>Agente OpenStrand:</b> Descreva um desenho e o agente o desenha para você, ou desenha um nó passo a passo. Escolha um modelo e adicione a sua chave nas Configurações, em Modelos.</li>
@@ -1017,6 +1059,7 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>&#x05E8;&#x05DE;&#x05D5;&#x05EA;:</b> &#x05E2;&#x05DD; &#x05F4;&#x05E8;&#x05DE;&#x05D4; &#x05D7;&#x05D3;&#x05E9;&#x05D4;&#x05F4; &#x05DE;&#x05E0;&#x05D9;&#x05D7;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D1;&#x05E8;&#x05DE;&#x05D5;&#x05EA;. &#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D0;&#x05E3; &#x05E4;&#x05E2;&#x05DD; &#x05DC;&#x05D0; &#x05D7;&#x05D5;&#x05EA;&#x05DB;&#x05EA; &#x05D7;&#x05D5;&#x05D8; &#x05E9;&#x05E0;&#x05DE;&#x05E6;&#x05D0; &#x05D1;&#x05E8;&#x05DE;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4; &#x05D9;&#x05D5;&#x05EA;&#x05E8;. &#x05D4;&#x05D3;&#x05E3; &#x05D4;&#x05D7;&#x05D3;&#x05E9; &#x05F4;&#x05E8;&#x05DE;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;&#x05F4; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DE;&#x05EA;&#x05D9; &#x05E6;&#x05E8;&#x05D9;&#x05DA; &#x05E8;&#x05DE;&#x05D4;.</li>
         <li><b>&#x05DE;&#x05EA;&#x05D9;&#x05D7;&#x05EA; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05DE;&#x05D5;&#x05EA;&#x05D7;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4; &#x05DB;&#x05DE;&#x05D5; &#x05E7;&#x05E9;&#x05E8; &#x05D0;&#x05DE;&#x05D9;&#x05EA;&#x05D9;. &#x05DB;&#x05DC; &#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05EA; &#x05E2;&#x05DC; &#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05E2;&#x05DC; &#x05D5;&#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05EA;&#x05D7;&#x05EA;.</li>
+        <li><b>&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF; &#x05D7;&#x05D5;&#x05D8;:</b> &#x05DE;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05D0;&#x05E8; &#x05D5;&#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05E6;&#x05DC;: &#x05E9;&#x05D9;&#x05E4;&#x05D5;&#x05E2;, &#x05E6;&#x05D9;&#x05E0;&#x05D5;&#x05E8;, &#x05E8;&#x05DA; &#x05D0;&#x05D5; &#x05E9;&#x05D9;&#x05DC;&#x05D5;&#x05D1; &#x05DE;&#x05E9;&#x05DC;&#x05DB;&#x05DD;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05DC;&#x05E1;&#x05D8; &#x05E9;&#x05DC;&#x05DD; &#x05D0;&#x05D5; &#x05DC;&#x05E9;&#x05DB;&#x05D1;&#x05D4; &#x05D0;&#x05D7;&#x05EA; &#x05DE;&#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8; &#x05D4;&#x05E7;&#x05DC;&#x05D9;&#x05E7; &#x05D4;&#x05D9;&#x05DE;&#x05E0;&#x05D9;, &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05DC; &#x05D4;&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D5;&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF;&#x05F4;.</li>
         <li><b>&#x05D3;&#x05E3; &#x05D3;&#x05D5;&#x05D2;&#x05DE;&#x05D0;&#x05D5;&#x05EA; &#x05D2;&#x05D3;&#x05D5;&#x05DC; &#x05D9;&#x05D5;&#x05EA;&#x05E8;:</b> 139 &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05EA;&#x05DE;&#x05D5;&#x05E0;&#x05D4;, &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05DE;&#x05E6;&#x05D5;&#x05D0; &#x05D1;&#x05DB;&#x05DC; &#x05D0;&#x05D7;&#x05D3; &#x05DE;&#x05D4;&#x05E9;&#x05DE;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;. &#x05DC;&#x05E7;&#x05E9;&#x05E8;&#x05D9;&#x05DD; &#x05E8;&#x05D1;&#x05D9;&#x05DD; &#x05D9;&#x05E9; &#x05D2;&#x05DD; &#x05E9;&#x05DC;&#x05D1;&#x05D9; &#x05E7;&#x05E9;&#x05D9;&#x05E8;&#x05D4;.</li>
         <li><b>&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA;:</b> &#x05D4;&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05E0;&#x05DB;&#x05E0;&#x05E1;&#x05D5;&#x05EA; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D1;&#x05E1;&#x05E8;&#x05D2;&#x05DC;, &#x05E0;&#x05D2;&#x05DC;&#x05DC;&#x05D5;&#x05EA; &#x05DB;&#x05E9;&#x05D9;&#x05E9; &#x05D4;&#x05E8;&#x05D1;&#x05D4;, &#x05D5;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05D2;&#x05E8;&#x05D5;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05DF; &#x05DB;&#x05D3;&#x05D9; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05EA; &#x05D4;&#x05E1;&#x05D3;&#x05E8;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05DE;&#x05D5;&#x05E8; &#x05DB;&#x05DE;&#x05D4; &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D9;&#x05D7;&#x05D3; &#x05D1;&#x05E7;&#x05D5;&#x05D1;&#x05E5; &#x05D0;&#x05D7;&#x05D3;.</li>
         <li><b>&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05E9;&#x05DC; OpenStrand:</b> &#x05DE;&#x05EA;&#x05D0;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1; &#x05D5;&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05D1;&#x05E9;&#x05D1;&#x05D9;&#x05DC;&#x05DB;&#x05DD;, &#x05D0;&#x05D5; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05E7;&#x05E9;&#x05E8; &#x05E9;&#x05DC;&#x05D1; &#x05D0;&#x05D7;&#x05E8; &#x05E9;&#x05DC;&#x05D1;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05DE;&#x05D5;&#x05D3;&#x05DC; &#x05D5;&#x05DE;&#x05D5;&#x05E1;&#x05D9;&#x05E4;&#x05D9;&#x05DD; &#x05DE;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05DE;&#x05D5;&#x05D3;&#x05DC;&#x05D9;&#x05DD;&#x05F4;.</li>
@@ -1033,6 +1076,7 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Уровни:</b> Кнопкой «Новый уровень» пряди раскладываются по уровням. Маска никогда не режет прядь на более высоком уровне. Новая страница «Уровни и маски» в настройках показывает, когда нужен уровень.</li>
         <li><b>Затянуть группу:</b> Затяните пряди группы, как настоящий узел. Каждое пересечение сохраняет, что сверху и что снизу.</li>
+        <li><b>Стиль пряди:</b> Придайте прядям освещённый и затенённый край: Фаска, Трубка, Мягкий или ваше собственное сочетание. Выберите его для целого набора или одного слоя в контекстном меню, или для всего проекта в настройках, в разделе «Пряди и стиль».</li>
         <li><b>Больше примеров:</b> 139 узоров с картинками, которые находятся по любому их названию. У многих узлов есть шаги завязывания.</li>
         <li><b>Вкладки:</b> Вкладки теперь помещаются на панели, прокручиваются, когда их много, и переставляются перетаскиванием. Несколько вкладок можно сохранить вместе в одном файле.</li>
         <li><b>Агент OpenStrand:</b> Опишите узор, и агент нарисует его за вас или нарисует узел шаг за шагом. Выберите модель и добавьте ключ в настройках, в разделе «Модели».</li>
@@ -1048,6 +1092,7 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Kerrokset:</b> Uusi kerros -painikkeella säikeet sijoitetaan kerroksiin. Maski ei koskaan leikkaa ylemmän kerroksen säiettä. Asetusten uusi Kerrokset ja maskit -sivu näyttää, milloin kerros tarvitaan.</li>
         <li><b>Kiristä ryhmä:</b> Kiristä ryhmän säikeet kuin oikea solmu. Jokainen risteys säilyttää sen, mikä on päällä ja mikä alla.</li>
+        <li><b>Säikeen tyyli:</b> Varjosta säikeet valaistulla ja varjostetulla reunalla: Viiste, Putki, Pehmeä tai oma. Valitse se joukolle tai tasolle hiiren oikean painikkeen valikosta, tai koko projektille asetuksissa, kohdassa Säikeet ja tyyli.</li>
         <li><b>Laajempi esimerkkisivu:</b> 139 kuviota kuvineen, ja ne löytyvät millä tahansa nimellään. Monessa solmussa on mukana sitomisen vaiheet.</li>
         <li><b>Välilehdet:</b> Välilehdet mahtuvat nyt palkkiin, vierivät kun niitä on paljon, ja niiden järjestystä voi muuttaa vetämällä. Useita välilehtiä voi tallentaa yhdessä samaan tiedostoon.</li>
         <li><b>OpenStrand-agentti:</b> Kuvaile kuvio, niin agentti piirtää sen puolestasi tai piirtää solmun vaihe vaiheelta. Valitse malli ja lisää avaimesi asetuksissa, kohdassa Mallit.</li>
@@ -1063,6 +1108,7 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Nivåer:</b> Med Ny nivå lägger du strängar på nivåer. En mask skär aldrig en sträng på en högre nivå. Den nya sidan Nivåer och masker i Inställningar visar när du behöver en.</li>
         <li><b>Sträck gruppen:</b> Dra åt en grupps strängar som en riktig knut. Varje korsning behåller vad som ligger över och under.</li>
+        <li><b>Strängstil:</b> Skugga strängar med en belyst och en skuggad kant, som Fas, Rör, Mjuk eller din egen blandning. Välj den för en hel uppsättning eller ett enda lager i högerklicksmenyn, eller för hela projektet i Inställningar, under Strängar och stil.</li>
         <li><b>Större exempelsida:</b> 139 mönster med bild, som du hittar under vilket av deras namn som helst. Många knutar har med stegen för att knyta dem.</li>
         <li><b>Flikar:</b> Flikarna får nu plats i fältet, rullar när de är många och kan dras till en ny ordning. Flera flikar kan sparas tillsammans i en fil.</li>
         <li><b>OpenStrand-agenten:</b> Beskriv ett mönster så ritar agenten det åt dig, eller ritar en knut steg för steg. Välj en modell och lägg till din nyckel i Inställningar, under Modeller.</li>
@@ -1078,6 +1124,7 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>レベル:</b> 「新しいレベル」でストランドをレベルに分けられます。マスクが上のレベルのストランドを切ることはありません。設定の新しい「レベルとマスク」ページで、レベルが必要な場面を説明しています。</li>
         <li><b>グループを引き締める:</b> グループのストランドを本物の結び目のように引き締めます。どの交差も上下の順番を保ちます。</li>
+        <li><b>ストランドスタイル:</b> ストランドに明るい縁と暗い縁の陰影を付けます。ベベル、チューブ、ソフト、または自分好みの組み合わせを選べます。右クリックメニューからセット全体または1つのレイヤーに、設定の「ストランドとスタイル」からプロジェクト全体に適用できます。</li>
         <li><b>サンプルページの拡充:</b> 画像付きの 139 のデザインを、どの呼び名でも検索できます。多くの結び目には結び方の手順も付いています。</li>
         <li><b>タブ:</b> タブがバーに収まり、多いときはスクロールでき、ドラッグで並べ替えられます。複数のタブを 1 つのファイルにまとめて保存できます。</li>
         <li><b>OpenStrand エージェント:</b> デザインを説明すると、エージェントが描いてくれます。結び目を手順ごとに描くこともできます。設定の「モデル」でモデルを選び、キーを追加してください。</li>
@@ -1093,6 +1140,7 @@ cat > "$RESOURCES_DIR/it.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>层级:</b> 用“新建层级”把绳股放到不同层级上。遮罩永远不会切断更高层级上的绳股。设置中新增的“层级与遮罩”页面说明何时需要层级。</li>
         <li><b>拉紧组:</b> 像拉紧真正的绳结一样拉紧一个组的绳股。每个交叉点都保持原来的上下关系。</li>
+        <li><b>绳股样式:</b> 为绳股加上亮边和暗边的阴影：斜面、圆管、柔和，或你自己的组合。可在右键菜单中为整个集合或单个图层设置，也可在设置的“绳股与样式”中为整个项目设置。</li>
         <li><b>更大的示例页面:</b> 139 个带图片的设计，可以用任何名称搜索。许多绳结还附有打结步骤。</li>
         <li><b>标签页:</b> 标签页现在会适应标签栏，过多时可以滚动，并可拖动调整顺序。多个标签页可以一起保存到一个文件中。</li>
         <li><b>OpenStrand 智能体:</b> 描述一个设计，智能体就会为你画出来，也可以一步一步画出一个绳结。在设置的“模型”中选择模型并添加你的密钥。</li>
@@ -1119,6 +1167,7 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveles:</b> Con Nuevo Nivel colocas los cordones en niveles. Una máscara nunca corta un cordón de un nivel más alto. La nueva página Niveles y máscaras de la Configuración muestra cuándo necesitas uno.</li>
         <li><b>Estirar grupo:</b> Aprieta los cordones de un grupo como un nudo real. Cada cruce conserva lo que va arriba y lo que va abajo.</li>
+        <li><b>Estilo del cordón:</b> Sombrea los cordones con un borde claro y uno oscuro: Bisel, Tubo, Suave o el tuyo. Elígelo para un conjunto o una capa con el clic derecho, o para el proyecto en la Configuración, en Cordones y estilo.</li>
         <li><b>Página de Ejemplos más grande:</b> 139 diseños con imagen, que encuentras por cualquiera de sus nombres. Muchos nudos traen sus pasos para atarlos.</li>
         <li><b>Pestañas:</b> Las pestañas ahora caben en la barra, se desplazan cuando hay muchas y se reordenan arrastrándolas. Puedes guardar varias pestañas juntas en un solo archivo.</li>
         <li><b>Agente OpenStrand:</b> Describe un diseño y el agente lo dibuja por ti, o dibuja un nudo paso a paso. Elige un modelo y añade tu clave en la Configuración, en Modelos.</li>
@@ -1134,6 +1183,7 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Levels:</b> Put strands on levels with New Level. A mask never cuts a strand on a higher level. The new Levels &amp; Masks page in Settings shows when you need one.</li>
         <li><b>Stretch Group:</b> Pull a group's strands tight like a real knot. Every crossing keeps its over and under.</li>
+        <li><b>Strand Style:</b> Shade strands with a lit and a shaded edge: Bevel, Tube, Soft or your own. Set it for a whole set or one layer from the right-click menu, or for the project in Settings, under Strands &amp; Style.</li>
         <li><b>Bigger Samples Page:</b> 139 designs with pictures, found by any of their names. Many knots come with their tying steps.</li>
         <li><b>Tabs:</b> Tabs now fit the bar, scroll when there are many and can be dragged into a new order. Several tabs can be saved together in one file.</li>
         <li><b>OpenStrand Agent:</b> Describe a design and the agent draws it for you, or draws a knot step by step. Choose a model and add your key in Settings, under Models.</li>
@@ -1149,6 +1199,7 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveaux:</b> Placez les brins sur des niveaux avec Nouv. Niveau. Un masque ne coupe jamais un brin d'un niveau plus haut. La nouvelle page Niveaux et masques des Paramètres montre quand en ajouter un.</li>
         <li><b>Étirer le groupe:</b> Serrez les brins d'un groupe comme un vrai nœud. Chaque croisement garde son dessus et son dessous.</li>
+        <li><b>Style du brin:</b> Ombrez les brins d'un bord éclairé et d'un bord ombré : Biseau, Tube, Doux ou le vôtre. Réglez-le pour un ensemble ou un calque par le clic droit, ou pour le projet dans les Paramètres, sous Brins et style.</li>
         <li><b>Page Exemples agrandie:</b> 139 motifs avec image, trouvés par n'importe lequel de leurs noms. Beaucoup de nœuds viennent avec leurs étapes.</li>
         <li><b>Onglets:</b> Les onglets tiennent dans la barre, défilent quand ils sont nombreux et se réordonnent par glisser. Plusieurs onglets peuvent être enregistrés ensemble dans un seul fichier.</li>
         <li><b>Agent OpenStrand:</b> Décrivez un motif et l'agent le dessine pour vous, ou dessine un nœud étape par étape. Choisissez un modèle et ajoutez votre clé dans les Paramètres, sous Modèles.</li>
@@ -1164,6 +1215,7 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Stufen:</b> Mit Neue Stufe legen Sie Stränge auf Stufen. Eine Maske schneidet nie einen Strang auf einer höheren Stufe. Die neue Seite Stufen &amp; Masken in den Einstellungen zeigt, wann Sie eine brauchen.</li>
         <li><b>Gruppe straffen:</b> Ziehen Sie die Stränge einer Gruppe fest wie einen echten Knoten. Jede Kreuzung behält ihr Oben und Unten.</li>
+        <li><b>Strangstil:</b> Schattieren Sie Stränge mit heller und dunkler Kante: Fase, Röhre, Weich oder eigene Werte. Für einen Satz oder eine Ebene im Rechtsklickmenü, für das ganze Projekt in den Einstellungen unter Stränge &amp; Stil.</li>
         <li><b>Größere Beispielseite:</b> 139 Entwürfe mit Bild, auffindbar unter jedem ihrer Namen. Viele Knoten kommen mit ihren Knüpfschritten.</li>
         <li><b>Tabs:</b> Tabs passen jetzt in die Leiste, scrollen, wenn es viele sind, und lassen sich durch Ziehen neu ordnen. Mehrere Tabs lassen sich zusammen in einer Datei speichern.</li>
         <li><b>OpenStrand-Agent:</b> Beschreiben Sie einen Entwurf, und der Agent zeichnet ihn für Sie oder zeichnet einen Knoten Schritt für Schritt. Wählen Sie ein Modell und tragen Sie Ihren Schlüssel in den Einstellungen unter Modelle ein.</li>
@@ -1179,6 +1231,7 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Piani:</b> Con Nuovo Piano metti i trefoli su piani diversi. Una maschera non taglia mai un trefolo di un piano più alto. La nuova pagina Piani e maschere nelle Impostazioni mostra quando ne serve uno.</li>
         <li><b>Tendi gruppo:</b> Stringi i trefoli di un gruppo come un vero nodo. Ogni incrocio mantiene il suo sopra e sotto.</li>
+        <li><b>Stile del filo:</b> Ombreggia i fili con un bordo chiaro e uno scuro: Smusso, Tubo, Morbido o il tuo. Sceglilo per un set o un livello dal clic destro, o per il progetto nelle Impostazioni, alla voce Fili e stile.</li>
         <li><b>Pagina Esempi più grande:</b> 139 disegni con immagine, che trovi con qualsiasi loro nome. Molti nodi hanno i passaggi per farli.</li>
         <li><b>Schede:</b> Le schede ora stanno nella barra, scorrono quando sono tante e si riordinano trascinandole. Più schede si possono salvare insieme in un solo file.</li>
         <li><b>Agente OpenStrand:</b> Descrivi un disegno e l'agente lo disegna per te, o disegna un nodo passo per passo. Scegli un modello e aggiungi la tua chiave nelle Impostazioni, alla voce Modelli.</li>
@@ -1194,6 +1247,7 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Níveis:</b> Com Novo Nível, as mechas ficam em níveis. Uma máscara nunca corta uma mecha de um nível mais alto. A nova página Níveis e máscaras nas Configurações mostra quando usar um.</li>
         <li><b>Esticar grupo:</b> Aperte as mechas de um grupo como um nó de verdade. Cada cruzamento mantém o que fica por cima e por baixo.</li>
+        <li><b>Estilo do fio:</b> Sombreie os fios com uma borda clara e outra escura: Bisel, Tubo, Suave ou o seu. Escolha-o para um conjunto ou uma camada no clique direito, ou para o projeto nas Configurações, em Fios e estilo.</li>
         <li><b>Página de Exemplos maior:</b> 139 desenhos com imagem, encontrados por qualquer um dos seus nomes. Muitos nós vêm com os passos para atá-los.</li>
         <li><b>Abas:</b> As abas agora cabem na barra, rolam quando são muitas e podem ser arrastadas para mudar a ordem. Várias abas podem ser salvas juntas num só arquivo.</li>
         <li><b>Agente OpenStrand:</b> Descreva um desenho e o agente o desenha para você, ou desenha um nó passo a passo. Escolha um modelo e adicione a sua chave nas Configurações, em Modelos.</li>
@@ -1210,6 +1264,7 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>&#x05E8;&#x05DE;&#x05D5;&#x05EA;:</b> &#x05E2;&#x05DD; &#x05F4;&#x05E8;&#x05DE;&#x05D4; &#x05D7;&#x05D3;&#x05E9;&#x05D4;&#x05F4; &#x05DE;&#x05E0;&#x05D9;&#x05D7;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D1;&#x05E8;&#x05DE;&#x05D5;&#x05EA;. &#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D0;&#x05E3; &#x05E4;&#x05E2;&#x05DD; &#x05DC;&#x05D0; &#x05D7;&#x05D5;&#x05EA;&#x05DB;&#x05EA; &#x05D7;&#x05D5;&#x05D8; &#x05E9;&#x05E0;&#x05DE;&#x05E6;&#x05D0; &#x05D1;&#x05E8;&#x05DE;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4; &#x05D9;&#x05D5;&#x05EA;&#x05E8;. &#x05D4;&#x05D3;&#x05E3; &#x05D4;&#x05D7;&#x05D3;&#x05E9; &#x05F4;&#x05E8;&#x05DE;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;&#x05F4; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DE;&#x05EA;&#x05D9; &#x05E6;&#x05E8;&#x05D9;&#x05DA; &#x05E8;&#x05DE;&#x05D4;.</li>
         <li><b>&#x05DE;&#x05EA;&#x05D9;&#x05D7;&#x05EA; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05DE;&#x05D5;&#x05EA;&#x05D7;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4; &#x05DB;&#x05DE;&#x05D5; &#x05E7;&#x05E9;&#x05E8; &#x05D0;&#x05DE;&#x05D9;&#x05EA;&#x05D9;. &#x05DB;&#x05DC; &#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05EA; &#x05E2;&#x05DC; &#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05E2;&#x05DC; &#x05D5;&#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05EA;&#x05D7;&#x05EA;.</li>
+        <li><b>&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF; &#x05D7;&#x05D5;&#x05D8;:</b> &#x05DE;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05D0;&#x05E8; &#x05D5;&#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05E6;&#x05DC;: &#x05E9;&#x05D9;&#x05E4;&#x05D5;&#x05E2;, &#x05E6;&#x05D9;&#x05E0;&#x05D5;&#x05E8;, &#x05E8;&#x05DA; &#x05D0;&#x05D5; &#x05E9;&#x05D9;&#x05DC;&#x05D5;&#x05D1; &#x05DE;&#x05E9;&#x05DC;&#x05DB;&#x05DD;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05DC;&#x05E1;&#x05D8; &#x05E9;&#x05DC;&#x05DD; &#x05D0;&#x05D5; &#x05DC;&#x05E9;&#x05DB;&#x05D1;&#x05D4; &#x05D0;&#x05D7;&#x05EA; &#x05DE;&#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8; &#x05D4;&#x05E7;&#x05DC;&#x05D9;&#x05E7; &#x05D4;&#x05D9;&#x05DE;&#x05E0;&#x05D9;, &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05DC; &#x05D4;&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D5;&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF;&#x05F4;.</li>
         <li><b>&#x05D3;&#x05E3; &#x05D3;&#x05D5;&#x05D2;&#x05DE;&#x05D0;&#x05D5;&#x05EA; &#x05D2;&#x05D3;&#x05D5;&#x05DC; &#x05D9;&#x05D5;&#x05EA;&#x05E8;:</b> 139 &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05EA;&#x05DE;&#x05D5;&#x05E0;&#x05D4;, &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05DE;&#x05E6;&#x05D5;&#x05D0; &#x05D1;&#x05DB;&#x05DC; &#x05D0;&#x05D7;&#x05D3; &#x05DE;&#x05D4;&#x05E9;&#x05DE;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;. &#x05DC;&#x05E7;&#x05E9;&#x05E8;&#x05D9;&#x05DD; &#x05E8;&#x05D1;&#x05D9;&#x05DD; &#x05D9;&#x05E9; &#x05D2;&#x05DD; &#x05E9;&#x05DC;&#x05D1;&#x05D9; &#x05E7;&#x05E9;&#x05D9;&#x05E8;&#x05D4;.</li>
         <li><b>&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA;:</b> &#x05D4;&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05E0;&#x05DB;&#x05E0;&#x05E1;&#x05D5;&#x05EA; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D1;&#x05E1;&#x05E8;&#x05D2;&#x05DC;, &#x05E0;&#x05D2;&#x05DC;&#x05DC;&#x05D5;&#x05EA; &#x05DB;&#x05E9;&#x05D9;&#x05E9; &#x05D4;&#x05E8;&#x05D1;&#x05D4;, &#x05D5;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05D2;&#x05E8;&#x05D5;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05DF; &#x05DB;&#x05D3;&#x05D9; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05EA; &#x05D4;&#x05E1;&#x05D3;&#x05E8;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05DE;&#x05D5;&#x05E8; &#x05DB;&#x05DE;&#x05D4; &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D9;&#x05D7;&#x05D3; &#x05D1;&#x05E7;&#x05D5;&#x05D1;&#x05E5; &#x05D0;&#x05D7;&#x05D3;.</li>
         <li><b>&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05E9;&#x05DC; OpenStrand:</b> &#x05DE;&#x05EA;&#x05D0;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1; &#x05D5;&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05D1;&#x05E9;&#x05D1;&#x05D9;&#x05DC;&#x05DB;&#x05DD;, &#x05D0;&#x05D5; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05E7;&#x05E9;&#x05E8; &#x05E9;&#x05DC;&#x05D1; &#x05D0;&#x05D7;&#x05E8; &#x05E9;&#x05DC;&#x05D1;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05DE;&#x05D5;&#x05D3;&#x05DC; &#x05D5;&#x05DE;&#x05D5;&#x05E1;&#x05D9;&#x05E4;&#x05D9;&#x05DD; &#x05DE;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05DE;&#x05D5;&#x05D3;&#x05DC;&#x05D9;&#x05DD;&#x05F4;.</li>
@@ -1226,6 +1281,7 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Уровни:</b> Кнопкой «Новый уровень» пряди раскладываются по уровням. Маска никогда не режет прядь на более высоком уровне. Новая страница «Уровни и маски» в настройках показывает, когда нужен уровень.</li>
         <li><b>Затянуть группу:</b> Затяните пряди группы, как настоящий узел. Каждое пересечение сохраняет, что сверху и что снизу.</li>
+        <li><b>Стиль пряди:</b> Придайте прядям освещённый и затенённый край: Фаска, Трубка, Мягкий или ваше собственное сочетание. Выберите его для целого набора или одного слоя в контекстном меню, или для всего проекта в настройках, в разделе «Пряди и стиль».</li>
         <li><b>Больше примеров:</b> 139 узоров с картинками, которые находятся по любому их названию. У многих узлов есть шаги завязывания.</li>
         <li><b>Вкладки:</b> Вкладки теперь помещаются на панели, прокручиваются, когда их много, и переставляются перетаскиванием. Несколько вкладок можно сохранить вместе в одном файле.</li>
         <li><b>Агент OpenStrand:</b> Опишите узор, и агент нарисует его за вас или нарисует узел шаг за шагом. Выберите модель и добавьте ключ в настройках, в разделе «Модели».</li>
@@ -1241,6 +1297,7 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Kerrokset:</b> Uusi kerros -painikkeella säikeet sijoitetaan kerroksiin. Maski ei koskaan leikkaa ylemmän kerroksen säiettä. Asetusten uusi Kerrokset ja maskit -sivu näyttää, milloin kerros tarvitaan.</li>
         <li><b>Kiristä ryhmä:</b> Kiristä ryhmän säikeet kuin oikea solmu. Jokainen risteys säilyttää sen, mikä on päällä ja mikä alla.</li>
+        <li><b>Säikeen tyyli:</b> Varjosta säikeet valaistulla ja varjostetulla reunalla: Viiste, Putki, Pehmeä tai oma. Valitse se joukolle tai tasolle hiiren oikean painikkeen valikosta, tai koko projektille asetuksissa, kohdassa Säikeet ja tyyli.</li>
         <li><b>Laajempi esimerkkisivu:</b> 139 kuviota kuvineen, ja ne löytyvät millä tahansa nimellään. Monessa solmussa on mukana sitomisen vaiheet.</li>
         <li><b>Välilehdet:</b> Välilehdet mahtuvat nyt palkkiin, vierivät kun niitä on paljon, ja niiden järjestystä voi muuttaa vetämällä. Useita välilehtiä voi tallentaa yhdessä samaan tiedostoon.</li>
         <li><b>OpenStrand-agentti:</b> Kuvaile kuvio, niin agentti piirtää sen puolestasi tai piirtää solmun vaihe vaiheelta. Valitse malli ja lisää avaimesi asetuksissa, kohdassa Mallit.</li>
@@ -1256,6 +1313,7 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Nivåer:</b> Med Ny nivå lägger du strängar på nivåer. En mask skär aldrig en sträng på en högre nivå. Den nya sidan Nivåer och masker i Inställningar visar när du behöver en.</li>
         <li><b>Sträck gruppen:</b> Dra åt en grupps strängar som en riktig knut. Varje korsning behåller vad som ligger över och under.</li>
+        <li><b>Strängstil:</b> Skugga strängar med en belyst och en skuggad kant, som Fas, Rör, Mjuk eller din egen blandning. Välj den för en hel uppsättning eller ett enda lager i högerklicksmenyn, eller för hela projektet i Inställningar, under Strängar och stil.</li>
         <li><b>Större exempelsida:</b> 139 mönster med bild, som du hittar under vilket av deras namn som helst. Många knutar har med stegen för att knyta dem.</li>
         <li><b>Flikar:</b> Flikarna får nu plats i fältet, rullar när de är många och kan dras till en ny ordning. Flera flikar kan sparas tillsammans i en fil.</li>
         <li><b>OpenStrand-agenten:</b> Beskriv ett mönster så ritar agenten det åt dig, eller ritar en knut steg för steg. Välj en modell och lägg till din nyckel i Inställningar, under Modeller.</li>
@@ -1271,6 +1329,7 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>レベル:</b> 「新しいレベル」でストランドをレベルに分けられます。マスクが上のレベルのストランドを切ることはありません。設定の新しい「レベルとマスク」ページで、レベルが必要な場面を説明しています。</li>
         <li><b>グループを引き締める:</b> グループのストランドを本物の結び目のように引き締めます。どの交差も上下の順番を保ちます。</li>
+        <li><b>ストランドスタイル:</b> ストランドに明るい縁と暗い縁の陰影を付けます。ベベル、チューブ、ソフト、または自分好みの組み合わせを選べます。右クリックメニューからセット全体または1つのレイヤーに、設定の「ストランドとスタイル」からプロジェクト全体に適用できます。</li>
         <li><b>サンプルページの拡充:</b> 画像付きの 139 のデザインを、どの呼び名でも検索できます。多くの結び目には結び方の手順も付いています。</li>
         <li><b>タブ:</b> タブがバーに収まり、多いときはスクロールでき、ドラッグで並べ替えられます。複数のタブを 1 つのファイルにまとめて保存できます。</li>
         <li><b>OpenStrand エージェント:</b> デザインを説明すると、エージェントが描いてくれます。結び目を手順ごとに描くこともできます。設定の「モデル」でモデルを選び、キーを追加してください。</li>
@@ -1286,6 +1345,7 @@ cat > "$RESOURCES_DIR/es.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>层级:</b> 用“新建层级”把绳股放到不同层级上。遮罩永远不会切断更高层级上的绳股。设置中新增的“层级与遮罩”页面说明何时需要层级。</li>
         <li><b>拉紧组:</b> 像拉紧真正的绳结一样拉紧一个组的绳股。每个交叉点都保持原来的上下关系。</li>
+        <li><b>绳股样式:</b> 为绳股加上亮边和暗边的阴影：斜面、圆管、柔和，或你自己的组合。可在右键菜单中为整个集合或单个图层设置，也可在设置的“绳股与样式”中为整个项目设置。</li>
         <li><b>更大的示例页面:</b> 139 个带图片的设计，可以用任何名称搜索。许多绳结还附有打结步骤。</li>
         <li><b>标签页:</b> 标签页现在会适应标签栏，过多时可以滚动，并可拖动调整顺序。多个标签页可以一起保存到一个文件中。</li>
         <li><b>OpenStrand 智能体:</b> 描述一个设计，智能体就会为你画出来，也可以一步一步画出一个绳结。在设置的“模型”中选择模型并添加你的密钥。</li>
@@ -1312,6 +1372,7 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Níveis:</b> Com Novo Nível, as mechas ficam em níveis. Uma máscara nunca corta uma mecha de um nível mais alto. A nova página Níveis e máscaras nas Configurações mostra quando usar um.</li>
         <li><b>Esticar grupo:</b> Aperte as mechas de um grupo como um nó de verdade. Cada cruzamento mantém o que fica por cima e por baixo.</li>
+        <li><b>Estilo do fio:</b> Sombreie os fios com uma borda clara e outra escura: Bisel, Tubo, Suave ou o seu. Escolha-o para um conjunto ou uma camada no clique direito, ou para o projeto nas Configurações, em Fios e estilo.</li>
         <li><b>Página de Exemplos maior:</b> 139 desenhos com imagem, encontrados por qualquer um dos seus nomes. Muitos nós vêm com os passos para atá-los.</li>
         <li><b>Abas:</b> As abas agora cabem na barra, rolam quando são muitas e podem ser arrastadas para mudar a ordem. Várias abas podem ser salvas juntas num só arquivo.</li>
         <li><b>Agente OpenStrand:</b> Descreva um desenho e o agente o desenha para você, ou desenha um nó passo a passo. Escolha um modelo e adicione a sua chave nas Configurações, em Modelos.</li>
@@ -1327,6 +1388,7 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Levels:</b> Put strands on levels with New Level. A mask never cuts a strand on a higher level. The new Levels &amp; Masks page in Settings shows when you need one.</li>
         <li><b>Stretch Group:</b> Pull a group's strands tight like a real knot. Every crossing keeps its over and under.</li>
+        <li><b>Strand Style:</b> Shade strands with a lit and a shaded edge: Bevel, Tube, Soft or your own. Set it for a whole set or one layer from the right-click menu, or for the project in Settings, under Strands &amp; Style.</li>
         <li><b>Bigger Samples Page:</b> 139 designs with pictures, found by any of their names. Many knots come with their tying steps.</li>
         <li><b>Tabs:</b> Tabs now fit the bar, scroll when there are many and can be dragged into a new order. Several tabs can be saved together in one file.</li>
         <li><b>OpenStrand Agent:</b> Describe a design and the agent draws it for you, or draws a knot step by step. Choose a model and add your key in Settings, under Models.</li>
@@ -1342,6 +1404,7 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveaux:</b> Placez les brins sur des niveaux avec Nouv. Niveau. Un masque ne coupe jamais un brin d'un niveau plus haut. La nouvelle page Niveaux et masques des Paramètres montre quand en ajouter un.</li>
         <li><b>Étirer le groupe:</b> Serrez les brins d'un groupe comme un vrai nœud. Chaque croisement garde son dessus et son dessous.</li>
+        <li><b>Style du brin:</b> Ombrez les brins d'un bord éclairé et d'un bord ombré : Biseau, Tube, Doux ou le vôtre. Réglez-le pour un ensemble ou un calque par le clic droit, ou pour le projet dans les Paramètres, sous Brins et style.</li>
         <li><b>Page Exemples agrandie:</b> 139 motifs avec image, trouvés par n'importe lequel de leurs noms. Beaucoup de nœuds viennent avec leurs étapes.</li>
         <li><b>Onglets:</b> Les onglets tiennent dans la barre, défilent quand ils sont nombreux et se réordonnent par glisser. Plusieurs onglets peuvent être enregistrés ensemble dans un seul fichier.</li>
         <li><b>Agent OpenStrand:</b> Décrivez un motif et l'agent le dessine pour vous, ou dessine un nœud étape par étape. Choisissez un modèle et ajoutez votre clé dans les Paramètres, sous Modèles.</li>
@@ -1357,6 +1420,7 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Stufen:</b> Mit Neue Stufe legen Sie Stränge auf Stufen. Eine Maske schneidet nie einen Strang auf einer höheren Stufe. Die neue Seite Stufen &amp; Masken in den Einstellungen zeigt, wann Sie eine brauchen.</li>
         <li><b>Gruppe straffen:</b> Ziehen Sie die Stränge einer Gruppe fest wie einen echten Knoten. Jede Kreuzung behält ihr Oben und Unten.</li>
+        <li><b>Strangstil:</b> Schattieren Sie Stränge mit heller und dunkler Kante: Fase, Röhre, Weich oder eigene Werte. Für einen Satz oder eine Ebene im Rechtsklickmenü, für das ganze Projekt in den Einstellungen unter Stränge &amp; Stil.</li>
         <li><b>Größere Beispielseite:</b> 139 Entwürfe mit Bild, auffindbar unter jedem ihrer Namen. Viele Knoten kommen mit ihren Knüpfschritten.</li>
         <li><b>Tabs:</b> Tabs passen jetzt in die Leiste, scrollen, wenn es viele sind, und lassen sich durch Ziehen neu ordnen. Mehrere Tabs lassen sich zusammen in einer Datei speichern.</li>
         <li><b>OpenStrand-Agent:</b> Beschreiben Sie einen Entwurf, und der Agent zeichnet ihn für Sie oder zeichnet einen Knoten Schritt für Schritt. Wählen Sie ein Modell und tragen Sie Ihren Schlüssel in den Einstellungen unter Modelle ein.</li>
@@ -1372,6 +1436,7 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Piani:</b> Con Nuovo Piano metti i trefoli su piani diversi. Una maschera non taglia mai un trefolo di un piano più alto. La nuova pagina Piani e maschere nelle Impostazioni mostra quando ne serve uno.</li>
         <li><b>Tendi gruppo:</b> Stringi i trefoli di un gruppo come un vero nodo. Ogni incrocio mantiene il suo sopra e sotto.</li>
+        <li><b>Stile del filo:</b> Ombreggia i fili con un bordo chiaro e uno scuro: Smusso, Tubo, Morbido o il tuo. Sceglilo per un set o un livello dal clic destro, o per il progetto nelle Impostazioni, alla voce Fili e stile.</li>
         <li><b>Pagina Esempi più grande:</b> 139 disegni con immagine, che trovi con qualsiasi loro nome. Molti nodi hanno i passaggi per farli.</li>
         <li><b>Schede:</b> Le schede ora stanno nella barra, scorrono quando sono tante e si riordinano trascinandole. Più schede si possono salvare insieme in un solo file.</li>
         <li><b>Agente OpenStrand:</b> Descrivi un disegno e l'agente lo disegna per te, o disegna un nodo passo per passo. Scegli un modello e aggiungi la tua chiave nelle Impostazioni, alla voce Modelli.</li>
@@ -1387,6 +1452,7 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveles:</b> Con Nuevo Nivel colocas los cordones en niveles. Una máscara nunca corta un cordón de un nivel más alto. La nueva página Niveles y máscaras de la Configuración muestra cuándo necesitas uno.</li>
         <li><b>Estirar grupo:</b> Aprieta los cordones de un grupo como un nudo real. Cada cruce conserva lo que va arriba y lo que va abajo.</li>
+        <li><b>Estilo del cordón:</b> Sombrea los cordones con un borde claro y uno oscuro: Bisel, Tubo, Suave o el tuyo. Elígelo para un conjunto o una capa con el clic derecho, o para el proyecto en la Configuración, en Cordones y estilo.</li>
         <li><b>Página de Ejemplos más grande:</b> 139 diseños con imagen, que encuentras por cualquiera de sus nombres. Muchos nudos traen sus pasos para atarlos.</li>
         <li><b>Pestañas:</b> Las pestañas ahora caben en la barra, se desplazan cuando hay muchas y se reordenan arrastrándolas. Puedes guardar varias pestañas juntas en un solo archivo.</li>
         <li><b>Agente OpenStrand:</b> Describe un diseño y el agente lo dibuja por ti, o dibuja un nudo paso a paso. Elige un modelo y añade tu clave en la Configuración, en Modelos.</li>
@@ -1403,6 +1469,7 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>&#x05E8;&#x05DE;&#x05D5;&#x05EA;:</b> &#x05E2;&#x05DD; &#x05F4;&#x05E8;&#x05DE;&#x05D4; &#x05D7;&#x05D3;&#x05E9;&#x05D4;&#x05F4; &#x05DE;&#x05E0;&#x05D9;&#x05D7;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D1;&#x05E8;&#x05DE;&#x05D5;&#x05EA;. &#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D0;&#x05E3; &#x05E4;&#x05E2;&#x05DD; &#x05DC;&#x05D0; &#x05D7;&#x05D5;&#x05EA;&#x05DB;&#x05EA; &#x05D7;&#x05D5;&#x05D8; &#x05E9;&#x05E0;&#x05DE;&#x05E6;&#x05D0; &#x05D1;&#x05E8;&#x05DE;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4; &#x05D9;&#x05D5;&#x05EA;&#x05E8;. &#x05D4;&#x05D3;&#x05E3; &#x05D4;&#x05D7;&#x05D3;&#x05E9; &#x05F4;&#x05E8;&#x05DE;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;&#x05F4; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DE;&#x05EA;&#x05D9; &#x05E6;&#x05E8;&#x05D9;&#x05DA; &#x05E8;&#x05DE;&#x05D4;.</li>
         <li><b>&#x05DE;&#x05EA;&#x05D9;&#x05D7;&#x05EA; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05DE;&#x05D5;&#x05EA;&#x05D7;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4; &#x05DB;&#x05DE;&#x05D5; &#x05E7;&#x05E9;&#x05E8; &#x05D0;&#x05DE;&#x05D9;&#x05EA;&#x05D9;. &#x05DB;&#x05DC; &#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05EA; &#x05E2;&#x05DC; &#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05E2;&#x05DC; &#x05D5;&#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05EA;&#x05D7;&#x05EA;.</li>
+        <li><b>&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF; &#x05D7;&#x05D5;&#x05D8;:</b> &#x05DE;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05D0;&#x05E8; &#x05D5;&#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05E6;&#x05DC;: &#x05E9;&#x05D9;&#x05E4;&#x05D5;&#x05E2;, &#x05E6;&#x05D9;&#x05E0;&#x05D5;&#x05E8;, &#x05E8;&#x05DA; &#x05D0;&#x05D5; &#x05E9;&#x05D9;&#x05DC;&#x05D5;&#x05D1; &#x05DE;&#x05E9;&#x05DC;&#x05DB;&#x05DD;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05DC;&#x05E1;&#x05D8; &#x05E9;&#x05DC;&#x05DD; &#x05D0;&#x05D5; &#x05DC;&#x05E9;&#x05DB;&#x05D1;&#x05D4; &#x05D0;&#x05D7;&#x05EA; &#x05DE;&#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8; &#x05D4;&#x05E7;&#x05DC;&#x05D9;&#x05E7; &#x05D4;&#x05D9;&#x05DE;&#x05E0;&#x05D9;, &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05DC; &#x05D4;&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D5;&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF;&#x05F4;.</li>
         <li><b>&#x05D3;&#x05E3; &#x05D3;&#x05D5;&#x05D2;&#x05DE;&#x05D0;&#x05D5;&#x05EA; &#x05D2;&#x05D3;&#x05D5;&#x05DC; &#x05D9;&#x05D5;&#x05EA;&#x05E8;:</b> 139 &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05EA;&#x05DE;&#x05D5;&#x05E0;&#x05D4;, &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05DE;&#x05E6;&#x05D5;&#x05D0; &#x05D1;&#x05DB;&#x05DC; &#x05D0;&#x05D7;&#x05D3; &#x05DE;&#x05D4;&#x05E9;&#x05DE;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;. &#x05DC;&#x05E7;&#x05E9;&#x05E8;&#x05D9;&#x05DD; &#x05E8;&#x05D1;&#x05D9;&#x05DD; &#x05D9;&#x05E9; &#x05D2;&#x05DD; &#x05E9;&#x05DC;&#x05D1;&#x05D9; &#x05E7;&#x05E9;&#x05D9;&#x05E8;&#x05D4;.</li>
         <li><b>&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA;:</b> &#x05D4;&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05E0;&#x05DB;&#x05E0;&#x05E1;&#x05D5;&#x05EA; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D1;&#x05E1;&#x05E8;&#x05D2;&#x05DC;, &#x05E0;&#x05D2;&#x05DC;&#x05DC;&#x05D5;&#x05EA; &#x05DB;&#x05E9;&#x05D9;&#x05E9; &#x05D4;&#x05E8;&#x05D1;&#x05D4;, &#x05D5;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05D2;&#x05E8;&#x05D5;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05DF; &#x05DB;&#x05D3;&#x05D9; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05EA; &#x05D4;&#x05E1;&#x05D3;&#x05E8;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05DE;&#x05D5;&#x05E8; &#x05DB;&#x05DE;&#x05D4; &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D9;&#x05D7;&#x05D3; &#x05D1;&#x05E7;&#x05D5;&#x05D1;&#x05E5; &#x05D0;&#x05D7;&#x05D3;.</li>
         <li><b>&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05E9;&#x05DC; OpenStrand:</b> &#x05DE;&#x05EA;&#x05D0;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1; &#x05D5;&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05D1;&#x05E9;&#x05D1;&#x05D9;&#x05DC;&#x05DB;&#x05DD;, &#x05D0;&#x05D5; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05E7;&#x05E9;&#x05E8; &#x05E9;&#x05DC;&#x05D1; &#x05D0;&#x05D7;&#x05E8; &#x05E9;&#x05DC;&#x05D1;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05DE;&#x05D5;&#x05D3;&#x05DC; &#x05D5;&#x05DE;&#x05D5;&#x05E1;&#x05D9;&#x05E4;&#x05D9;&#x05DD; &#x05DE;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05DE;&#x05D5;&#x05D3;&#x05DC;&#x05D9;&#x05DD;&#x05F4;.</li>
@@ -1419,6 +1486,7 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Уровни:</b> Кнопкой «Новый уровень» пряди раскладываются по уровням. Маска никогда не режет прядь на более высоком уровне. Новая страница «Уровни и маски» в настройках показывает, когда нужен уровень.</li>
         <li><b>Затянуть группу:</b> Затяните пряди группы, как настоящий узел. Каждое пересечение сохраняет, что сверху и что снизу.</li>
+        <li><b>Стиль пряди:</b> Придайте прядям освещённый и затенённый край: Фаска, Трубка, Мягкий или ваше собственное сочетание. Выберите его для целого набора или одного слоя в контекстном меню, или для всего проекта в настройках, в разделе «Пряди и стиль».</li>
         <li><b>Больше примеров:</b> 139 узоров с картинками, которые находятся по любому их названию. У многих узлов есть шаги завязывания.</li>
         <li><b>Вкладки:</b> Вкладки теперь помещаются на панели, прокручиваются, когда их много, и переставляются перетаскиванием. Несколько вкладок можно сохранить вместе в одном файле.</li>
         <li><b>Агент OpenStrand:</b> Опишите узор, и агент нарисует его за вас или нарисует узел шаг за шагом. Выберите модель и добавьте ключ в настройках, в разделе «Модели».</li>
@@ -1434,6 +1502,7 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Kerrokset:</b> Uusi kerros -painikkeella säikeet sijoitetaan kerroksiin. Maski ei koskaan leikkaa ylemmän kerroksen säiettä. Asetusten uusi Kerrokset ja maskit -sivu näyttää, milloin kerros tarvitaan.</li>
         <li><b>Kiristä ryhmä:</b> Kiristä ryhmän säikeet kuin oikea solmu. Jokainen risteys säilyttää sen, mikä on päällä ja mikä alla.</li>
+        <li><b>Säikeen tyyli:</b> Varjosta säikeet valaistulla ja varjostetulla reunalla: Viiste, Putki, Pehmeä tai oma. Valitse se joukolle tai tasolle hiiren oikean painikkeen valikosta, tai koko projektille asetuksissa, kohdassa Säikeet ja tyyli.</li>
         <li><b>Laajempi esimerkkisivu:</b> 139 kuviota kuvineen, ja ne löytyvät millä tahansa nimellään. Monessa solmussa on mukana sitomisen vaiheet.</li>
         <li><b>Välilehdet:</b> Välilehdet mahtuvat nyt palkkiin, vierivät kun niitä on paljon, ja niiden järjestystä voi muuttaa vetämällä. Useita välilehtiä voi tallentaa yhdessä samaan tiedostoon.</li>
         <li><b>OpenStrand-agentti:</b> Kuvaile kuvio, niin agentti piirtää sen puolestasi tai piirtää solmun vaihe vaiheelta. Valitse malli ja lisää avaimesi asetuksissa, kohdassa Mallit.</li>
@@ -1449,6 +1518,7 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Nivåer:</b> Med Ny nivå lägger du strängar på nivåer. En mask skär aldrig en sträng på en högre nivå. Den nya sidan Nivåer och masker i Inställningar visar när du behöver en.</li>
         <li><b>Sträck gruppen:</b> Dra åt en grupps strängar som en riktig knut. Varje korsning behåller vad som ligger över och under.</li>
+        <li><b>Strängstil:</b> Skugga strängar med en belyst och en skuggad kant, som Fas, Rör, Mjuk eller din egen blandning. Välj den för en hel uppsättning eller ett enda lager i högerklicksmenyn, eller för hela projektet i Inställningar, under Strängar och stil.</li>
         <li><b>Större exempelsida:</b> 139 mönster med bild, som du hittar under vilket av deras namn som helst. Många knutar har med stegen för att knyta dem.</li>
         <li><b>Flikar:</b> Flikarna får nu plats i fältet, rullar när de är många och kan dras till en ny ordning. Flera flikar kan sparas tillsammans i en fil.</li>
         <li><b>OpenStrand-agenten:</b> Beskriv ett mönster så ritar agenten det åt dig, eller ritar en knut steg för steg. Välj en modell och lägg till din nyckel i Inställningar, under Modeller.</li>
@@ -1464,6 +1534,7 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>レベル:</b> 「新しいレベル」でストランドをレベルに分けられます。マスクが上のレベルのストランドを切ることはありません。設定の新しい「レベルとマスク」ページで、レベルが必要な場面を説明しています。</li>
         <li><b>グループを引き締める:</b> グループのストランドを本物の結び目のように引き締めます。どの交差も上下の順番を保ちます。</li>
+        <li><b>ストランドスタイル:</b> ストランドに明るい縁と暗い縁の陰影を付けます。ベベル、チューブ、ソフト、または自分好みの組み合わせを選べます。右クリックメニューからセット全体または1つのレイヤーに、設定の「ストランドとスタイル」からプロジェクト全体に適用できます。</li>
         <li><b>サンプルページの拡充:</b> 画像付きの 139 のデザインを、どの呼び名でも検索できます。多くの結び目には結び方の手順も付いています。</li>
         <li><b>タブ:</b> タブがバーに収まり、多いときはスクロールでき、ドラッグで並べ替えられます。複数のタブを 1 つのファイルにまとめて保存できます。</li>
         <li><b>OpenStrand エージェント:</b> デザインを説明すると、エージェントが描いてくれます。結び目を手順ごとに描くこともできます。設定の「モデル」でモデルを選び、キーを追加してください。</li>
@@ -1479,6 +1550,7 @@ cat > "$RESOURCES_DIR/pt.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>层级:</b> 用“新建层级”把绳股放到不同层级上。遮罩永远不会切断更高层级上的绳股。设置中新增的“层级与遮罩”页面说明何时需要层级。</li>
         <li><b>拉紧组:</b> 像拉紧真正的绳结一样拉紧一个组的绳股。每个交叉点都保持原来的上下关系。</li>
+        <li><b>绳股样式:</b> 为绳股加上亮边和暗边的阴影：斜面、圆管、柔和，或你自己的组合。可在右键菜单中为整个集合或单个图层设置，也可在设置的“绳股与样式”中为整个项目设置。</li>
         <li><b>更大的示例页面:</b> 139 个带图片的设计，可以用任何名称搜索。许多绳结还附有打结步骤。</li>
         <li><b>标签页:</b> 标签页现在会适应标签栏，过多时可以滚动，并可拖动调整顺序。多个标签页可以一起保存到一个文件中。</li>
         <li><b>OpenStrand 智能体:</b> 描述一个设计，智能体就会为你画出来，也可以一步一步画出一个绳结。在设置的“模型”中选择模型并添加你的密钥。</li>
@@ -1506,6 +1578,7 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>&#x05E8;&#x05DE;&#x05D5;&#x05EA;:</b> &#x05E2;&#x05DD; &#x05F4;&#x05E8;&#x05DE;&#x05D4; &#x05D7;&#x05D3;&#x05E9;&#x05D4;&#x05F4; &#x05DE;&#x05E0;&#x05D9;&#x05D7;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D1;&#x05E8;&#x05DE;&#x05D5;&#x05EA;. &#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D0;&#x05E3; &#x05E4;&#x05E2;&#x05DD; &#x05DC;&#x05D0; &#x05D7;&#x05D5;&#x05EA;&#x05DB;&#x05EA; &#x05D7;&#x05D5;&#x05D8; &#x05E9;&#x05E0;&#x05DE;&#x05E6;&#x05D0; &#x05D1;&#x05E8;&#x05DE;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4; &#x05D9;&#x05D5;&#x05EA;&#x05E8;. &#x05D4;&#x05D3;&#x05E3; &#x05D4;&#x05D7;&#x05D3;&#x05E9; &#x05F4;&#x05E8;&#x05DE;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;&#x05F4; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DE;&#x05EA;&#x05D9; &#x05E6;&#x05E8;&#x05D9;&#x05DA; &#x05E8;&#x05DE;&#x05D4;.</li>
         <li><b>&#x05DE;&#x05EA;&#x05D9;&#x05D7;&#x05EA; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05DE;&#x05D5;&#x05EA;&#x05D7;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4; &#x05DB;&#x05DE;&#x05D5; &#x05E7;&#x05E9;&#x05E8; &#x05D0;&#x05DE;&#x05D9;&#x05EA;&#x05D9;. &#x05DB;&#x05DC; &#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05EA; &#x05E2;&#x05DC; &#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05E2;&#x05DC; &#x05D5;&#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05EA;&#x05D7;&#x05EA;.</li>
+        <li><b>&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF; &#x05D7;&#x05D5;&#x05D8;:</b> &#x05DE;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05D0;&#x05E8; &#x05D5;&#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05E6;&#x05DC;: &#x05E9;&#x05D9;&#x05E4;&#x05D5;&#x05E2;, &#x05E6;&#x05D9;&#x05E0;&#x05D5;&#x05E8;, &#x05E8;&#x05DA; &#x05D0;&#x05D5; &#x05E9;&#x05D9;&#x05DC;&#x05D5;&#x05D1; &#x05DE;&#x05E9;&#x05DC;&#x05DB;&#x05DD;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05DC;&#x05E1;&#x05D8; &#x05E9;&#x05DC;&#x05DD; &#x05D0;&#x05D5; &#x05DC;&#x05E9;&#x05DB;&#x05D1;&#x05D4; &#x05D0;&#x05D7;&#x05EA; &#x05DE;&#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8; &#x05D4;&#x05E7;&#x05DC;&#x05D9;&#x05E7; &#x05D4;&#x05D9;&#x05DE;&#x05E0;&#x05D9;, &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05DC; &#x05D4;&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D5;&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF;&#x05F4;.</li>
         <li><b>&#x05D3;&#x05E3; &#x05D3;&#x05D5;&#x05D2;&#x05DE;&#x05D0;&#x05D5;&#x05EA; &#x05D2;&#x05D3;&#x05D5;&#x05DC; &#x05D9;&#x05D5;&#x05EA;&#x05E8;:</b> 139 &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05EA;&#x05DE;&#x05D5;&#x05E0;&#x05D4;, &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05DE;&#x05E6;&#x05D5;&#x05D0; &#x05D1;&#x05DB;&#x05DC; &#x05D0;&#x05D7;&#x05D3; &#x05DE;&#x05D4;&#x05E9;&#x05DE;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;. &#x05DC;&#x05E7;&#x05E9;&#x05E8;&#x05D9;&#x05DD; &#x05E8;&#x05D1;&#x05D9;&#x05DD; &#x05D9;&#x05E9; &#x05D2;&#x05DD; &#x05E9;&#x05DC;&#x05D1;&#x05D9; &#x05E7;&#x05E9;&#x05D9;&#x05E8;&#x05D4;.</li>
         <li><b>&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA;:</b> &#x05D4;&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05E0;&#x05DB;&#x05E0;&#x05E1;&#x05D5;&#x05EA; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D1;&#x05E1;&#x05E8;&#x05D2;&#x05DC;, &#x05E0;&#x05D2;&#x05DC;&#x05DC;&#x05D5;&#x05EA; &#x05DB;&#x05E9;&#x05D9;&#x05E9; &#x05D4;&#x05E8;&#x05D1;&#x05D4;, &#x05D5;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05D2;&#x05E8;&#x05D5;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05DF; &#x05DB;&#x05D3;&#x05D9; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05EA; &#x05D4;&#x05E1;&#x05D3;&#x05E8;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05DE;&#x05D5;&#x05E8; &#x05DB;&#x05DE;&#x05D4; &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D9;&#x05D7;&#x05D3; &#x05D1;&#x05E7;&#x05D5;&#x05D1;&#x05E5; &#x05D0;&#x05D7;&#x05D3;.</li>
         <li><b>&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05E9;&#x05DC; OpenStrand:</b> &#x05DE;&#x05EA;&#x05D0;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1; &#x05D5;&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05D1;&#x05E9;&#x05D1;&#x05D9;&#x05DC;&#x05DB;&#x05DD;, &#x05D0;&#x05D5; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05E7;&#x05E9;&#x05E8; &#x05E9;&#x05DC;&#x05D1; &#x05D0;&#x05D7;&#x05E8; &#x05E9;&#x05DC;&#x05D1;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05DE;&#x05D5;&#x05D3;&#x05DC; &#x05D5;&#x05DE;&#x05D5;&#x05E1;&#x05D9;&#x05E4;&#x05D9;&#x05DD; &#x05DE;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05DE;&#x05D5;&#x05D3;&#x05DC;&#x05D9;&#x05DD;&#x05F4;.</li>
@@ -1522,6 +1595,7 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
     <ul dir="ltr">
         <li><b>Levels:</b> Put strands on levels with New Level. A mask never cuts a strand on a higher level. The new Levels &amp; Masks page in Settings shows when you need one.</li>
         <li><b>Stretch Group:</b> Pull a group's strands tight like a real knot. Every crossing keeps its over and under.</li>
+        <li><b>Strand Style:</b> Shade strands with a lit and a shaded edge: Bevel, Tube, Soft or your own. Set it for a whole set or one layer from the right-click menu, or for the project in Settings, under Strands &amp; Style.</li>
         <li><b>Bigger Samples Page:</b> 139 designs with pictures, found by any of their names. Many knots come with their tying steps.</li>
         <li><b>Tabs:</b> Tabs now fit the bar, scroll when there are many and can be dragged into a new order. Several tabs can be saved together in one file.</li>
         <li><b>OpenStrand Agent:</b> Describe a design and the agent draws it for you, or draws a knot step by step. Choose a model and add your key in Settings, under Models.</li>
@@ -1537,6 +1611,7 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
     <ul dir="ltr">
         <li><b>Niveaux:</b> Placez les brins sur des niveaux avec Nouv. Niveau. Un masque ne coupe jamais un brin d'un niveau plus haut. La nouvelle page Niveaux et masques des Paramètres montre quand en ajouter un.</li>
         <li><b>Étirer le groupe:</b> Serrez les brins d'un groupe comme un vrai nœud. Chaque croisement garde son dessus et son dessous.</li>
+        <li><b>Style du brin:</b> Ombrez les brins d'un bord éclairé et d'un bord ombré : Biseau, Tube, Doux ou le vôtre. Réglez-le pour un ensemble ou un calque par le clic droit, ou pour le projet dans les Paramètres, sous Brins et style.</li>
         <li><b>Page Exemples agrandie:</b> 139 motifs avec image, trouvés par n'importe lequel de leurs noms. Beaucoup de nœuds viennent avec leurs étapes.</li>
         <li><b>Onglets:</b> Les onglets tiennent dans la barre, défilent quand ils sont nombreux et se réordonnent par glisser. Plusieurs onglets peuvent être enregistrés ensemble dans un seul fichier.</li>
         <li><b>Agent OpenStrand:</b> Décrivez un motif et l'agent le dessine pour vous, ou dessine un nœud étape par étape. Choisissez un modèle et ajoutez votre clé dans les Paramètres, sous Modèles.</li>
@@ -1552,6 +1627,7 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
     <ul dir="ltr">
         <li><b>Stufen:</b> Mit Neue Stufe legen Sie Stränge auf Stufen. Eine Maske schneidet nie einen Strang auf einer höheren Stufe. Die neue Seite Stufen &amp; Masken in den Einstellungen zeigt, wann Sie eine brauchen.</li>
         <li><b>Gruppe straffen:</b> Ziehen Sie die Stränge einer Gruppe fest wie einen echten Knoten. Jede Kreuzung behält ihr Oben und Unten.</li>
+        <li><b>Strangstil:</b> Schattieren Sie Stränge mit heller und dunkler Kante: Fase, Röhre, Weich oder eigene Werte. Für einen Satz oder eine Ebene im Rechtsklickmenü, für das ganze Projekt in den Einstellungen unter Stränge &amp; Stil.</li>
         <li><b>Größere Beispielseite:</b> 139 Entwürfe mit Bild, auffindbar unter jedem ihrer Namen. Viele Knoten kommen mit ihren Knüpfschritten.</li>
         <li><b>Tabs:</b> Tabs passen jetzt in die Leiste, scrollen, wenn es viele sind, und lassen sich durch Ziehen neu ordnen. Mehrere Tabs lassen sich zusammen in einer Datei speichern.</li>
         <li><b>OpenStrand-Agent:</b> Beschreiben Sie einen Entwurf, und der Agent zeichnet ihn für Sie oder zeichnet einen Knoten Schritt für Schritt. Wählen Sie ein Modell und tragen Sie Ihren Schlüssel in den Einstellungen unter Modelle ein.</li>
@@ -1567,6 +1643,7 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
     <ul dir="ltr">
         <li><b>Piani:</b> Con Nuovo Piano metti i trefoli su piani diversi. Una maschera non taglia mai un trefolo di un piano più alto. La nuova pagina Piani e maschere nelle Impostazioni mostra quando ne serve uno.</li>
         <li><b>Tendi gruppo:</b> Stringi i trefoli di un gruppo come un vero nodo. Ogni incrocio mantiene il suo sopra e sotto.</li>
+        <li><b>Stile del filo:</b> Ombreggia i fili con un bordo chiaro e uno scuro: Smusso, Tubo, Morbido o il tuo. Sceglilo per un set o un livello dal clic destro, o per il progetto nelle Impostazioni, alla voce Fili e stile.</li>
         <li><b>Pagina Esempi più grande:</b> 139 disegni con immagine, che trovi con qualsiasi loro nome. Molti nodi hanno i passaggi per farli.</li>
         <li><b>Schede:</b> Le schede ora stanno nella barra, scorrono quando sono tante e si riordinano trascinandole. Più schede si possono salvare insieme in un solo file.</li>
         <li><b>Agente OpenStrand:</b> Descrivi un disegno e l'agente lo disegna per te, o disegna un nodo passo per passo. Scegli un modello e aggiungi la tua chiave nelle Impostazioni, alla voce Modelli.</li>
@@ -1582,6 +1659,7 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
     <ul dir="ltr">
         <li><b>Niveles:</b> Con Nuevo Nivel colocas los cordones en niveles. Una máscara nunca corta un cordón de un nivel más alto. La nueva página Niveles y máscaras de la Configuración muestra cuándo necesitas uno.</li>
         <li><b>Estirar grupo:</b> Aprieta los cordones de un grupo como un nudo real. Cada cruce conserva lo que va arriba y lo que va abajo.</li>
+        <li><b>Estilo del cordón:</b> Sombrea los cordones con un borde claro y uno oscuro: Bisel, Tubo, Suave o el tuyo. Elígelo para un conjunto o una capa con el clic derecho, o para el proyecto en la Configuración, en Cordones y estilo.</li>
         <li><b>Página de Ejemplos más grande:</b> 139 diseños con imagen, que encuentras por cualquiera de sus nombres. Muchos nudos traen sus pasos para atarlos.</li>
         <li><b>Pestañas:</b> Las pestañas ahora caben en la barra, se desplazan cuando hay muchas y se reordenan arrastrándolas. Puedes guardar varias pestañas juntas en un solo archivo.</li>
         <li><b>Agente OpenStrand:</b> Describe un diseño y el agente lo dibuja por ti, o dibuja un nudo paso a paso. Elige un modelo y añade tu clave en la Configuración, en Modelos.</li>
@@ -1597,6 +1675,7 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
     <ul dir="ltr">
         <li><b>Níveis:</b> Com Novo Nível, as mechas ficam em níveis. Uma máscara nunca corta uma mecha de um nível mais alto. A nova página Níveis e máscaras nas Configurações mostra quando usar um.</li>
         <li><b>Esticar grupo:</b> Aperte as mechas de um grupo como um nó de verdade. Cada cruzamento mantém o que fica por cima e por baixo.</li>
+        <li><b>Estilo do fio:</b> Sombreie os fios com uma borda clara e outra escura: Bisel, Tubo, Suave ou o seu. Escolha-o para um conjunto ou uma camada no clique direito, ou para o projeto nas Configurações, em Fios e estilo.</li>
         <li><b>Página de Exemplos maior:</b> 139 desenhos com imagem, encontrados por qualquer um dos seus nomes. Muitos nós vêm com os passos para atá-los.</li>
         <li><b>Abas:</b> As abas agora cabem na barra, rolam quando são muitas e podem ser arrastadas para mudar a ordem. Várias abas podem ser salvas juntas num só arquivo.</li>
         <li><b>Agente OpenStrand:</b> Descreva um desenho e o agente o desenha para você, ou desenha um nó passo a passo. Escolha um modelo e adicione a sua chave nas Configurações, em Modelos.</li>
@@ -1612,6 +1691,7 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
     <ul dir="ltr">
         <li><b>Уровни:</b> Кнопкой «Новый уровень» пряди раскладываются по уровням. Маска никогда не режет прядь на более высоком уровне. Новая страница «Уровни и маски» в настройках показывает, когда нужен уровень.</li>
         <li><b>Затянуть группу:</b> Затяните пряди группы, как настоящий узел. Каждое пересечение сохраняет, что сверху и что снизу.</li>
+        <li><b>Стиль пряди:</b> Придайте прядям освещённый и затенённый край: Фаска, Трубка, Мягкий или ваше собственное сочетание. Выберите его для целого набора или одного слоя в контекстном меню, или для всего проекта в настройках, в разделе «Пряди и стиль».</li>
         <li><b>Больше примеров:</b> 139 узоров с картинками, которые находятся по любому их названию. У многих узлов есть шаги завязывания.</li>
         <li><b>Вкладки:</b> Вкладки теперь помещаются на панели, прокручиваются, когда их много, и переставляются перетаскиванием. Несколько вкладок можно сохранить вместе в одном файле.</li>
         <li><b>Агент OpenStrand:</b> Опишите узор, и агент нарисует его за вас или нарисует узел шаг за шагом. Выберите модель и добавьте ключ в настройках, в разделе «Модели».</li>
@@ -1627,6 +1707,7 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
     <ul dir="ltr">
         <li><b>Kerrokset:</b> Uusi kerros -painikkeella säikeet sijoitetaan kerroksiin. Maski ei koskaan leikkaa ylemmän kerroksen säiettä. Asetusten uusi Kerrokset ja maskit -sivu näyttää, milloin kerros tarvitaan.</li>
         <li><b>Kiristä ryhmä:</b> Kiristä ryhmän säikeet kuin oikea solmu. Jokainen risteys säilyttää sen, mikä on päällä ja mikä alla.</li>
+        <li><b>Säikeen tyyli:</b> Varjosta säikeet valaistulla ja varjostetulla reunalla: Viiste, Putki, Pehmeä tai oma. Valitse se joukolle tai tasolle hiiren oikean painikkeen valikosta, tai koko projektille asetuksissa, kohdassa Säikeet ja tyyli.</li>
         <li><b>Laajempi esimerkkisivu:</b> 139 kuviota kuvineen, ja ne löytyvät millä tahansa nimellään. Monessa solmussa on mukana sitomisen vaiheet.</li>
         <li><b>Välilehdet:</b> Välilehdet mahtuvat nyt palkkiin, vierivät kun niitä on paljon, ja niiden järjestystä voi muuttaa vetämällä. Useita välilehtiä voi tallentaa yhdessä samaan tiedostoon.</li>
         <li><b>OpenStrand-agentti:</b> Kuvaile kuvio, niin agentti piirtää sen puolestasi tai piirtää solmun vaihe vaiheelta. Valitse malli ja lisää avaimesi asetuksissa, kohdassa Mallit.</li>
@@ -1642,6 +1723,7 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
     <ul dir="ltr">
         <li><b>Nivåer:</b> Med Ny nivå lägger du strängar på nivåer. En mask skär aldrig en sträng på en högre nivå. Den nya sidan Nivåer och masker i Inställningar visar när du behöver en.</li>
         <li><b>Sträck gruppen:</b> Dra åt en grupps strängar som en riktig knut. Varje korsning behåller vad som ligger över och under.</li>
+        <li><b>Strängstil:</b> Skugga strängar med en belyst och en skuggad kant, som Fas, Rör, Mjuk eller din egen blandning. Välj den för en hel uppsättning eller ett enda lager i högerklicksmenyn, eller för hela projektet i Inställningar, under Strängar och stil.</li>
         <li><b>Större exempelsida:</b> 139 mönster med bild, som du hittar under vilket av deras namn som helst. Många knutar har med stegen för att knyta dem.</li>
         <li><b>Flikar:</b> Flikarna får nu plats i fältet, rullar när de är många och kan dras till en ny ordning. Flera flikar kan sparas tillsammans i en fil.</li>
         <li><b>OpenStrand-agenten:</b> Beskriv ett mönster så ritar agenten det åt dig, eller ritar en knut steg för steg. Välj en modell och lägg till din nyckel i Inställningar, under Modeller.</li>
@@ -1657,6 +1739,7 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
     <ul dir="ltr">
         <li><b>レベル:</b> 「新しいレベル」でストランドをレベルに分けられます。マスクが上のレベルのストランドを切ることはありません。設定の新しい「レベルとマスク」ページで、レベルが必要な場面を説明しています。</li>
         <li><b>グループを引き締める:</b> グループのストランドを本物の結び目のように引き締めます。どの交差も上下の順番を保ちます。</li>
+        <li><b>ストランドスタイル:</b> ストランドに明るい縁と暗い縁の陰影を付けます。ベベル、チューブ、ソフト、または自分好みの組み合わせを選べます。右クリックメニューからセット全体または1つのレイヤーに、設定の「ストランドとスタイル」からプロジェクト全体に適用できます。</li>
         <li><b>サンプルページの拡充:</b> 画像付きの 139 のデザインを、どの呼び名でも検索できます。多くの結び目には結び方の手順も付いています。</li>
         <li><b>タブ:</b> タブがバーに収まり、多いときはスクロールでき、ドラッグで並べ替えられます。複数のタブを 1 つのファイルにまとめて保存できます。</li>
         <li><b>OpenStrand エージェント:</b> デザインを説明すると、エージェントが描いてくれます。結び目を手順ごとに描くこともできます。設定の「モデル」でモデルを選び、キーを追加してください。</li>
@@ -1672,6 +1755,7 @@ cat > "$RESOURCES_DIR/he.lproj/welcome.html" << 'EOF'
     <ul dir="ltr">
         <li><b>层级:</b> 用“新建层级”把绳股放到不同层级上。遮罩永远不会切断更高层级上的绳股。设置中新增的“层级与遮罩”页面说明何时需要层级。</li>
         <li><b>拉紧组:</b> 像拉紧真正的绳结一样拉紧一个组的绳股。每个交叉点都保持原来的上下关系。</li>
+        <li><b>绳股样式:</b> 为绳股加上亮边和暗边的阴影：斜面、圆管、柔和，或你自己的组合。可在右键菜单中为整个集合或单个图层设置，也可在设置的“绳股与样式”中为整个项目设置。</li>
         <li><b>更大的示例页面:</b> 139 个带图片的设计，可以用任何名称搜索。许多绳结还附有打结步骤。</li>
         <li><b>标签页:</b> 标签页现在会适应标签栏，过多时可以滚动，并可拖动调整顺序。多个标签页可以一起保存到一个文件中。</li>
         <li><b>OpenStrand 智能体:</b> 描述一个设计，智能体就会为你画出来，也可以一步一步画出一个绳结。在设置的“模型”中选择模型并添加你的密钥。</li>
@@ -1698,6 +1782,7 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Уровни:</b> Кнопкой «Новый уровень» пряди раскладываются по уровням. Маска никогда не режет прядь на более высоком уровне. Новая страница «Уровни и маски» в настройках показывает, когда нужен уровень.</li>
         <li><b>Затянуть группу:</b> Затяните пряди группы, как настоящий узел. Каждое пересечение сохраняет, что сверху и что снизу.</li>
+        <li><b>Стиль пряди:</b> Придайте прядям освещённый и затенённый край: Фаска, Трубка, Мягкий или ваше собственное сочетание. Выберите его для целого набора или одного слоя в контекстном меню, или для всего проекта в настройках, в разделе «Пряди и стиль».</li>
         <li><b>Больше примеров:</b> 139 узоров с картинками, которые находятся по любому их названию. У многих узлов есть шаги завязывания.</li>
         <li><b>Вкладки:</b> Вкладки теперь помещаются на панели, прокручиваются, когда их много, и переставляются перетаскиванием. Несколько вкладок можно сохранить вместе в одном файле.</li>
         <li><b>Агент OpenStrand:</b> Опишите узор, и агент нарисует его за вас или нарисует узел шаг за шагом. Выберите модель и добавьте ключ в настройках, в разделе «Модели».</li>
@@ -1713,6 +1798,7 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Levels:</b> Put strands on levels with New Level. A mask never cuts a strand on a higher level. The new Levels &amp; Masks page in Settings shows when you need one.</li>
         <li><b>Stretch Group:</b> Pull a group's strands tight like a real knot. Every crossing keeps its over and under.</li>
+        <li><b>Strand Style:</b> Shade strands with a lit and a shaded edge: Bevel, Tube, Soft or your own. Set it for a whole set or one layer from the right-click menu, or for the project in Settings, under Strands &amp; Style.</li>
         <li><b>Bigger Samples Page:</b> 139 designs with pictures, found by any of their names. Many knots come with their tying steps.</li>
         <li><b>Tabs:</b> Tabs now fit the bar, scroll when there are many and can be dragged into a new order. Several tabs can be saved together in one file.</li>
         <li><b>OpenStrand Agent:</b> Describe a design and the agent draws it for you, or draws a knot step by step. Choose a model and add your key in Settings, under Models.</li>
@@ -1728,6 +1814,7 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Stufen:</b> Mit Neue Stufe legen Sie Stränge auf Stufen. Eine Maske schneidet nie einen Strang auf einer höheren Stufe. Die neue Seite Stufen &amp; Masken in den Einstellungen zeigt, wann Sie eine brauchen.</li>
         <li><b>Gruppe straffen:</b> Ziehen Sie die Stränge einer Gruppe fest wie einen echten Knoten. Jede Kreuzung behält ihr Oben und Unten.</li>
+        <li><b>Strangstil:</b> Schattieren Sie Stränge mit heller und dunkler Kante: Fase, Röhre, Weich oder eigene Werte. Für einen Satz oder eine Ebene im Rechtsklickmenü, für das ganze Projekt in den Einstellungen unter Stränge &amp; Stil.</li>
         <li><b>Größere Beispielseite:</b> 139 Entwürfe mit Bild, auffindbar unter jedem ihrer Namen. Viele Knoten kommen mit ihren Knüpfschritten.</li>
         <li><b>Tabs:</b> Tabs passen jetzt in die Leiste, scrollen, wenn es viele sind, und lassen sich durch Ziehen neu ordnen. Mehrere Tabs lassen sich zusammen in einer Datei speichern.</li>
         <li><b>OpenStrand-Agent:</b> Beschreiben Sie einen Entwurf, und der Agent zeichnet ihn für Sie oder zeichnet einen Knoten Schritt für Schritt. Wählen Sie ein Modell und tragen Sie Ihren Schlüssel in den Einstellungen unter Modelle ein.</li>
@@ -1743,6 +1830,7 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveaux:</b> Placez les brins sur des niveaux avec Nouv. Niveau. Un masque ne coupe jamais un brin d'un niveau plus haut. La nouvelle page Niveaux et masques des Paramètres montre quand en ajouter un.</li>
         <li><b>Étirer le groupe:</b> Serrez les brins d'un groupe comme un vrai nœud. Chaque croisement garde son dessus et son dessous.</li>
+        <li><b>Style du brin:</b> Ombrez les brins d'un bord éclairé et d'un bord ombré : Biseau, Tube, Doux ou le vôtre. Réglez-le pour un ensemble ou un calque par le clic droit, ou pour le projet dans les Paramètres, sous Brins et style.</li>
         <li><b>Page Exemples agrandie:</b> 139 motifs avec image, trouvés par n'importe lequel de leurs noms. Beaucoup de nœuds viennent avec leurs étapes.</li>
         <li><b>Onglets:</b> Les onglets tiennent dans la barre, défilent quand ils sont nombreux et se réordonnent par glisser. Plusieurs onglets peuvent être enregistrés ensemble dans un seul fichier.</li>
         <li><b>Agent OpenStrand:</b> Décrivez un motif et l'agent le dessine pour vous, ou dessine un nœud étape par étape. Choisissez un modèle et ajoutez votre clé dans les Paramètres, sous Modèles.</li>
@@ -1758,6 +1846,7 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Piani:</b> Con Nuovo Piano metti i trefoli su piani diversi. Una maschera non taglia mai un trefolo di un piano più alto. La nuova pagina Piani e maschere nelle Impostazioni mostra quando ne serve uno.</li>
         <li><b>Tendi gruppo:</b> Stringi i trefoli di un gruppo come un vero nodo. Ogni incrocio mantiene il suo sopra e sotto.</li>
+        <li><b>Stile del filo:</b> Ombreggia i fili con un bordo chiaro e uno scuro: Smusso, Tubo, Morbido o il tuo. Sceglilo per un set o un livello dal clic destro, o per il progetto nelle Impostazioni, alla voce Fili e stile.</li>
         <li><b>Pagina Esempi più grande:</b> 139 disegni con immagine, che trovi con qualsiasi loro nome. Molti nodi hanno i passaggi per farli.</li>
         <li><b>Schede:</b> Le schede ora stanno nella barra, scorrono quando sono tante e si riordinano trascinandole. Più schede si possono salvare insieme in un solo file.</li>
         <li><b>Agente OpenStrand:</b> Descrivi un disegno e l'agente lo disegna per te, o disegna un nodo passo per passo. Scegli un modello e aggiungi la tua chiave nelle Impostazioni, alla voce Modelli.</li>
@@ -1773,6 +1862,7 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveles:</b> Con Nuevo Nivel colocas los cordones en niveles. Una máscara nunca corta un cordón de un nivel más alto. La nueva página Niveles y máscaras de la Configuración muestra cuándo necesitas uno.</li>
         <li><b>Estirar grupo:</b> Aprieta los cordones de un grupo como un nudo real. Cada cruce conserva lo que va arriba y lo que va abajo.</li>
+        <li><b>Estilo del cordón:</b> Sombrea los cordones con un borde claro y uno oscuro: Bisel, Tubo, Suave o el tuyo. Elígelo para un conjunto o una capa con el clic derecho, o para el proyecto en la Configuración, en Cordones y estilo.</li>
         <li><b>Página de Ejemplos más grande:</b> 139 diseños con imagen, que encuentras por cualquiera de sus nombres. Muchos nudos traen sus pasos para atarlos.</li>
         <li><b>Pestañas:</b> Las pestañas ahora caben en la barra, se desplazan cuando hay muchas y se reordenan arrastrándolas. Puedes guardar varias pestañas juntas en un solo archivo.</li>
         <li><b>Agente OpenStrand:</b> Describe un diseño y el agente lo dibuja por ti, o dibuja un nudo paso a paso. Elige un modelo y añade tu clave en la Configuración, en Modelos.</li>
@@ -1788,6 +1878,7 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Níveis:</b> Com Novo Nível, as mechas ficam em níveis. Uma máscara nunca corta uma mecha de um nível mais alto. A nova página Níveis e máscaras nas Configurações mostra quando usar um.</li>
         <li><b>Esticar grupo:</b> Aperte as mechas de um grupo como um nó de verdade. Cada cruzamento mantém o que fica por cima e por baixo.</li>
+        <li><b>Estilo do fio:</b> Sombreie os fios com uma borda clara e outra escura: Bisel, Tubo, Suave ou o seu. Escolha-o para um conjunto ou uma camada no clique direito, ou para o projeto nas Configurações, em Fios e estilo.</li>
         <li><b>Página de Exemplos maior:</b> 139 desenhos com imagem, encontrados por qualquer um dos seus nomes. Muitos nós vêm com os passos para atá-los.</li>
         <li><b>Abas:</b> As abas agora cabem na barra, rolam quando são muitas e podem ser arrastadas para mudar a ordem. Várias abas podem ser salvas juntas num só arquivo.</li>
         <li><b>Agente OpenStrand:</b> Descreva um desenho e o agente o desenha para você, ou desenha um nó passo a passo. Escolha um modelo e adicione a sua chave nas Configurações, em Modelos.</li>
@@ -1804,6 +1895,7 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>&#x05E8;&#x05DE;&#x05D5;&#x05EA;:</b> &#x05E2;&#x05DD; &#x05F4;&#x05E8;&#x05DE;&#x05D4; &#x05D7;&#x05D3;&#x05E9;&#x05D4;&#x05F4; &#x05DE;&#x05E0;&#x05D9;&#x05D7;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D1;&#x05E8;&#x05DE;&#x05D5;&#x05EA;. &#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D0;&#x05E3; &#x05E4;&#x05E2;&#x05DD; &#x05DC;&#x05D0; &#x05D7;&#x05D5;&#x05EA;&#x05DB;&#x05EA; &#x05D7;&#x05D5;&#x05D8; &#x05E9;&#x05E0;&#x05DE;&#x05E6;&#x05D0; &#x05D1;&#x05E8;&#x05DE;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4; &#x05D9;&#x05D5;&#x05EA;&#x05E8;. &#x05D4;&#x05D3;&#x05E3; &#x05D4;&#x05D7;&#x05D3;&#x05E9; &#x05F4;&#x05E8;&#x05DE;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;&#x05F4; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DE;&#x05EA;&#x05D9; &#x05E6;&#x05E8;&#x05D9;&#x05DA; &#x05E8;&#x05DE;&#x05D4;.</li>
         <li><b>&#x05DE;&#x05EA;&#x05D9;&#x05D7;&#x05EA; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05DE;&#x05D5;&#x05EA;&#x05D7;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4; &#x05DB;&#x05DE;&#x05D5; &#x05E7;&#x05E9;&#x05E8; &#x05D0;&#x05DE;&#x05D9;&#x05EA;&#x05D9;. &#x05DB;&#x05DC; &#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05EA; &#x05E2;&#x05DC; &#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05E2;&#x05DC; &#x05D5;&#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05EA;&#x05D7;&#x05EA;.</li>
+        <li><b>&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF; &#x05D7;&#x05D5;&#x05D8;:</b> &#x05DE;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05D0;&#x05E8; &#x05D5;&#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05E6;&#x05DC;: &#x05E9;&#x05D9;&#x05E4;&#x05D5;&#x05E2;, &#x05E6;&#x05D9;&#x05E0;&#x05D5;&#x05E8;, &#x05E8;&#x05DA; &#x05D0;&#x05D5; &#x05E9;&#x05D9;&#x05DC;&#x05D5;&#x05D1; &#x05DE;&#x05E9;&#x05DC;&#x05DB;&#x05DD;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05DC;&#x05E1;&#x05D8; &#x05E9;&#x05DC;&#x05DD; &#x05D0;&#x05D5; &#x05DC;&#x05E9;&#x05DB;&#x05D1;&#x05D4; &#x05D0;&#x05D7;&#x05EA; &#x05DE;&#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8; &#x05D4;&#x05E7;&#x05DC;&#x05D9;&#x05E7; &#x05D4;&#x05D9;&#x05DE;&#x05E0;&#x05D9;, &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05DC; &#x05D4;&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D5;&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF;&#x05F4;.</li>
         <li><b>&#x05D3;&#x05E3; &#x05D3;&#x05D5;&#x05D2;&#x05DE;&#x05D0;&#x05D5;&#x05EA; &#x05D2;&#x05D3;&#x05D5;&#x05DC; &#x05D9;&#x05D5;&#x05EA;&#x05E8;:</b> 139 &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05EA;&#x05DE;&#x05D5;&#x05E0;&#x05D4;, &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05DE;&#x05E6;&#x05D5;&#x05D0; &#x05D1;&#x05DB;&#x05DC; &#x05D0;&#x05D7;&#x05D3; &#x05DE;&#x05D4;&#x05E9;&#x05DE;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;. &#x05DC;&#x05E7;&#x05E9;&#x05E8;&#x05D9;&#x05DD; &#x05E8;&#x05D1;&#x05D9;&#x05DD; &#x05D9;&#x05E9; &#x05D2;&#x05DD; &#x05E9;&#x05DC;&#x05D1;&#x05D9; &#x05E7;&#x05E9;&#x05D9;&#x05E8;&#x05D4;.</li>
         <li><b>&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA;:</b> &#x05D4;&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05E0;&#x05DB;&#x05E0;&#x05E1;&#x05D5;&#x05EA; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D1;&#x05E1;&#x05E8;&#x05D2;&#x05DC;, &#x05E0;&#x05D2;&#x05DC;&#x05DC;&#x05D5;&#x05EA; &#x05DB;&#x05E9;&#x05D9;&#x05E9; &#x05D4;&#x05E8;&#x05D1;&#x05D4;, &#x05D5;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05D2;&#x05E8;&#x05D5;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05DF; &#x05DB;&#x05D3;&#x05D9; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05EA; &#x05D4;&#x05E1;&#x05D3;&#x05E8;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05DE;&#x05D5;&#x05E8; &#x05DB;&#x05DE;&#x05D4; &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D9;&#x05D7;&#x05D3; &#x05D1;&#x05E7;&#x05D5;&#x05D1;&#x05E5; &#x05D0;&#x05D7;&#x05D3;.</li>
         <li><b>&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05E9;&#x05DC; OpenStrand:</b> &#x05DE;&#x05EA;&#x05D0;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1; &#x05D5;&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05D1;&#x05E9;&#x05D1;&#x05D9;&#x05DC;&#x05DB;&#x05DD;, &#x05D0;&#x05D5; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05E7;&#x05E9;&#x05E8; &#x05E9;&#x05DC;&#x05D1; &#x05D0;&#x05D7;&#x05E8; &#x05E9;&#x05DC;&#x05D1;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05DE;&#x05D5;&#x05D3;&#x05DC; &#x05D5;&#x05DE;&#x05D5;&#x05E1;&#x05D9;&#x05E4;&#x05D9;&#x05DD; &#x05DE;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05DE;&#x05D5;&#x05D3;&#x05DC;&#x05D9;&#x05DD;&#x05F4;.</li>
@@ -1820,6 +1912,7 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Kerrokset:</b> Uusi kerros -painikkeella säikeet sijoitetaan kerroksiin. Maski ei koskaan leikkaa ylemmän kerroksen säiettä. Asetusten uusi Kerrokset ja maskit -sivu näyttää, milloin kerros tarvitaan.</li>
         <li><b>Kiristä ryhmä:</b> Kiristä ryhmän säikeet kuin oikea solmu. Jokainen risteys säilyttää sen, mikä on päällä ja mikä alla.</li>
+        <li><b>Säikeen tyyli:</b> Varjosta säikeet valaistulla ja varjostetulla reunalla: Viiste, Putki, Pehmeä tai oma. Valitse se joukolle tai tasolle hiiren oikean painikkeen valikosta, tai koko projektille asetuksissa, kohdassa Säikeet ja tyyli.</li>
         <li><b>Laajempi esimerkkisivu:</b> 139 kuviota kuvineen, ja ne löytyvät millä tahansa nimellään. Monessa solmussa on mukana sitomisen vaiheet.</li>
         <li><b>Välilehdet:</b> Välilehdet mahtuvat nyt palkkiin, vierivät kun niitä on paljon, ja niiden järjestystä voi muuttaa vetämällä. Useita välilehtiä voi tallentaa yhdessä samaan tiedostoon.</li>
         <li><b>OpenStrand-agentti:</b> Kuvaile kuvio, niin agentti piirtää sen puolestasi tai piirtää solmun vaihe vaiheelta. Valitse malli ja lisää avaimesi asetuksissa, kohdassa Mallit.</li>
@@ -1835,6 +1928,7 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Nivåer:</b> Med Ny nivå lägger du strängar på nivåer. En mask skär aldrig en sträng på en högre nivå. Den nya sidan Nivåer och masker i Inställningar visar när du behöver en.</li>
         <li><b>Sträck gruppen:</b> Dra åt en grupps strängar som en riktig knut. Varje korsning behåller vad som ligger över och under.</li>
+        <li><b>Strängstil:</b> Skugga strängar med en belyst och en skuggad kant, som Fas, Rör, Mjuk eller din egen blandning. Välj den för en hel uppsättning eller ett enda lager i högerklicksmenyn, eller för hela projektet i Inställningar, under Strängar och stil.</li>
         <li><b>Större exempelsida:</b> 139 mönster med bild, som du hittar under vilket av deras namn som helst. Många knutar har med stegen för att knyta dem.</li>
         <li><b>Flikar:</b> Flikarna får nu plats i fältet, rullar när de är många och kan dras till en ny ordning. Flera flikar kan sparas tillsammans i en fil.</li>
         <li><b>OpenStrand-agenten:</b> Beskriv ett mönster så ritar agenten det åt dig, eller ritar en knut steg för steg. Välj en modell och lägg till din nyckel i Inställningar, under Modeller.</li>
@@ -1850,6 +1944,7 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>レベル:</b> 「新しいレベル」でストランドをレベルに分けられます。マスクが上のレベルのストランドを切ることはありません。設定の新しい「レベルとマスク」ページで、レベルが必要な場面を説明しています。</li>
         <li><b>グループを引き締める:</b> グループのストランドを本物の結び目のように引き締めます。どの交差も上下の順番を保ちます。</li>
+        <li><b>ストランドスタイル:</b> ストランドに明るい縁と暗い縁の陰影を付けます。ベベル、チューブ、ソフト、または自分好みの組み合わせを選べます。右クリックメニューからセット全体または1つのレイヤーに、設定の「ストランドとスタイル」からプロジェクト全体に適用できます。</li>
         <li><b>サンプルページの拡充:</b> 画像付きの 139 のデザインを、どの呼び名でも検索できます。多くの結び目には結び方の手順も付いています。</li>
         <li><b>タブ:</b> タブがバーに収まり、多いときはスクロールでき、ドラッグで並べ替えられます。複数のタブを 1 つのファイルにまとめて保存できます。</li>
         <li><b>OpenStrand エージェント:</b> デザインを説明すると、エージェントが描いてくれます。結び目を手順ごとに描くこともできます。設定の「モデル」でモデルを選び、キーを追加してください。</li>
@@ -1865,6 +1960,7 @@ cat > "$RESOURCES_DIR/ru.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>层级:</b> 用“新建层级”把绳股放到不同层级上。遮罩永远不会切断更高层级上的绳股。设置中新增的“层级与遮罩”页面说明何时需要层级。</li>
         <li><b>拉紧组:</b> 像拉紧真正的绳结一样拉紧一个组的绳股。每个交叉点都保持原来的上下关系。</li>
+        <li><b>绳股样式:</b> 为绳股加上亮边和暗边的阴影：斜面、圆管、柔和，或你自己的组合。可在右键菜单中为整个集合或单个图层设置，也可在设置的“绳股与样式”中为整个项目设置。</li>
         <li><b>更大的示例页面:</b> 139 个带图片的设计，可以用任何名称搜索。许多绳结还附有打结步骤。</li>
         <li><b>标签页:</b> 标签页现在会适应标签栏，过多时可以滚动，并可拖动调整顺序。多个标签页可以一起保存到一个文件中。</li>
         <li><b>OpenStrand 智能体:</b> 描述一个设计，智能体就会为你画出来，也可以一步一步画出一个绳结。在设置的“模型”中选择模型并添加你的密钥。</li>
@@ -1891,6 +1987,7 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Kerrokset:</b> Uusi kerros -painikkeella säikeet sijoitetaan kerroksiin. Maski ei koskaan leikkaa ylemmän kerroksen säiettä. Asetusten uusi Kerrokset ja maskit -sivu näyttää, milloin kerros tarvitaan.</li>
         <li><b>Kiristä ryhmä:</b> Kiristä ryhmän säikeet kuin oikea solmu. Jokainen risteys säilyttää sen, mikä on päällä ja mikä alla.</li>
+        <li><b>Säikeen tyyli:</b> Varjosta säikeet valaistulla ja varjostetulla reunalla: Viiste, Putki, Pehmeä tai oma. Valitse se joukolle tai tasolle hiiren oikean painikkeen valikosta, tai koko projektille asetuksissa, kohdassa Säikeet ja tyyli.</li>
         <li><b>Laajempi esimerkkisivu:</b> 139 kuviota kuvineen, ja ne löytyvät millä tahansa nimellään. Monessa solmussa on mukana sitomisen vaiheet.</li>
         <li><b>Välilehdet:</b> Välilehdet mahtuvat nyt palkkiin, vierivät kun niitä on paljon, ja niiden järjestystä voi muuttaa vetämällä. Useita välilehtiä voi tallentaa yhdessä samaan tiedostoon.</li>
         <li><b>OpenStrand-agentti:</b> Kuvaile kuvio, niin agentti piirtää sen puolestasi tai piirtää solmun vaihe vaiheelta. Valitse malli ja lisää avaimesi asetuksissa, kohdassa Mallit.</li>
@@ -1906,6 +2003,7 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Levels:</b> Put strands on levels with New Level. A mask never cuts a strand on a higher level. The new Levels &amp; Masks page in Settings shows when you need one.</li>
         <li><b>Stretch Group:</b> Pull a group's strands tight like a real knot. Every crossing keeps its over and under.</li>
+        <li><b>Strand Style:</b> Shade strands with a lit and a shaded edge: Bevel, Tube, Soft or your own. Set it for a whole set or one layer from the right-click menu, or for the project in Settings, under Strands &amp; Style.</li>
         <li><b>Bigger Samples Page:</b> 139 designs with pictures, found by any of their names. Many knots come with their tying steps.</li>
         <li><b>Tabs:</b> Tabs now fit the bar, scroll when there are many and can be dragged into a new order. Several tabs can be saved together in one file.</li>
         <li><b>OpenStrand Agent:</b> Describe a design and the agent draws it for you, or draws a knot step by step. Choose a model and add your key in Settings, under Models.</li>
@@ -1921,6 +2019,7 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Stufen:</b> Mit Neue Stufe legen Sie Stränge auf Stufen. Eine Maske schneidet nie einen Strang auf einer höheren Stufe. Die neue Seite Stufen &amp; Masken in den Einstellungen zeigt, wann Sie eine brauchen.</li>
         <li><b>Gruppe straffen:</b> Ziehen Sie die Stränge einer Gruppe fest wie einen echten Knoten. Jede Kreuzung behält ihr Oben und Unten.</li>
+        <li><b>Strangstil:</b> Schattieren Sie Stränge mit heller und dunkler Kante: Fase, Röhre, Weich oder eigene Werte. Für einen Satz oder eine Ebene im Rechtsklickmenü, für das ganze Projekt in den Einstellungen unter Stränge &amp; Stil.</li>
         <li><b>Größere Beispielseite:</b> 139 Entwürfe mit Bild, auffindbar unter jedem ihrer Namen. Viele Knoten kommen mit ihren Knüpfschritten.</li>
         <li><b>Tabs:</b> Tabs passen jetzt in die Leiste, scrollen, wenn es viele sind, und lassen sich durch Ziehen neu ordnen. Mehrere Tabs lassen sich zusammen in einer Datei speichern.</li>
         <li><b>OpenStrand-Agent:</b> Beschreiben Sie einen Entwurf, und der Agent zeichnet ihn für Sie oder zeichnet einen Knoten Schritt für Schritt. Wählen Sie ein Modell und tragen Sie Ihren Schlüssel in den Einstellungen unter Modelle ein.</li>
@@ -1936,6 +2035,7 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveaux:</b> Placez les brins sur des niveaux avec Nouv. Niveau. Un masque ne coupe jamais un brin d'un niveau plus haut. La nouvelle page Niveaux et masques des Paramètres montre quand en ajouter un.</li>
         <li><b>Étirer le groupe:</b> Serrez les brins d'un groupe comme un vrai nœud. Chaque croisement garde son dessus et son dessous.</li>
+        <li><b>Style du brin:</b> Ombrez les brins d'un bord éclairé et d'un bord ombré : Biseau, Tube, Doux ou le vôtre. Réglez-le pour un ensemble ou un calque par le clic droit, ou pour le projet dans les Paramètres, sous Brins et style.</li>
         <li><b>Page Exemples agrandie:</b> 139 motifs avec image, trouvés par n'importe lequel de leurs noms. Beaucoup de nœuds viennent avec leurs étapes.</li>
         <li><b>Onglets:</b> Les onglets tiennent dans la barre, défilent quand ils sont nombreux et se réordonnent par glisser. Plusieurs onglets peuvent être enregistrés ensemble dans un seul fichier.</li>
         <li><b>Agent OpenStrand:</b> Décrivez un motif et l'agent le dessine pour vous, ou dessine un nœud étape par étape. Choisissez un modèle et ajoutez votre clé dans les Paramètres, sous Modèles.</li>
@@ -1951,6 +2051,7 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Piani:</b> Con Nuovo Piano metti i trefoli su piani diversi. Una maschera non taglia mai un trefolo di un piano più alto. La nuova pagina Piani e maschere nelle Impostazioni mostra quando ne serve uno.</li>
         <li><b>Tendi gruppo:</b> Stringi i trefoli di un gruppo come un vero nodo. Ogni incrocio mantiene il suo sopra e sotto.</li>
+        <li><b>Stile del filo:</b> Ombreggia i fili con un bordo chiaro e uno scuro: Smusso, Tubo, Morbido o il tuo. Sceglilo per un set o un livello dal clic destro, o per il progetto nelle Impostazioni, alla voce Fili e stile.</li>
         <li><b>Pagina Esempi più grande:</b> 139 disegni con immagine, che trovi con qualsiasi loro nome. Molti nodi hanno i passaggi per farli.</li>
         <li><b>Schede:</b> Le schede ora stanno nella barra, scorrono quando sono tante e si riordinano trascinandole. Più schede si possono salvare insieme in un solo file.</li>
         <li><b>Agente OpenStrand:</b> Descrivi un disegno e l'agente lo disegna per te, o disegna un nodo passo per passo. Scegli un modello e aggiungi la tua chiave nelle Impostazioni, alla voce Modelli.</li>
@@ -1966,6 +2067,7 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveles:</b> Con Nuevo Nivel colocas los cordones en niveles. Una máscara nunca corta un cordón de un nivel más alto. La nueva página Niveles y máscaras de la Configuración muestra cuándo necesitas uno.</li>
         <li><b>Estirar grupo:</b> Aprieta los cordones de un grupo como un nudo real. Cada cruce conserva lo que va arriba y lo que va abajo.</li>
+        <li><b>Estilo del cordón:</b> Sombrea los cordones con un borde claro y uno oscuro: Bisel, Tubo, Suave o el tuyo. Elígelo para un conjunto o una capa con el clic derecho, o para el proyecto en la Configuración, en Cordones y estilo.</li>
         <li><b>Página de Ejemplos más grande:</b> 139 diseños con imagen, que encuentras por cualquiera de sus nombres. Muchos nudos traen sus pasos para atarlos.</li>
         <li><b>Pestañas:</b> Las pestañas ahora caben en la barra, se desplazan cuando hay muchas y se reordenan arrastrándolas. Puedes guardar varias pestañas juntas en un solo archivo.</li>
         <li><b>Agente OpenStrand:</b> Describe un diseño y el agente lo dibuja por ti, o dibuja un nudo paso a paso. Elige un modelo y añade tu clave en la Configuración, en Modelos.</li>
@@ -1981,6 +2083,7 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Níveis:</b> Com Novo Nível, as mechas ficam em níveis. Uma máscara nunca corta uma mecha de um nível mais alto. A nova página Níveis e máscaras nas Configurações mostra quando usar um.</li>
         <li><b>Esticar grupo:</b> Aperte as mechas de um grupo como um nó de verdade. Cada cruzamento mantém o que fica por cima e por baixo.</li>
+        <li><b>Estilo do fio:</b> Sombreie os fios com uma borda clara e outra escura: Bisel, Tubo, Suave ou o seu. Escolha-o para um conjunto ou uma camada no clique direito, ou para o projeto nas Configurações, em Fios e estilo.</li>
         <li><b>Página de Exemplos maior:</b> 139 desenhos com imagem, encontrados por qualquer um dos seus nomes. Muitos nós vêm com os passos para atá-los.</li>
         <li><b>Abas:</b> As abas agora cabem na barra, rolam quando são muitas e podem ser arrastadas para mudar a ordem. Várias abas podem ser salvas juntas num só arquivo.</li>
         <li><b>Agente OpenStrand:</b> Descreva um desenho e o agente o desenha para você, ou desenha um nó passo a passo. Escolha um modelo e adicione a sua chave nas Configurações, em Modelos.</li>
@@ -1997,6 +2100,7 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>&#x05E8;&#x05DE;&#x05D5;&#x05EA;:</b> &#x05E2;&#x05DD; &#x05F4;&#x05E8;&#x05DE;&#x05D4; &#x05D7;&#x05D3;&#x05E9;&#x05D4;&#x05F4; &#x05DE;&#x05E0;&#x05D9;&#x05D7;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D1;&#x05E8;&#x05DE;&#x05D5;&#x05EA;. &#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D0;&#x05E3; &#x05E4;&#x05E2;&#x05DD; &#x05DC;&#x05D0; &#x05D7;&#x05D5;&#x05EA;&#x05DB;&#x05EA; &#x05D7;&#x05D5;&#x05D8; &#x05E9;&#x05E0;&#x05DE;&#x05E6;&#x05D0; &#x05D1;&#x05E8;&#x05DE;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4; &#x05D9;&#x05D5;&#x05EA;&#x05E8;. &#x05D4;&#x05D3;&#x05E3; &#x05D4;&#x05D7;&#x05D3;&#x05E9; &#x05F4;&#x05E8;&#x05DE;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;&#x05F4; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DE;&#x05EA;&#x05D9; &#x05E6;&#x05E8;&#x05D9;&#x05DA; &#x05E8;&#x05DE;&#x05D4;.</li>
         <li><b>&#x05DE;&#x05EA;&#x05D9;&#x05D7;&#x05EA; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05DE;&#x05D5;&#x05EA;&#x05D7;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4; &#x05DB;&#x05DE;&#x05D5; &#x05E7;&#x05E9;&#x05E8; &#x05D0;&#x05DE;&#x05D9;&#x05EA;&#x05D9;. &#x05DB;&#x05DC; &#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05EA; &#x05E2;&#x05DC; &#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05E2;&#x05DC; &#x05D5;&#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05EA;&#x05D7;&#x05EA;.</li>
+        <li><b>&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF; &#x05D7;&#x05D5;&#x05D8;:</b> &#x05DE;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05D0;&#x05E8; &#x05D5;&#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05E6;&#x05DC;: &#x05E9;&#x05D9;&#x05E4;&#x05D5;&#x05E2;, &#x05E6;&#x05D9;&#x05E0;&#x05D5;&#x05E8;, &#x05E8;&#x05DA; &#x05D0;&#x05D5; &#x05E9;&#x05D9;&#x05DC;&#x05D5;&#x05D1; &#x05DE;&#x05E9;&#x05DC;&#x05DB;&#x05DD;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05DC;&#x05E1;&#x05D8; &#x05E9;&#x05DC;&#x05DD; &#x05D0;&#x05D5; &#x05DC;&#x05E9;&#x05DB;&#x05D1;&#x05D4; &#x05D0;&#x05D7;&#x05EA; &#x05DE;&#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8; &#x05D4;&#x05E7;&#x05DC;&#x05D9;&#x05E7; &#x05D4;&#x05D9;&#x05DE;&#x05E0;&#x05D9;, &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05DC; &#x05D4;&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D5;&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF;&#x05F4;.</li>
         <li><b>&#x05D3;&#x05E3; &#x05D3;&#x05D5;&#x05D2;&#x05DE;&#x05D0;&#x05D5;&#x05EA; &#x05D2;&#x05D3;&#x05D5;&#x05DC; &#x05D9;&#x05D5;&#x05EA;&#x05E8;:</b> 139 &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05EA;&#x05DE;&#x05D5;&#x05E0;&#x05D4;, &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05DE;&#x05E6;&#x05D5;&#x05D0; &#x05D1;&#x05DB;&#x05DC; &#x05D0;&#x05D7;&#x05D3; &#x05DE;&#x05D4;&#x05E9;&#x05DE;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;. &#x05DC;&#x05E7;&#x05E9;&#x05E8;&#x05D9;&#x05DD; &#x05E8;&#x05D1;&#x05D9;&#x05DD; &#x05D9;&#x05E9; &#x05D2;&#x05DD; &#x05E9;&#x05DC;&#x05D1;&#x05D9; &#x05E7;&#x05E9;&#x05D9;&#x05E8;&#x05D4;.</li>
         <li><b>&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA;:</b> &#x05D4;&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05E0;&#x05DB;&#x05E0;&#x05E1;&#x05D5;&#x05EA; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D1;&#x05E1;&#x05E8;&#x05D2;&#x05DC;, &#x05E0;&#x05D2;&#x05DC;&#x05DC;&#x05D5;&#x05EA; &#x05DB;&#x05E9;&#x05D9;&#x05E9; &#x05D4;&#x05E8;&#x05D1;&#x05D4;, &#x05D5;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05D2;&#x05E8;&#x05D5;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05DF; &#x05DB;&#x05D3;&#x05D9; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05EA; &#x05D4;&#x05E1;&#x05D3;&#x05E8;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05DE;&#x05D5;&#x05E8; &#x05DB;&#x05DE;&#x05D4; &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D9;&#x05D7;&#x05D3; &#x05D1;&#x05E7;&#x05D5;&#x05D1;&#x05E5; &#x05D0;&#x05D7;&#x05D3;.</li>
         <li><b>&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05E9;&#x05DC; OpenStrand:</b> &#x05DE;&#x05EA;&#x05D0;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1; &#x05D5;&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05D1;&#x05E9;&#x05D1;&#x05D9;&#x05DC;&#x05DB;&#x05DD;, &#x05D0;&#x05D5; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05E7;&#x05E9;&#x05E8; &#x05E9;&#x05DC;&#x05D1; &#x05D0;&#x05D7;&#x05E8; &#x05E9;&#x05DC;&#x05D1;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05DE;&#x05D5;&#x05D3;&#x05DC; &#x05D5;&#x05DE;&#x05D5;&#x05E1;&#x05D9;&#x05E4;&#x05D9;&#x05DD; &#x05DE;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05DE;&#x05D5;&#x05D3;&#x05DC;&#x05D9;&#x05DD;&#x05F4;.</li>
@@ -2013,6 +2117,7 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Уровни:</b> Кнопкой «Новый уровень» пряди раскладываются по уровням. Маска никогда не режет прядь на более высоком уровне. Новая страница «Уровни и маски» в настройках показывает, когда нужен уровень.</li>
         <li><b>Затянуть группу:</b> Затяните пряди группы, как настоящий узел. Каждое пересечение сохраняет, что сверху и что снизу.</li>
+        <li><b>Стиль пряди:</b> Придайте прядям освещённый и затенённый край: Фаска, Трубка, Мягкий или ваше собственное сочетание. Выберите его для целого набора или одного слоя в контекстном меню, или для всего проекта в настройках, в разделе «Пряди и стиль».</li>
         <li><b>Больше примеров:</b> 139 узоров с картинками, которые находятся по любому их названию. У многих узлов есть шаги завязывания.</li>
         <li><b>Вкладки:</b> Вкладки теперь помещаются на панели, прокручиваются, когда их много, и переставляются перетаскиванием. Несколько вкладок можно сохранить вместе в одном файле.</li>
         <li><b>Агент OpenStrand:</b> Опишите узор, и агент нарисует его за вас или нарисует узел шаг за шагом. Выберите модель и добавьте ключ в настройках, в разделе «Модели».</li>
@@ -2028,6 +2133,7 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Nivåer:</b> Med Ny nivå lägger du strängar på nivåer. En mask skär aldrig en sträng på en högre nivå. Den nya sidan Nivåer och masker i Inställningar visar när du behöver en.</li>
         <li><b>Sträck gruppen:</b> Dra åt en grupps strängar som en riktig knut. Varje korsning behåller vad som ligger över och under.</li>
+        <li><b>Strängstil:</b> Skugga strängar med en belyst och en skuggad kant, som Fas, Rör, Mjuk eller din egen blandning. Välj den för en hel uppsättning eller ett enda lager i högerklicksmenyn, eller för hela projektet i Inställningar, under Strängar och stil.</li>
         <li><b>Större exempelsida:</b> 139 mönster med bild, som du hittar under vilket av deras namn som helst. Många knutar har med stegen för att knyta dem.</li>
         <li><b>Flikar:</b> Flikarna får nu plats i fältet, rullar när de är många och kan dras till en ny ordning. Flera flikar kan sparas tillsammans i en fil.</li>
         <li><b>OpenStrand-agenten:</b> Beskriv ett mönster så ritar agenten det åt dig, eller ritar en knut steg för steg. Välj en modell och lägg till din nyckel i Inställningar, under Modeller.</li>
@@ -2043,6 +2149,7 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>レベル:</b> 「新しいレベル」でストランドをレベルに分けられます。マスクが上のレベルのストランドを切ることはありません。設定の新しい「レベルとマスク」ページで、レベルが必要な場面を説明しています。</li>
         <li><b>グループを引き締める:</b> グループのストランドを本物の結び目のように引き締めます。どの交差も上下の順番を保ちます。</li>
+        <li><b>ストランドスタイル:</b> ストランドに明るい縁と暗い縁の陰影を付けます。ベベル、チューブ、ソフト、または自分好みの組み合わせを選べます。右クリックメニューからセット全体または1つのレイヤーに、設定の「ストランドとスタイル」からプロジェクト全体に適用できます。</li>
         <li><b>サンプルページの拡充:</b> 画像付きの 139 のデザインを、どの呼び名でも検索できます。多くの結び目には結び方の手順も付いています。</li>
         <li><b>タブ:</b> タブがバーに収まり、多いときはスクロールでき、ドラッグで並べ替えられます。複数のタブを 1 つのファイルにまとめて保存できます。</li>
         <li><b>OpenStrand エージェント:</b> デザインを説明すると、エージェントが描いてくれます。結び目を手順ごとに描くこともできます。設定の「モデル」でモデルを選び、キーを追加してください。</li>
@@ -2058,6 +2165,7 @@ cat > "$RESOURCES_DIR/fi.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>层级:</b> 用“新建层级”把绳股放到不同层级上。遮罩永远不会切断更高层级上的绳股。设置中新增的“层级与遮罩”页面说明何时需要层级。</li>
         <li><b>拉紧组:</b> 像拉紧真正的绳结一样拉紧一个组的绳股。每个交叉点都保持原来的上下关系。</li>
+        <li><b>绳股样式:</b> 为绳股加上亮边和暗边的阴影：斜面、圆管、柔和，或你自己的组合。可在右键菜单中为整个集合或单个图层设置，也可在设置的“绳股与样式”中为整个项目设置。</li>
         <li><b>更大的示例页面:</b> 139 个带图片的设计，可以用任何名称搜索。许多绳结还附有打结步骤。</li>
         <li><b>标签页:</b> 标签页现在会适应标签栏，过多时可以滚动，并可拖动调整顺序。多个标签页可以一起保存到一个文件中。</li>
         <li><b>OpenStrand 智能体:</b> 描述一个设计，智能体就会为你画出来，也可以一步一步画出一个绳结。在设置的“模型”中选择模型并添加你的密钥。</li>
@@ -2084,6 +2192,7 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Nivåer:</b> Med Ny nivå lägger du strängar på nivåer. En mask skär aldrig en sträng på en högre nivå. Den nya sidan Nivåer och masker i Inställningar visar när du behöver en.</li>
         <li><b>Sträck gruppen:</b> Dra åt en grupps strängar som en riktig knut. Varje korsning behåller vad som ligger över och under.</li>
+        <li><b>Strängstil:</b> Skugga strängar med en belyst och en skuggad kant, som Fas, Rör, Mjuk eller din egen blandning. Välj den för en hel uppsättning eller ett enda lager i högerklicksmenyn, eller för hela projektet i Inställningar, under Strängar och stil.</li>
         <li><b>Större exempelsida:</b> 139 mönster med bild, som du hittar under vilket av deras namn som helst. Många knutar har med stegen för att knyta dem.</li>
         <li><b>Flikar:</b> Flikarna får nu plats i fältet, rullar när de är många och kan dras till en ny ordning. Flera flikar kan sparas tillsammans i en fil.</li>
         <li><b>OpenStrand-agenten:</b> Beskriv ett mönster så ritar agenten det åt dig, eller ritar en knut steg för steg. Välj en modell och lägg till din nyckel i Inställningar, under Modeller.</li>
@@ -2099,6 +2208,7 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Levels:</b> Put strands on levels with New Level. A mask never cuts a strand on a higher level. The new Levels &amp; Masks page in Settings shows when you need one.</li>
         <li><b>Stretch Group:</b> Pull a group's strands tight like a real knot. Every crossing keeps its over and under.</li>
+        <li><b>Strand Style:</b> Shade strands with a lit and a shaded edge: Bevel, Tube, Soft or your own. Set it for a whole set or one layer from the right-click menu, or for the project in Settings, under Strands &amp; Style.</li>
         <li><b>Bigger Samples Page:</b> 139 designs with pictures, found by any of their names. Many knots come with their tying steps.</li>
         <li><b>Tabs:</b> Tabs now fit the bar, scroll when there are many and can be dragged into a new order. Several tabs can be saved together in one file.</li>
         <li><b>OpenStrand Agent:</b> Describe a design and the agent draws it for you, or draws a knot step by step. Choose a model and add your key in Settings, under Models.</li>
@@ -2114,6 +2224,7 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Stufen:</b> Mit Neue Stufe legen Sie Stränge auf Stufen. Eine Maske schneidet nie einen Strang auf einer höheren Stufe. Die neue Seite Stufen &amp; Masken in den Einstellungen zeigt, wann Sie eine brauchen.</li>
         <li><b>Gruppe straffen:</b> Ziehen Sie die Stränge einer Gruppe fest wie einen echten Knoten. Jede Kreuzung behält ihr Oben und Unten.</li>
+        <li><b>Strangstil:</b> Schattieren Sie Stränge mit heller und dunkler Kante: Fase, Röhre, Weich oder eigene Werte. Für einen Satz oder eine Ebene im Rechtsklickmenü, für das ganze Projekt in den Einstellungen unter Stränge &amp; Stil.</li>
         <li><b>Größere Beispielseite:</b> 139 Entwürfe mit Bild, auffindbar unter jedem ihrer Namen. Viele Knoten kommen mit ihren Knüpfschritten.</li>
         <li><b>Tabs:</b> Tabs passen jetzt in die Leiste, scrollen, wenn es viele sind, und lassen sich durch Ziehen neu ordnen. Mehrere Tabs lassen sich zusammen in einer Datei speichern.</li>
         <li><b>OpenStrand-Agent:</b> Beschreiben Sie einen Entwurf, und der Agent zeichnet ihn für Sie oder zeichnet einen Knoten Schritt für Schritt. Wählen Sie ein Modell und tragen Sie Ihren Schlüssel in den Einstellungen unter Modelle ein.</li>
@@ -2129,6 +2240,7 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveaux:</b> Placez les brins sur des niveaux avec Nouv. Niveau. Un masque ne coupe jamais un brin d'un niveau plus haut. La nouvelle page Niveaux et masques des Paramètres montre quand en ajouter un.</li>
         <li><b>Étirer le groupe:</b> Serrez les brins d'un groupe comme un vrai nœud. Chaque croisement garde son dessus et son dessous.</li>
+        <li><b>Style du brin:</b> Ombrez les brins d'un bord éclairé et d'un bord ombré : Biseau, Tube, Doux ou le vôtre. Réglez-le pour un ensemble ou un calque par le clic droit, ou pour le projet dans les Paramètres, sous Brins et style.</li>
         <li><b>Page Exemples agrandie:</b> 139 motifs avec image, trouvés par n'importe lequel de leurs noms. Beaucoup de nœuds viennent avec leurs étapes.</li>
         <li><b>Onglets:</b> Les onglets tiennent dans la barre, défilent quand ils sont nombreux et se réordonnent par glisser. Plusieurs onglets peuvent être enregistrés ensemble dans un seul fichier.</li>
         <li><b>Agent OpenStrand:</b> Décrivez un motif et l'agent le dessine pour vous, ou dessine un nœud étape par étape. Choisissez un modèle et ajoutez votre clé dans les Paramètres, sous Modèles.</li>
@@ -2144,6 +2256,7 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Piani:</b> Con Nuovo Piano metti i trefoli su piani diversi. Una maschera non taglia mai un trefolo di un piano più alto. La nuova pagina Piani e maschere nelle Impostazioni mostra quando ne serve uno.</li>
         <li><b>Tendi gruppo:</b> Stringi i trefoli di un gruppo come un vero nodo. Ogni incrocio mantiene il suo sopra e sotto.</li>
+        <li><b>Stile del filo:</b> Ombreggia i fili con un bordo chiaro e uno scuro: Smusso, Tubo, Morbido o il tuo. Sceglilo per un set o un livello dal clic destro, o per il progetto nelle Impostazioni, alla voce Fili e stile.</li>
         <li><b>Pagina Esempi più grande:</b> 139 disegni con immagine, che trovi con qualsiasi loro nome. Molti nodi hanno i passaggi per farli.</li>
         <li><b>Schede:</b> Le schede ora stanno nella barra, scorrono quando sono tante e si riordinano trascinandole. Più schede si possono salvare insieme in un solo file.</li>
         <li><b>Agente OpenStrand:</b> Descrivi un disegno e l'agente lo disegna per te, o disegna un nodo passo per passo. Scegli un modello e aggiungi la tua chiave nelle Impostazioni, alla voce Modelli.</li>
@@ -2159,6 +2272,7 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveles:</b> Con Nuevo Nivel colocas los cordones en niveles. Una máscara nunca corta un cordón de un nivel más alto. La nueva página Niveles y máscaras de la Configuración muestra cuándo necesitas uno.</li>
         <li><b>Estirar grupo:</b> Aprieta los cordones de un grupo como un nudo real. Cada cruce conserva lo que va arriba y lo que va abajo.</li>
+        <li><b>Estilo del cordón:</b> Sombrea los cordones con un borde claro y uno oscuro: Bisel, Tubo, Suave o el tuyo. Elígelo para un conjunto o una capa con el clic derecho, o para el proyecto en la Configuración, en Cordones y estilo.</li>
         <li><b>Página de Ejemplos más grande:</b> 139 diseños con imagen, que encuentras por cualquiera de sus nombres. Muchos nudos traen sus pasos para atarlos.</li>
         <li><b>Pestañas:</b> Las pestañas ahora caben en la barra, se desplazan cuando hay muchas y se reordenan arrastrándolas. Puedes guardar varias pestañas juntas en un solo archivo.</li>
         <li><b>Agente OpenStrand:</b> Describe un diseño y el agente lo dibuja por ti, o dibuja un nudo paso a paso. Elige un modelo y añade tu clave en la Configuración, en Modelos.</li>
@@ -2174,6 +2288,7 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Níveis:</b> Com Novo Nível, as mechas ficam em níveis. Uma máscara nunca corta uma mecha de um nível mais alto. A nova página Níveis e máscaras nas Configurações mostra quando usar um.</li>
         <li><b>Esticar grupo:</b> Aperte as mechas de um grupo como um nó de verdade. Cada cruzamento mantém o que fica por cima e por baixo.</li>
+        <li><b>Estilo do fio:</b> Sombreie os fios com uma borda clara e outra escura: Bisel, Tubo, Suave ou o seu. Escolha-o para um conjunto ou uma camada no clique direito, ou para o projeto nas Configurações, em Fios e estilo.</li>
         <li><b>Página de Exemplos maior:</b> 139 desenhos com imagem, encontrados por qualquer um dos seus nomes. Muitos nós vêm com os passos para atá-los.</li>
         <li><b>Abas:</b> As abas agora cabem na barra, rolam quando são muitas e podem ser arrastadas para mudar a ordem. Várias abas podem ser salvas juntas num só arquivo.</li>
         <li><b>Agente OpenStrand:</b> Descreva um desenho e o agente o desenha para você, ou desenha um nó passo a passo. Escolha um modelo e adicione a sua chave nas Configurações, em Modelos.</li>
@@ -2190,6 +2305,7 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>&#x05E8;&#x05DE;&#x05D5;&#x05EA;:</b> &#x05E2;&#x05DD; &#x05F4;&#x05E8;&#x05DE;&#x05D4; &#x05D7;&#x05D3;&#x05E9;&#x05D4;&#x05F4; &#x05DE;&#x05E0;&#x05D9;&#x05D7;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D1;&#x05E8;&#x05DE;&#x05D5;&#x05EA;. &#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D0;&#x05E3; &#x05E4;&#x05E2;&#x05DD; &#x05DC;&#x05D0; &#x05D7;&#x05D5;&#x05EA;&#x05DB;&#x05EA; &#x05D7;&#x05D5;&#x05D8; &#x05E9;&#x05E0;&#x05DE;&#x05E6;&#x05D0; &#x05D1;&#x05E8;&#x05DE;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4; &#x05D9;&#x05D5;&#x05EA;&#x05E8;. &#x05D4;&#x05D3;&#x05E3; &#x05D4;&#x05D7;&#x05D3;&#x05E9; &#x05F4;&#x05E8;&#x05DE;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;&#x05F4; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DE;&#x05EA;&#x05D9; &#x05E6;&#x05E8;&#x05D9;&#x05DA; &#x05E8;&#x05DE;&#x05D4;.</li>
         <li><b>&#x05DE;&#x05EA;&#x05D9;&#x05D7;&#x05EA; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05DE;&#x05D5;&#x05EA;&#x05D7;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4; &#x05DB;&#x05DE;&#x05D5; &#x05E7;&#x05E9;&#x05E8; &#x05D0;&#x05DE;&#x05D9;&#x05EA;&#x05D9;. &#x05DB;&#x05DC; &#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05EA; &#x05E2;&#x05DC; &#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05E2;&#x05DC; &#x05D5;&#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05EA;&#x05D7;&#x05EA;.</li>
+        <li><b>&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF; &#x05D7;&#x05D5;&#x05D8;:</b> &#x05DE;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05D0;&#x05E8; &#x05D5;&#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05E6;&#x05DC;: &#x05E9;&#x05D9;&#x05E4;&#x05D5;&#x05E2;, &#x05E6;&#x05D9;&#x05E0;&#x05D5;&#x05E8;, &#x05E8;&#x05DA; &#x05D0;&#x05D5; &#x05E9;&#x05D9;&#x05DC;&#x05D5;&#x05D1; &#x05DE;&#x05E9;&#x05DC;&#x05DB;&#x05DD;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05DC;&#x05E1;&#x05D8; &#x05E9;&#x05DC;&#x05DD; &#x05D0;&#x05D5; &#x05DC;&#x05E9;&#x05DB;&#x05D1;&#x05D4; &#x05D0;&#x05D7;&#x05EA; &#x05DE;&#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8; &#x05D4;&#x05E7;&#x05DC;&#x05D9;&#x05E7; &#x05D4;&#x05D9;&#x05DE;&#x05E0;&#x05D9;, &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05DC; &#x05D4;&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D5;&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF;&#x05F4;.</li>
         <li><b>&#x05D3;&#x05E3; &#x05D3;&#x05D5;&#x05D2;&#x05DE;&#x05D0;&#x05D5;&#x05EA; &#x05D2;&#x05D3;&#x05D5;&#x05DC; &#x05D9;&#x05D5;&#x05EA;&#x05E8;:</b> 139 &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05EA;&#x05DE;&#x05D5;&#x05E0;&#x05D4;, &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05DE;&#x05E6;&#x05D5;&#x05D0; &#x05D1;&#x05DB;&#x05DC; &#x05D0;&#x05D7;&#x05D3; &#x05DE;&#x05D4;&#x05E9;&#x05DE;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;. &#x05DC;&#x05E7;&#x05E9;&#x05E8;&#x05D9;&#x05DD; &#x05E8;&#x05D1;&#x05D9;&#x05DD; &#x05D9;&#x05E9; &#x05D2;&#x05DD; &#x05E9;&#x05DC;&#x05D1;&#x05D9; &#x05E7;&#x05E9;&#x05D9;&#x05E8;&#x05D4;.</li>
         <li><b>&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA;:</b> &#x05D4;&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05E0;&#x05DB;&#x05E0;&#x05E1;&#x05D5;&#x05EA; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D1;&#x05E1;&#x05E8;&#x05D2;&#x05DC;, &#x05E0;&#x05D2;&#x05DC;&#x05DC;&#x05D5;&#x05EA; &#x05DB;&#x05E9;&#x05D9;&#x05E9; &#x05D4;&#x05E8;&#x05D1;&#x05D4;, &#x05D5;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05D2;&#x05E8;&#x05D5;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05DF; &#x05DB;&#x05D3;&#x05D9; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05EA; &#x05D4;&#x05E1;&#x05D3;&#x05E8;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05DE;&#x05D5;&#x05E8; &#x05DB;&#x05DE;&#x05D4; &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D9;&#x05D7;&#x05D3; &#x05D1;&#x05E7;&#x05D5;&#x05D1;&#x05E5; &#x05D0;&#x05D7;&#x05D3;.</li>
         <li><b>&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05E9;&#x05DC; OpenStrand:</b> &#x05DE;&#x05EA;&#x05D0;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1; &#x05D5;&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05D1;&#x05E9;&#x05D1;&#x05D9;&#x05DC;&#x05DB;&#x05DD;, &#x05D0;&#x05D5; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05E7;&#x05E9;&#x05E8; &#x05E9;&#x05DC;&#x05D1; &#x05D0;&#x05D7;&#x05E8; &#x05E9;&#x05DC;&#x05D1;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05DE;&#x05D5;&#x05D3;&#x05DC; &#x05D5;&#x05DE;&#x05D5;&#x05E1;&#x05D9;&#x05E4;&#x05D9;&#x05DD; &#x05DE;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05DE;&#x05D5;&#x05D3;&#x05DC;&#x05D9;&#x05DD;&#x05F4;.</li>
@@ -2206,6 +2322,7 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Уровни:</b> Кнопкой «Новый уровень» пряди раскладываются по уровням. Маска никогда не режет прядь на более высоком уровне. Новая страница «Уровни и маски» в настройках показывает, когда нужен уровень.</li>
         <li><b>Затянуть группу:</b> Затяните пряди группы, как настоящий узел. Каждое пересечение сохраняет, что сверху и что снизу.</li>
+        <li><b>Стиль пряди:</b> Придайте прядям освещённый и затенённый край: Фаска, Трубка, Мягкий или ваше собственное сочетание. Выберите его для целого набора или одного слоя в контекстном меню, или для всего проекта в настройках, в разделе «Пряди и стиль».</li>
         <li><b>Больше примеров:</b> 139 узоров с картинками, которые находятся по любому их названию. У многих узлов есть шаги завязывания.</li>
         <li><b>Вкладки:</b> Вкладки теперь помещаются на панели, прокручиваются, когда их много, и переставляются перетаскиванием. Несколько вкладок можно сохранить вместе в одном файле.</li>
         <li><b>Агент OpenStrand:</b> Опишите узор, и агент нарисует его за вас или нарисует узел шаг за шагом. Выберите модель и добавьте ключ в настройках, в разделе «Модели».</li>
@@ -2221,6 +2338,7 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Kerrokset:</b> Uusi kerros -painikkeella säikeet sijoitetaan kerroksiin. Maski ei koskaan leikkaa ylemmän kerroksen säiettä. Asetusten uusi Kerrokset ja maskit -sivu näyttää, milloin kerros tarvitaan.</li>
         <li><b>Kiristä ryhmä:</b> Kiristä ryhmän säikeet kuin oikea solmu. Jokainen risteys säilyttää sen, mikä on päällä ja mikä alla.</li>
+        <li><b>Säikeen tyyli:</b> Varjosta säikeet valaistulla ja varjostetulla reunalla: Viiste, Putki, Pehmeä tai oma. Valitse se joukolle tai tasolle hiiren oikean painikkeen valikosta, tai koko projektille asetuksissa, kohdassa Säikeet ja tyyli.</li>
         <li><b>Laajempi esimerkkisivu:</b> 139 kuviota kuvineen, ja ne löytyvät millä tahansa nimellään. Monessa solmussa on mukana sitomisen vaiheet.</li>
         <li><b>Välilehdet:</b> Välilehdet mahtuvat nyt palkkiin, vierivät kun niitä on paljon, ja niiden järjestystä voi muuttaa vetämällä. Useita välilehtiä voi tallentaa yhdessä samaan tiedostoon.</li>
         <li><b>OpenStrand-agentti:</b> Kuvaile kuvio, niin agentti piirtää sen puolestasi tai piirtää solmun vaihe vaiheelta. Valitse malli ja lisää avaimesi asetuksissa, kohdassa Mallit.</li>
@@ -2236,6 +2354,7 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>レベル:</b> 「新しいレベル」でストランドをレベルに分けられます。マスクが上のレベルのストランドを切ることはありません。設定の新しい「レベルとマスク」ページで、レベルが必要な場面を説明しています。</li>
         <li><b>グループを引き締める:</b> グループのストランドを本物の結び目のように引き締めます。どの交差も上下の順番を保ちます。</li>
+        <li><b>ストランドスタイル:</b> ストランドに明るい縁と暗い縁の陰影を付けます。ベベル、チューブ、ソフト、または自分好みの組み合わせを選べます。右クリックメニューからセット全体または1つのレイヤーに、設定の「ストランドとスタイル」からプロジェクト全体に適用できます。</li>
         <li><b>サンプルページの拡充:</b> 画像付きの 139 のデザインを、どの呼び名でも検索できます。多くの結び目には結び方の手順も付いています。</li>
         <li><b>タブ:</b> タブがバーに収まり、多いときはスクロールでき、ドラッグで並べ替えられます。複数のタブを 1 つのファイルにまとめて保存できます。</li>
         <li><b>OpenStrand エージェント:</b> デザインを説明すると、エージェントが描いてくれます。結び目を手順ごとに描くこともできます。設定の「モデル」でモデルを選び、キーを追加してください。</li>
@@ -2251,6 +2370,7 @@ cat > "$RESOURCES_DIR/sv.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>层级:</b> 用“新建层级”把绳股放到不同层级上。遮罩永远不会切断更高层级上的绳股。设置中新增的“层级与遮罩”页面说明何时需要层级。</li>
         <li><b>拉紧组:</b> 像拉紧真正的绳结一样拉紧一个组的绳股。每个交叉点都保持原来的上下关系。</li>
+        <li><b>绳股样式:</b> 为绳股加上亮边和暗边的阴影：斜面、圆管、柔和，或你自己的组合。可在右键菜单中为整个集合或单个图层设置，也可在设置的“绳股与样式”中为整个项目设置。</li>
         <li><b>更大的示例页面:</b> 139 个带图片的设计，可以用任何名称搜索。许多绳结还附有打结步骤。</li>
         <li><b>标签页:</b> 标签页现在会适应标签栏，过多时可以滚动，并可拖动调整顺序。多个标签页可以一起保存到一个文件中。</li>
         <li><b>OpenStrand 智能体:</b> 描述一个设计，智能体就会为你画出来，也可以一步一步画出一个绳结。在设置的“模型”中选择模型并添加你的密钥。</li>
@@ -2277,6 +2397,7 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>レベル:</b> 「新しいレベル」でストランドをレベルに分けられます。マスクが上のレベルのストランドを切ることはありません。設定の新しい「レベルとマスク」ページで、レベルが必要な場面を説明しています。</li>
         <li><b>グループを引き締める:</b> グループのストランドを本物の結び目のように引き締めます。どの交差も上下の順番を保ちます。</li>
+        <li><b>ストランドスタイル:</b> ストランドに明るい縁と暗い縁の陰影を付けます。ベベル、チューブ、ソフト、または自分好みの組み合わせを選べます。右クリックメニューからセット全体または1つのレイヤーに、設定の「ストランドとスタイル」からプロジェクト全体に適用できます。</li>
         <li><b>サンプルページの拡充:</b> 画像付きの 139 のデザインを、どの呼び名でも検索できます。多くの結び目には結び方の手順も付いています。</li>
         <li><b>タブ:</b> タブがバーに収まり、多いときはスクロールでき、ドラッグで並べ替えられます。複数のタブを 1 つのファイルにまとめて保存できます。</li>
         <li><b>OpenStrand エージェント:</b> デザインを説明すると、エージェントが描いてくれます。結び目を手順ごとに描くこともできます。設定の「モデル」でモデルを選び、キーを追加してください。</li>
@@ -2292,6 +2413,7 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Levels:</b> Put strands on levels with New Level. A mask never cuts a strand on a higher level. The new Levels &amp; Masks page in Settings shows when you need one.</li>
         <li><b>Stretch Group:</b> Pull a group's strands tight like a real knot. Every crossing keeps its over and under.</li>
+        <li><b>Strand Style:</b> Shade strands with a lit and a shaded edge: Bevel, Tube, Soft or your own. Set it for a whole set or one layer from the right-click menu, or for the project in Settings, under Strands &amp; Style.</li>
         <li><b>Bigger Samples Page:</b> 139 designs with pictures, found by any of their names. Many knots come with their tying steps.</li>
         <li><b>Tabs:</b> Tabs now fit the bar, scroll when there are many and can be dragged into a new order. Several tabs can be saved together in one file.</li>
         <li><b>OpenStrand Agent:</b> Describe a design and the agent draws it for you, or draws a knot step by step. Choose a model and add your key in Settings, under Models.</li>
@@ -2307,6 +2429,7 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Stufen:</b> Mit Neue Stufe legen Sie Stränge auf Stufen. Eine Maske schneidet nie einen Strang auf einer höheren Stufe. Die neue Seite Stufen &amp; Masken in den Einstellungen zeigt, wann Sie eine brauchen.</li>
         <li><b>Gruppe straffen:</b> Ziehen Sie die Stränge einer Gruppe fest wie einen echten Knoten. Jede Kreuzung behält ihr Oben und Unten.</li>
+        <li><b>Strangstil:</b> Schattieren Sie Stränge mit heller und dunkler Kante: Fase, Röhre, Weich oder eigene Werte. Für einen Satz oder eine Ebene im Rechtsklickmenü, für das ganze Projekt in den Einstellungen unter Stränge &amp; Stil.</li>
         <li><b>Größere Beispielseite:</b> 139 Entwürfe mit Bild, auffindbar unter jedem ihrer Namen. Viele Knoten kommen mit ihren Knüpfschritten.</li>
         <li><b>Tabs:</b> Tabs passen jetzt in die Leiste, scrollen, wenn es viele sind, und lassen sich durch Ziehen neu ordnen. Mehrere Tabs lassen sich zusammen in einer Datei speichern.</li>
         <li><b>OpenStrand-Agent:</b> Beschreiben Sie einen Entwurf, und der Agent zeichnet ihn für Sie oder zeichnet einen Knoten Schritt für Schritt. Wählen Sie ein Modell und tragen Sie Ihren Schlüssel in den Einstellungen unter Modelle ein.</li>
@@ -2322,6 +2445,7 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveaux:</b> Placez les brins sur des niveaux avec Nouv. Niveau. Un masque ne coupe jamais un brin d'un niveau plus haut. La nouvelle page Niveaux et masques des Paramètres montre quand en ajouter un.</li>
         <li><b>Étirer le groupe:</b> Serrez les brins d'un groupe comme un vrai nœud. Chaque croisement garde son dessus et son dessous.</li>
+        <li><b>Style du brin:</b> Ombrez les brins d'un bord éclairé et d'un bord ombré : Biseau, Tube, Doux ou le vôtre. Réglez-le pour un ensemble ou un calque par le clic droit, ou pour le projet dans les Paramètres, sous Brins et style.</li>
         <li><b>Page Exemples agrandie:</b> 139 motifs avec image, trouvés par n'importe lequel de leurs noms. Beaucoup de nœuds viennent avec leurs étapes.</li>
         <li><b>Onglets:</b> Les onglets tiennent dans la barre, défilent quand ils sont nombreux et se réordonnent par glisser. Plusieurs onglets peuvent être enregistrés ensemble dans un seul fichier.</li>
         <li><b>Agent OpenStrand:</b> Décrivez un motif et l'agent le dessine pour vous, ou dessine un nœud étape par étape. Choisissez un modèle et ajoutez votre clé dans les Paramètres, sous Modèles.</li>
@@ -2337,6 +2461,7 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Piani:</b> Con Nuovo Piano metti i trefoli su piani diversi. Una maschera non taglia mai un trefolo di un piano più alto. La nuova pagina Piani e maschere nelle Impostazioni mostra quando ne serve uno.</li>
         <li><b>Tendi gruppo:</b> Stringi i trefoli di un gruppo come un vero nodo. Ogni incrocio mantiene il suo sopra e sotto.</li>
+        <li><b>Stile del filo:</b> Ombreggia i fili con un bordo chiaro e uno scuro: Smusso, Tubo, Morbido o il tuo. Sceglilo per un set o un livello dal clic destro, o per il progetto nelle Impostazioni, alla voce Fili e stile.</li>
         <li><b>Pagina Esempi più grande:</b> 139 disegni con immagine, che trovi con qualsiasi loro nome. Molti nodi hanno i passaggi per farli.</li>
         <li><b>Schede:</b> Le schede ora stanno nella barra, scorrono quando sono tante e si riordinano trascinandole. Più schede si possono salvare insieme in un solo file.</li>
         <li><b>Agente OpenStrand:</b> Descrivi un disegno e l'agente lo disegna per te, o disegna un nodo passo per passo. Scegli un modello e aggiungi la tua chiave nelle Impostazioni, alla voce Modelli.</li>
@@ -2352,6 +2477,7 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveles:</b> Con Nuevo Nivel colocas los cordones en niveles. Una máscara nunca corta un cordón de un nivel más alto. La nueva página Niveles y máscaras de la Configuración muestra cuándo necesitas uno.</li>
         <li><b>Estirar grupo:</b> Aprieta los cordones de un grupo como un nudo real. Cada cruce conserva lo que va arriba y lo que va abajo.</li>
+        <li><b>Estilo del cordón:</b> Sombrea los cordones con un borde claro y uno oscuro: Bisel, Tubo, Suave o el tuyo. Elígelo para un conjunto o una capa con el clic derecho, o para el proyecto en la Configuración, en Cordones y estilo.</li>
         <li><b>Página de Ejemplos más grande:</b> 139 diseños con imagen, que encuentras por cualquiera de sus nombres. Muchos nudos traen sus pasos para atarlos.</li>
         <li><b>Pestañas:</b> Las pestañas ahora caben en la barra, se desplazan cuando hay muchas y se reordenan arrastrándolas. Puedes guardar varias pestañas juntas en un solo archivo.</li>
         <li><b>Agente OpenStrand:</b> Describe un diseño y el agente lo dibuja por ti, o dibuja un nudo paso a paso. Elige un modelo y añade tu clave en la Configuración, en Modelos.</li>
@@ -2367,6 +2493,7 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Níveis:</b> Com Novo Nível, as mechas ficam em níveis. Uma máscara nunca corta uma mecha de um nível mais alto. A nova página Níveis e máscaras nas Configurações mostra quando usar um.</li>
         <li><b>Esticar grupo:</b> Aperte as mechas de um grupo como um nó de verdade. Cada cruzamento mantém o que fica por cima e por baixo.</li>
+        <li><b>Estilo do fio:</b> Sombreie os fios com uma borda clara e outra escura: Bisel, Tubo, Suave ou o seu. Escolha-o para um conjunto ou uma camada no clique direito, ou para o projeto nas Configurações, em Fios e estilo.</li>
         <li><b>Página de Exemplos maior:</b> 139 desenhos com imagem, encontrados por qualquer um dos seus nomes. Muitos nós vêm com os passos para atá-los.</li>
         <li><b>Abas:</b> As abas agora cabem na barra, rolam quando são muitas e podem ser arrastadas para mudar a ordem. Várias abas podem ser salvas juntas num só arquivo.</li>
         <li><b>Agente OpenStrand:</b> Descreva um desenho e o agente o desenha para você, ou desenha um nó passo a passo. Escolha um modelo e adicione a sua chave nas Configurações, em Modelos.</li>
@@ -2383,6 +2510,7 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>&#x05E8;&#x05DE;&#x05D5;&#x05EA;:</b> &#x05E2;&#x05DD; &#x05F4;&#x05E8;&#x05DE;&#x05D4; &#x05D7;&#x05D3;&#x05E9;&#x05D4;&#x05F4; &#x05DE;&#x05E0;&#x05D9;&#x05D7;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D1;&#x05E8;&#x05DE;&#x05D5;&#x05EA;. &#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D0;&#x05E3; &#x05E4;&#x05E2;&#x05DD; &#x05DC;&#x05D0; &#x05D7;&#x05D5;&#x05EA;&#x05DB;&#x05EA; &#x05D7;&#x05D5;&#x05D8; &#x05E9;&#x05E0;&#x05DE;&#x05E6;&#x05D0; &#x05D1;&#x05E8;&#x05DE;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4; &#x05D9;&#x05D5;&#x05EA;&#x05E8;. &#x05D4;&#x05D3;&#x05E3; &#x05D4;&#x05D7;&#x05D3;&#x05E9; &#x05F4;&#x05E8;&#x05DE;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;&#x05F4; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DE;&#x05EA;&#x05D9; &#x05E6;&#x05E8;&#x05D9;&#x05DA; &#x05E8;&#x05DE;&#x05D4;.</li>
         <li><b>&#x05DE;&#x05EA;&#x05D9;&#x05D7;&#x05EA; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05DE;&#x05D5;&#x05EA;&#x05D7;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4; &#x05DB;&#x05DE;&#x05D5; &#x05E7;&#x05E9;&#x05E8; &#x05D0;&#x05DE;&#x05D9;&#x05EA;&#x05D9;. &#x05DB;&#x05DC; &#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05EA; &#x05E2;&#x05DC; &#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05E2;&#x05DC; &#x05D5;&#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05EA;&#x05D7;&#x05EA;.</li>
+        <li><b>&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF; &#x05D7;&#x05D5;&#x05D8;:</b> &#x05DE;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05D0;&#x05E8; &#x05D5;&#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05E6;&#x05DC;: &#x05E9;&#x05D9;&#x05E4;&#x05D5;&#x05E2;, &#x05E6;&#x05D9;&#x05E0;&#x05D5;&#x05E8;, &#x05E8;&#x05DA; &#x05D0;&#x05D5; &#x05E9;&#x05D9;&#x05DC;&#x05D5;&#x05D1; &#x05DE;&#x05E9;&#x05DC;&#x05DB;&#x05DD;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05DC;&#x05E1;&#x05D8; &#x05E9;&#x05DC;&#x05DD; &#x05D0;&#x05D5; &#x05DC;&#x05E9;&#x05DB;&#x05D1;&#x05D4; &#x05D0;&#x05D7;&#x05EA; &#x05DE;&#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8; &#x05D4;&#x05E7;&#x05DC;&#x05D9;&#x05E7; &#x05D4;&#x05D9;&#x05DE;&#x05E0;&#x05D9;, &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05DC; &#x05D4;&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D5;&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF;&#x05F4;.</li>
         <li><b>&#x05D3;&#x05E3; &#x05D3;&#x05D5;&#x05D2;&#x05DE;&#x05D0;&#x05D5;&#x05EA; &#x05D2;&#x05D3;&#x05D5;&#x05DC; &#x05D9;&#x05D5;&#x05EA;&#x05E8;:</b> 139 &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05EA;&#x05DE;&#x05D5;&#x05E0;&#x05D4;, &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05DE;&#x05E6;&#x05D5;&#x05D0; &#x05D1;&#x05DB;&#x05DC; &#x05D0;&#x05D7;&#x05D3; &#x05DE;&#x05D4;&#x05E9;&#x05DE;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;. &#x05DC;&#x05E7;&#x05E9;&#x05E8;&#x05D9;&#x05DD; &#x05E8;&#x05D1;&#x05D9;&#x05DD; &#x05D9;&#x05E9; &#x05D2;&#x05DD; &#x05E9;&#x05DC;&#x05D1;&#x05D9; &#x05E7;&#x05E9;&#x05D9;&#x05E8;&#x05D4;.</li>
         <li><b>&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA;:</b> &#x05D4;&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05E0;&#x05DB;&#x05E0;&#x05E1;&#x05D5;&#x05EA; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D1;&#x05E1;&#x05E8;&#x05D2;&#x05DC;, &#x05E0;&#x05D2;&#x05DC;&#x05DC;&#x05D5;&#x05EA; &#x05DB;&#x05E9;&#x05D9;&#x05E9; &#x05D4;&#x05E8;&#x05D1;&#x05D4;, &#x05D5;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05D2;&#x05E8;&#x05D5;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05DF; &#x05DB;&#x05D3;&#x05D9; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05EA; &#x05D4;&#x05E1;&#x05D3;&#x05E8;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05DE;&#x05D5;&#x05E8; &#x05DB;&#x05DE;&#x05D4; &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D9;&#x05D7;&#x05D3; &#x05D1;&#x05E7;&#x05D5;&#x05D1;&#x05E5; &#x05D0;&#x05D7;&#x05D3;.</li>
         <li><b>&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05E9;&#x05DC; OpenStrand:</b> &#x05DE;&#x05EA;&#x05D0;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1; &#x05D5;&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05D1;&#x05E9;&#x05D1;&#x05D9;&#x05DC;&#x05DB;&#x05DD;, &#x05D0;&#x05D5; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05E7;&#x05E9;&#x05E8; &#x05E9;&#x05DC;&#x05D1; &#x05D0;&#x05D7;&#x05E8; &#x05E9;&#x05DC;&#x05D1;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05DE;&#x05D5;&#x05D3;&#x05DC; &#x05D5;&#x05DE;&#x05D5;&#x05E1;&#x05D9;&#x05E4;&#x05D9;&#x05DD; &#x05DE;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05DE;&#x05D5;&#x05D3;&#x05DC;&#x05D9;&#x05DD;&#x05F4;.</li>
@@ -2399,6 +2527,7 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Уровни:</b> Кнопкой «Новый уровень» пряди раскладываются по уровням. Маска никогда не режет прядь на более высоком уровне. Новая страница «Уровни и маски» в настройках показывает, когда нужен уровень.</li>
         <li><b>Затянуть группу:</b> Затяните пряди группы, как настоящий узел. Каждое пересечение сохраняет, что сверху и что снизу.</li>
+        <li><b>Стиль пряди:</b> Придайте прядям освещённый и затенённый край: Фаска, Трубка, Мягкий или ваше собственное сочетание. Выберите его для целого набора или одного слоя в контекстном меню, или для всего проекта в настройках, в разделе «Пряди и стиль».</li>
         <li><b>Больше примеров:</b> 139 узоров с картинками, которые находятся по любому их названию. У многих узлов есть шаги завязывания.</li>
         <li><b>Вкладки:</b> Вкладки теперь помещаются на панели, прокручиваются, когда их много, и переставляются перетаскиванием. Несколько вкладок можно сохранить вместе в одном файле.</li>
         <li><b>Агент OpenStrand:</b> Опишите узор, и агент нарисует его за вас или нарисует узел шаг за шагом. Выберите модель и добавьте ключ в настройках, в разделе «Модели».</li>
@@ -2414,6 +2543,7 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Kerrokset:</b> Uusi kerros -painikkeella säikeet sijoitetaan kerroksiin. Maski ei koskaan leikkaa ylemmän kerroksen säiettä. Asetusten uusi Kerrokset ja maskit -sivu näyttää, milloin kerros tarvitaan.</li>
         <li><b>Kiristä ryhmä:</b> Kiristä ryhmän säikeet kuin oikea solmu. Jokainen risteys säilyttää sen, mikä on päällä ja mikä alla.</li>
+        <li><b>Säikeen tyyli:</b> Varjosta säikeet valaistulla ja varjostetulla reunalla: Viiste, Putki, Pehmeä tai oma. Valitse se joukolle tai tasolle hiiren oikean painikkeen valikosta, tai koko projektille asetuksissa, kohdassa Säikeet ja tyyli.</li>
         <li><b>Laajempi esimerkkisivu:</b> 139 kuviota kuvineen, ja ne löytyvät millä tahansa nimellään. Monessa solmussa on mukana sitomisen vaiheet.</li>
         <li><b>Välilehdet:</b> Välilehdet mahtuvat nyt palkkiin, vierivät kun niitä on paljon, ja niiden järjestystä voi muuttaa vetämällä. Useita välilehtiä voi tallentaa yhdessä samaan tiedostoon.</li>
         <li><b>OpenStrand-agentti:</b> Kuvaile kuvio, niin agentti piirtää sen puolestasi tai piirtää solmun vaihe vaiheelta. Valitse malli ja lisää avaimesi asetuksissa, kohdassa Mallit.</li>
@@ -2429,6 +2559,7 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Nivåer:</b> Med Ny nivå lägger du strängar på nivåer. En mask skär aldrig en sträng på en högre nivå. Den nya sidan Nivåer och masker i Inställningar visar när du behöver en.</li>
         <li><b>Sträck gruppen:</b> Dra åt en grupps strängar som en riktig knut. Varje korsning behåller vad som ligger över och under.</li>
+        <li><b>Strängstil:</b> Skugga strängar med en belyst och en skuggad kant, som Fas, Rör, Mjuk eller din egen blandning. Välj den för en hel uppsättning eller ett enda lager i högerklicksmenyn, eller för hela projektet i Inställningar, under Strängar och stil.</li>
         <li><b>Större exempelsida:</b> 139 mönster med bild, som du hittar under vilket av deras namn som helst. Många knutar har med stegen för att knyta dem.</li>
         <li><b>Flikar:</b> Flikarna får nu plats i fältet, rullar när de är många och kan dras till en ny ordning. Flera flikar kan sparas tillsammans i en fil.</li>
         <li><b>OpenStrand-agenten:</b> Beskriv ett mönster så ritar agenten det åt dig, eller ritar en knut steg för steg. Välj en modell och lägg till din nyckel i Inställningar, under Modeller.</li>
@@ -2444,6 +2575,7 @@ cat > "$RESOURCES_DIR/ja.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>层级:</b> 用“新建层级”把绳股放到不同层级上。遮罩永远不会切断更高层级上的绳股。设置中新增的“层级与遮罩”页面说明何时需要层级。</li>
         <li><b>拉紧组:</b> 像拉紧真正的绳结一样拉紧一个组的绳股。每个交叉点都保持原来的上下关系。</li>
+        <li><b>绳股样式:</b> 为绳股加上亮边和暗边的阴影：斜面、圆管、柔和，或你自己的组合。可在右键菜单中为整个集合或单个图层设置，也可在设置的“绳股与样式”中为整个项目设置。</li>
         <li><b>更大的示例页面:</b> 139 个带图片的设计，可以用任何名称搜索。许多绳结还附有打结步骤。</li>
         <li><b>标签页:</b> 标签页现在会适应标签栏，过多时可以滚动，并可拖动调整顺序。多个标签页可以一起保存到一个文件中。</li>
         <li><b>OpenStrand 智能体:</b> 描述一个设计，智能体就会为你画出来，也可以一步一步画出一个绳结。在设置的“模型”中选择模型并添加你的密钥。</li>
@@ -2470,6 +2602,7 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>层级:</b> 用“新建层级”把绳股放到不同层级上。遮罩永远不会切断更高层级上的绳股。设置中新增的“层级与遮罩”页面说明何时需要层级。</li>
         <li><b>拉紧组:</b> 像拉紧真正的绳结一样拉紧一个组的绳股。每个交叉点都保持原来的上下关系。</li>
+        <li><b>绳股样式:</b> 为绳股加上亮边和暗边的阴影：斜面、圆管、柔和，或你自己的组合。可在右键菜单中为整个集合或单个图层设置，也可在设置的“绳股与样式”中为整个项目设置。</li>
         <li><b>更大的示例页面:</b> 139 个带图片的设计，可以用任何名称搜索。许多绳结还附有打结步骤。</li>
         <li><b>标签页:</b> 标签页现在会适应标签栏，过多时可以滚动，并可拖动调整顺序。多个标签页可以一起保存到一个文件中。</li>
         <li><b>OpenStrand 智能体:</b> 描述一个设计，智能体就会为你画出来，也可以一步一步画出一个绳结。在设置的“模型”中选择模型并添加你的密钥。</li>
@@ -2485,6 +2618,7 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Levels:</b> Put strands on levels with New Level. A mask never cuts a strand on a higher level. The new Levels &amp; Masks page in Settings shows when you need one.</li>
         <li><b>Stretch Group:</b> Pull a group's strands tight like a real knot. Every crossing keeps its over and under.</li>
+        <li><b>Strand Style:</b> Shade strands with a lit and a shaded edge: Bevel, Tube, Soft or your own. Set it for a whole set or one layer from the right-click menu, or for the project in Settings, under Strands &amp; Style.</li>
         <li><b>Bigger Samples Page:</b> 139 designs with pictures, found by any of their names. Many knots come with their tying steps.</li>
         <li><b>Tabs:</b> Tabs now fit the bar, scroll when there are many and can be dragged into a new order. Several tabs can be saved together in one file.</li>
         <li><b>OpenStrand Agent:</b> Describe a design and the agent draws it for you, or draws a knot step by step. Choose a model and add your key in Settings, under Models.</li>
@@ -2500,6 +2634,7 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Stufen:</b> Mit Neue Stufe legen Sie Stränge auf Stufen. Eine Maske schneidet nie einen Strang auf einer höheren Stufe. Die neue Seite Stufen &amp; Masken in den Einstellungen zeigt, wann Sie eine brauchen.</li>
         <li><b>Gruppe straffen:</b> Ziehen Sie die Stränge einer Gruppe fest wie einen echten Knoten. Jede Kreuzung behält ihr Oben und Unten.</li>
+        <li><b>Strangstil:</b> Schattieren Sie Stränge mit heller und dunkler Kante: Fase, Röhre, Weich oder eigene Werte. Für einen Satz oder eine Ebene im Rechtsklickmenü, für das ganze Projekt in den Einstellungen unter Stränge &amp; Stil.</li>
         <li><b>Größere Beispielseite:</b> 139 Entwürfe mit Bild, auffindbar unter jedem ihrer Namen. Viele Knoten kommen mit ihren Knüpfschritten.</li>
         <li><b>Tabs:</b> Tabs passen jetzt in die Leiste, scrollen, wenn es viele sind, und lassen sich durch Ziehen neu ordnen. Mehrere Tabs lassen sich zusammen in einer Datei speichern.</li>
         <li><b>OpenStrand-Agent:</b> Beschreiben Sie einen Entwurf, und der Agent zeichnet ihn für Sie oder zeichnet einen Knoten Schritt für Schritt. Wählen Sie ein Modell und tragen Sie Ihren Schlüssel in den Einstellungen unter Modelle ein.</li>
@@ -2515,6 +2650,7 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveaux:</b> Placez les brins sur des niveaux avec Nouv. Niveau. Un masque ne coupe jamais un brin d'un niveau plus haut. La nouvelle page Niveaux et masques des Paramètres montre quand en ajouter un.</li>
         <li><b>Étirer le groupe:</b> Serrez les brins d'un groupe comme un vrai nœud. Chaque croisement garde son dessus et son dessous.</li>
+        <li><b>Style du brin:</b> Ombrez les brins d'un bord éclairé et d'un bord ombré : Biseau, Tube, Doux ou le vôtre. Réglez-le pour un ensemble ou un calque par le clic droit, ou pour le projet dans les Paramètres, sous Brins et style.</li>
         <li><b>Page Exemples agrandie:</b> 139 motifs avec image, trouvés par n'importe lequel de leurs noms. Beaucoup de nœuds viennent avec leurs étapes.</li>
         <li><b>Onglets:</b> Les onglets tiennent dans la barre, défilent quand ils sont nombreux et se réordonnent par glisser. Plusieurs onglets peuvent être enregistrés ensemble dans un seul fichier.</li>
         <li><b>Agent OpenStrand:</b> Décrivez un motif et l'agent le dessine pour vous, ou dessine un nœud étape par étape. Choisissez un modèle et ajoutez votre clé dans les Paramètres, sous Modèles.</li>
@@ -2530,6 +2666,7 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Piani:</b> Con Nuovo Piano metti i trefoli su piani diversi. Una maschera non taglia mai un trefolo di un piano più alto. La nuova pagina Piani e maschere nelle Impostazioni mostra quando ne serve uno.</li>
         <li><b>Tendi gruppo:</b> Stringi i trefoli di un gruppo come un vero nodo. Ogni incrocio mantiene il suo sopra e sotto.</li>
+        <li><b>Stile del filo:</b> Ombreggia i fili con un bordo chiaro e uno scuro: Smusso, Tubo, Morbido o il tuo. Sceglilo per un set o un livello dal clic destro, o per il progetto nelle Impostazioni, alla voce Fili e stile.</li>
         <li><b>Pagina Esempi più grande:</b> 139 disegni con immagine, che trovi con qualsiasi loro nome. Molti nodi hanno i passaggi per farli.</li>
         <li><b>Schede:</b> Le schede ora stanno nella barra, scorrono quando sono tante e si riordinano trascinandole. Più schede si possono salvare insieme in un solo file.</li>
         <li><b>Agente OpenStrand:</b> Descrivi un disegno e l'agente lo disegna per te, o disegna un nodo passo per passo. Scegli un modello e aggiungi la tua chiave nelle Impostazioni, alla voce Modelli.</li>
@@ -2545,6 +2682,7 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Niveles:</b> Con Nuevo Nivel colocas los cordones en niveles. Una máscara nunca corta un cordón de un nivel más alto. La nueva página Niveles y máscaras de la Configuración muestra cuándo necesitas uno.</li>
         <li><b>Estirar grupo:</b> Aprieta los cordones de un grupo como un nudo real. Cada cruce conserva lo que va arriba y lo que va abajo.</li>
+        <li><b>Estilo del cordón:</b> Sombrea los cordones con un borde claro y uno oscuro: Bisel, Tubo, Suave o el tuyo. Elígelo para un conjunto o una capa con el clic derecho, o para el proyecto en la Configuración, en Cordones y estilo.</li>
         <li><b>Página de Ejemplos más grande:</b> 139 diseños con imagen, que encuentras por cualquiera de sus nombres. Muchos nudos traen sus pasos para atarlos.</li>
         <li><b>Pestañas:</b> Las pestañas ahora caben en la barra, se desplazan cuando hay muchas y se reordenan arrastrándolas. Puedes guardar varias pestañas juntas en un solo archivo.</li>
         <li><b>Agente OpenStrand:</b> Describe un diseño y el agente lo dibuja por ti, o dibuja un nudo paso a paso. Elige un modelo y añade tu clave en la Configuración, en Modelos.</li>
@@ -2560,6 +2698,7 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Níveis:</b> Com Novo Nível, as mechas ficam em níveis. Uma máscara nunca corta uma mecha de um nível mais alto. A nova página Níveis e máscaras nas Configurações mostra quando usar um.</li>
         <li><b>Esticar grupo:</b> Aperte as mechas de um grupo como um nó de verdade. Cada cruzamento mantém o que fica por cima e por baixo.</li>
+        <li><b>Estilo do fio:</b> Sombreie os fios com uma borda clara e outra escura: Bisel, Tubo, Suave ou o seu. Escolha-o para um conjunto ou uma camada no clique direito, ou para o projeto nas Configurações, em Fios e estilo.</li>
         <li><b>Página de Exemplos maior:</b> 139 desenhos com imagem, encontrados por qualquer um dos seus nomes. Muitos nós vêm com os passos para atá-los.</li>
         <li><b>Abas:</b> As abas agora cabem na barra, rolam quando são muitas e podem ser arrastadas para mudar a ordem. Várias abas podem ser salvas juntas num só arquivo.</li>
         <li><b>Agente OpenStrand:</b> Descreva um desenho e o agente o desenha para você, ou desenha um nó passo a passo. Escolha um modelo e adicione a sua chave nas Configurações, em Modelos.</li>
@@ -2576,6 +2715,7 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>&#x05E8;&#x05DE;&#x05D5;&#x05EA;:</b> &#x05E2;&#x05DD; &#x05F4;&#x05E8;&#x05DE;&#x05D4; &#x05D7;&#x05D3;&#x05E9;&#x05D4;&#x05F4; &#x05DE;&#x05E0;&#x05D9;&#x05D7;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D1;&#x05E8;&#x05DE;&#x05D5;&#x05EA;. &#x05DE;&#x05E1;&#x05DB;&#x05D4; &#x05D0;&#x05E3; &#x05E4;&#x05E2;&#x05DD; &#x05DC;&#x05D0; &#x05D7;&#x05D5;&#x05EA;&#x05DB;&#x05EA; &#x05D7;&#x05D5;&#x05D8; &#x05E9;&#x05E0;&#x05DE;&#x05E6;&#x05D0; &#x05D1;&#x05E8;&#x05DE;&#x05D4; &#x05D2;&#x05D1;&#x05D5;&#x05D4;&#x05D4; &#x05D9;&#x05D5;&#x05EA;&#x05E8;. &#x05D4;&#x05D3;&#x05E3; &#x05D4;&#x05D7;&#x05D3;&#x05E9; &#x05F4;&#x05E8;&#x05DE;&#x05D5;&#x05EA; &#x05D5;&#x05DE;&#x05E1;&#x05DB;&#x05D5;&#x05EA;&#x05F4; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA; &#x05DE;&#x05E8;&#x05D0;&#x05D4; &#x05DE;&#x05EA;&#x05D9; &#x05E6;&#x05E8;&#x05D9;&#x05DA; &#x05E8;&#x05DE;&#x05D4;.</li>
         <li><b>&#x05DE;&#x05EA;&#x05D9;&#x05D7;&#x05EA; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4;:</b> &#x05DE;&#x05D5;&#x05EA;&#x05D7;&#x05D9;&#x05DD; &#x05D0;&#x05EA; &#x05D4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E9;&#x05DC; &#x05E7;&#x05D1;&#x05D5;&#x05E6;&#x05D4; &#x05DB;&#x05DE;&#x05D5; &#x05E7;&#x05E9;&#x05E8; &#x05D0;&#x05DE;&#x05D9;&#x05EA;&#x05D9;. &#x05DB;&#x05DC; &#x05D4;&#x05E6;&#x05D8;&#x05DC;&#x05D1;&#x05D5;&#x05EA; &#x05E9;&#x05D5;&#x05DE;&#x05E8;&#x05EA; &#x05E2;&#x05DC; &#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05E2;&#x05DC; &#x05D5;&#x05DE;&#x05D4; &#x05E9;&#x05DE;&#x05EA;&#x05D7;&#x05EA;.</li>
+        <li><b>&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF; &#x05D7;&#x05D5;&#x05D8;:</b> &#x05DE;&#x05E6;&#x05DC;&#x05DC;&#x05D9;&#x05DD; &#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05D0;&#x05E8; &#x05D5;&#x05E7;&#x05E6;&#x05D4; &#x05DE;&#x05D5;&#x05E6;&#x05DC;: &#x05E9;&#x05D9;&#x05E4;&#x05D5;&#x05E2;, &#x05E6;&#x05D9;&#x05E0;&#x05D5;&#x05E8;, &#x05E8;&#x05DA; &#x05D0;&#x05D5; &#x05E9;&#x05D9;&#x05DC;&#x05D5;&#x05D1; &#x05DE;&#x05E9;&#x05DC;&#x05DB;&#x05DD;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05DC;&#x05E1;&#x05D8; &#x05E9;&#x05DC;&#x05DD; &#x05D0;&#x05D5; &#x05DC;&#x05E9;&#x05DB;&#x05D1;&#x05D4; &#x05D0;&#x05D7;&#x05EA; &#x05DE;&#x05EA;&#x05E4;&#x05E8;&#x05D9;&#x05D8; &#x05D4;&#x05E7;&#x05DC;&#x05D9;&#x05E7; &#x05D4;&#x05D9;&#x05DE;&#x05E0;&#x05D9;, &#x05D0;&#x05D5; &#x05DC;&#x05DB;&#x05DC; &#x05D4;&#x05E4;&#x05E8;&#x05D5;&#x05D9;&#x05E7;&#x05D8; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05D7;&#x05D5;&#x05D8;&#x05D9;&#x05DD; &#x05D5;&#x05E1;&#x05D2;&#x05E0;&#x05D5;&#x05DF;&#x05F4;.</li>
         <li><b>&#x05D3;&#x05E3; &#x05D3;&#x05D5;&#x05D2;&#x05DE;&#x05D0;&#x05D5;&#x05EA; &#x05D2;&#x05D3;&#x05D5;&#x05DC; &#x05D9;&#x05D5;&#x05EA;&#x05E8;:</b> 139 &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1;&#x05D9;&#x05DD; &#x05E2;&#x05DD; &#x05EA;&#x05DE;&#x05D5;&#x05E0;&#x05D4;, &#x05E9;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05DE;&#x05E6;&#x05D5;&#x05D0; &#x05D1;&#x05DB;&#x05DC; &#x05D0;&#x05D7;&#x05D3; &#x05DE;&#x05D4;&#x05E9;&#x05DE;&#x05D5;&#x05EA; &#x05E9;&#x05DC;&#x05D4;&#x05DD;. &#x05DC;&#x05E7;&#x05E9;&#x05E8;&#x05D9;&#x05DD; &#x05E8;&#x05D1;&#x05D9;&#x05DD; &#x05D9;&#x05E9; &#x05D2;&#x05DD; &#x05E9;&#x05DC;&#x05D1;&#x05D9; &#x05E7;&#x05E9;&#x05D9;&#x05E8;&#x05D4;.</li>
         <li><b>&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA;:</b> &#x05D4;&#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05E0;&#x05DB;&#x05E0;&#x05E1;&#x05D5;&#x05EA; &#x05E2;&#x05DB;&#x05E9;&#x05D9;&#x05D5; &#x05D1;&#x05E1;&#x05E8;&#x05D2;&#x05DC;, &#x05E0;&#x05D2;&#x05DC;&#x05DC;&#x05D5;&#x05EA; &#x05DB;&#x05E9;&#x05D9;&#x05E9; &#x05D4;&#x05E8;&#x05D1;&#x05D4;, &#x05D5;&#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05D2;&#x05E8;&#x05D5;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05DF; &#x05DB;&#x05D3;&#x05D9; &#x05DC;&#x05E9;&#x05E0;&#x05D5;&#x05EA; &#x05D0;&#x05EA; &#x05D4;&#x05E1;&#x05D3;&#x05E8;. &#x05D0;&#x05E4;&#x05E9;&#x05E8; &#x05DC;&#x05E9;&#x05DE;&#x05D5;&#x05E8; &#x05DB;&#x05DE;&#x05D4; &#x05DC;&#x05E9;&#x05D5;&#x05E0;&#x05D9;&#x05D5;&#x05EA; &#x05D9;&#x05D7;&#x05D3; &#x05D1;&#x05E7;&#x05D5;&#x05D1;&#x05E5; &#x05D0;&#x05D7;&#x05D3;.</li>
         <li><b>&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05E9;&#x05DC; OpenStrand:</b> &#x05DE;&#x05EA;&#x05D0;&#x05E8;&#x05D9;&#x05DD; &#x05E2;&#x05D9;&#x05E6;&#x05D5;&#x05D1; &#x05D5;&#x05D4;&#x05E1;&#x05D5;&#x05DB;&#x05DF; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05D0;&#x05D5;&#x05EA;&#x05D5; &#x05D1;&#x05E9;&#x05D1;&#x05D9;&#x05DC;&#x05DB;&#x05DD;, &#x05D0;&#x05D5; &#x05DE;&#x05E6;&#x05D9;&#x05D9;&#x05E8; &#x05E7;&#x05E9;&#x05E8; &#x05E9;&#x05DC;&#x05D1; &#x05D0;&#x05D7;&#x05E8; &#x05E9;&#x05DC;&#x05D1;. &#x05D1;&#x05D5;&#x05D7;&#x05E8;&#x05D9;&#x05DD; &#x05DE;&#x05D5;&#x05D3;&#x05DC; &#x05D5;&#x05DE;&#x05D5;&#x05E1;&#x05D9;&#x05E4;&#x05D9;&#x05DD; &#x05DE;&#x05E4;&#x05EA;&#x05D7; &#x05D1;&#x05D4;&#x05D2;&#x05D3;&#x05E8;&#x05D5;&#x05EA;, &#x05EA;&#x05D7;&#x05EA; &#x05F4;&#x05DE;&#x05D5;&#x05D3;&#x05DC;&#x05D9;&#x05DD;&#x05F4;.</li>
@@ -2592,6 +2732,7 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Уровни:</b> Кнопкой «Новый уровень» пряди раскладываются по уровням. Маска никогда не режет прядь на более высоком уровне. Новая страница «Уровни и маски» в настройках показывает, когда нужен уровень.</li>
         <li><b>Затянуть группу:</b> Затяните пряди группы, как настоящий узел. Каждое пересечение сохраняет, что сверху и что снизу.</li>
+        <li><b>Стиль пряди:</b> Придайте прядям освещённый и затенённый край: Фаска, Трубка, Мягкий или ваше собственное сочетание. Выберите его для целого набора или одного слоя в контекстном меню, или для всего проекта в настройках, в разделе «Пряди и стиль».</li>
         <li><b>Больше примеров:</b> 139 узоров с картинками, которые находятся по любому их названию. У многих узлов есть шаги завязывания.</li>
         <li><b>Вкладки:</b> Вкладки теперь помещаются на панели, прокручиваются, когда их много, и переставляются перетаскиванием. Несколько вкладок можно сохранить вместе в одном файле.</li>
         <li><b>Агент OpenStrand:</b> Опишите узор, и агент нарисует его за вас или нарисует узел шаг за шагом. Выберите модель и добавьте ключ в настройках, в разделе «Модели».</li>
@@ -2607,6 +2748,7 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Kerrokset:</b> Uusi kerros -painikkeella säikeet sijoitetaan kerroksiin. Maski ei koskaan leikkaa ylemmän kerroksen säiettä. Asetusten uusi Kerrokset ja maskit -sivu näyttää, milloin kerros tarvitaan.</li>
         <li><b>Kiristä ryhmä:</b> Kiristä ryhmän säikeet kuin oikea solmu. Jokainen risteys säilyttää sen, mikä on päällä ja mikä alla.</li>
+        <li><b>Säikeen tyyli:</b> Varjosta säikeet valaistulla ja varjostetulla reunalla: Viiste, Putki, Pehmeä tai oma. Valitse se joukolle tai tasolle hiiren oikean painikkeen valikosta, tai koko projektille asetuksissa, kohdassa Säikeet ja tyyli.</li>
         <li><b>Laajempi esimerkkisivu:</b> 139 kuviota kuvineen, ja ne löytyvät millä tahansa nimellään. Monessa solmussa on mukana sitomisen vaiheet.</li>
         <li><b>Välilehdet:</b> Välilehdet mahtuvat nyt palkkiin, vierivät kun niitä on paljon, ja niiden järjestystä voi muuttaa vetämällä. Useita välilehtiä voi tallentaa yhdessä samaan tiedostoon.</li>
         <li><b>OpenStrand-agentti:</b> Kuvaile kuvio, niin agentti piirtää sen puolestasi tai piirtää solmun vaihe vaiheelta. Valitse malli ja lisää avaimesi asetuksissa, kohdassa Mallit.</li>
@@ -2622,6 +2764,7 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>Nivåer:</b> Med Ny nivå lägger du strängar på nivåer. En mask skär aldrig en sträng på en högre nivå. Den nya sidan Nivåer och masker i Inställningar visar när du behöver en.</li>
         <li><b>Sträck gruppen:</b> Dra åt en grupps strängar som en riktig knut. Varje korsning behåller vad som ligger över och under.</li>
+        <li><b>Strängstil:</b> Skugga strängar med en belyst och en skuggad kant, som Fas, Rör, Mjuk eller din egen blandning. Välj den för en hel uppsättning eller ett enda lager i högerklicksmenyn, eller för hela projektet i Inställningar, under Strängar och stil.</li>
         <li><b>Större exempelsida:</b> 139 mönster med bild, som du hittar under vilket av deras namn som helst. Många knutar har med stegen för att knyta dem.</li>
         <li><b>Flikar:</b> Flikarna får nu plats i fältet, rullar när de är många och kan dras till en ny ordning. Flera flikar kan sparas tillsammans i en fil.</li>
         <li><b>OpenStrand-agenten:</b> Beskriv ett mönster så ritar agenten det åt dig, eller ritar en knut steg för steg. Välj en modell och lägg till din nyckel i Inställningar, under Modeller.</li>
@@ -2637,6 +2780,7 @@ cat > "$RESOURCES_DIR/zh-Hans.lproj/welcome.html" << 'EOF'
     <ul>
         <li><b>レベル:</b> 「新しいレベル」でストランドをレベルに分けられます。マスクが上のレベルのストランドを切ることはありません。設定の新しい「レベルとマスク」ページで、レベルが必要な場面を説明しています。</li>
         <li><b>グループを引き締める:</b> グループのストランドを本物の結び目のように引き締めます。どの交差も上下の順番を保ちます。</li>
+        <li><b>ストランドスタイル:</b> ストランドに明るい縁と暗い縁の陰影を付けます。ベベル、チューブ、ソフト、または自分好みの組み合わせを選べます。右クリックメニューからセット全体または1つのレイヤーに、設定の「ストランドとスタイル」からプロジェクト全体に適用できます。</li>
         <li><b>サンプルページの拡充:</b> 画像付きの 139 のデザインを、どの呼び名でも検索できます。多くの結び目には結び方の手順も付いています。</li>
         <li><b>タブ:</b> タブがバーに収まり、多いときはスクロールでき、ドラッグで並べ替えられます。複数のタブを 1 つのファイルにまとめて保存できます。</li>
         <li><b>OpenStrand エージェント:</b> デザインを説明すると、エージェントが描いてくれます。結び目を手順ごとに描くこともできます。設定の「モデル」でモデルを選び、キーを追加してください。</li>

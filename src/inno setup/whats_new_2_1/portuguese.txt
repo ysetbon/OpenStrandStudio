@@ -1,0 +1,13 @@
+﻿Novidades da versão 2.1:
+
+• Níveis: Com Novo Nível, as mechas ficam em níveis. Uma máscara nunca corta uma mecha de um nível mais alto. A nova página Níveis e máscaras nas Configurações mostra quando usar um.
+• Esticar grupo: Aperte as mechas de um grupo como um nó de verdade. Cada cruzamento mantém o que fica por cima e por baixo.
+• Estilo do fio: Sombreie os fios com uma borda clara e outra escura: Bisel, Tubo, Suave ou o seu. Escolha-o para um conjunto ou uma camada no clique direito, ou para o projeto nas Configurações, em Fios e estilo.
+• Página de Exemplos maior: 139 desenhos com imagem, encontrados por qualquer um dos seus nomes. Muitos nós vêm com os passos para atá-los.
+• Abas: As abas agora cabem na barra, rolam quando são muitas e podem ser arrastadas para mudar a ordem. Várias abas podem ser salvas juntas num só arquivo.
+• Agente OpenStrand: Descreva um desenho e o agente o desenha para você, ou desenha um nó passo a passo. Escolha um modelo e adicione a sua chave nas Configurações, em Modelos.
+• Sons da interface: Botões, menus, abas e modos tocam agora sons curtos. Ajuste-os ou desligue-os em Configurações Gerais.
+• Modo Girar: Triângulos marcam as pontas que pode girar, e um mostrador mostra quanto já girou.
+• Projetos fiéis: Um projeto agora salva as suas configurações de desenho e abre como foi salvo.
+
+O programa é oferecido por Yonatan Setbon. Você pode me contatar em ysetbon@gmail.com.

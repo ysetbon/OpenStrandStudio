@@ -11,10 +11,11 @@ whole app and the captions then run in that language, default en):
     python automation_tests\record_tutorial_videos.py --scenario buttons
     python automation_tests\record_tutorial_videos.py --scenario mask
     python automation_tests\record_tutorial_videos.py --scenario knot
+    python automation_tests\record_tutorial_videos.py --scenario agent
     python automation_tests\record_tutorial_videos.py --scenario mask --test
         (--test stops after the first two steps: quick clip to check the look)
 
-On Linux (e.g. a CI container) the same four recordings are produced under a
+On Linux (e.g. a CI container) the same five recordings are produced under a
 virtual X server that has the capture machine's 1920x1080 screen:
 
     xvfb-run -a -s "-screen 0 1920x1080x24" \
@@ -26,7 +27,14 @@ The native Windows chrome is then taken from automation_tests/tutorial_chrome
 under that family name) at the capture machine's 150 % DPI, and Qt's Fusion
 style stands in for windowsvista. See _prepare_reference_look().
 
-Scenario -> tutorial mapping: settings=1, buttons=2, mask=3, knot=4.
+Scenario -> tutorial mapping: settings=1, buttons=2, mask=3, knot=4, agent=5.
+
+The agent tutorial (5) pastes a made-up key into Settings > Models and sends
+a request from the agent panel. The panel runs the real ``openstrand agent``
+process with its real tools; only the model's answers are scripted, by a
+stand-in for the Anthropic API on this computer (TutorialModelAPI, reached
+through openstrand.providers.TEST_API), so a recording needs no key, no
+network and costs nothing, and the demo key never goes anywhere.
 Output goes to automation_tests\recordings\<lang>\<scenario>\ (frames + .mp4)
 and a finished run is published to src/mp4/<lang>/ and src/mov/<lang>/.
 record_all_tutorials.sh records every language and scenario.
@@ -124,6 +132,17 @@ def cap(key):
         "ok": ui["ok"],
         "change_language": ui["change_language"],
     }
+    # The agent's own controls (Settings > Models and the agent panel) are
+    # named in src/agent_translations.py.
+    from agent_panel import _tr as agent_tr
+    import agent_settings
+    names.update({
+        "models": agent_tr(LANG, "agent_settings_category"),
+        "anthropic": agent_settings.PROVIDERS["anthropic"].name
+        if "anthropic" in agent_settings.PROVIDERS else "Anthropic",
+        "save": agent_tr(LANG, "agent_save_key"),
+        "send": agent_tr(LANG, "agent_send"),
+    })
     return CAPTIONS[LANG][key].format(**names)
 
 IS_WINDOWS = sys.platform == "win32"
@@ -653,6 +672,10 @@ class Recorder:
         self.click_frames_left = 0
         self.caption_text = ""
         self.caption_low = False
+        self.caption_top = False
+        # Height of the clip's tallest caption box (set before the scenario
+        # runs): dialogs are kept above the caption row.
+        self.tallest_caption = 80
         # One point size for every caption of the clip (see
         # common_caption_size); None fits each caption on its own.
         self.caption_pt = None
@@ -683,14 +706,18 @@ class Recorder:
         """Show a click ripple around the cursor for ~0.4s."""
         self.click_frames_left = int(self.fps * 0.4)
 
-    def caption(self, text, low=False):
-        """Set the step caption (always centered at the bottom of the picture).
+    def caption(self, text, low=False, top=False):
+        """Set the step caption (centered at the bottom of the picture).
 
         ``low=True`` sits it a little closer to the bottom edge. The steps
         that open the twelve-language dropdown use it to keep the caption
-        clear of the list, which reaches down into the caption row."""
+        clear of the list, which reaches down into the caption row.
+        ``top=True`` puts it at the top of the canvas instead: the agent
+        panel floats over the bottom of the canvas, where the caption would
+        hide the chat box and its Send button."""
         self.caption_text = text
         self.caption_low = low
+        self.caption_top = top
 
     # -- frame capture -------------------------------------------------------
     def _capture(self):
@@ -783,6 +810,25 @@ class Recorder:
                 return pt
         return smallest
 
+    def caption_box_height(self, text, w=WINDOW_W):
+        """Height of the caption box for ``text`` (as _draw_caption sets it)."""
+        from PyQt5.QtCore import Qt
+        from PyQt5.QtGui import QFont, QFontMetrics
+        span_l, span_r = self._caption_span(w)
+        pad_x, pad_y = 34, 16
+        point_size = self.caption_pt or 22
+        while True:
+            fm = QFontMetrics(QFont("Segoe UI", point_size, QFont.DemiBold))
+            text_w = fm.horizontalAdvance(text)
+            if (self.caption_pt or text_w + 2 * pad_x <= span_r - span_l
+                    or point_size <= 14):
+                break
+            point_size -= 1
+        box_w = min(text_w + 2 * pad_x, span_r - span_l)
+        rect = fm.boundingRect(0, 0, int(box_w - 2 * pad_x), 10000,
+                               Qt.AlignCenter | Qt.TextWordWrap, text)
+        return rect.height() + 2 * pad_y
+
     def _draw_caption(self, painter, w, h):
         from PyQt5.QtCore import Qt, QRectF
         from PyQt5.QtGui import QFont, QColor, QPen, QBrush, QFontMetrics
@@ -813,6 +859,10 @@ class Recorder:
         x = (w - box_w) / 2
         x = max(span_l, min(x, span_r - box_w))
         y = h - box_h - (12 if self.caption_low else 36)
+        canvas = getattr(self.window, "canvas", None)
+        if self.caption_top and canvas is not None:
+            canvas_top = canvas.mapTo(self.window, QPoint(0, 0)).y()
+            y = MAIN_TITLE_H + canvas_top + 24
         rect = QRectF(x, y, box_w, box_h)
 
         painter.setPen(QPen(QColor(255, 255, 255, 50), 1))
@@ -1288,9 +1338,10 @@ def _right_click_hold(mouse, rec, widget, hold_ms=2000):
 # Scenario: tutorial_1 — settings: themes and language
 # ---------------------------------------------------------------------------
 
-def _open_settings(window, mouse, rec, lift=0):
-    """Click the gear button and center the dialog over the window (same
-    place Qt's own parent-centering puts it, but frame-independent)."""
+def _open_settings(window, mouse, rec):
+    """Click the gear button and show the dialog centered across the window
+    (same place Qt's own parent-centering puts it, but frame-independent),
+    between the title bar and the captions (_fit_dialog_above_caption)."""
     import time
     from PyQt5.QtCore import QPoint, Qt
     from PyQt5.QtTest import QTest
@@ -1314,7 +1365,7 @@ def _open_settings(window, mouse, rec, lift=0):
     _hold(900)
     dlg = window._settings_dialog
     assert dlg is not None and dlg.isVisible(), "settings dialog not shown"
-    _center_dialog(window, dlg, lift)
+    _fit_dialog_above_caption(window, dlg, rec)
     QApplication.setActiveWindow(dlg)
     _hold(150)
     if was_recording:
@@ -1326,8 +1377,65 @@ def _open_settings(window, mouse, rec, lift=0):
     return dlg
 
 
-# Pixels the Settings dialog is raised in the language steps (see _center_dialog)
-LANGUAGE_STEP_LIFT = 150
+# Settings opens as tall as its tallest page (Models, since 2.0), capped to
+# the screen: on a 1080p desktop that is nearly the whole height, and the step
+# caption at the bottom of the picture would hide its lower part, OK button
+# included. The tutorials show it the way a person who once dragged it to
+# another size and place sees it (the app keeps a size the person chose): its
+# top just under the window's title bar, its bottom just above the tallest
+# caption of the clip. A page taller than that scrolls (_scroll_to_widget).
+SETTINGS_TOP_GAP = 14     # px between the window's title bar and the dialog
+SETTINGS_CAPTION_GAP = 14  # px between the dialog and the caption box
+
+
+def _fit_dialog_above_caption(window, dlg, rec):
+    """Size and place Settings between the title bar and the caption row."""
+    from PyQt5.QtCore import QPoint
+    _bar, title_h = _native_titlebar(dlg, dlg.width() + 2, maximized=False,
+                                     active=True)
+    caption_top = WINDOW_H - 36 - rec.tallest_caption  # in the video frame
+    client_top = MAIN_TITLE_H + SETTINGS_TOP_GAP + title_h  # in the frame
+    height = caption_top - SETTINGS_CAPTION_GAP - FRAME_SIDE - client_top
+    if dlg.height() > height:
+        dlg.resize(dlg.width(), height)
+    _center_dialog(window, dlg)
+    # Client geometry, as _center_dialog sets it: the same on a mapped
+    # (framed) and a never-mapped dialog.
+    g = dlg.geometry()
+    window_top = window.mapToGlobal(QPoint(0, 0)).y()
+    dlg.setGeometry(g.x(), window_top + client_top - MAIN_TITLE_H,
+                    g.width(), g.height())
+    _sync_native(dlg)
+
+
+def _scroll_to_widget(mouse, rec, scroll_area, widget, dur_ms=900):
+    """Rest the cursor on the page and scroll it, like a mouse wheel, until
+    ``widget`` is in view (with a margin), before the cursor moves to it."""
+    from PyQt5.QtCore import QPoint
+    bar = scroll_area.verticalScrollBar()
+    viewport = scroll_area.viewport()
+    top = widget.mapTo(scroll_area.widget(), QPoint(0, 0)).y()
+    margin = 24
+    target = bar.value()
+    if top + widget.height() + margin > bar.value() + viewport.height():
+        target = top + widget.height() + margin - viewport.height()
+    elif top - margin < bar.value():
+        target = top - margin
+    target = max(bar.minimum(), min(bar.maximum(), target))
+    if target == bar.value():
+        return
+    mouse.glide_to_widget(viewport, pos=(viewport.width() // 2,
+                                         viewport.height() * 2 // 3),
+                          dur_ms=600)
+    _hold(150)
+    start = bar.value()
+    steps = max(2, int(dur_ms / (1000 / rec.fps)))
+    for i in range(1, steps + 1):
+        t = i / steps
+        e = t * t * (3 - 2 * t)
+        bar.setValue(int(round(start + (target - start) * e)))
+        _hold(1000 / rec.fps)
+    _hold(250)
 
 
 def scenario_settings(window, app, rec, mouse, test_only=False):
@@ -1351,12 +1459,13 @@ def scenario_settings(window, app, rec, mouse, test_only=False):
 
     # Step 3: apply — OK closes the dialog and the whole app switches theme
     rec.caption(cap("s3"))
+    _scroll_to_widget(mouse, rec, dlg.pages_scroll, dlg.apply_button)
     mouse.click_widget(dlg.apply_button)
     _hold(2000)
 
     # Step 4: reopen settings, go to the language category (row 3)
     rec.caption(cap("s4"))
-    dlg = _open_settings(window, mouse, rec, lift=LANGUAGE_STEP_LIFT)
+    dlg = _open_settings(window, mouse, rec)
     _click_list_row(window, mouse, rec, dlg.categories_list, 3)
     _hold(800)
 
@@ -1368,13 +1477,15 @@ def scenario_settings(window, app, rec, mouse, test_only=False):
     other = "fr" if LANG != "fr" else "en"
     rec.caption(cap("s5"))
     _combo_select(window, mouse, rec, dlg.language_combobox, other)
+    _scroll_to_widget(mouse, rec, dlg.pages_scroll, dlg.language_ok_button)
     mouse.click_widget(dlg.language_ok_button)
     _hold(2400)
 
     # Step 6: switch back to English the same way
     rec.caption(cap("s6"))
-    dlg = _open_settings(window, mouse, rec, lift=LANGUAGE_STEP_LIFT)
+    dlg = _open_settings(window, mouse, rec)
     _combo_select(window, mouse, rec, dlg.language_combobox, LANG)
+    _scroll_to_widget(mouse, rec, dlg.pages_scroll, dlg.language_ok_button)
     mouse.click_widget(dlg.language_ok_button)
     _hold(1600)
 
@@ -1612,6 +1723,275 @@ def scenario_knot(window, app, rec, mouse, test_only=False):
 
 
 # ---------------------------------------------------------------------------
+# Scenario: tutorial_5 — an Anthropic API key, then a request to the agent
+# ---------------------------------------------------------------------------
+
+# What the video types in the key field: shaped like an Anthropic key, shown
+# only as dots, and never a working key. Nothing in the recording reaches
+# Anthropic: the agent asks the stand-in below.
+DEMO_KEY = "sk-ant-api03-OpenStrandTutorialDemoKey-not-a-real-key-0000"
+# Seconds the stand-in "thinks" before each answer, so the viewer sees the
+# agent's steps arrive one after another as they do with a real model.
+AGENT_THINK_S = 1.6
+
+
+class TutorialModelAPI:
+    """A stand-in for the Anthropic Messages API on this computer.
+
+    The app's agent panel runs the real ``openstrand agent`` process with its
+    real tools; only the model's side of the conversation is scripted here
+    (providers.TEST_API sends every request to this local server instead of
+    api.anthropic.com). Each request with tools gets the next scripted turn;
+    the agent's small calls without tools (its guess at the next message)
+    get the suggestion."""
+
+    def __init__(self, turns, suggestion):
+        import json
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        api = self
+        self.turns = turns
+        self.asked = 0
+        lock = threading.Lock()
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                body = json.loads(self.rfile.read(
+                    int(self.headers["Content-Length"])))
+                if "tools" not in body:
+                    reply = {"content": [{"type": "text", "text": suggestion}],
+                             "stop_reason": "end_turn"}
+                else:
+                    time.sleep(AGENT_THINK_S)
+                    with lock:
+                        n = api.asked
+                        api.asked += 1
+                    reply = api.turns[min(n, len(api.turns) - 1)]
+                out = json.dumps({
+                    "id": f"msg_tutorial_{api.asked}", "type": "message",
+                    "role": "assistant", "model": body["model"],
+                    "stop_sequence": None,
+                    "usage": {"input_tokens": 9000, "output_tokens": 300,
+                              "cache_creation_input_tokens": 0,
+                              "cache_read_input_tokens": 0},
+                    **reply}).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(out)))
+                self.end_headers()
+                self.wfile.write(out)
+
+            def do_GET(self):  # Refresh models: nothing to add
+                self.send_response(404)
+                self.end_headers()
+
+            def log_message(self, *args):
+                pass
+
+        self.server = HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.url = f"http://127.0.0.1:{self.server.server_port}"
+
+    def close(self):
+        self.server.shutdown()
+
+
+def _agent_turns():
+    """The model's side of the demo request: make the knot, look at it,
+    answer in the recording's language."""
+    def use(id_, name, **args):
+        return {"content": [{"type": "tool_use", "id": id_, "name": name,
+                             "input": args}], "stop_reason": "tool_use"}
+    return [
+        use("toolu_1", "make_turks_head", leads=3, bights=5, color="#c0392b"),
+        use("toolu_2", "check_masks"),
+        use("toolu_3", "render"),
+        {"content": [{"type": "text", "text": CAPTIONS[LANG]["a_reply"]}],
+         "stop_reason": "end_turn"},
+    ]
+
+
+def _use_tutorial_model_api():
+    """Point the agent at the stand-in, keep the demo key out of the system
+    password store, and return the stand-in (close it when done)."""
+    api = TutorialModelAPI(_agent_turns(), CAPTIONS[LANG]["a_suggest"])
+    os.environ["OPENSTRAND_TEST_API"] = api.url
+    os.environ["OPENSTRAND_KEYCHAIN"] = "off"
+    for name in ("NO_PROXY", "no_proxy"):
+        os.environ[name] = ",".join(
+            p for p in (os.environ.get(name, ""), "127.0.0.1", "localhost") if p)
+    # A real key in the environment would make the key field look unneeded.
+    os.environ.pop("ANTHROPIC_API_KEY", None)
+    return api
+
+
+def _close_dialog_by_title_bar(window, mouse, rec, dlg):
+    """Glide to the X of the dialog's title bar and close it. The caption
+    strip is drawn into the picture (it is not a Qt widget), so the click is
+    shown there and the dialog is closed the way that X closes it."""
+    from PyQt5.QtCore import QPoint
+    _bar, title_h = _native_titlebar(dlg, dlg.width() + 2, maximized=False,
+                                     active=True)
+    client = dlg.mapToGlobal(QPoint(0, 0)) - window.mapToGlobal(QPoint(0, 0))
+    x = client.x() + dlg.width() + 1 - 28
+    y = client.y() - title_h // 2
+    mouse._clear_hover()
+    mouse.glide_to_window_pos(x, y, 700)
+    _hold(250)
+    rec.click_effect()
+    _hold(150)
+    dlg.close()
+    _hold(600)
+
+
+def _paste_text(widget, text):
+    """Ctrl+V into a field, as a person pastes a key they copied."""
+    from PyQt5.QtCore import Qt
+    from PyQt5.QtTest import QTest
+    from PyQt5.QtWidgets import QApplication
+    QApplication.clipboard().setText(text)
+    QTest.keyClick(widget, Qt.Key_V, Qt.ControlModifier)
+    QApplication.clipboard().clear()
+
+
+def _type_text(widget, text, per_char_ms=45):
+    """Type ``text`` one character at a time. Key events that carry the
+    character itself: QTest.keyClicks aborts on a character outside Latin-1
+    (Hebrew, Russian, Japanese, Chinese prompts)."""
+    from PyQt5.QtCore import QEvent, Qt
+    from PyQt5.QtGui import QKeyEvent
+    from PyQt5.QtWidgets import QApplication
+    key_for = {" ": Qt.Key_Space}
+    for ch in text:
+        key = key_for.get(ch, 0)
+        QApplication.sendEvent(widget, QKeyEvent(QEvent.KeyPress, key,
+                                                 Qt.NoModifier, ch))
+        QApplication.sendEvent(widget, QKeyEvent(QEvent.KeyRelease, key,
+                                                 Qt.NoModifier, ch))
+        _hold(per_char_ms)
+
+
+def scenario_agent(window, app, rec, mouse, test_only=False):
+    from PyQt5.QtWidgets import QApplication
+    from agent_panel import _tr as agent_tr
+    api = _use_tutorial_model_api()
+    try:
+        _scenario_agent(window, app, rec, mouse, test_only, agent_tr)
+    finally:
+        api.close()
+
+
+def _scenario_agent(window, app, rec, mouse, test_only, agent_tr):
+    from PyQt5.QtWidgets import QApplication
+    rec.caption(cap("a_title"))
+    _hold(2200)
+
+    # Step 1: Settings
+    rec.caption(cap("a1"))
+    dlg = _open_settings(window, mouse, rec)
+    _hold(400)
+
+    # Step 2: the Models category
+    rec.caption(cap("a2"))
+    models_name = agent_tr(LANG, "agent_settings_category")
+    rows = [i for i in range(dlg.categories_list.count())
+            if dlg.categories_list.item(i).text() == models_name]
+    assert rows, f"no {models_name!r} category in Settings"
+    _click_list_row(window, mouse, rec, dlg.categories_list, rows[0])
+    _hold(900)
+    page = dlg.agent_settings_page
+    assert page.isVisible(), "Models page not shown"
+
+    if test_only:
+        rec.caption("Test clip: cursor + captions check")
+        _hold(1500)
+        return
+
+    # Step 3: the provider (Anthropic is first) and the key, pasted
+    rec.caption(cap("a3"))
+    if page.provider_combo.currentData() != "anthropic":
+        _combo_select(window, mouse, rec, page.provider_combo, "anthropic")
+    else:
+        mouse.glide_to_widget(page.provider_combo, dur_ms=800)
+        _hold(900)
+    _scroll_to_widget(mouse, rec, dlg.pages_scroll, page.key_edit)
+    mouse.click_widget(page.key_edit)
+    _hold(500)
+    _paste_text(page.key_edit, DEMO_KEY)
+    _hold(1400)
+
+    # Step 4: Save - the field empties and says the key is kept
+    rec.caption(cap("a4"))
+    mouse.click_widget(page.save_button)
+    _hold(2200)
+    import agent_settings
+    assert agent_settings.load()["keys"].get("anthropic") == DEMO_KEY, \
+        "the key was not saved"
+
+    # Step 5: the model. Its list holds every provider's models (a popup
+    # as tall as the screen), so the video points at the box, set to the
+    # default Claude model, rather than scrolling through it.
+    rec.caption(cap("a5"))
+    _scroll_to_widget(mouse, rec, dlg.pages_scroll, page.model_combo)
+    assert page.model_combo.currentData() == agent_settings.DEFAULT_MODEL
+    mouse.glide_to_widget(page.model_combo, dur_ms=800)
+    _hold(2400)
+
+    # Step 6: close Settings, open the agent
+    rec.caption(cap("a6"))
+    _close_dialog_by_title_bar(window, mouse, rec, dlg)
+    QApplication.setActiveWindow(window)
+    assert window.agent_button.isVisible(), "agent button hidden"
+    mouse.click_widget(window.agent_button)
+    _hold(900)
+    panel = window.agent_panel
+    assert panel.is_open(), "agent panel did not open"
+
+    # Step 7: the request (the panel covers the canvas bottom: caption on top)
+    rec.caption(cap("a7"), top=True)
+    mouse.click_widget(panel.prompt_edit)
+    _hold(300)
+    _type_text(panel.prompt_edit, CAPTIONS[LANG]["a_prompt"])
+    _hold(700)
+    mouse.click_widget(panel.send_button)
+    _hold(300)
+    assert panel.running(), "the agent did not start"
+
+    # Step 8: the agent's steps arrive one by one
+    rec.caption(cap("a8"), top=True)
+    deadline = time.time() + 180
+    while panel.running() and time.time() < deadline:
+        _hold(100)
+    assert not panel.running(), "the agent did not finish"
+    _hold(1500)
+    shown = panel.transcript.toPlainText()
+    assert CAPTIONS[LANG]["a_reply"][:20] in shown, shown[-600:]
+
+    # Step 9: the design is on the canvas, in a new tab. The chat floats
+    # over the bottom of the canvas: the agent button hides it, to see the
+    # whole design, and shows it again.
+    rec.caption(cap("a9"), top=True)
+    assert [s for s in window.canvas.strands if hasattr(s, "start")], \
+        "the agent's design did not open"
+    _hold(1200)
+    mouse.click_widget(window.agent_button)
+    assert not panel.is_open(), "agent panel did not hide"
+    _hold(2600)
+    mouse.click_widget(window.agent_button)
+    assert panel.is_open(), "agent panel did not show again"
+    _hold(1200)
+
+    # Step 10: the suggested next message waits in the chat box
+    rec.caption(cap("a10"), top=True)
+    mouse.glide_to_widget(panel.prompt_edit, pos=(160, panel.prompt_edit.height() // 2),
+                          dur_ms=900)
+    _hold(2600)
+
+    rec.caption(cap("a_end"), top=True)
+    _hold(3200)
+
+
+# ---------------------------------------------------------------------------
 # Encoding
 # ---------------------------------------------------------------------------
 
@@ -1643,8 +2023,10 @@ def encode(frames_dir, n_frames, elapsed_s, out_base, scenario=None):
 # ---------------------------------------------------------------------------
 
 SCENARIOS = {"settings": scenario_settings, "buttons": scenario_buttons,
-             "mask": scenario_mask, "knot": scenario_knot}
-TUTORIAL_NUMBERS = {"settings": 1, "buttons": 2, "mask": 3, "knot": 4}
+             "mask": scenario_mask, "knot": scenario_knot,
+             "agent": scenario_agent}
+TUTORIAL_NUMBERS = {"settings": 1, "buttons": 2, "mask": 3, "knot": 4,
+                    "agent": 5}
 
 
 def _publish_tutorial(out_base, scenario):
@@ -2120,6 +2502,29 @@ def main():
     if not args.scenario:
         parser.error("--scenario is required unless --verify is given")
 
+    # Settings > OK also writes a copy of the settings to user_settings.txt in
+    # the repository's root (SettingsDialog.save_settings_to_file). The
+    # settings tutorial presses OK with the dark theme picked: put the file
+    # back as it was once the clip is recorded.
+    root_settings = os.path.join(ROOT_DIR, "user_settings.txt")
+    try:
+        with open(root_settings, "rb") as f:
+            root_settings_before = f.read()
+    except OSError:
+        root_settings_before = None
+
+    def restore_root_settings():
+        try:
+            if root_settings_before is None:
+                if os.path.exists(root_settings):
+                    os.remove(root_settings)
+            else:
+                with open(root_settings, "wb") as f:
+                    f.write(root_settings_before)
+        except OSError as e:
+            print(f"[record] WARNING: could not restore {root_settings}: {e}",
+                  flush=True)
+
     app, window = _launch(headless=True)
 
     out_dir = os.path.join(OUT_ROOT, LANG,
@@ -2132,10 +2537,17 @@ def main():
         ok = False
         try:
             prefix = {"settings": "s", "buttons": "b", "mask": "m",
-                      "knot": "k"}[args.scenario]
+                      "knot": "k", "agent": "a"}[args.scenario]
+            # a_prompt, a_reply and a_suggest are what is typed and what
+            # the model answers, not captions
             rec.caption_pt = rec.common_caption_size(
-                [cap(k) for k in CAPTIONS[LANG] if k[0] == prefix])
-            print(f"[record] caption size {rec.caption_pt} pt", flush=True)
+                [cap(k) for k in CAPTIONS[LANG] if k[0] == prefix
+                 and k not in ("a_prompt", "a_reply", "a_suggest")])
+            rec.tallest_caption = max(rec.caption_box_height(cap(k))
+                                      for k in CAPTIONS[LANG] if k[0] == prefix
+                                      and k not in ("a_prompt", "a_reply", "a_suggest"))
+            print(f"[record] caption size {rec.caption_pt} pt, tallest box "
+                  f"{rec.tallest_caption}px", flush=True)
             rec.start()
             SCENARIOS[args.scenario](window, app, rec, mouse, test_only=args.test)
             ok = True
@@ -2160,6 +2572,7 @@ def main():
                 import traceback
                 traceback.print_exc()
                 ok = False
+            restore_root_settings()
             print(f"[record] {'DONE' if ok else 'FAILED'}", flush=True)
             from PyQt5.QtCore import QTimer
             QTimer.singleShot(0, app.quit)

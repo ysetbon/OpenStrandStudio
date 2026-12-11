@@ -24,3 +24,18 @@ them with new recordings of the same four scenarios, one set per app
 language: the mask tutorial now uses the Masks tab and New Mask. The new
 ones live in `src/mp4/<lang>/` and `src/mov/<lang>/` and are produced with
 `automation_tests/record_all_tutorials.sh`.
+
+## December 2026 re-recording
+
+All four tutorials were recorded again in every app language against the
+current app (the tall Settings dialog that now scrolls, the current Layer
+panel and Masks tab), and a fifth one was added:
+
+| File | Scenario | Recorder flag |
+| --- | --- | --- |
+| tutorial_5 | Adding an Anthropic API key in Settings > Models, then asking the OpenStrand agent for a design | `--scenario agent` |
+
+The agent tutorial uses a made-up key and a local stand-in for the model
+service (`OPENSTRAND_TEST_API`), so recording it needs no key and sends
+nothing over the network; the agent's tools (New Strand, Check masks, Image)
+really run. The earlier per-language videos are kept in git history only.

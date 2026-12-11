@@ -1,0 +1,13 @@
+﻿What's New in Version 2.1:
+
+• Levels: Put strands on levels with New Level. A mask never cuts a strand on a higher level. The new Levels & Masks page in Settings shows when you need one.
+• Stretch Group: Pull a group's strands tight like a real knot. Every crossing keeps its over and under.
+• Strand Style: Shade strands with a lit and a shaded edge: Bevel, Tube, Soft or your own. Set it for a whole set or one layer from the right-click menu, or for the project in Settings, under Strands & Style.
+• Bigger Samples Page: 139 designs with pictures, found by any of their names. Many knots come with their tying steps.
+• Tabs: Tabs now fit the bar, scroll when there are many and can be dragged into a new order. Several tabs can be saved together in one file.
+• OpenStrand Agent: Describe a design and the agent draws it for you, or draws a knot step by step. Choose a model and add your key in Settings, under Models.
+• Interface Sounds: Buttons, menus, tabs and modes now play short sounds. Change them or turn them off in General Settings.
+• Rotate Mode: Triangles mark the ends you can rotate, and a dial shows how far you have turned.
+• Projects Keep Their Look: A project now saves its drawing settings, so it opens the way you saved it.
+
+The program is brought to you by Yonatan Setbon. You can contact me at ysetbon@gmail.com.

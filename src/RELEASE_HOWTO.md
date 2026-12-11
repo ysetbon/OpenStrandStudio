@@ -8,7 +8,7 @@ installers + in-app What's New), exactly the way it was done for 1.108 and 1.109
 | File | What changes |
 |---|---|
 | `src/translations.py` | The 7 `whats_new_info` blocks (in-app "What's New?" dialog) — en, fr, de, it, es, pt, he |
-| `src/inno setup/OpenStrand StudioX_XXX.iss` | New file. `MyAppVersion`, `MyAppDate`, `OutputBaseFilename` suffix, and the 7 `<lang>.WelcomeLabel2` lines |
+| `src/inno setup/OpenStrand StudioX_XXX.iss` | New file. `MyAppVersion`, `MyAppDate`, `OutputBaseFilename` suffix. From 2.1, What's New is in `src/inno setup/whats_new_X_X/<language>.txt` (one per language, named in `[Languages]` as `InfoBeforeFile`), not in `WelcomeLabel2` lines |
 | `src/build_installer_X_XXX.sh` | New file (macOS .pkg). `VERSION`, `APP_DATE`, and **49** `<ul>` bullet lists (7 welcome pages x 7 languages) |
 | `src/build_dmg_X_XXX.sh` | New file (macOS .dmg). Same structure as the pkg script |
 | `src/build_mac_X_XXX.sh` | New file. One-command macOS build; only version numbers change |
@@ -66,8 +66,12 @@ python -c "import ast; ast.parse(open('translations.py', encoding='utf-8').read(
     `<div dir="rtl" style="text-align: right;">`.
 - **Copyright lines** in `translations.py` differ per language
   (`Version` / `Versione` / `Versión` / `– Versão` / `גרסה`) — keep them.
-- **.iss**: bullets are `• Title: text` joined with `%n`; each
-  `<lang>.WelcomeLabel2` is a single long line. Update `MyAppVersion`,
+- **.iss** (up to 2.0): bullets are `• Title: text` joined with `%n`; each
+  `<lang>.WelcomeLabel2` is a single long line. These lines sat under
+  `[CustomMessages]`, which the Welcome page never reads (and Inno Setup 6
+  hides that page), so they never showed. From 2.1 each language has a
+  `whats_new_2_1\<language>.txt` (UTF-8 with a BOM, one `• Title: text` per
+  line) shown on the scrolling Information page. Update `MyAppVersion`,
   `MyAppDate` (`DD_Mon_YYYY`), and the `_X_XXX` suffix in `OutputBaseFilename`.
 
 ## Building the installers

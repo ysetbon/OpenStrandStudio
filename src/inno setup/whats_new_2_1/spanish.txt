@@ -1,0 +1,13 @@
+﻿Novedades de la versión 2.1:
+
+• Niveles: Con Nuevo Nivel colocas los cordones en niveles. Una máscara nunca corta un cordón de un nivel más alto. La nueva página Niveles y máscaras de la Configuración muestra cuándo necesitas uno.
+• Estirar grupo: Aprieta los cordones de un grupo como un nudo real. Cada cruce conserva lo que va arriba y lo que va abajo.
+• Estilo del cordón: Sombrea los cordones con un borde claro y uno oscuro: Bisel, Tubo, Suave o el tuyo. Elígelo para un conjunto o una capa con el clic derecho, o para el proyecto en la Configuración, en Cordones y estilo.
+• Página de Ejemplos más grande: 139 diseños con imagen, que encuentras por cualquiera de sus nombres. Muchos nudos traen sus pasos para atarlos.
+• Pestañas: Las pestañas ahora caben en la barra, se desplazan cuando hay muchas y se reordenan arrastrándolas. Puedes guardar varias pestañas juntas en un solo archivo.
+• Agente OpenStrand: Describe un diseño y el agente lo dibuja por ti, o dibuja un nudo paso a paso. Elige un modelo y añade tu clave en la Configuración, en Modelos.
+• Sonidos de la interfaz: Botones, menús, pestañas y modos reproducen ahora sonidos cortos. Ajústalos o apágalos en Configuración General.
+• Modo Rotar: Unos triángulos marcan los extremos que puedes girar, y un dial muestra cuánto has girado.
+• Proyectos fieles: Un proyecto guarda ahora sus ajustes de dibujo y se abre tal como lo guardaste.
+
+El programa es presentado por Yonatan Setbon. Puede contactarme en ysetbon@gmail.com.

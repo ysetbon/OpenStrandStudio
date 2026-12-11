@@ -1,0 +1,13 @@
+﻿Novità della versione 2.1:
+
+• Piani: Con Nuovo Piano metti i trefoli su piani diversi. Una maschera non taglia mai un trefolo di un piano più alto. La nuova pagina Piani e maschere nelle Impostazioni mostra quando ne serve uno.
+• Tendi gruppo: Stringi i trefoli di un gruppo come un vero nodo. Ogni incrocio mantiene il suo sopra e sotto.
+• Stile del filo: Ombreggia i fili con un bordo chiaro e uno scuro: Smusso, Tubo, Morbido o il tuo. Sceglilo per un set o un livello dal clic destro, o per il progetto nelle Impostazioni, alla voce Fili e stile.
+• Pagina Esempi più grande: 139 disegni con immagine, che trovi con qualsiasi loro nome. Molti nodi hanno i passaggi per farli.
+• Schede: Le schede ora stanno nella barra, scorrono quando sono tante e si riordinano trascinandole. Più schede si possono salvare insieme in un solo file.
+• Agente OpenStrand: Descrivi un disegno e l'agente lo disegna per te, o disegna un nodo passo per passo. Scegli un modello e aggiungi la tua chiave nelle Impostazioni, alla voce Modelli.
+• Suoni dell'interfaccia: Pulsanti, menu, schede e modalità ora riproducono brevi suoni. Regolali o disattivali in Impostazioni Generali.
+• Modalità Ruota: Dei triangoli segnano le estremità che puoi ruotare, e un quadrante mostra di quanto hai girato.
+• Progetti fedeli: Un progetto ora salva le sue impostazioni di disegno e si apre come l'hai salvato.
+
+Il programma è offerto da Yonatan Setbon. Puoi contattarmi a ysetbon@gmail.com.

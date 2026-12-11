@@ -16,11 +16,12 @@ sys.path.insert(0, _SRC)
 from PyQt5.QtWidgets import QApplication
 
 from guide_translations import GUIDE_TRANSLATIONS
+from strand_style_translations import STRAND_STYLE_TRANSLATIONS
 from translations import translations
 
 APP = QApplication.instance() or QApplication([])
 _KEEP = []
-FEATURES = 8
+FEATURES = 9
 
 
 def test_whats_new_is_2_1_only_and_short_in_every_language():
@@ -34,6 +35,8 @@ def test_whats_new_is_2_1_only_and_short_in_every_language():
             text = re.sub(r'<[^>]+>', '', item)
             assert len(text) < 260, (language, text)  # a sentence or two, no more
             assert 'Ctrl+' not in text, (language, text)  # keys belong in the Button Guide
+        # Strand Style is listed under the name its menu item and dialog use.
+        assert '<b>%s:</b>' % STRAND_STYLE_TRANSLATIONS[language]['strand_style_title'] in page, language
 
 
 def test_guide_lines_exist_in_every_language_and_fill_in():

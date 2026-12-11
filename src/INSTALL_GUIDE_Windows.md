@@ -34,7 +34,7 @@ The script:
    - PyInstaller, which builds the exe and is not shipped inside it
 2. Builds `src\dist\OpenStrandStudio.exe` from `OpenStrandStudio.spec`.
 3. Compiles the installer with Inno Setup:
-   `src\dist\OpenStrandStudioSetup_07_Dec_2026_2_1.exe`.
+   `src\dist\OpenStrandStudioSetup_11_Dec_2026_2_1.exe`.
 
 To choose which Python builds it:
 

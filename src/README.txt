@@ -24,25 +24,44 @@ The masked layer feature is essential for creating intricate, overlapping design
 
 ------
 
-## Version 2.1 (Released: 19/10/2026)
+## Version 2.1 (Released: 11/12/2026)
 
 ### New Features and Improvements:
 
-1. **Interface Sounds:**
-   - Every button, menu, tab and list now plays a short sound, and each mode has its own sound when you turn it on and off.
-   - Each area of the app has its own soft hover sound.
-   - In Rotate mode you hear a sound when you grab and release a strand end, and a tick at each mark of the dial.
-   - At the bottom of General Settings, use Play interface sounds, Sound volume and Play hover sounds to turn the sounds off, change their volume or turn off only the hover sounds.
+1. **Levels:**
+   - Put strands on levels with New Level.
+   - A mask never cuts a strand on a higher level.
+   - The new Levels & Masks page in Settings shows when you need one.
 
-2. **Rotate Mode Triangles and Dial:**
-   - Triangles now mark every strand end you can rotate: red at strand starts, blue at strand ends and yellow under the pointer.
-   - While you drag, a dial with a mark every 15° appears around the pivot and shades how far you have turned. Inside the dial the end turns more slowly, for fine control.
-   - A faded copy of the strand stays where it started until you let go.
+2. **Stretch Group:**
+   - Pull a group's strands tight like a real knot.
+   - Every crossing keeps its over and under.
 
-3. **Fixes:**
-   - Strand ends no longer fold back on themselves at a high Control Point Influence.
-   - A strand no longer loses its shadow where a mask only touches it along an edge.
-   - Releasing a strand is faster while shadows are off.
+3. **Strand Style:**
+   - Shade strands with a lit and a shaded edge: Bevel, Tube, Soft or your own.
+   - Set it for a whole set or one layer from the right-click menu, or for the project in Settings, under Strands & Style.
+
+4. **Bigger Samples Page:**
+   - 139 designs with pictures, found by any of their names.
+   - Many knots come with their tying steps.
+
+5. **Tabs:**
+   - Tabs now fit the bar, scroll when there are many and can be dragged into a new order.
+   - Several tabs can be saved together in one file.
+
+6. **OpenStrand Agent:**
+   - Describe a design and the agent draws it for you, or draws a knot step by step.
+   - Choose a model and add your key in Settings, under Models.
+
+7. **Interface Sounds:**
+   - Buttons, menus, tabs and modes now play short sounds.
+   - Change them or turn them off in General Settings.
+
+8. **Rotate Mode:**
+   - Triangles mark the ends you can rotate, and a dial shows how far you have turned.
+
+9. **Projects Keep Their Look:**
+   - A project now saves its drawing settings, so it opens the way you saved it.
 
 ------
 
@@ -797,25 +816,44 @@ La fonctionnalité de calque masqué est essentielle pour créer des designs com
 
 ------
 
-## Version 2.1 (Sortie : 19/10/2026)
+## Version 2.1 (Sortie : 11/12/2026)
 
 ### Nouvelles Fonctionnalités et Améliorations :
 
-1. **Sons de l'interface:**
-   - Chaque bouton, menu, onglet et liste joue maintenant un petit son, et chaque mode a son propre son quand vous l'activez et le désactivez.
-   - Chaque zone de l'application a son propre son discret au survol.
-   - En mode Pivoter, un son accompagne la prise et le relâchement d'une extrémité de brin, et un tic marque chaque graduation du cadran.
-   - En bas des Paramètres généraux, utilisez « Jouer les sons de l'interface », « Volume des sons » et « Jouer les sons au survol » pour couper les sons, régler leur volume ou couper seulement les sons au survol.
+1. **Niveaux:**
+   - Placez les brins sur des niveaux avec Nouv. Niveau.
+   - Un masque ne coupe jamais un brin d'un niveau plus haut.
+   - La nouvelle page Niveaux et masques des Paramètres montre quand en ajouter un.
 
-2. **Triangles et cadran en mode Pivoter:**
-   - Des triangles marquent maintenant chaque extrémité de brin que vous pouvez faire pivoter : rouges au début des brins, bleus à leur fin et jaunes sous le pointeur.
-   - Pendant le glissement, un cadran gradué tous les 15° apparaît autour du pivot et colore l'angle parcouru. À l'intérieur du cadran, l'extrémité tourne plus lentement, pour un réglage fin.
-   - Une copie estompée du brin reste à sa position de départ jusqu'à ce que vous relâchiez.
+2. **Étirer le groupe:**
+   - Serrez les brins d'un groupe comme un vrai nœud.
+   - Chaque croisement garde son dessus et son dessous.
 
-3. **Corrections:**
-   - Les extrémités des brins ne se replient plus sur elles-mêmes avec une forte Influence du Point de Contrôle.
-   - Un brin ne perd plus son ombre là où un masque ne le touche que par un bord.
-   - Relâcher un brin est plus rapide quand les ombres sont désactivées.
+3. **Style du brin:**
+   - Ombrez les brins d'un bord éclairé et d'un bord ombré : Biseau, Tube, Doux ou le vôtre.
+   - Réglez-le pour un ensemble ou un calque par le clic droit, ou pour le projet dans les Paramètres, sous Brins et style.
+
+4. **Page Exemples agrandie:**
+   - 139 motifs avec image, trouvés par n'importe lequel de leurs noms.
+   - Beaucoup de nœuds viennent avec leurs étapes.
+
+5. **Onglets:**
+   - Les onglets tiennent dans la barre, défilent quand ils sont nombreux et se réordonnent par glisser.
+   - Plusieurs onglets peuvent être enregistrés ensemble dans un seul fichier.
+
+6. **Agent OpenStrand:**
+   - Décrivez un motif et l'agent le dessine pour vous, ou dessine un nœud étape par étape.
+   - Choisissez un modèle et ajoutez votre clé dans les Paramètres, sous Modèles.
+
+7. **Sons de l'interface:**
+   - Boutons, menus, onglets et modes jouent maintenant de courts sons.
+   - Réglez-les ou coupez-les dans les Paramètres généraux.
+
+8. **Mode Pivoter:**
+   - Des triangles marquent les extrémités que vous pouvez faire pivoter, et un cadran montre de combien vous avez tourné.
+
+9. **Des projets fidèles:**
+   - Un projet enregistre maintenant ses réglages de dessin et s'ouvre tel que vous l'avez enregistré.
 
 ------
 

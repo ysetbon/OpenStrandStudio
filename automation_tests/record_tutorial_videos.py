@@ -11,10 +11,11 @@ whole app and the captions then run in that language, default en):
     python automation_tests\record_tutorial_videos.py --scenario buttons
     python automation_tests\record_tutorial_videos.py --scenario mask
     python automation_tests\record_tutorial_videos.py --scenario knot
+    python automation_tests\record_tutorial_videos.py --scenario agent
     python automation_tests\record_tutorial_videos.py --scenario mask --test
         (--test stops after the first two steps: quick clip to check the look)
 
-On Linux (e.g. a CI container) the same four recordings are produced under a
+On Linux (e.g. a CI container) the same five recordings are produced under a
 virtual X server that has the capture machine's 1920x1080 screen:
 
     xvfb-run -a -s "-screen 0 1920x1080x24" \
@@ -26,7 +27,14 @@ The native Windows chrome is then taken from automation_tests/tutorial_chrome
 under that family name) at the capture machine's 150 % DPI, and Qt's Fusion
 style stands in for windowsvista. See _prepare_reference_look().
 
-Scenario -> tutorial mapping: settings=1, buttons=2, mask=3, knot=4.
+Scenario -> tutorial mapping: settings=1, buttons=2, mask=3, knot=4, agent=5.
+
+The agent tutorial (5) pastes a made-up key into Settings > Models and sends
+a request from the agent panel. The panel runs the real ``openstrand agent``
+process with its real tools; only the model's answers are scripted, by a
+stand-in for the Anthropic API on this computer (TutorialModelAPI, reached
+through openstrand.providers.TEST_API), so a recording needs no key, no
+network and costs nothing, and the demo key never goes anywhere.
 Output goes to automation_tests\recordings\<lang>\<scenario>\ (frames + .mp4)
 and a finished run is published to src/mp4/<lang>/ and src/mov/<lang>/.
 record_all_tutorials.sh records every language and scenario.
@@ -107,6 +115,13 @@ OUT_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "recordings"
 from tutorial_captions import CAPTIONS, LANGUAGES
 
 
+# Captions shown at the top of the canvas (the agent chat covers the bottom).
+TOP_CAPTIONS = ("a12", "a13", "a14", "a15", "a_end")
+
+# Extra pixels a caption line may use before it wraps (see _draw_caption).
+CAPTION_SLACK = 6
+
+
 def cap(key):
     """Caption ``key`` in the recording language, with the control names
     filled in from the app's own translations (so a caption names a button
@@ -124,6 +139,17 @@ def cap(key):
         "ok": ui["ok"],
         "change_language": ui["change_language"],
     }
+    # The agent's own controls (Settings > Models and the agent panel) are
+    # named in src/agent_translations.py.
+    from agent_panel import _tr as agent_tr
+    import agent_settings
+    names.update({
+        "models": agent_tr(LANG, "agent_settings_category"),
+        "anthropic": agent_settings.PROVIDERS["anthropic"].name
+        if "anthropic" in agent_settings.PROVIDERS else "Anthropic",
+        "save": agent_tr(LANG, "agent_save_key"),
+        "send": agent_tr(LANG, "agent_send"),
+    })
     return CAPTIONS[LANG][key].format(**names)
 
 IS_WINDOWS = sys.platform == "win32"
@@ -653,9 +679,14 @@ class Recorder:
         self.click_frames_left = 0
         self.caption_text = ""
         self.caption_low = False
+        self.caption_top = False
+        # Height of the clip's tallest caption box (set before the scenario
+        # runs): dialogs are kept above the caption row.
+        self.tallest_caption = 80
         # One point size for every caption of the clip (see
         # common_caption_size); None fits each caption on its own.
         self.caption_pt = None
+        self._wrapped_warned = set()
         self.t0 = None
         self.elapsed = 0.0
         self.timer = QTimer()
@@ -683,14 +714,18 @@ class Recorder:
         """Show a click ripple around the cursor for ~0.4s."""
         self.click_frames_left = int(self.fps * 0.4)
 
-    def caption(self, text, low=False):
-        """Set the step caption (always centered at the bottom of the picture).
+    def caption(self, text, low=False, top=False):
+        """Set the step caption (centered at the bottom of the picture).
 
         ``low=True`` sits it a little closer to the bottom edge. The steps
         that open the twelve-language dropdown use it to keep the caption
-        clear of the list, which reaches down into the caption row."""
+        clear of the list, which reaches down into the caption row.
+        ``top=True`` puts it at the top of the canvas instead: the agent
+        panel floats over the bottom of the canvas, where the caption would
+        hide the chat box and its Send button."""
         self.caption_text = text
         self.caption_low = low
+        self.caption_top = top
 
     # -- frame capture -------------------------------------------------------
     def _capture(self):
@@ -769,19 +804,51 @@ class Recorder:
             span_r = left + canvas.width() - 20
         return span_l, span_r
 
-    def common_caption_size(self, texts, largest=22, smallest=18):
+    def _top_span(self, w=WINDOW_W):
+        """Range a top caption may use: centred on the frame like the bottom
+        captions, and kept symmetric about the frame centre and inside the
+        canvas, so a long one wraps instead of being pushed aside."""
+        span_l, span_r = self._caption_span(w)
+        half = min(w / 2 - span_l, span_r - w / 2)
+        return w / 2 - half, w / 2 + half
+
+    def common_caption_size(self, texts, largest=22, smallest=18,
+                            top_texts=()):
         """Largest point size at which every caption of the clip fits on one
         line, so all the steps of a video are set in the same size (a long
-        translation no longer shrinks only its own steps). A caption still
+        translation no longer shrinks only its own steps). ``top_texts`` are
+        captions shown at the top, which have less room. A caption still
         too long at the smallest size wraps onto a second line."""
         from PyQt5.QtGui import QFont, QFontMetrics
         span_l, span_r = self._caption_span()
+        top_l, top_r = self._top_span()
         for pt in range(largest, smallest, -1):
             fm = QFontMetrics(QFont("Segoe UI", pt, QFont.DemiBold))
-            if all(fm.horizontalAdvance(t) + 2 * 34 <= span_r - span_l
-                   for t in texts):
+            if (all(fm.horizontalAdvance(t) + 2 * 34 <= span_r - span_l
+                    for t in texts)
+                    and all(fm.horizontalAdvance(t) + 2 * 34 <= top_r - top_l
+                            for t in top_texts)):
                 return pt
         return smallest
+
+    def caption_box_height(self, text, w=WINDOW_W):
+        """Height of the caption box for ``text`` (as _draw_caption sets it)."""
+        from PyQt5.QtCore import Qt
+        from PyQt5.QtGui import QFont, QFontMetrics
+        span_l, span_r = self._caption_span(w)
+        pad_x, pad_y = 34, 16
+        point_size = self.caption_pt or 22
+        while True:
+            fm = QFontMetrics(QFont("Segoe UI", point_size, QFont.DemiBold))
+            text_w = fm.horizontalAdvance(text)
+            if (self.caption_pt or text_w + 2 * pad_x <= span_r - span_l
+                    or point_size <= 14):
+                break
+            point_size -= 1
+        box_w = min(text_w + 2 * pad_x, span_r - span_l)
+        rect = fm.boundingRect(0, 0, int(box_w - 2 * pad_x) + CAPTION_SLACK,
+                               10000, Qt.AlignCenter | Qt.TextWordWrap, text)
+        return rect.height() + 2 * pad_y
 
     def _draw_caption(self, painter, w, h):
         from PyQt5.QtCore import Qt, QRectF
@@ -791,7 +858,8 @@ class Recorder:
             return
         from PyQt5.QtCore import QPoint
 
-        span_l, span_r = self._caption_span(w)
+        span_l, span_r = (self._top_span(w) if self.caption_top
+                          else self._caption_span(w))
         pad_x, pad_y = 34, 16
         point_size = self.caption_pt or 22
         while True:
@@ -806,21 +874,35 @@ class Recorder:
         box_w = min(text_w + 2 * pad_x, span_r - span_l)
         # A long caption (some languages run much longer than English) wraps
         # onto a second line instead of running out of the box.
-        text_rect = fm.boundingRect(0, 0, int(box_w - 2 * pad_x), 10000,
-                                    Qt.AlignCenter | Qt.TextWordWrap,
+        # The wrap width gets a few pixels of slack: at exactly the text's
+        # own advance, rounding can wrap a line that fits, and the box was
+        # then drawn two lines tall around one line of text.
+        text_rect = fm.boundingRect(0, 0, int(box_w - 2 * pad_x) + CAPTION_SLACK,
+                                    10000, Qt.AlignCenter | Qt.TextWordWrap,
                                     self.caption_text)
         box_h = text_rect.height() + 2 * pad_y
+        if (text_rect.height() > 1.5 * fm.lineSpacing()
+                and self.caption_text not in self._wrapped_warned):
+            self._wrapped_warned.add(self.caption_text)
+            print(f"[record] caption wraps onto two lines (text "
+                  f"{text_w}px, room {span_r - span_l - 2 * pad_x:.0f}px): "
+                  f"{self.caption_text}", flush=True)
         x = (w - box_w) / 2
         x = max(span_l, min(x, span_r - box_w))
+        canvas = getattr(self.window, "canvas", None)
         y = h - box_h - (12 if self.caption_low else 36)
+        if self.caption_top and canvas is not None:
+            canvas_top = canvas.mapTo(self.window, QPoint(0, 0)).y()
+            y = MAIN_TITLE_H + canvas_top + 24
         rect = QRectF(x, y, box_w, box_h)
 
         painter.setPen(QPen(QColor(255, 255, 255, 50), 1))
         painter.setBrush(QBrush(QColor(20, 20, 25, 215)))
         painter.drawRoundedRect(rect, 14, 14)
         painter.setPen(QPen(QColor(255, 255, 255)))
-        painter.drawText(rect, Qt.AlignCenter | Qt.TextWordWrap,
-                         self.caption_text)
+        inset = pad_x - CAPTION_SLACK / 2
+        painter.drawText(rect.adjusted(inset, 0, -inset, 0),
+                         Qt.AlignCenter | Qt.TextWordWrap, self.caption_text)
 
 
 # ---------------------------------------------------------------------------
@@ -975,6 +1057,8 @@ class Mouse:
                 priority = 3
             elif isinstance(top, QDialog):
                 priority = 2
+            elif bool(top.property("_tutorial_browser")):
+                priority = 2.5  # the tutorial's browser, over the dialog
             else:
                 priority = 1
             local = top.mapFromGlobal(global_pos)
@@ -1190,7 +1274,9 @@ def _draw_first_strand(window, mouse, rec, start, end, step_label):
 
 
 def _attach_strand(window, mouse, rec, from_xy, to_xy, step_label,
-                   click_attach=True):
+                   click_attach=False):
+    """Drag a strand from an end. Drawing a strand already switches the app
+    to Attach mode, so the button is clicked only when asked."""
     rec.caption(step_label)
     if click_attach:
         mouse.click_widget(window.attach_button)
@@ -1288,9 +1374,10 @@ def _right_click_hold(mouse, rec, widget, hold_ms=2000):
 # Scenario: tutorial_1 — settings: themes and language
 # ---------------------------------------------------------------------------
 
-def _open_settings(window, mouse, rec, lift=0):
-    """Click the gear button and center the dialog over the window (same
-    place Qt's own parent-centering puts it, but frame-independent)."""
+def _open_settings(window, mouse, rec):
+    """Click the gear button and show the dialog centered across the window
+    (same place Qt's own parent-centering puts it, but frame-independent),
+    between the title bar and the captions (_fit_dialog_above_caption)."""
     import time
     from PyQt5.QtCore import QPoint, Qt
     from PyQt5.QtTest import QTest
@@ -1314,7 +1401,7 @@ def _open_settings(window, mouse, rec, lift=0):
     _hold(900)
     dlg = window._settings_dialog
     assert dlg is not None and dlg.isVisible(), "settings dialog not shown"
-    _center_dialog(window, dlg, lift)
+    _fit_dialog_above_caption(window, dlg, rec)
     QApplication.setActiveWindow(dlg)
     _hold(150)
     if was_recording:
@@ -1326,8 +1413,65 @@ def _open_settings(window, mouse, rec, lift=0):
     return dlg
 
 
-# Pixels the Settings dialog is raised in the language steps (see _center_dialog)
-LANGUAGE_STEP_LIFT = 150
+# Settings opens as tall as its tallest page (Models, since 2.0), capped to
+# the screen: on a 1080p desktop that is nearly the whole height, and the step
+# caption at the bottom of the picture would hide its lower part, OK button
+# included. The tutorials show it the way a person who once dragged it to
+# another size and place sees it (the app keeps a size the person chose): its
+# top just under the window's title bar, its bottom just above the tallest
+# caption of the clip. A page taller than that scrolls (_scroll_to_widget).
+SETTINGS_TOP_GAP = 14     # px between the window's title bar and the dialog
+SETTINGS_CAPTION_GAP = 14  # px between the dialog and the caption box
+
+
+def _fit_dialog_above_caption(window, dlg, rec):
+    """Size and place Settings between the title bar and the caption row."""
+    from PyQt5.QtCore import QPoint
+    _bar, title_h = _native_titlebar(dlg, dlg.width() + 2, maximized=False,
+                                     active=True)
+    caption_top = WINDOW_H - 36 - rec.tallest_caption  # in the video frame
+    client_top = MAIN_TITLE_H + SETTINGS_TOP_GAP + title_h  # in the frame
+    height = caption_top - SETTINGS_CAPTION_GAP - FRAME_SIDE - client_top
+    if dlg.height() > height:
+        dlg.resize(dlg.width(), height)
+    _center_dialog(window, dlg)
+    # Client geometry, as _center_dialog sets it: the same on a mapped
+    # (framed) and a never-mapped dialog.
+    g = dlg.geometry()
+    window_top = window.mapToGlobal(QPoint(0, 0)).y()
+    dlg.setGeometry(g.x(), window_top + client_top - MAIN_TITLE_H,
+                    g.width(), g.height())
+    _sync_native(dlg)
+
+
+def _scroll_to_widget(mouse, rec, scroll_area, widget, dur_ms=900):
+    """Rest the cursor on the page and scroll it, like a mouse wheel, until
+    ``widget`` is in view (with a margin), before the cursor moves to it."""
+    from PyQt5.QtCore import QPoint
+    bar = scroll_area.verticalScrollBar()
+    viewport = scroll_area.viewport()
+    top = widget.mapTo(scroll_area.widget(), QPoint(0, 0)).y()
+    margin = 24
+    target = bar.value()
+    if top + widget.height() + margin > bar.value() + viewport.height():
+        target = top + widget.height() + margin - viewport.height()
+    elif top - margin < bar.value():
+        target = top - margin
+    target = max(bar.minimum(), min(bar.maximum(), target))
+    if target == bar.value():
+        return
+    mouse.glide_to_widget(viewport, pos=(viewport.width() // 2,
+                                         viewport.height() * 2 // 3),
+                          dur_ms=600)
+    _hold(150)
+    start = bar.value()
+    steps = max(2, int(dur_ms / (1000 / rec.fps)))
+    for i in range(1, steps + 1):
+        t = i / steps
+        e = t * t * (3 - 2 * t)
+        bar.setValue(int(round(start + (target - start) * e)))
+        _hold(1000 / rec.fps)
+    _hold(250)
 
 
 def scenario_settings(window, app, rec, mouse, test_only=False):
@@ -1351,12 +1495,13 @@ def scenario_settings(window, app, rec, mouse, test_only=False):
 
     # Step 3: apply — OK closes the dialog and the whole app switches theme
     rec.caption(cap("s3"))
+    _scroll_to_widget(mouse, rec, dlg.pages_scroll, dlg.apply_button)
     mouse.click_widget(dlg.apply_button)
     _hold(2000)
 
     # Step 4: reopen settings, go to the language category (row 3)
     rec.caption(cap("s4"))
-    dlg = _open_settings(window, mouse, rec, lift=LANGUAGE_STEP_LIFT)
+    dlg = _open_settings(window, mouse, rec)
     _click_list_row(window, mouse, rec, dlg.categories_list, 3)
     _hold(800)
 
@@ -1368,13 +1513,15 @@ def scenario_settings(window, app, rec, mouse, test_only=False):
     other = "fr" if LANG != "fr" else "en"
     rec.caption(cap("s5"))
     _combo_select(window, mouse, rec, dlg.language_combobox, other)
+    _scroll_to_widget(mouse, rec, dlg.pages_scroll, dlg.language_ok_button)
     mouse.click_widget(dlg.language_ok_button)
     _hold(2400)
 
     # Step 6: switch back to English the same way
     rec.caption(cap("s6"))
-    dlg = _open_settings(window, mouse, rec, lift=LANGUAGE_STEP_LIFT)
+    dlg = _open_settings(window, mouse, rec)
     _combo_select(window, mouse, rec, dlg.language_combobox, LANG)
+    _scroll_to_widget(mouse, rec, dlg.pages_scroll, dlg.language_ok_button)
     mouse.click_widget(dlg.language_ok_button)
     _hold(1600)
 
@@ -1532,8 +1679,7 @@ def scenario_knot(window, app, rec, mouse, test_only=False):
     start11 = (int(s11.start.x()), int(s11.start.y()))
     _attach_strand(window, mouse, rec, start11,
                    (start11[0] + 80, start11[1] + 320),
-                   cap("k3"),
-                   click_attach=False)
+                   cap("k3"))
     s13 = _strand_by_name(canvas, "1_3")
     assert s13 is not None, "1_3 missing"
     _hold(800)
@@ -1612,6 +1758,1129 @@ def scenario_knot(window, app, rec, mouse, test_only=False):
 
 
 # ---------------------------------------------------------------------------
+# Scenario: tutorial_5 — an Anthropic API key, then a request to the agent
+# ---------------------------------------------------------------------------
+
+# What the video types in the key field: shaped like an Anthropic key, shown
+# only as dots, and never a working key. Nothing in the recording reaches
+# Anthropic: the agent asks the stand-in below.
+# As long as a real key (the Console shows it on two lines), and plainly not one.
+DEMO_KEY = ("sk-ant-usr-OpenStrandStudioTutorial_DemoKey_NotARealKey_00"
+            "00_MadeUpForTheVideo_OpensNothing_0000000000_DemoAA")
+# Seconds the stand-in "thinks" before each answer, so the viewer sees the
+# agent's steps arrive one after another as they do with a real model.
+AGENT_THINK_S = 1.6
+
+
+class TutorialModelAPI:
+    """A stand-in for the Anthropic Messages API on this computer.
+
+    The app's agent panel runs the real ``openstrand agent`` process with its
+    real tools; only the model's side of the conversation is scripted here
+    (providers.TEST_API sends every request to this local server instead of
+    api.anthropic.com). Each request with tools gets the next scripted turn;
+    the agent's small calls without tools (its guess at the next message)
+    get the suggestion."""
+
+    def __init__(self, turns, suggestion):
+        import json
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        api = self
+        self.turns = turns
+        self.asked = 0
+        lock = threading.Lock()
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                body = json.loads(self.rfile.read(
+                    int(self.headers["Content-Length"])))
+                if "tools" not in body:
+                    reply = {"content": [{"type": "text", "text": suggestion}],
+                             "stop_reason": "end_turn"}
+                else:
+                    time.sleep(AGENT_THINK_S)
+                    with lock:
+                        n = api.asked
+                        api.asked += 1
+                    reply = api.turns[min(n, len(api.turns) - 1)]
+                out = json.dumps({
+                    "id": f"msg_tutorial_{api.asked}", "type": "message",
+                    "role": "assistant", "model": body["model"],
+                    "stop_sequence": None,
+                    "usage": {"input_tokens": 9000, "output_tokens": 300,
+                              "cache_creation_input_tokens": 0,
+                              "cache_read_input_tokens": 0},
+                    **reply}).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(out)))
+                self.end_headers()
+                self.wfile.write(out)
+
+            def do_GET(self):  # Refresh models: nothing to add
+                self.send_response(404)
+                self.end_headers()
+
+            def log_message(self, *args):
+                pass
+
+        self.server = HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.url = f"http://127.0.0.1:{self.server.server_port}"
+
+    def close(self):
+        self.server.shutdown()
+
+
+def _agent_turns():
+    """The model's side of the demo request: make the knot, look at it,
+    answer in the recording's language."""
+    def use(id_, name, **args):
+        return {"content": [{"type": "tool_use", "id": id_, "name": name,
+                             "input": args}], "stop_reason": "tool_use"}
+    return [
+        use("toolu_1", "make_turks_head", leads=3, bights=5, color="#c0392b"),
+        use("toolu_2", "check_masks"),
+        use("toolu_3", "render"),
+        {"content": [{"type": "text", "text": CAPTIONS[LANG]["a_reply"]}],
+         "stop_reason": "end_turn"},
+    ]
+
+
+def _use_tutorial_model_api():
+    """Point the agent at the stand-in, keep the demo key out of the system
+    password store, and return the stand-in (close it when done)."""
+    api = TutorialModelAPI(_agent_turns(), CAPTIONS[LANG]["a_suggest"])
+    os.environ["OPENSTRAND_TEST_API"] = api.url
+    os.environ["OPENSTRAND_KEYCHAIN"] = "off"
+    for name in ("NO_PROXY", "no_proxy"):
+        os.environ[name] = ",".join(
+            p for p in (os.environ.get(name, ""), "127.0.0.1", "localhost") if p)
+    # A real key in the environment would make the key field look unneeded.
+    os.environ.pop("ANTHROPIC_API_KEY", None)
+    return api
+
+
+def _close_dialog_by_title_bar(window, mouse, rec, dlg):
+    """Glide to the X of the dialog's title bar and close it. The caption
+    strip is drawn into the picture (it is not a Qt widget), so the click is
+    shown there and the dialog is closed the way that X closes it."""
+    from PyQt5.QtCore import QPoint
+    _bar, title_h = _native_titlebar(dlg, dlg.width() + 2, maximized=False,
+                                     active=True)
+    client = dlg.mapToGlobal(QPoint(0, 0)) - window.mapToGlobal(QPoint(0, 0))
+    x = client.x() + dlg.width() + 1 - 28
+    y = client.y() - title_h // 2
+    mouse._clear_hover()
+    mouse.glide_to_window_pos(x, y, 700)
+    _hold(250)
+    rec.click_effect()
+    _hold(150)
+    dlg.close()
+    _hold(600)
+
+
+def _paste_text(widget, text):
+    """Ctrl+V into a field, as a person pastes a key they copied."""
+    from PyQt5.QtCore import Qt
+    from PyQt5.QtTest import QTest
+    from PyQt5.QtWidgets import QApplication
+    QApplication.clipboard().setText(text)
+    QTest.keyClick(widget, Qt.Key_V, Qt.ControlModifier)
+    QApplication.clipboard().clear()
+
+
+def _type_text(widget, text, per_char_ms=45):
+    """Type ``text`` one character at a time. Key events that carry the
+    character itself: QTest.keyClicks aborts on a character outside Latin-1
+    (Hebrew, Russian, Japanese, Chinese prompts)."""
+    from PyQt5.QtCore import QEvent, Qt
+    from PyQt5.QtGui import QKeyEvent
+    from PyQt5.QtWidgets import QApplication
+    key_for = {" ": Qt.Key_Space}
+    for ch in text:
+        key = key_for.get(ch, 0)
+        QApplication.sendEvent(widget, QKeyEvent(QEvent.KeyPress, key,
+                                                 Qt.NoModifier, ch))
+        QApplication.sendEvent(widget, QKeyEvent(QEvent.KeyRelease, key,
+                                                 Qt.NoModifier, ch))
+        _hold(per_char_ms)
+
+
+# The page behind the link in Settings > Models. The link names
+# console.anthropic.com/settings/keys, which now forwards to the Claude
+# Console's API keys page (platform.claude.com/keys/api-keys). The page's
+# names follow Anthropic's guide (platform.claude.com/docs/en/manage-claude/
+# api-keys): "Create key", and the dialog's Expires, Linked account and
+# Scope; the table shows each key's expiry.
+CONSOLE_LINK_HOST = "console.anthropic.com"
+CONSOLE_LINK_PATH = "/settings/keys"
+CONSOLE_HOST = "platform.claude.com"
+CONSOLE_KEYS_PATH = "/keys/api-keys"
+BROWSER_TAB_H = 44
+BROWSER_BAR_H = 48
+
+
+def _build_browser():
+    """A browser window for the tutorial, drawn by Qt: a tab strip, an
+    address bar and the Claude Console's API keys page, rebuilt from the
+    real page (December 2026): the Keys sidebar, the filters and columns,
+    and the three dialogs that making a key goes through - "Connect to the
+    Claude API" (choose "Somewhere else"), "Create API key" and "Save your
+    API key". The account in it is a stand-in ("Your name") with no keys
+    yet, and the recording has no network: the page is an illustration of
+    the Console's steps, not a capture of it. Its buttons and fields are
+    real Qt widgets, so the virtual mouse hovers and clicks them like the
+    app's own."""
+    from PyQt5.QtCore import QDateTime, QLocale, QRectF, QSize, Qt, QTimer
+    from PyQt5.QtGui import (QColor, QFont, QIcon, QPainter, QPainterPath,
+                             QPen, QPixmap)
+    from PyQt5.QtWidgets import (QApplication, QFrame, QGridLayout,
+                                 QHBoxLayout, QLabel, QLineEdit, QPushButton,
+                                 QVBoxLayout, QWidget)
+
+    def font(px, bold=False, family="Segoe UI"):
+        f = QFont(family)
+        f.setPixelSize(px)
+        f.setBold(bold)
+        return f
+
+    english = QLocale(QLocale.English)
+    now = QDateTime.currentDateTime()
+    expires = now.addDays(30)  # the dialog's default: 30 days
+    created_on = english.toString(now.date(), "MMM d, yyyy")
+    expires_on = english.toString(expires.date(), "MMM d, yyyy")
+    hours = expires.offsetFromUtc() / 3600
+    expires_at = english.toString(expires, "ddd, MMM d, yyyy, h:mm AP") + \
+        (" UTC" if not hours else " GMT%+g" % hours)
+    serif = "'Liberation Serif', Georgia, 'Times New Roman', serif"
+    mono = "Consolas, 'DejaVu Sans Mono', monospace"
+
+    def label(text, name, parent, wrap=False):
+        w = QLabel(text, parent)
+        w.setObjectName(name)
+        w.setWordWrap(wrap)
+        return w
+
+    def draw_icon(p, kind, s, color="#f5f4ef", width=2.0):
+        """A line icon in an s x s box."""
+        pen = QPen(QColor(color), width)
+        pen.setCapStyle(Qt.RoundCap)
+        pen.setJoinStyle(Qt.RoundJoin)
+        p.setPen(pen)
+        p.setBrush(Qt.NoBrush)
+        if kind == "laptop":
+            p.drawRoundedRect(QRectF(s * .2, s * .2, s * .6, s * .42), 3, 3)
+            p.drawRoundedRect(QRectF(s * .08, s * .7, s * .84, s * .12), 2, 2)
+        elif kind == "cloud":
+            path = QPainterPath()
+            path.moveTo(s * .28, s * .78)
+            path.cubicTo(s * .02, s * .78, s * .02, s * .46, s * .26, s * .46)
+            path.cubicTo(s * .3, s * .14, s * .7, s * .14, s * .73, s * .46)
+            path.cubicTo(s * .98, s * .46, s * .98, s * .78, s * .72, s * .78)
+            path.closeSubpath()
+            p.drawPath(path)
+        elif kind == "branch":
+            r = s * .1
+            for cx, cy in ((.28, .2), (.28, .8), (.74, .28)):
+                p.drawEllipse(QRectF(s * cx - r, s * cy - r, 2 * r, 2 * r))
+            p.drawLine(int(s * .28), int(s * .3), int(s * .28), int(s * .7))
+            path = QPainterPath()
+            path.moveTo(s * .74, s * .38)
+            path.cubicTo(s * .74, s * .58, s * .28, s * .5, s * .28, s * .68)
+            p.drawPath(path)
+        elif kind == "key":
+            p.drawEllipse(QRectF(s * .44, s * .14, s * .4, s * .4))
+            p.drawLine(int(s * .5), int(s * .5), int(s * .16), int(s * .84))
+            p.drawLine(int(s * .3), int(s * .7), int(s * .4), int(s * .8))
+        elif kind == "copy":
+            p.drawRoundedRect(QRectF(s * .12, s * .12, s * .5, s * .5), 2, 2)
+            p.drawRoundedRect(QRectF(s * .38, s * .38, s * .5, s * .5), 2, 2)
+        elif kind == "search":
+            p.drawEllipse(QRectF(s * .15, s * .15, s * .5, s * .5))
+            p.drawLine(int(s * .6), int(s * .6), int(s * .85), int(s * .85))
+        elif kind == "org":
+            p.drawRect(QRectF(s * .2, s * .18, s * .36, s * .64))
+            p.drawRect(QRectF(s * .56, s * .44, s * .24, s * .38))
+            p.drawLine(int(s * .32), int(s * .36), int(s * .44), int(s * .36))
+            p.drawLine(int(s * .32), int(s * .54), int(s * .44), int(s * .54))
+
+    class Icon(QWidget):
+        def __init__(self, kind, parent, size=30, color="#f5f4ef"):
+            super().__init__(parent)
+            self.kind, self.color = kind, color
+            self.setFixedSize(size, size)
+
+        def paintEvent(self, _event):
+            p = QPainter(self)
+            p.setRenderHint(QPainter.Antialiasing)
+            draw_icon(p, self.kind, self.width(), self.color)
+
+    class Scrim(QWidget):
+        def paintEvent(self, _event):
+            QPainter(self).fillRect(self.rect(), QColor(0, 0, 0, 150))
+
+    class Header(QWidget):
+        """The Console's top bar: the name, the search box, Documentation
+        and the account's balance."""
+        def paintEvent(self, _event):
+            p = QPainter(self)
+            p.setRenderHint(QPainter.Antialiasing)
+            w, h = self.width(), self.height()
+            p.fillRect(self.rect(), QColor("#1a1918"))
+            p.setPen(QColor("#d97757"))
+            p.setFont(font(30))
+            p.drawText(QRectF(14, 0, 30, h), Qt.AlignCenter, "✳")
+            p.setPen(QColor("#f5f4ef"))
+            p.setFont(font(27, family="Liberation Serif"))
+            p.drawText(QRectF(46, 0, 300, h), Qt.AlignVCenter, "Claude Console")
+            box = QRectF(w / 2 - 300, 6, 600, h - 12)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor("#262624"))
+            p.drawRoundedRect(box, 9, 9)
+            p.save()
+            p.translate(box.x() + 12, box.center().y() - 10)
+            draw_icon(p, "search", 20, "#a3a29c", 1.8)
+            p.restore()
+            p.setPen(QColor("#a3a29c"))
+            p.setFont(font(16))
+            p.drawText(QRectF(box.x() + 44, box.y(), 300, box.height()),
+                       Qt.AlignVCenter, "Search Console...")
+            p.setFont(font(12))
+            for i, cap_ in enumerate(("Ctrl", "K")):
+                r = QRectF(box.right() - 78 + i * 42, box.y() + 7,
+                           36 if i == 0 else 22, box.height() - 14)
+                p.setPen(QColor("#4a4946"))
+                p.setBrush(Qt.NoBrush)
+                p.drawRoundedRect(r, 4, 4)
+                p.setPen(QColor("#a3a29c"))
+                p.drawText(r, Qt.AlignCenter, cap_)
+            chip = QRectF(w - 112, 7, 98, h - 14)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor("#30302e"))
+            p.drawRoundedRect(chip, 8, 8)
+            p.setPen(QColor("#f5f4ef"))
+            p.setFont(font(17))
+            p.drawText(chip, Qt.AlignCenter, "$5.00")
+            # a bell, then Documentation with its book
+            bx, by = w - 160, h / 2
+            bell = QPainterPath()
+            bell.moveTo(bx - 8, by + 5)
+            bell.cubicTo(bx - 6, by + 2, bx - 7, by - 9, bx, by - 9)
+            bell.cubicTo(bx + 7, by - 9, bx + 6, by + 2, bx + 8, by + 5)
+            bell.closeSubpath()
+            p.setPen(QPen(QColor("#e8e6dc"), 1.6))
+            p.setBrush(Qt.NoBrush)
+            p.drawPath(bell)
+            p.drawLine(int(bx - 2), int(by + 8), int(bx + 2), int(by + 8))
+            p.drawRect(QRectF(w - 372, by - 8, 18, 15))
+            p.drawLine(int(w - 363), int(by - 8), int(w - 363), int(by + 7))
+            p.setPen(QColor("#f5f4ef"))
+            p.setFont(font(18))
+            p.drawText(QRectF(w - 346, 0, 160, h), Qt.AlignVCenter,
+                       "Documentation")
+
+    class SearchBox(QWidget):
+        def paintEvent(self, _event):
+            p = QPainter(self)
+            p.setRenderHint(QPainter.Antialiasing)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor("#30302e"))
+            p.drawRoundedRect(QRectF(self.rect()), 8, 8)
+            p.save()
+            p.translate(14, self.height() / 2 - 10)
+            draw_icon(p, "search", 20, "#a3a29c", 1.8)
+            p.restore()
+            p.setPen(QColor("#a3a29c"))
+            p.setFont(font(17))
+            p.drawText(QRectF(46, 0, 300, self.height()), Qt.AlignVCenter,
+                       "Search keys")
+
+    class Square(QWidget):
+        def __init__(self, color, parent):
+            super().__init__(parent)
+            self.color = QColor(color)
+            self.setFixedSize(16, 16)
+
+        def paintEvent(self, _event):
+            p = QPainter(self)
+            p.setRenderHint(QPainter.Antialiasing)
+            p.setPen(Qt.NoPen)
+            p.setBrush(self.color)
+            p.drawRoundedRect(QRectF(1, 1, 14, 14), 3, 3)
+
+    class Option(QPushButton):
+        """One of the four ways to connect in "Connect to the Claude API"."""
+        def __init__(self, kind, title, text, chip, parent):
+            super().__init__(parent)
+            self.setObjectName("option")
+            self.setFixedSize(292, 214)
+            lay = QVBoxLayout(self)
+            lay.setContentsMargins(20, 22, 20, 18)
+            lay.setSpacing(10)
+            lay.addWidget(Icon(kind, self))
+            lay.addSpacing(4)
+            lay.addWidget(label(title, "optTitle", self))
+            lay.addWidget(label(text, "optText", self, wrap=True))
+            if chip:
+                line = QHBoxLayout()
+                line.addWidget(label(chip, "chip", self))
+                line.addStretch(1)
+                lay.addLayout(line)
+            lay.addStretch(1)
+            for child in self.findChildren(QWidget):
+                child.setAttribute(Qt.WA_TransparentForMouseEvents, True)
+
+    COLUMNS = (("", 44), ("Key", 360), ("Linked account", 260),
+               ("Scope", 250), ("Expires", 150), ("Created", 230),
+               ("Cost", 60), ("", 40))
+
+    class Browser(QWidget):
+        def __init__(self):
+            super().__init__(None, Qt.Tool | Qt.FramelessWindowHint)
+            self.setProperty("_tutorial_browser", True)
+            self.host, self.path = CONSOLE_LINK_HOST, CONSOLE_LINK_PATH
+            self.tab_title = CONSOLE_LINK_HOST
+            self.progress = None
+            self.setStyleSheet(f"""
+                QWidget {{ font-family: 'Segoe UI'; color: #f5f4ef;
+                           background: transparent; }}
+                #page {{ background: #262624; }}
+                #side {{ background: #1f1e1d; }}
+                #sideTitle {{ font-size: 19px; }}
+                #back {{ font-size: 22px; }}
+                #item {{ font-size: 18px; color: #c2c0b6; padding: 9px 10px; }}
+                #itemOn {{ font-size: 18px; padding: 9px 10px; background: #3a3937;
+                           border-radius: 8px; }}
+                #beta {{ font-size: 14px; color: #e59d5c; background: #3d2c1e;
+                         border-radius: 6px; padding: 2px 7px; }}
+                #h1 {{ font-family: {serif}; font-size: 34px; }}
+                #count {{ font-size: 14px; background: #3a3937; border-radius: 11px;
+                          padding: 2px 8px; }}
+                #muted {{ font-size: 17px; color: #c2c0b6; }}
+                #filter {{ font-size: 17px; background: #30302e; border-radius: 8px;
+                           padding: 8px 12px; }}
+                #th {{ font-size: 16px; color: #c2c0b6; }}
+                #cell {{ font-size: 17px; }}
+                #dim {{ font-size: 17px; color: #a3a29c; }}
+                #mono {{ font-family: {mono}; font-size: 16px; color: #a3a29c; }}
+                #link {{ font-size: 17px; text-decoration: underline; }}
+                #avatar {{ font-size: 12px; color: #c2c0b6; background: #4a4946;
+                           border-radius: 11px; }}
+                #check {{ border: 1.5px solid #6b6a65; border-radius: 4px; }}
+                #rowLine {{ background: #3a3937; }}
+                #org {{ font-size: 17px; }}
+                #orgSub {{ font-size: 14px; color: #a3a29c; }}
+                #card {{ background: #30302e; border-radius: 18px; }}
+                #h2 {{ font-size: 27px; font-weight: 600; }}
+                #x {{ font-size: 22px; }}
+                #sub {{ font-size: 18px; color: #c2c0b6; }}
+                #field {{ font-size: 18px; }}
+                #help {{ font-size: 16px; color: #c2c0b6; }}
+                #select {{ background: #3d3d3a; border-radius: 8px; }}
+                #selectText {{ font-size: 18px; }}
+                #selectDim {{ font-size: 18px; color: #c2c0b6; }}
+                QLineEdit {{ font-size: 18px; padding: 8px 14px; color: #f5f4ef;
+                             background: #262624; border: 1px solid #4a4946;
+                             border-radius: 8px; }}
+                QLineEdit:focus {{ border: 2px solid #4a7fd6; padding: 7px 13px; }}
+                #keybox {{ font-family: {mono}; font-size: 17px; background: #3d3d3a;
+                           border-radius: 10px; padding: 16px 16px; }}
+                QPushButton {{ font-size: 18px; padding: 8px 14px; border-radius: 8px; }}
+                #primary {{ background: #faf9f5; color: #141413; border: none; }}
+                #primary:hover {{ background: #e8e6dc; }}
+                #primary:disabled {{ background: #3d3d3a; color: #a3a29c; }}
+                #secondary {{ background: #4a4946; color: #f5f4ef; border: none; }}
+                #secondary:hover {{ background: #5a5955; }}
+                #option {{ background: #383836; border: none; border-radius: 12px;
+                           padding: 0; }}
+                #option:hover {{ background: #454542; }}
+                #optTitle {{ font-size: 18px; font-weight: 600; }}
+                #optText {{ font-size: 17px; color: #c2c0b6; }}
+                #chip {{ font-size: 15px; color: #c2c0b6; background: #2b2a28;
+                         border-radius: 12px; padding: 3px 10px; }}
+                #closeTab {{ background: transparent; border: none; border-radius: 0;
+                             font-size: 18px; padding: 0; color: #e8eaed; }}
+                #closeTab:hover {{ background: #e81123; color: #ffffff; }}
+            """)
+            self.close_button = QPushButton("✕", self)
+            self.close_button.setObjectName("closeTab")
+            self.close_button.clicked.connect(self.hide)
+
+            self.page = QWidget(self)
+            self.page.setObjectName("page")
+            self.page.setAttribute(Qt.WA_StyledBackground, True)
+            outer = QVBoxLayout(self.page)
+            outer.setContentsMargins(0, 0, 0, 0)
+            outer.setSpacing(0)
+            header = Header(self.page)
+            header.setFixedHeight(54)
+            outer.addWidget(header)
+            row = QHBoxLayout()
+            row.setSpacing(0)
+            outer.addLayout(row, 1)
+
+            side = QFrame(self.page)
+            side.setObjectName("side")
+            side.setAttribute(Qt.WA_StyledBackground, True)
+            side.setFixedWidth(300)
+            col = QVBoxLayout(side)
+            col.setContentsMargins(10, 16, 10, 12)
+            col.setSpacing(4)
+            top = QHBoxLayout()
+            top.addWidget(label("←", "back", side))
+            top.addStretch(1)
+            top.addWidget(label("Keys", "sideTitle", side))
+            top.addStretch(1)
+            top.addSpacing(24)
+            col.addLayout(top)
+            col.addSpacing(10)
+            for text, beta in (("API keys", False), ("Service accounts", False),
+                               ("Workload identity", False),
+                               ("App integrations", True), ("Admin keys", False),
+                               ("Linked platforms", True)):
+                if not beta:
+                    col.addWidget(label(text, "itemOn" if text == "API keys"
+                                        else "item", side))
+                    continue
+                line = QHBoxLayout()
+                line.setSpacing(8)
+                line.addWidget(label(text, "item", side))
+                line.addWidget(label("Beta", "beta", side))
+                line.addStretch(1)
+                col.addLayout(line)
+            col.addStretch(1)
+            org = QHBoxLayout()
+            org.setSpacing(12)
+            org.addWidget(Icon("org", side, 30, "#c2c0b6"))
+            names = QVBoxLayout()
+            names.setSpacing(0)
+            names.addWidget(label("Your organization", "org", side))
+            names.addWidget(label("Your name", "orgSub", side))
+            org.addLayout(names, 1)
+            org.addWidget(label("⌄", "item", side))
+            col.addLayout(org)
+            row.addWidget(side)
+
+            main = QWidget(self.page)
+            self.main = main
+            body = QVBoxLayout(main)
+            body.setContentsMargins(36, 26, 36, 20)
+            body.setSpacing(12)
+            head = QHBoxLayout()
+            head.setSpacing(12)
+            head.addWidget(label("API keys", "h1", main))
+            self.count = label("1", "count", main)
+            self.count.hide()  # no keys yet
+            head.addWidget(self.count)
+            head.addStretch(1)
+            self.create_button = QPushButton("+  Create key", main)
+            self.create_button.setObjectName("primary")
+            self.create_button.clicked.connect(self.show_connect)
+            head.addWidget(self.create_button)
+            body.addLayout(head)
+            body.addWidget(label(
+                "A key acts as the user or service account it was created for."
+                " A workspace key belongs to a workspace and stays active after"
+                " its creator leaves", "muted", main))
+            body.addSpacing(8)
+            filters = QHBoxLayout()
+            filters.setSpacing(10)
+            search = SearchBox(main)
+            search.setFixedSize(420, 40)
+            filters.addWidget(search)
+            for name, value in (("Created by", "Anyone"),
+                                ("Linked account", "All"), ("Status", "All"),
+                                ("Workspace", "All")):
+                lab = QLabel(f"<span style='color:#c2c0b6'>{name}</span>"
+                             f"&nbsp; {value} &nbsp;⌄", main)
+                lab.setObjectName("filter")
+                filters.addWidget(lab)
+            filters.addStretch(1)
+            body.addLayout(filters)
+            body.addSpacing(14)
+            self.table = QVBoxLayout()
+            self.table.setSpacing(0)
+            body.addLayout(self.table)
+            self.table.addWidget(self._row([label(c, "th", main)
+                                            for c, _w in COLUMNS[1:-1]], main,
+                                           header=True))
+            self.table.addWidget(self._line(main))
+            body.addStretch(1)
+            row.addWidget(main, 1)
+
+            self.scrim = Scrim(self.page)
+            self.scrim.hide()
+
+            # 1. Connect to the Claude API: where does your code run?
+            self.connect_card = self._card(680, "Connect to the Claude API")
+            lay = self.connect_card.layout()
+            lay.addWidget(label("Where does your code run?", "sub",
+                                self.connect_card))
+            lay.addSpacing(18)
+            grid = QGridLayout()
+            grid.setSpacing(20)
+            options = (
+                ("laptop", "Your own machine", "Sign in with the ant CLI.",
+                 "No key needed"),
+                ("cloud", "Cloud or Kubernetes",
+                 "Connect AWS, Google Cloud, Azure, or Kubernetes.",
+                 "No key needed"),
+                ("branch", "CI pipeline", "Run in CI with no stored secrets.",
+                 "No key needed"),
+                ("key", "Somewhere else",
+                 "Use an API key, including with tools that require one.", ""))
+            for i, args in enumerate(options):
+                option = Option(*args, self.connect_card)
+                grid.addWidget(option, i // 2, i % 2)
+            self.somewhere_button = option
+            self.somewhere_button.clicked.connect(self.show_create)
+            lay.addLayout(grid)
+
+            # 2. Create API key
+            self.create_card = self._card(680, "Create API key")
+            card = self.create_card
+            lay = card.layout()
+            lay.addSpacing(6)
+            lay.addWidget(label("Name", "field", card))
+            self.name_edit = QLineEdit(card)
+            self.name_edit.setPlaceholderText("my-dev-key")
+            lay.addWidget(self.name_edit)
+            lay.addSpacing(10)
+            lay.addWidget(label("Expires", "field", card))
+            lay.addWidget(self._select(
+                card, "30 days <span style='color:#c2c0b6'>"
+                f"({expires_on})</span>"))
+            lay.addSpacing(10)
+            lay.addWidget(label("Linked account", "field", card))
+            lay.addWidget(self._select(card, "Your name", avatar=True))
+            lay.addWidget(label(
+                "Requests with this key act as you. The key is deactivated if"
+                " you leave the organization.", "help", card, wrap=True))
+            lay.addSpacing(10)
+            lay.addWidget(label("Scope", "field", card))
+            lay.addWidget(self._select(card, "Default workspace", square=True))
+            lay.addWidget(label(
+                "This key only works in the <span style='color:#f5f4ef'>"
+                "<b>Default</b></span> workspace and can’t use the Admin"
+                " API. To use the Admin API, choose Organization.", "help",
+                card, wrap=True))
+            buttons = QHBoxLayout()
+            buttons.addStretch(1)
+            self.confirm_button = QPushButton("Create key", card)
+            self.confirm_button.setObjectName("primary")
+            self.confirm_button.setEnabled(False)  # until the key has a name
+            self.name_edit.textChanged.connect(
+                lambda text: self.confirm_button.setEnabled(bool(text.strip())))
+            self.confirm_button.clicked.connect(self.show_key)
+            buttons.addWidget(self.confirm_button)
+            lay.addSpacing(18)
+            lay.addLayout(buttons)
+
+            # 3. Save your API key
+            self.key_card = self._card(690, "Save your API key", close=False)
+            card = self.key_card
+            lay = card.layout()
+            lay.addSpacing(16)
+            white = "<span style='color:#f5f4ef'>"
+            lay.addWidget(label(f"This key expires on {white}{expires_at}"
+                                "</span>.", "sub", card))
+            lay.addSpacing(14)
+            lay.addWidget(label(
+                f"Keep a record of the key below. {white}You won’t be able"
+                " to view it again.</span>", "sub", card, wrap=True))
+            lay.addSpacing(8)
+            half = (len(DEMO_KEY) + 1) // 2
+            lay.addWidget(label(DEMO_KEY[:half] + "\n" + DEMO_KEY[half:],
+                                "keybox", card))
+            buttons = QHBoxLayout()
+            buttons.setSpacing(12)
+            buttons.addStretch(1)
+            self.copy_button = QPushButton(" Copy key", card)
+            self.copy_button.setObjectName("secondary")
+            pm = QPixmap(22, 22)
+            pm.fill(Qt.transparent)
+            painter = QPainter(pm)
+            painter.setRenderHint(QPainter.Antialiasing)
+            draw_icon(painter, "copy", 22, "#f5f4ef", 1.8)
+            painter.end()
+            self.copy_button.setIcon(QIcon(pm))
+            self.copy_button.setIconSize(QSize(22, 22))
+            self.copy_button.clicked.connect(self.copy_key)
+            buttons.addWidget(self.copy_button)
+            self.done_button = QPushButton("Done", card)
+            self.done_button.setObjectName("primary")
+            self.done_button.clicked.connect(self.scrim.hide)
+            buttons.addWidget(self.done_button)
+            lay.addSpacing(18)
+            lay.addLayout(buttons)
+            self.page.hide()
+
+        def _line(self, parent):
+            line = QFrame(parent)
+            line.setObjectName("rowLine")
+            line.setAttribute(Qt.WA_StyledBackground, True)
+            line.setFixedHeight(1)
+            return line
+
+        def _avatar(self, parent):
+            a = label("Y", "avatar", parent)
+            a.setFixedSize(22, 22)
+            a.setAlignment(Qt.AlignCenter)
+            return a
+
+        def _select(self, parent, text, avatar=False, square=False):
+            """A dropdown box of the Create API key dialog, closed."""
+            box = QFrame(parent)
+            box.setObjectName("select")
+            box.setAttribute(Qt.WA_StyledBackground, True)
+            lay = QHBoxLayout(box)
+            lay.setContentsMargins(12, 7, 14, 7)
+            lay.setSpacing(12)
+            if avatar:
+                lay.addWidget(self._avatar(box))
+            if square:
+                lay.addWidget(Square("#8b7fd4", box))
+            lay.addWidget(label(text, "selectText", box), 1)
+            lay.addWidget(label("⌄", "selectText", box))
+            return box
+
+        def _row(self, cells, parent, header=False):
+            w = QWidget(parent)
+            lay = QHBoxLayout(w)
+            lay.setContentsMargins(0, 8 if header else 12, 0,
+                                   8 if header else 12)
+            lay.setSpacing(0)
+            check = QFrame(w)
+            check.setObjectName("check")
+            check.setFixedSize(22, 22)
+            box = QWidget(w)
+            box.setFixedWidth(COLUMNS[0][1])
+            QHBoxLayout(box).addWidget(check)
+            box.layout().setContentsMargins(0, 0, 0, 0)
+            lay.addWidget(box)
+            for cell, (_name, width) in zip(cells, COLUMNS[1:-1]):
+                cell.setFixedWidth(width)
+                lay.addWidget(cell)
+            dots = label("" if header else "•••", "cell", w)
+            dots.setFixedWidth(COLUMNS[-1][1])
+            lay.addWidget(dots)
+            lay.addStretch(1)
+            return w
+
+        def _stack(self, parent, top, bottom, bottom_name="dim", avatar=False):
+            w = QWidget(parent)
+            outer = QHBoxLayout(w)
+            outer.setContentsMargins(0, 0, 0, 0)
+            outer.setSpacing(10)
+            if avatar:
+                outer.addWidget(self._avatar(w))
+            col = QVBoxLayout()
+            col.setSpacing(2)
+            col.addWidget(label(top, "cell", w))
+            col.addWidget(label(bottom, bottom_name, w))
+            outer.addLayout(col, 1)
+            return w
+
+        def _add_key(self, name, key, expires_text, created):
+            parent = self.main
+            scope = QWidget(parent)
+            s = QHBoxLayout(scope)
+            s.setContentsMargins(0, 0, 0, 0)
+            s.setSpacing(10)
+            s.addWidget(Square("#8b7fd4", scope))
+            s.addWidget(label("Default", "link", scope))
+            s.addWidget(label("ⓘ", "dim", scope))
+            s.addStretch(1)
+            cells = [self._stack(parent, name, key, bottom_name="mono"),
+                     self._stack(parent, "Your name", "you@example.com (you)",
+                                 avatar=True),
+                     scope, label(expires_text, "dim", parent),
+                     self._stack(parent, "Your name", created, avatar=True),
+                     label("—", "dim", parent)]
+            self.table.addWidget(self._row(cells, parent))
+            self.table.addWidget(self._line(parent))
+
+        def _card(self, width, title, close=True):
+            card = QFrame(self.scrim)
+            card.setObjectName("card")
+            card.setAttribute(Qt.WA_StyledBackground, True)
+            card.setFixedWidth(width)
+            lay = QVBoxLayout(card)
+            lay.setContentsMargins(34, 30, 34, 30)
+            lay.setSpacing(8)
+            head = QHBoxLayout()
+            head.addWidget(label(title, "h2", card), 1)
+            if close:
+                head.addWidget(label("✕", "x", card))
+            lay.addLayout(head)
+            card.hide()
+            return card
+
+        def _show_card(self, card):
+            for other in (self.connect_card, self.create_card, self.key_card):
+                other.setVisible(other is card)
+            self.scrim.setGeometry(self.page.rect())
+            self.scrim.show()
+            self.scrim.raise_()
+            self._center_cards()
+
+        def _center_cards(self):
+            for card in (self.connect_card, self.create_card, self.key_card):
+                card.adjustSize()
+                card.move((self.scrim.width() - card.width()) // 2,
+                          max(24, (self.scrim.height() - card.height()) // 3))
+
+        def resizeEvent(self, _event):
+            top = BROWSER_TAB_H + BROWSER_BAR_H
+            self.close_button.setGeometry(self.width() - 47, 1, 46,
+                                          BROWSER_TAB_H - 10)
+            self.page.setGeometry(1, top, self.width() - 2,
+                                  self.height() - top - 1)
+            self.scrim.setGeometry(self.page.rect())
+            self._center_cards()
+
+        def load(self):
+            """Show the window and load the keys page: the link's address
+            first, then the Console it forwards to."""
+            self.show()
+            self.raise_()
+            self.progress = 0.0
+            self.timer = QTimer(self)
+
+            def tick():
+                self.progress = min(1.0, self.progress + 0.04)
+                if self.progress >= 0.45 and self.host != CONSOLE_HOST:
+                    self.host, self.path = CONSOLE_HOST, CONSOLE_KEYS_PATH
+                    self.tab_title = "API keys - Claude Console"
+                if self.progress >= 1.0:
+                    self.timer.stop()
+                    self.progress = None
+                    self.page.show()
+                self.update()
+            self.timer.timeout.connect(tick)
+            self.timer.start(40)
+
+        def show_connect(self):
+            self._show_card(self.connect_card)
+
+        def show_create(self):
+            self._show_card(self.create_card)
+            self.name_edit.setFocus()
+
+        def show_key(self):
+            self._add_key(self.name_edit.text().strip(),
+                          DEMO_KEY[:14] + "..." + DEMO_KEY[-4:], expires_on,
+                          created_on)
+            self.count.show()
+            self._show_card(self.key_card)
+
+        def copy_key(self):
+            QApplication.clipboard().setText(DEMO_KEY)
+
+        def paintEvent(self, _event):
+            p = QPainter(self)
+            p.setRenderHint(QPainter.Antialiasing)
+            w = self.width()
+            tab_h, bar_h = BROWSER_TAB_H, BROWSER_BAR_H
+            p.fillRect(0, 0, w, tab_h, QColor("#202124"))
+            # The open tab: rounded on top, joined to the address bar.
+            tab = QPainterPath()
+            tab.addRoundedRect(QRectF(10, 8, 290, tab_h), 10, 10)
+            p.fillPath(tab, QColor("#35363a"))
+            p.setPen(QColor("#d97757"))
+            p.setFont(font(17))
+            p.drawText(QRectF(22, 8, 22, tab_h - 8), Qt.AlignCenter, "✳")
+            p.setPen(QColor("#e8eaed"))
+            p.setFont(font(13))
+            p.drawText(QRectF(50, 8, 214, tab_h - 8), Qt.AlignVCenter,
+                       p.fontMetrics().elidedText(self.tab_title,
+                                                  Qt.ElideRight, 214))
+            p.setPen(QColor("#9aa0a6"))
+            p.setFont(font(15))
+            p.drawText(QRectF(270, 8, 24, tab_h - 8), Qt.AlignCenter, "×")
+            p.setFont(font(22))
+            p.drawText(QRectF(308, 6, 32, tab_h - 6), Qt.AlignCenter, "+")
+            p.setPen(QColor("#e8eaed"))
+            p.setFont(font(16))
+            for i, glyph in enumerate(("–", "▢")):
+                p.drawText(QRectF(w - 139 + 46 * i, 1, 46, tab_h - 10),
+                           Qt.AlignCenter, glyph)
+            # Address bar: back, forward, reload, the address, the profile.
+            p.fillRect(0, tab_h, w, bar_h, QColor("#35363a"))
+            p.setPen(QColor("#9aa0a6"))
+            p.setFont(font(19))
+            for x, glyph in ((14, "←"), (50, "→"), (86, "↻")):
+                p.drawText(QRectF(x, tab_h, 30, bar_h), Qt.AlignCenter, glyph)
+            pill = QRectF(128, tab_h + 7, w - 128 - 64, bar_h - 14)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor("#202124"))
+            p.drawRoundedRect(pill, pill.height() / 2, pill.height() / 2)
+            lx, ly = pill.x() + 18, pill.center().y()
+            p.setPen(QPen(QColor("#9aa0a6"), 1.8))
+            p.setBrush(Qt.NoBrush)
+            p.drawArc(QRectF(lx + 2.5, ly - 9, 7, 9), 0, 180 * 16)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor("#9aa0a6"))
+            p.drawRoundedRect(QRectF(lx, ly - 4.5, 12, 9), 2, 2)
+            p.setFont(font(15))
+            host_w = p.fontMetrics().horizontalAdvance(self.host)
+            p.setPen(QColor("#e8eaed"))
+            p.drawText(QRectF(lx + 26, pill.y(), host_w + 2, pill.height()),
+                       Qt.AlignVCenter, self.host)
+            p.setPen(QColor("#9aa0a6"))
+            p.drawText(QRectF(lx + 26 + host_w, pill.y(), 400, pill.height()),
+                       Qt.AlignVCenter, self.path)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor("#5f6368"))
+            p.drawEllipse(QRectF(w - 46, tab_h + 11, 26, 26))
+            if self.progress is not None:
+                p.fillRect(QRectF(0, tab_h + bar_h - 3, w * self.progress, 3),
+                           QColor("#8ab4f8"))
+            else:
+                p.fillRect(0, tab_h + bar_h - 1, w, 1, QColor("#202124"))
+            p.setPen(QColor("#5f6368"))
+            p.setBrush(Qt.NoBrush)
+            p.drawRect(0, 0, w - 1, self.height() - 1)
+
+    return Browser()
+
+
+def _place_browser(window, rec, browser):
+    """Put the browser over the app, above the caption row."""
+    from PyQt5.QtCore import QPoint
+    top = MAIN_TITLE_H + 12
+    bottom = WINDOW_H - 36 - rec.tallest_caption - 14
+    left = 120
+    origin = window.mapToGlobal(QPoint(0, 0))
+    browser.setGeometry(origin.x() + left, origin.y() + top - MAIN_TITLE_H,
+                        WINDOW_W - 2 * left, bottom - top)
+    _sync_native(browser)
+
+
+def _link_pos(label):
+    """The point on a rich-text QLabel where its link is: found the way a
+    pointer finds it, by moving along the label until the link is hovered."""
+    from PyQt5.QtCore import QEvent, QPointF, Qt
+    from PyQt5.QtGui import QMouseEvent
+    from PyQt5.QtWidgets import QApplication
+    hovered = []
+    label.linkHovered.connect(hovered.append)
+    y = label.height() // 2
+    xs = []
+    try:
+        for x in range(1, label.width(), 2):
+            QApplication.sendEvent(label, QMouseEvent(
+                QEvent.MouseMove, QPointF(x, y), Qt.NoButton, Qt.NoButton,
+                Qt.NoModifier))
+            if hovered and hovered[-1]:
+                xs.append(x)
+    finally:
+        label.linkHovered.disconnect(hovered.append)
+        QApplication.sendEvent(label, QMouseEvent(
+            QEvent.MouseMove, QPointF(-5, -5), Qt.NoButton, Qt.NoButton,
+            Qt.NoModifier))
+    assert xs, "no link found in the label"
+    return (xs[0] + xs[-1]) // 2, y
+
+
+def _catch_url_opens(on_open):
+    """Send the https links the app opens to ``on_open`` instead of the
+    system browser (there is none while recording). Returns the handler;
+    pass it to _release_url_opens when done."""
+    from PyQt5.QtCore import QObject, QUrl, pyqtSlot
+    from PyQt5.QtGui import QDesktopServices
+
+    class Catcher(QObject):
+        urls = []
+
+        @pyqtSlot(QUrl)
+        def open(self, url):
+            self.urls.append(url.toString())
+            on_open(url)
+
+    catcher = Catcher()
+    QDesktopServices.setUrlHandler("https", catcher, "open")
+    return catcher
+
+
+def _release_url_opens():
+    from PyQt5.QtGui import QDesktopServices
+    QDesktopServices.unsetUrlHandler("https")
+
+
+def scenario_agent(window, app, rec, mouse, test_only=False):
+    from PyQt5.QtWidgets import QApplication
+    from agent_panel import _tr as agent_tr
+    api = _use_tutorial_model_api()
+    try:
+        _scenario_agent(window, app, rec, mouse, test_only, agent_tr)
+    finally:
+        api.close()
+
+
+def _scenario_agent(window, app, rec, mouse, test_only, agent_tr):
+    from PyQt5.QtWidgets import QApplication
+    rec.caption(cap("a_title"))
+    _hold(2200)
+
+    # Step 1: Settings
+    rec.caption(cap("a1"))
+    dlg = _open_settings(window, mouse, rec)
+    _hold(400)
+
+    # Step 2: the Models category
+    rec.caption(cap("a2"))
+    models_name = agent_tr(LANG, "agent_settings_category")
+    rows = [i for i in range(dlg.categories_list.count())
+            if dlg.categories_list.item(i).text() == models_name]
+    assert rows, f"no {models_name!r} category in Settings"
+    _click_list_row(window, mouse, rec, dlg.categories_list, rows[0])
+    _hold(900)
+    page = dlg.agent_settings_page
+    assert page.isVisible(), "Models page not shown"
+
+    if test_only:
+        rec.caption("Test clip: cursor + captions check")
+        _hold(1500)
+        return
+
+    # Step 3: the provider (Anthropic is first), then the link to the
+    # Console's API keys page. The link opens the tutorial's browser.
+    rec.caption(cap("a3"))
+    if page.provider_combo.currentData() != "anthropic":
+        _combo_select(window, mouse, rec, page.provider_combo, "anthropic")
+    else:
+        mouse.glide_to_widget(page.provider_combo, dur_ms=800)
+        _hold(900)
+    _scroll_to_widget(mouse, rec, dlg.pages_scroll, page.get_key)
+    browser = _build_browser()
+    _place_browser(window, rec, browser)
+    catcher = _catch_url_opens(lambda _url: browser.load())
+    try:
+        mouse.click_widget(page.get_key, pos=_link_pos(page.get_key))
+        _hold(300)
+    finally:
+        _release_url_opens()
+    assert catcher.urls and CONSOLE_LINK_HOST in catcher.urls[0], \
+        f"the key link opened {catcher.urls}"
+    assert browser.isVisible(), "the browser did not open"
+    _hold(1900)
+
+    # Step 4: the Console's API keys page - Create key
+    rec.caption(cap("a4"))
+    _hold(1200)
+    mouse.click_widget(browser.create_button)
+    _hold(900)
+
+    # Step 5: "Connect to the Claude API" - an API key is "Somewhere else"
+    rec.caption(cap("a5"))
+    _hold(900)
+    mouse.click_widget(browser.somewhere_button)
+    _hold(900)
+
+    # Step 6: name the key and create it
+    rec.caption(cap("a6"))
+    mouse.click_widget(browser.name_edit)
+    _hold(250)
+    _type_text(browser.name_edit, "OpenStrand Studio", per_char_ms=55)
+    _hold(600)
+    mouse.click_widget(browser.confirm_button)
+    _hold(1500)
+
+    # Step 7: copy it - the Console shows the whole key only this once
+    rec.caption(cap("a7"))
+    _hold(700)
+    mouse.click_widget(browser.copy_button)
+    assert QApplication.clipboard().text() == DEMO_KEY, "the key was not copied"
+    _hold(1300)
+    mouse.click_widget(browser.done_button)
+    _hold(1500)
+
+    # Step 8: close the browser, paste the key into the key field
+    rec.caption(cap("a8"))
+    mouse.click_widget(browser.close_button)
+    _hold(500)
+    assert not browser.isVisible(), "the browser did not close"
+    _scroll_to_widget(mouse, rec, dlg.pages_scroll, page.key_edit)
+    mouse.click_widget(page.key_edit)
+    _hold(400)
+    _paste_text(page.key_edit, DEMO_KEY)
+    _hold(1400)
+
+    # Step 9: Save - the field empties and says the key is kept
+    rec.caption(cap("a9"))
+    mouse.click_widget(page.save_button)
+    _hold(2200)
+    import agent_settings
+    assert agent_settings.load()["keys"].get("anthropic") == DEMO_KEY, \
+        "the key was not saved"
+
+    # Step 10: the model. Its list holds every provider's models (a popup
+    # as tall as the screen), so the video points at the box, set to the
+    # default Claude model, rather than scrolling through it.
+    rec.caption(cap("a10"))
+    _scroll_to_widget(mouse, rec, dlg.pages_scroll, page.model_combo)
+    assert page.model_combo.currentData() == agent_settings.DEFAULT_MODEL
+    mouse.glide_to_widget(page.model_combo, dur_ms=800)
+    _hold(2400)
+
+    # Step 11: close Settings, open the agent
+    rec.caption(cap("a11"))
+    _close_dialog_by_title_bar(window, mouse, rec, dlg)
+    QApplication.setActiveWindow(window)
+    assert window.agent_button.isVisible(), "agent button hidden"
+    mouse.click_widget(window.agent_button)
+    _hold(900)
+    panel = window.agent_panel
+    assert panel.is_open(), "agent panel did not open"
+
+    # Step 12: the request (the panel covers the canvas bottom: caption on top)
+    rec.caption(cap("a12"), top=True)
+    mouse.click_widget(panel.prompt_edit)
+    _hold(300)
+    _type_text(panel.prompt_edit, CAPTIONS[LANG]["a_prompt"])
+    _hold(700)
+    mouse.click_widget(panel.send_button)
+    _hold(300)
+    assert panel.running(), "the agent did not start"
+
+    # Step 13: the agent's steps arrive one by one
+    rec.caption(cap("a13"), top=True)
+    deadline = time.time() + 180
+    while panel.running() and time.time() < deadline:
+        _hold(100)
+    assert not panel.running(), "the agent did not finish"
+    _hold(1500)
+    shown = panel.transcript.toPlainText()
+    assert CAPTIONS[LANG]["a_reply"][:20] in shown, shown[-600:]
+
+    # Step 14: the design is on the canvas, in a new tab. The chat floats
+    # over the bottom of the canvas: the agent button hides it, to see the
+    # whole design, and shows it again.
+    rec.caption(cap("a14"), top=True)
+    assert [s for s in window.canvas.strands if hasattr(s, "start")], \
+        "the agent's design did not open"
+    _hold(1200)
+    mouse.click_widget(window.agent_button)
+    assert not panel.is_open(), "agent panel did not hide"
+    _hold(2600)
+    mouse.click_widget(window.agent_button)
+    assert panel.is_open(), "agent panel did not show again"
+    _hold(1200)
+
+    # Step 15: the suggested next message waits in the chat box
+    rec.caption(cap("a15"), top=True)
+    mouse.glide_to_widget(panel.prompt_edit, pos=(160, panel.prompt_edit.height() // 2),
+                          dur_ms=900)
+    _hold(2600)
+
+    rec.caption(cap("a_end"), top=True)
+    _hold(3200)
+
+
+# ---------------------------------------------------------------------------
 # Encoding
 # ---------------------------------------------------------------------------
 
@@ -1643,8 +2912,10 @@ def encode(frames_dir, n_frames, elapsed_s, out_base, scenario=None):
 # ---------------------------------------------------------------------------
 
 SCENARIOS = {"settings": scenario_settings, "buttons": scenario_buttons,
-             "mask": scenario_mask, "knot": scenario_knot}
-TUTORIAL_NUMBERS = {"settings": 1, "buttons": 2, "mask": 3, "knot": 4}
+             "mask": scenario_mask, "knot": scenario_knot,
+             "agent": scenario_agent}
+TUTORIAL_NUMBERS = {"settings": 1, "buttons": 2, "mask": 3, "knot": 4,
+                    "agent": 5}
 
 
 def _publish_tutorial(out_base, scenario):
@@ -2120,6 +3391,29 @@ def main():
     if not args.scenario:
         parser.error("--scenario is required unless --verify is given")
 
+    # Settings > OK also writes a copy of the settings to user_settings.txt in
+    # the repository's root (SettingsDialog.save_settings_to_file). The
+    # settings tutorial presses OK with the dark theme picked: put the file
+    # back as it was once the clip is recorded.
+    root_settings = os.path.join(ROOT_DIR, "user_settings.txt")
+    try:
+        with open(root_settings, "rb") as f:
+            root_settings_before = f.read()
+    except OSError:
+        root_settings_before = None
+
+    def restore_root_settings():
+        try:
+            if root_settings_before is None:
+                if os.path.exists(root_settings):
+                    os.remove(root_settings)
+            else:
+                with open(root_settings, "wb") as f:
+                    f.write(root_settings_before)
+        except OSError as e:
+            print(f"[record] WARNING: could not restore {root_settings}: {e}",
+                  flush=True)
+
     app, window = _launch(headless=True)
 
     out_dir = os.path.join(OUT_ROOT, LANG,
@@ -2132,10 +3426,19 @@ def main():
         ok = False
         try:
             prefix = {"settings": "s", "buttons": "b", "mask": "m",
-                      "knot": "k"}[args.scenario]
+                      "knot": "k", "agent": "a"}[args.scenario]
+            # a_prompt, a_reply and a_suggest are what is typed and what
+            # the model answers, not captions
             rec.caption_pt = rec.common_caption_size(
-                [cap(k) for k in CAPTIONS[LANG] if k[0] == prefix])
-            print(f"[record] caption size {rec.caption_pt} pt", flush=True)
+                [cap(k) for k in CAPTIONS[LANG] if k[0] == prefix
+                 and k not in ("a_prompt", "a_reply", "a_suggest")],
+                top_texts=[cap(k) for k in TOP_CAPTIONS
+                           if k[0] == prefix])
+            rec.tallest_caption = max(rec.caption_box_height(cap(k))
+                                      for k in CAPTIONS[LANG] if k[0] == prefix
+                                      and k not in ("a_prompt", "a_reply", "a_suggest"))
+            print(f"[record] caption size {rec.caption_pt} pt, tallest box "
+                  f"{rec.tallest_caption}px", flush=True)
             rec.start()
             SCENARIOS[args.scenario](window, app, rec, mouse, test_only=args.test)
             ok = True
@@ -2160,6 +3463,7 @@ def main():
                 import traceback
                 traceback.print_exc()
                 ok = False
+            restore_root_settings()
             print(f"[record] {'DONE' if ok else 'FAILED'}", flush=True)
             from PyQt5.QtCore import QTimer
             QTimer.singleShot(0, app.quit)

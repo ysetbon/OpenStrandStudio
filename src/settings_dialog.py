@@ -80,6 +80,11 @@ class SettingsDialog(QDialog):
     # pages scroll for everything past it.
     SHRUNK_MINIMUM = (420, 300)
 
+    # Settings > Tutorial: mp4/<language>/tutorial_1.mp4 ... tutorial_5.mp4 (mov on
+    # macOS), each with its gif_explanation_N text. The videos are recorded by
+    # automation_tests/record_tutorial_videos.py.
+    TUTORIAL_COUNT = 5
+
     # The Samples page, in order: (button attribute, translation key, English
     # name, file in the samples folder).
     SAMPLES = [
@@ -3150,7 +3155,7 @@ class SettingsDialog(QDialog):
 
         self.video_buttons = []
 
-        for i in range(4):  # Changed from 5 to 4 tutorials
+        for i in range(self.TUTORIAL_COUNT):
             # Explanation Label
             explanation_label = QLabel(_[f'gif_explanation_{i+1}'])
             tutorial_layout.addWidget(explanation_label, 0, Qt.AlignLeft) # Default alignment, will be updated
@@ -5563,7 +5568,7 @@ class SettingsDialog(QDialog):
                     self.language_combobox.setItemText(lang_index, _[lang_key])
 
         # Update tutorial explanations and play buttons
-        for i in range(4):  # Changed from 5 to 4
+        for i in range(self.TUTORIAL_COUNT):
             index = i * 2  # Since each explanation and button are added sequentially
             explanation_label = self.tutorial_widget.layout().itemAt(index + 1).widget()
             explanation_label.setText(_[f'gif_explanation_{i+1}'])
@@ -6095,7 +6100,7 @@ class SettingsDialog(QDialog):
         # captions and the interface in each video are in that language.
         self.video_directory = video_directory
         self.video_extension = video_extension
-        self.video_paths = [self.video_path_for(i) for i in range(4)]
+        self.video_paths = [self.video_path_for(i) for i in range(self.TUTORIAL_COUNT)]
 
     def video_path_for(self, index):
         """Path of tutorial ``index`` in the current language, falling back

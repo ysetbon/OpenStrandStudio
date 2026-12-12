@@ -24,3 +24,27 @@ them with new recordings of the same four scenarios, one set per app
 language: the mask tutorial now uses the Masks tab and New Mask. The new
 ones live in `src/mp4/<lang>/` and `src/mov/<lang>/` and are produced with
 `automation_tests/record_all_tutorials.sh`.
+
+## December 2026 re-recording
+
+All four tutorials were recorded again in every app language against the
+current app (the tall Settings dialog that now scrolls, the current Layer
+panel and Masks tab), and a fifth one was added:
+
+| File | Scenario | Recorder flag |
+| --- | --- | --- |
+| tutorial_5 | Getting an Anthropic API key from the Claude Console, adding it in Settings > Models, then asking the OpenStrand agent for a design | `--scenario agent` |
+
+The agent tutorial uses a made-up key and a local stand-in for the model
+service (`OPENSTRAND_TEST_API`), so recording it needs no key and sends
+nothing over the network; the agent's tools (New Strand, Check masks, Image)
+really run. The browser in it is drawn by the recorder: the link in
+Settings > Models opens a window that shows the Console's API keys page and
+its three dialogs (Connect to the Claude API > Somewhere else, Create API
+key, Save your API key), rebuilt from the real page as it looked in December
+2026 with a stand-in account. If the Console changes, update
+`_build_browser` in the recorder and record tutorial 5 again.
+
+In the mask and knot tutorials the Attach button is no longer clicked: the
+app is already in Attach mode after a strand is drawn, and the captions say
+so. The earlier per-language videos are kept in git history only.

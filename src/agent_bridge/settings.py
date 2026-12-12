@@ -193,6 +193,7 @@ class SettingsActions:
             return (f'a preset ({" / ".join(strand_style.PRESET_ORDER)}), or {{"preset", '
                     + ', '.join(f'"{f}": {strand_style.LIMITS[f][0]}..{strand_style.LIMITS[f][1]}'
                                 for f in strand_style.FIELDS)
+                    + f', "texture": {" / ".join(strand_style.TEXTURES)}'
                     + '} (light in degrees; values not given are kept)')
         if spec.kind == 'end_style':
             import end_style

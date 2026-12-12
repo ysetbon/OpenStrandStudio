@@ -135,18 +135,29 @@ def detail(data):
 
 
 STYLE_FIELDS = ('edge', 'highlight', 'shade', 'light')
+TEXTURE_FIELDS = ('pattern', 'scale')  # of a strand style with a texture (rope, braid, leather, gloss, wood)
+# What the textured presets set (src/strand_style.py PRESETS); pattern 60 and scale 100 for all
+TEXTURE_PRESETS = {'rope': (26, 35, 45), 'braid': (24, 30, 42), 'leather': (8, 14, 30), 'gloss': (28, 25, 45),
+                   'wood': (10, 18, 24)}
 DEPTH_SHAPES = ('rounded', 'pointed', 'notched', 'concave')  # end shapes that take a depth
 
 
 def style_words(record):
-    """A Strand Style record (the bevel shading of a strand's fill) in words: 'tube', or
-    'custom (edge 20 %, highlight 40 %, shade 30 %, light 135°)'."""
+    """A Strand Style record (the bevel shading and texture of a strand's fill) in words:
+    'tube', 'custom (edge 20 %, highlight 40 %, shade 30 %, light 135°)', or for a look with
+    a texture whose values are not its preset's, 'rope (edge 20 %, …, pattern 80 %, scale 150 %)'."""
     if not isinstance(record, dict):
         return 'none'
     name = record.get('preset') or 'custom'
-    if name == 'custom' or any(k not in record for k in STYLE_FIELDS):
-        return ('custom (' + ', '.join(f"{k} {record.get(k, '?')}{'°' if k == 'light' else ' %'}"
-                                        for k in STYLE_FIELDS) + ')')
+    texture = record.get('texture') or 'none'
+    fields = STYLE_FIELDS + (TEXTURE_FIELDS if texture != 'none' else ())
+    plain = name != 'custom' and all(k in record for k in STYLE_FIELDS)
+    if plain and texture != 'none':
+        plain = (TEXTURE_PRESETS.get(name) == tuple(record[k] for k in STYLE_FIELDS[:3])
+                 and record.get('pattern', 60) == 60 and record.get('scale', 100) == 100)
+    if not plain:
+        return (f'{name if texture != "none" else "custom"} ('
+                + ', '.join(f"{k} {record.get(k, '?')}{'°' if k == 'light' else ' %'}" for k in fields) + ')')
     return name if record.get('light') == 135 else f"{name}, light {record['light']}°"
 
 

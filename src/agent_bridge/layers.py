@@ -18,7 +18,8 @@ ops (args: layers, op, and value / side / scope as each needs):
   start_edge   value "fold" (Fold Over Start Edge) or "unfold" (Unfold Start Edge)
   closing_side value "transparent" or "default" (a closed knot's ending edge)
   end_style    side, value {shape, tilt, depth, offset, line_width, line_color, show_line, both_ends}
-  strand_style value a preset name, {preset, edge, highlight, shade, light} or null (follow again);
+  strand_style value a preset name, {preset, edge, highlight, shade, light, texture, pattern, scale}
+               or null (follow again);
                scope "layer" (default: Strand Style (This Layer Only)), "set" (Strand Style: every
                strand of the layer's set and their masks, X_…) or "all" (the project default,
                every given layer following it) (also masks, scope "layer" or "all")
@@ -45,17 +46,20 @@ END_STYLE_KEYS = ('shape', 'tilt', 'depth', 'offset', 'line_width', 'line_color'
 
 def strand_style_record(value, base):
     """The agent's Strand Style value as a clean record: a preset name, or
-    {preset, edge, highlight, shade, light} (the values not given come from the
-    preset, else from ``base``, the record the layer paints with now)."""
+    {preset, edge, highlight, shade, light, texture, pattern, scale} (the values
+    not given come from the preset, else from ``base``, the record the layer
+    paints with now)."""
     import strand_style
     takes = (f'strand_style: value is a preset ({", ".join(strand_style.PRESET_ORDER)}), or {{"preset", '
              + ', '.join(f'"{f}": {strand_style.LIMITS[f][0]}..{strand_style.LIMITS[f][1]}' for f in strand_style.FIELDS)
-             + '} (light in degrees, 135 = from the top left), or null for the layer to follow again')
+             + f', "texture": {" / ".join(strand_style.TEXTURES)}'
+             + '} (light in degrees, 135 = from the top left; pattern and scale act on a texture), '
+               'or null for the layer to follow again')
     if isinstance(value, str):
         value = {'preset': value}
     if not isinstance(value, dict) or not value:
         raise BridgeError(takes)
-    unknown = set(value) - set(strand_style.FIELDS) - {'preset'}
+    unknown = set(value) - set(strand_style.FIELDS) - {'preset', 'texture'}
     if unknown:
         raise BridgeError(f'strand_style has no {", ".join(sorted(unknown))}: ' + takes)
     preset = value.get('preset')
@@ -74,18 +78,33 @@ def strand_style_record(value, base):
         if isinstance(number, bool) or not isinstance(number, (int, float)) or not low <= number <= high:
             raise BridgeError(f'strand_style {field}: {low} to {high}')
         record[field] = number
+    if 'texture' in value:
+        texture = value['texture']
+        texture = 'none' if texture is None else str(texture).strip().lower()
+        if texture not in strand_style.TEXTURES:
+            raise BridgeError(f'strand_style texture: {", ".join(strand_style.TEXTURES)}')
+        record['texture'] = texture
     return strand_style.normalize_style(record)
 
 
 def strand_style_words(record):
-    """'tube', or 'custom (edge 20 %, highlight 40 %, shade 30 %, light 135°)'."""
+    """'tube', 'custom (edge 20 %, highlight 40 %, shade 30 %, light 135°)', or for a
+    look with a texture whose values are not its preset's, 'rope (edge 20 %, …,
+    pattern 80 %, scale 150 %)'."""
     if record is None:
         return 'none'
+    import strand_style
     name = record.get('preset', 'custom')
-    if name != 'custom':
+    textured = record.get('texture', 'none') != 'none'
+    preset = strand_style.PRESETS.get(name)
+    if preset is not None and all(record[f] == preset[f] for f in strand_style.FIELDS if f != 'light'
+                                  and (textured or f not in strand_style.TEXTURE_FIELDS)):
         return name if record['light'] == 135 else f"{name}, light {record['light']}°"
-    return (f"custom (edge {record['edge']} %, highlight {record['highlight']} %, shade {record['shade']} %, "
-            f"light {record['light']}°)")
+    values = (f"edge {record['edge']} %, highlight {record['highlight']} %, shade {record['shade']} %, "
+              f"light {record['light']}°")
+    if textured:
+        values += f", pattern {record['pattern']} %, scale {record['scale']} %"
+    return f"{name} ({values})"
 
 
 def qcolor(value):

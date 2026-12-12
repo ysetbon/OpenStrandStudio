@@ -1,22 +1,31 @@
-"""Strand Style: a bevel shading painted on a strand's fill.
+"""Strand Style: a bevel shading, and a texture, painted on a strand's fill.
 
-A style only shades the fill. It never changes the strand's width, stroke
-width, stroke colour, shadows, end styles or the shape of a mask: those keep
-their own settings. Two bands run along the inside of the fill, one on each
-side of the strand. The side that faces the light gets a lighter band and the
-other side a darker one, worked out along the curve, so a strand that turns
-shades the right way all along.
+A style only paints inside the fill. It never changes the strand's width,
+stroke width, stroke colour, shadows, end styles or the shape of a mask: those
+keep their own settings. Two bands run along the inside of the fill, one on
+each side of the strand. The side that faces the light gets a lighter band and
+the other side a darker one, worked out along the curve, so a strand that
+turns shades the right way all along. A texture (the lay of a rope, the
+sheath of a braided cord, the stitches of a leather lace, the sheen of a satin
+cord, the grain of wood: see strand_texture.py) is drawn along the same curve.
 
 Records
 -------
 A style record is a small dict::
 
-    {'preset': 'bevel', 'edge': 16, 'highlight': 40, 'shade': 36, 'light': 135}
+    {'preset': 'bevel', 'edge': 16, 'highlight': 40, 'shade': 36, 'light': 135,
+     'texture': 'none', 'pattern': 60, 'scale': 100}
 
 ``edge`` is the width of each band as a percentage of the strand's width,
 ``highlight`` and ``shade`` how much lighter and darker the bands are (0-100),
 and ``light`` the direction the light comes from in degrees (0 = from the
-right, 90 = from above, 135 = from the top left).
+right, 90 = from above, 135 = from the top left). ``texture`` is 'none' or
+one of strand_texture.TEXTURES ('rope', 'braid', 'leather', 'gloss', 'wood'),
+``pattern`` how strongly it is drawn (0-100) and ``scale`` its size as a
+percentage (100 = the pattern's own size for the strand's width).
+
+A record with a texture is named after it ('rope', 'wood') whatever its bands
+are; one without is named after the preset its bands match, else 'custom'.
 
 Where records live
 ------------------
@@ -34,21 +43,39 @@ them.
 """
 
 import math
+from contextlib import contextmanager
 
 from PyQt5.QtCore import QPointF, Qt
 from PyQt5.QtGui import QColor, QPainterPath, QPainterPathStroker
 
+import strand_texture
 
-FIELDS = ('edge', 'highlight', 'shade', 'light')
-LIMITS = {'edge': (0, 45), 'highlight': (0, 100), 'shade': (0, 100), 'light': (0, 359)}
 
-PRESET_ORDER = ('classic', 'bevel', 'tube', 'soft')
+FIELDS = ('edge', 'highlight', 'shade', 'light', 'pattern', 'scale')
+LIMITS = {'edge': (0, 45), 'highlight': (0, 100), 'shade': (0, 100), 'light': (0, 359),
+          'pattern': (0, 100), 'scale': (25, 300)}
+# What a preset sets. The other fields are the person's own and stay as they
+# are when another preset is chosen.
+PRESET_FIELDS = ('edge', 'highlight', 'shade')
+TEXTURES = strand_texture.TEXTURES
+# The fields that only act on a texture
+TEXTURE_FIELDS = ('pattern', 'scale')
+
+PRESET_ORDER = ('classic', 'bevel', 'tube', 'soft', 'rope', 'braid', 'leather', 'gloss', 'wood')
 PRESETS = {
-    'classic': {'edge': 0, 'highlight': 0, 'shade': 0, 'light': 135},
-    'bevel': {'edge': 16, 'highlight': 40, 'shade': 36, 'light': 135},
-    'tube': {'edge': 30, 'highlight': 55, 'shade': 50, 'light': 135},
-    'soft': {'edge': 10, 'highlight': 20, 'shade': 18, 'light': 135},
+    'classic': {'edge': 0, 'highlight': 0, 'shade': 0, 'texture': 'none'},
+    'bevel': {'edge': 16, 'highlight': 40, 'shade': 36, 'texture': 'none'},
+    'tube': {'edge': 30, 'highlight': 55, 'shade': 50, 'texture': 'none'},
+    'soft': {'edge': 10, 'highlight': 20, 'shade': 18, 'texture': 'none'},
+    'rope': {'edge': 26, 'highlight': 35, 'shade': 45, 'texture': 'rope'},
+    'braid': {'edge': 24, 'highlight': 30, 'shade': 42, 'texture': 'braid'},
+    'leather': {'edge': 8, 'highlight': 14, 'shade': 30, 'texture': 'leather'},
+    'gloss': {'edge': 28, 'highlight': 25, 'shade': 45, 'texture': 'gloss'},
+    'wood': {'edge': 10, 'highlight': 18, 'shade': 24, 'texture': 'wood'},
 }
+for _preset in PRESETS.values():
+    _preset.update(light=135, pattern=60, scale=100)
+del _preset
 FACTORY_DEFAULT = 'bevel'
 
 # How strongly the sliders act: 100 % highlight mixes 75 % white into the
@@ -91,9 +118,12 @@ def _clamp(field, value):
 
 
 def matching_preset(record):
-    """The preset whose four values equal the record's, or 'custom'."""
+    """The record's name: its texture when it has one, else the preset whose
+    bands equal the record's, or 'custom'."""
+    if record.get('texture', 'none') != 'none':
+        return record['texture']
     for name in PRESET_ORDER:
-        if all(PRESETS[name][field] == record[field] for field in FIELDS if field != 'light'):
+        if PRESETS[name]['texture'] == 'none' and all(PRESETS[name][field] == record[field] for field in PRESET_FIELDS):
             return name
     return 'custom'
 
@@ -110,6 +140,8 @@ def normalize_style(style):
             record[field] = _clamp(field, style.get(field, base[field]))
     except (TypeError, ValueError, OverflowError):
         return None  # OverflowError: an infinite number from a damaged file
+    texture = style.get('texture', base['texture'])
+    record['texture'] = texture if isinstance(texture, str) and texture in TEXTURES else 'none'
     record['preset'] = matching_preset(record)
     return record
 
@@ -123,13 +155,24 @@ def styles_equal(a, b):
     a, b = normalize_style(a), normalize_style(b)
     if a is None or b is None:
         return a is b
-    return all(a[field] == b[field] for field in FIELDS)
+    return all(a[field] == b[field] for field in FIELDS + ('texture',))
+
+
+def has_bands(style):
+    """Whether a (clean) record paints bevel bands."""
+    return style['edge'] > 0 and (style['highlight'] > 0 or style['shade'] > 0)
+
+
+def has_texture(style):
+    """Whether a (clean) record paints a texture."""
+    return style['texture'] != 'none' and style['pattern'] > 0
 
 
 def is_flat(style):
-    """True when the record paints nothing (no band, or bands with no tint)."""
+    """True when the record paints nothing: no bands (none, or with no tint)
+    and no texture."""
     style = normalize_style(style)
-    return style is None or style['edge'] <= 0 or (style['highlight'] <= 0 and style['shade'] <= 0)
+    return style is None or not (has_bands(style) or has_texture(style))
 
 
 def serialize_style(style):
@@ -563,7 +606,7 @@ def _bands(points, normals, width, fill, style, extend=(0.0, 0.0)):
     mitred (see _fold_mitre); the run at such an end carries the clip to
     paint it in as a fourth item."""
     style = normalize_style(style)
-    if style is None or is_flat(style) or width <= 0 or len(points) < 2 or len(normals) != len(points):
+    if style is None or not has_bands(style) or width <= 0 or len(points) < 2 or len(normals) != len(points):
         return []
     points, normals, cusps = _refine(list(points), list(normals), _cusps(points))
     bend = _curvature(points, normals)
@@ -655,7 +698,7 @@ def cap_runs(center, direction, width, fill, style, depth=None):
     ``depth`` is how far the cap reaches outward when it is an ellipse (the
     elliptical end caps option); None for a round cap."""
     style = normalize_style(style)
-    if style is None or is_flat(style) or width <= 0:
+    if style is None or not has_bands(style) or width <= 0:
         return []
     band = width * style['edge'] / 100.0
     radius = width / 2.0 - band / 2.0
@@ -678,6 +721,154 @@ def cap_runs(center, direction, width, fill, style, depth=None):
                          center[1] + dy * along * reach + py * across * radius),
                         (nx * lx + ny * ly) / length))
     return _group_runs(samples, band, fill, style)
+
+
+# ----------------------------------------------------------------------------
+# Texture
+# ----------------------------------------------------------------------------
+def _texture_marks(points, normals, width, fill, style, frame=(0.0, 1), extend=(0.0, 0.0)):
+    """(under, over) marks of the record's texture along a sampled centre
+    line: ``under`` goes below the bands, ``over`` on top of them."""
+    if not has_texture(style):
+        return [], []
+    return strand_texture.marks(style['texture'], points, normals, width, fill, style['pattern'] / 100.0,
+                                style['scale'] / 100.0, frame, extend, _band_step(width), light_vector(style))
+
+
+def _prepare_marks(marks):
+    """Marks as (QColor, outline) pairs ready to draw, like _prepare's: all
+    the lines of one colour as one filled outline."""
+    prepared = []
+    stroker = QPainterPathStroker()
+    stroker.setCapStyle(Qt.FlatCap)
+    stroker.setJoinStyle(Qt.RoundJoin)
+    for color, thickness, lines in marks:
+        path = QPainterPath()
+        for line in lines:
+            if len(line) < 2:
+                continue
+            path.moveTo(QPointF(*line[0]))
+            for point in line[1:]:
+                path.lineTo(QPointF(*point))
+        if path.isEmpty() or thickness <= 0 or color.alpha() == 0:
+            continue
+        stroker.setWidth(thickness)
+        outline = stroker.createStroke(path)
+        outline.setFillRule(Qt.WindingFill)
+        prepared.append((color, outline))
+    return prepared
+
+
+def _styled(points, normals, width, fill, style, frame=(0.0, 1), extend=(0.0, 0.0), bands=None):
+    """Everything a record paints along a sampled centre line, prepared and
+    in painting order: the texture's lower marks, the bands (``bands``: runs
+    to use in place of the line's own), the texture's upper marks."""
+    under, over = _texture_marks(points, normals, width, fill, style, frame, extend)
+    if bands is None:
+        bands = _bands(points, normals, width, fill, style, extend)
+    return _prepare_marks(under) + _prepare(bands) + _prepare_marks(over)
+
+
+def styled_line(centerline, width, fill, style, extend=(0.0, 0.0)):
+    """What a record paints along a centre line (a QPainterPath) that stands
+    alone: prepared (QColor, outline) pairs for paint_prepared."""
+    style = normalize_style(style)
+    if style is None or is_flat(style) or width <= 0:
+        return []
+    points, normals = _sample_path(centerline, _band_step(width))
+    return _styled(points, normals, width, QColor(fill), style, extend=extend)
+
+
+def _path_length(strand):
+    """Length of the strand's centre line (kept until its shape changes)."""
+    path = strand.get_path()
+    signature = _path_signature(path)
+    store = _cache(strand, 'length')
+    length = store.get(signature)
+    if length is None:
+        length = _remember(store, signature, path.length(), limit=1)
+    return length
+
+
+# How many strands up a chain of attached strands the pattern is followed
+PATTERN_CHAIN = 200
+
+
+def pattern_frame(strand, known=None):
+    """Where a strand lies in its texture's pattern: (phase, direction).
+    The strand's start is ``phase`` px along the pattern, which it runs with
+    (direction 1) or against (-1).
+
+    A strand of its own starts the pattern. One attached to another carries
+    the pattern on from it: from the end of its parent it runs on with it,
+    from the start of its parent it runs away the other way.
+
+    ``known`` (a dict, for one repaint) keeps the frames worked out on the
+    way, the strand's and those of the strands it hangs from, so the strands
+    joined to it need not walk the same chain again."""
+    if known is None:
+        known = {}
+    chain = []
+    seen = set()
+    frame = None
+    while len(chain) < PATTERN_CHAIN:
+        frame = known.get(id(strand))
+        if frame is not None:
+            break
+        parent = getattr(strand, 'parent', None)
+        if parent is None or is_mask(parent) or id(strand) in seen:
+            break
+        seen.add(id(strand))
+        chain.append((strand, parent, getattr(strand, 'attachment_side', 1)))
+        strand = parent
+    phase, direction = frame if frame is not None else (0.0, 1)
+    known.setdefault(id(strand), (phase, direction))
+    for child, parent, side in reversed(chain):
+        try:
+            if side == 0:
+                direction = -direction
+            else:
+                # rounded at every strand: the frame is then the same number
+                # wherever on the chain the walk began, and what was made for
+                # it (see _body_bands) is found again
+                phase = round(phase + direction * _path_length(parent), 2)
+        except Exception:
+            phase, direction = 0.0, 1
+        known[id(child)] = (phase, direction)
+    return phase, direction
+
+
+# The frames worked out during one repaint of a whole canvas (see paint_pass)
+_PASS = {'depth': 0, 'frames': None}
+
+
+@contextmanager
+def paint_pass():
+    """One repaint of a whole canvas. No strand moves while it lasts, so the
+    pattern frame worked out for one strand is kept for the strands attached
+    to it: a long chain of attached strands is then walked once, not once
+    for every strand of it. Painting outside a pass works the same, only
+    each strand walks its own chain."""
+    _PASS['depth'] += 1
+    if _PASS['depth'] == 1:
+        _PASS['frames'] = {}
+    try:
+        yield
+    finally:
+        _PASS['depth'] -= 1
+        if _PASS['depth'] <= 0:
+            _PASS['depth'] = 0
+            _PASS['frames'] = None
+
+
+def _pass_frames():
+    """The dict of known frames to use for the strand being painted."""
+    return _PASS['frames'] if _PASS['frames'] is not None else {}
+
+
+def _frame_of(strand, style, known=None):
+    """pattern_frame, only worked out for a record that has a texture."""
+    return pattern_frame(strand, known) if has_texture(style) else (0.0, 1)
 
 
 # ----------------------------------------------------------------------------
@@ -734,6 +925,12 @@ def paint_runs(painter, runs, clip_paths=()):
     _draw(painter, _prepare(runs), clip_paths)
 
 
+def paint_prepared(painter, prepared, clip_paths=()):
+    """Fill prepared (QColor, outline) pairs (see styled_line), clipped to
+    every path in ``clip_paths``."""
+    _draw(painter, prepared, clip_paths)
+
+
 def _has_rounded_end(strand, side):
     """Whether the strand may paint a rounded disc at this end: a joint
     (has_circles) or a closed knot connection."""
@@ -767,7 +964,7 @@ def _path_signature(path):
 
 
 def _style_key(style):
-    return style['edge'], style['highlight'], style['shade'], style['light']
+    return tuple(style[field] for field in FIELDS) + (style['texture'],)
 
 
 def _cache(strand, name):
@@ -788,16 +985,18 @@ def _remember(store, key, value, limit=3):
     return value
 
 
-def _body_bands(strand, path, signature, fill, style):
-    """The strand's own bands, prepared (kept until its shape, colour or
-    style changes: making them is most of the work of a repaint)."""
+def _body_bands(strand, path, signature, fill, style, frame=(0.0, 1)):
+    """The strand's own bands and texture, prepared (kept until its shape,
+    colour, style or place in the pattern changes: making them is most of the
+    work of a repaint)."""
     extend = _free_end_extension(strand)
     width = float(strand.width)
-    key = (signature, width, fill.rgba(), _style_key(style), extend)
+    key = (signature, width, fill.rgba(), _style_key(style), extend, frame)
     store = _cache(strand, 'body')
     prepared = store.get(key)
     if prepared is None:
-        prepared = _remember(store, key, _prepare(band_runs(path, width, fill, style, extend)))
+        points, normals = _sample_path(path, _band_step(width))
+        prepared = _remember(store, key, _styled(points, normals, width, fill, style, frame, extend))
     return prepared
 
 
@@ -812,8 +1011,10 @@ def paint_strand_bevel(painter, strand, fill_path, extra_clip=None):
         return  # bands over a see-through fill would show their overlaps
     path = strand.get_path()
     signature = _path_signature(path)
-    plan = _joint_plan(strand, path, signature, fill, style)
-    _draw(painter, _body_bands(strand, path, signature, fill, style), (fill_path, extra_clip, plan['keep']))
+    frames = _pass_frames()
+    frame = _frame_of(strand, style, frames)
+    plan = _joint_plan(strand, path, signature, fill, style, frame, frames)
+    _draw(painter, _body_bands(strand, path, signature, fill, style, frame), (fill_path, extra_clip, plan['keep']))
     _draw_joints(painter, plan, (extra_clip,), fill_path)
 
 
@@ -934,7 +1135,7 @@ def _mitre_normal(inward, partner_inward):
     return nx / length, ny / length
 
 
-def _joint_plan(strand, path, signature, fill, style):
+def _joint_plan(strand, path, signature, fill, style, frame=(0.0, 1), frames=None):
     """What to paint at the strand's rounded ends, prepared and kept until
     something it depends on changes: {'keep': clip for the strand's own
     bands (None unless a seamless joint is mitred), 'ops': [(side, prepared
@@ -946,7 +1147,9 @@ def _joint_plan(strand, path, signature, fill, style):
     (a seamless joint) the strands read as one: inside the disc the bands of
     the strand it meets are put back (in this strand's colour, as it painted
     over them), and carried round the rim on the outside of a turn; where the
-    joint bends, the inside bands of the two meet on a mitre line.
+    joint bends, the inside bands of the two meet on a mitre line. A texture
+    goes wherever the bands go: the partner's inside its body, the strand's
+    own carried straight on into the rest of the disc.
 
     ``soft`` marks runs that may be painted to the edge of their region and
     not only inside the strand's own fill (see _draw_joints)."""
@@ -962,7 +1165,7 @@ def _joint_plan(strand, path, signature, fill, style):
             end = strand.start if side == 0 else strand.end
             partners = tuple(
                 (id(partner), _path_signature(partner.get_path()), float(partner.width),
-                 QColor(partner.color).rgba() == fill.rgba())
+                 QColor(partner.color).rgba() == fill.rgba(), _frame_of(partner, style, frames))
                 for partner in _joint_partners(strand, side, (end.x(), end.y())))
         lowered = side == 0 and bool(getattr(strand, '_start_cap_lowered', False))
         depth = None  # of an elliptical cap (the partner's width); None: round
@@ -973,15 +1176,20 @@ def _joint_plan(strand, path, signature, fill, style):
         except Exception:
             pass
         sides.append((seamless, lowered, partners, depth))
-    key = (signature, width, fill.rgba(), _style_key(style), tuple(sides))
+    key = (signature, width, fill.rgba(), _style_key(style), tuple(sides), frame)
     store = _cache(strand, 'joints')
     plan = store.get(key)
     if plan is None:
-        plan = _remember(store, key, _build_joint_plan(path, width, fill, style, sides))
+        plan = _remember(store, key, _build_joint_plan(path, width, fill, style, sides, frame))
     return plan
 
 
-def _build_joint_plan(path, width, fill, style, sides):
+def _moved_frame(frame, distance):
+    """The pattern frame of a line that starts ``distance`` px further along."""
+    return frame[0] + frame[1] * distance, frame[1]
+
+
+def _build_joint_plan(path, width, fill, style, sides, frame=(0.0, 1)):
     plan = {'keep': None, 'ops': []}
     if not any(sides):
         return plan
@@ -1000,17 +1208,19 @@ def _build_joint_plan(path, width, fill, style, sides):
         bodies = QPainterPath()
         bodies.setFillRule(Qt.WindingFill)
         same_width = []
-        for _id, partner_signature, partner_width, same_colour in partners:
+        for _id, partner_signature, partner_width, same_colour, partner_frame in partners:
             if abs(partner_width - width) > 0.5:
                 continue  # another width: this end is a cap of its own
             partner_points, partner_normals = _sample_path(_path_from_signature(partner_signature), step)
             first, stop = _near(partner_points, center, reach)
             if stop - first >= 2:
                 near, near_normals = partner_points[first:stop], partner_normals[first:stop]
-                same_width.append((near, near_normals, first == 0, _body(near, partner_width), same_colour))
+                near_frame = _moved_frame(partner_frame, _length(partner_points, 0, first))
+                same_width.append((near, near_normals, first == 0, _body(near, partner_width), same_colour,
+                                   near_frame))
         wedge = None
         if len(same_width) == 1:
-            near, near_normals, at_start, body, _same = same_width[0]
+            near, near_normals, at_start, body, _same, _frame = same_width[0]
             _tip, partner_out = _end_frame(near, near_normals, 0 if at_start else 1)
             normal = _mitre_normal((-direction[0], -direction[1]), (-partner_out[0], -partner_out[1]))
             if normal is not None:
@@ -1019,9 +1229,9 @@ def _build_joint_plan(path, width, fill, style, sides):
                 # the partner's bands start on top of them: no hairline
                 inset = (center[0] + normal[0], center[1] + normal[1])
                 cuts.append(_half_disc(inset, normal, reach).intersected(body))
-        for near, near_normals, _at_start, body, same_colour in same_width:
+        for near, near_normals, _at_start, body, same_colour, near_frame in same_width:
             bodies.addPath(body)
-            prepared = _prepare(_bands(near, near_normals, width, fill, style))
+            prepared = _styled(near, near_normals, width, fill, style, near_frame)
             # The disc's soft edge let the plain fill show as a hairline
             # across the bands: with the same colour on both sides, these
             # may be painted to the edge of the cap (1 px larger than the disc)
@@ -1030,7 +1240,14 @@ def _build_joint_plan(path, width, fill, style, sides):
                 plan['ops'].append((side, prepared, wedge, False))
         outside = cap.subtracted(bodies) if not bodies.isEmpty() else cap
         if not outside.isEmpty():
-            plan['ops'].append((side, _prepare(cap_runs(center, direction, width, fill, style, depth)), outside, False))
+            # the strand's own texture, carried straight on past its end
+            first, stop = _near(points, center, reach)
+            past = max(width / 2.0, depth or 0.0) + 2.0
+            prepared = _styled(points[first:stop], normals[first:stop], width, fill, style,
+                               _moved_frame(frame, _length(points, 0, first)),
+                               (past, 0.0) if side == 0 else (0.0, past),
+                               bands=cap_runs(center, direction, width, fill, style, depth))
+            plan['ops'].append((side, prepared, outside, False))
     cuts = [cut for cut in cuts if not cut.isEmpty()]
     if cuts:
         margin = 4.0 * width + 100.0
@@ -1082,7 +1299,8 @@ def paint_joint_caps(painter, strand, fill, style, clip_paths, sides=(0, 1), fil
     if style is None or is_flat(style):
         return
     path = strand.get_path()
-    plan = _joint_plan(strand, path, _path_signature(path), QColor(fill), style)
+    frames = _pass_frames()
+    plan = _joint_plan(strand, path, _path_signature(path), QColor(fill), style, _frame_of(strand, style, frames), frames)
     _draw_joints(painter, plan, clip_paths, fill_path, sides)
 
 
@@ -1101,6 +1319,8 @@ def paint_mask_bevel(painter, mask, mask_fill_path):
         return
     path = top.get_path()
     signature = _path_signature(path)
-    plan = _joint_plan(top, path, signature, fill, style)
-    _draw(painter, _body_bands(top, path, signature, fill, style), (mask_fill_path, plan['keep']))
+    frames = _pass_frames()
+    frame = _frame_of(top, style, frames)
+    plan = _joint_plan(top, path, signature, fill, style, frame, frames)
+    _draw(painter, _body_bands(top, path, signature, fill, style, frame), (mask_fill_path, plan['keep']))
     _draw_joints(painter, plan, (mask_fill_path,))

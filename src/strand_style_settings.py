@@ -24,6 +24,8 @@ FIELD_ROWS = (
     ('highlight', 'strand_style_highlight', 'Highlight', '{} %'),
     ('shade', 'strand_style_shade', 'Shade', '{} %'),
     ('light', 'strand_style_light', 'Light angle', '{}°'),
+    ('pattern', 'strand_style_pattern', 'Pattern', '{} %'),
+    ('scale', 'strand_style_scale', 'Pattern size', '{} %'),
 )
 
 SETTINGS_ENABLED_KEY = 'StrandStyleEnabled:'
@@ -39,7 +41,7 @@ def _tr(_, key, fallback):
 # ----------------------------------------------------------------------
 def settings_lines(enabled, record):
     record = strand_style.normalize_style(record) or strand_style.factory_default()
-    data = {field: record[field] for field in strand_style.FIELDS}
+    data = {field: record[field] for field in strand_style.FIELDS + ('texture',)}
     return [f"{SETTINGS_ENABLED_KEY} {str(bool(enabled)).lower()}\n",
             f"{SETTINGS_DEFAULT_KEY} {json.dumps(data, sort_keys=True)}\n"]
 
@@ -135,6 +137,7 @@ class StrandStyleSettingsSection(QFrame):
         self.settings_dialog = settings_dialog
         self.setObjectName('strandStyleSettings')
         self._updating = False
+        self._texture = 'none'
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 8, 0, 0)
@@ -255,7 +258,9 @@ class StrandStyleSettingsSection(QFrame):
         return translations.get(code, translations['en'])
 
     def current_style(self):
-        return strand_style.normalize_style({field: slider.value() for field, slider in self.sliders.items()})
+        record = {field: slider.value() for field, slider in self.sliders.items()}
+        record['texture'] = self._texture
+        return strand_style.normalize_style(record)
 
     def values(self):
         return self.use_box.isChecked(), self.current_style()
@@ -265,6 +270,7 @@ class StrandStyleSettingsSection(QFrame):
         self._updating = True
         try:
             self.use_box.setChecked(bool(enabled))
+            self._texture = record['texture']
             for field, slider in self.sliders.items():
                 slider.setValue(record[field])
         finally:
@@ -287,9 +293,13 @@ class StrandStyleSettingsSection(QFrame):
 
     def _sync_enabled_state(self):
         on = self.use_box.isChecked()
-        for widget in [self.preset_combo, self.preset_label] + list(self.sliders.values()) \
-                + list(self.value_labels.values()) + list(self.row_labels.values()):
+        for widget in (self.preset_combo, self.preset_label):
             widget.setEnabled(on)
+        for field in self.sliders:
+            # The pattern's own sliders act only on a look that has a pattern
+            usable = on and (field not in strand_style.TEXTURE_FIELDS or self._texture != 'none')
+            for widget in (self.sliders[field], self.value_labels[field], self.row_labels[field]):
+                widget.setEnabled(usable)
 
     def _changed(self):
         if self._updating:
@@ -304,12 +314,14 @@ class StrandStyleSettingsSection(QFrame):
         if name not in strand_style.PRESETS:
             self._sync_preset()
             return
+        # A preset sets the bands and the texture: the light and the pattern's
+        # strength and size stay as the sliders have them
         record = strand_style.preset_style(name)
-        record['light'] = self.sliders['light'].value()
         self._updating = True
         try:
-            for field, slider in self.sliders.items():
-                slider.setValue(record[field])
+            self._texture = record['texture']
+            for field in strand_style.PRESET_FIELDS:
+                self.sliders[field].setValue(record[field])
         finally:
             self._updating = False
         self._changed()

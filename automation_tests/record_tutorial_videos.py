@@ -115,6 +115,9 @@ OUT_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "recordings"
 from tutorial_captions import CAPTIONS, LANGUAGES
 
 
+# Captions shown at the top of the canvas (the agent chat covers the bottom).
+TOP_CAPTIONS = ("a12", "a13", "a14", "a15", "a_end")
+
 # Extra pixels a caption line may use before it wraps (see _draw_caption).
 CAPTION_SLACK = 6
 
@@ -801,17 +804,30 @@ class Recorder:
             span_r = left + canvas.width() - 20
         return span_l, span_r
 
-    def common_caption_size(self, texts, largest=22, smallest=18):
+    def _top_span(self, w=WINDOW_W):
+        """Range a top caption may use: centred on the frame like the bottom
+        captions, and kept symmetric about the frame centre and inside the
+        canvas, so a long one wraps instead of being pushed aside."""
+        span_l, span_r = self._caption_span(w)
+        half = min(w / 2 - span_l, span_r - w / 2)
+        return w / 2 - half, w / 2 + half
+
+    def common_caption_size(self, texts, largest=22, smallest=18,
+                            top_texts=()):
         """Largest point size at which every caption of the clip fits on one
         line, so all the steps of a video are set in the same size (a long
-        translation no longer shrinks only its own steps). A caption still
+        translation no longer shrinks only its own steps). ``top_texts`` are
+        captions shown at the top, which have less room. A caption still
         too long at the smallest size wraps onto a second line."""
         from PyQt5.QtGui import QFont, QFontMetrics
         span_l, span_r = self._caption_span()
+        top_l, top_r = self._top_span()
         for pt in range(largest, smallest, -1):
             fm = QFontMetrics(QFont("Segoe UI", pt, QFont.DemiBold))
-            if all(fm.horizontalAdvance(t) + 2 * 34 <= span_r - span_l
-                   for t in texts):
+            if (all(fm.horizontalAdvance(t) + 2 * 34 <= span_r - span_l
+                    for t in texts)
+                    and all(fm.horizontalAdvance(t) + 2 * 34 <= top_r - top_l
+                            for t in top_texts)):
                 return pt
         return smallest
 
@@ -842,13 +858,8 @@ class Recorder:
             return
         from PyQt5.QtCore import QPoint
 
-        span_l, span_r = self._caption_span(w)
-        if self.caption_top:
-            # A top caption is centred on the frame, as the bottom ones are.
-            # Its width is kept symmetric about the frame centre and inside
-            # the canvas, so a long one wraps instead of being pushed aside.
-            half = min(w / 2 - span_l, span_r - w / 2)
-            span_l, span_r = w / 2 - half, w / 2 + half
+        span_l, span_r = (self._top_span(w) if self.caption_top
+                          else self._caption_span(w))
         pad_x, pad_y = 34, 16
         point_size = self.caption_pt or 22
         while True:
@@ -3420,7 +3431,9 @@ def main():
             # the model answers, not captions
             rec.caption_pt = rec.common_caption_size(
                 [cap(k) for k in CAPTIONS[LANG] if k[0] == prefix
-                 and k not in ("a_prompt", "a_reply", "a_suggest")])
+                 and k not in ("a_prompt", "a_reply", "a_suggest")],
+                top_texts=[cap(k) for k in TOP_CAPTIONS
+                           if k[0] == prefix])
             rec.tallest_caption = max(rec.caption_box_height(cap(k))
                                       for k in CAPTIONS[LANG] if k[0] == prefix
                                       and k not in ("a_prompt", "a_reply", "a_suggest"))

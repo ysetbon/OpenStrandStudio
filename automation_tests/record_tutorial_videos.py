@@ -857,9 +857,16 @@ class Recorder:
                                     self.caption_text)
         box_h = text_rect.height() + 2 * pad_y
         x = (w - box_w) / 2
+        canvas = getattr(self.window, "canvas", None)
+        if self.caption_top and canvas is not None and canvas.isVisible():
+            # A top caption sits over the canvas (and the agent chat below
+            # it), so it is centred on the canvas, not on the whole frame:
+            # the layer panel beside the canvas would otherwise pull it
+            # off-centre (to the right, or to the left in right-to-left
+            # languages).
+            x = (span_l + span_r - box_w) / 2
         x = max(span_l, min(x, span_r - box_w))
         y = h - box_h - (12 if self.caption_low else 36)
-        canvas = getattr(self.window, "canvas", None)
         if self.caption_top and canvas is not None:
             canvas_top = canvas.mapTo(self.window, QPoint(0, 0)).y()
             y = MAIN_TITLE_H + canvas_top + 24

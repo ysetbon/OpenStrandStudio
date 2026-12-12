@@ -655,7 +655,7 @@ class StrandStyleDialog(QDialog):
                 ('highlight', 'Highlight', 'How much lighter the side facing the light is.'),
                 ('shade', 'Shade', 'How much darker the side away from the light is.'),
                 ('light', 'Light angle', 'Where the light comes from. 90° is from above, 135° from the top left.'),
-                ('pattern', 'Pattern', 'How strongly the pattern of Rope, Braid, Leather, Gloss or Wood is drawn.'),
+                ('pattern', 'Pattern', 'How strongly the pattern of the chosen material is drawn.'),
                 ('scale', 'Pattern size', "Size of the pattern. 100 % is its own size for the strand's width.")):
             self._row_labels[field].setText(_tr(_, 'strand_style_' + field, fallback))
             self._hints[field].setText(_tr(_, 'strand_style_' + field + '_hint', hint_fallback))

@@ -12,6 +12,12 @@ strand_style.py), drawn inside the fill together with the bevel bands:
 * ``gloss``: the sheen of a satin cord or a plastic lace, a bright streak
   where the strand faces the light.
 * ``wood``: grain, thin lines that run along the strand and waver a little.
+* ``stripes``: a two-colour cord (striped paracord, baker's twine), a lighter
+  band that winds round the strand.
+* ``yarn``: a soft plied yarn, twine or embroidery floss, many fine fibres
+  that lean along the strand, with a darker line where two plies meet.
+* ``strap``: a flat woven strap (webbing, a ribbon), short ribs laid like
+  bricks between two lines that run along the edges.
 
 Like the bands, a texture is laid out along the strand's centre line, so it
 follows every bend, and it only ever paints inside the fill.
@@ -33,7 +39,7 @@ import math
 from PyQt5.QtGui import QColor
 
 
-TEXTURES = ('none', 'rope', 'braid', 'leather', 'gloss', 'wood')
+TEXTURES = ('none', 'rope', 'braid', 'leather', 'gloss', 'wood', 'stripes', 'yarn', 'strap')
 
 # Rope: the distance between two marks and how far a mark leans along the
 # strand, both as a share of the strand's width (at 100 % size)
@@ -74,6 +80,29 @@ WOOD_GRAIN = (
     (0.87, 0.50, 8.5, 0.030, 0.55, 1.00),
 )
 WOOD_PERIOD = 11.0  # a broken grain line repeats every this many widths
+
+# Stripes: the distance from one band to the next and how far a band leans
+# along the strand (shares of the width), and how much of the pitch it covers
+STRIPE_PITCH = 1.00
+STRIPE_SLANT = 0.90
+STRIPE_SHARE = 0.43
+STRIPE_STEPS = 10
+
+# Yarn: the distance between two fibres and how far one leans (shares of the
+# width), how many fibres make a ply, and how far a fibre may lie from its
+# even place (a share of the fibre pitch)
+YARN_PITCH = 0.15
+YARN_SLANT = 0.70
+YARN_PLY = 5
+YARN_STRAY = 0.30
+YARN_STEPS = 6
+
+# Strap: the columns of ribs across the strand, the distance between two ribs
+# of a column (a share of the width) and where the edge lines run (a share of
+# the half width)
+STRAP_COLUMNS = 3
+STRAP_PITCH = 0.20
+STRAP_EDGE = 0.76
 
 
 def _mix(color, target, amount):
@@ -322,6 +351,96 @@ def wood_marks(pattern, width, fill, strength, scale, step):
     return under, []
 
 
+def stripes_marks(pattern, width, fill, strength, scale):
+    """A two-colour cord: a lighter band that winds round the strand, drawn
+    like the lay of a rope but as wide as the fill left between two bands."""
+    pitch = max(4.0, width * STRIPE_PITCH * scale)
+    slant = width * STRIPE_SLANT * scale
+    half = width / 2.0
+    reach = slant + pitch
+    bands = []
+    for u0 in pattern.every(pitch, reach, reach):
+        band = []
+        for step in range(STRIPE_STEPS + 1):
+            angle = -math.pi / 2.0 + math.pi * step / STRIPE_STEPS
+            band.append(pattern.point(u0 + slant * angle / math.pi, half * math.sin(angle)))
+        bands.append(band)
+    if not bands:
+        return [], []
+    return [(light_color(fill, 0.30 + 0.60 * strength), pitch * STRIPE_SHARE, bands)], []
+
+
+def _chance(index, salt=0):
+    """A fixed number 0..1 for a whole number: the same fibre always strays
+    the same way."""
+    return ((int(index) * 2654435761 + salt * 40503) % 4294967296) / 4294967296.0
+
+
+def yarn_marks(pattern, width, fill, strength, scale):
+    """A soft plied yarn: fine fibres that lean along the strand, some a
+    little darker and some a little lighter than the fill and none quite in
+    its even place, with a darker line where one ply ends and the next begins."""
+    pitch = max(1.6, width * YARN_PITCH * scale)
+    slant = width * YARN_SLANT * scale
+    half = width / 2.0
+    plies, dark, pale = [], [], []
+    for u0 in pattern.every(pitch, slant + pitch, slant + pitch):
+        index = int(round(u0 / pitch))
+        edge = index % YARN_PLY == 0
+        if not edge:
+            u0 += pitch * YARN_STRAY * (2.0 * _chance(index) - 1.0)
+        # a fibre shows for part of the way across; the edge of a ply all the way
+        first = 0 if edge else int(_chance(index, 1) * 2.4)
+        last = YARN_STEPS if edge else YARN_STEPS - int(_chance(index, 2) * 2.4)
+        fibre = []
+        for step in range(first, last + 1):
+            angle = -math.pi / 2.0 + math.pi * step / YARN_STEPS
+            fibre.append(pattern.point(u0 + slant * angle / math.pi, half * math.sin(angle)))
+        (plies if edge else dark if index % 2 else pale).append(fibre)
+    if not (plies or dark or pale):
+        return [], []
+    thin = max(0.8, min(1.6, pitch * 0.34))
+    under = [(mark_color(fill, 0.06 + 0.22 * strength), thin, dark),
+             (light_color(fill, 0.08 + 0.26 * strength), thin, pale)]
+    over = [(mark_color(fill, 0.16 + 0.44 * strength), max(1.0, min(2.2, width * 0.05)), plies)]
+    return [mark for mark in under if mark[2]], [mark for mark in over if mark[2]]
+
+
+def strap_marks(pattern, width, fill, strength, scale, step):
+    """A flat woven strap: between two lines along the edges, columns of
+    short ribs across the strand, each column half a pitch from its
+    neighbours, as the threads of a weave go over and under one another."""
+    half = width / 2.0
+    pitch = max(2.5, width * STRAP_PITCH * scale)
+    inner = half * STRAP_EDGE
+    column = 2.0 * inner / STRAP_COLUMNS
+    gap = min(column * 0.12, 1.2)
+    ribs = []
+    for number in range(STRAP_COLUMNS):
+        low, high = -inner + column * number + gap, -inner + column * (number + 1) - gap
+        for u in pattern.every(pitch, pitch, pitch, pitch / 2.0 if number % 2 else 0.0):
+            if pattern.folded(u, low) or pattern.folded(u, high):
+                continue
+            ribs.append([pattern.point(u, low), pattern.point(u, high)])
+    count = max(1, int(math.ceil((pattern.last - pattern.first) / max(2.0, step))))
+    edges = []
+    for v in (-inner, inner):
+        current = []
+        for index in range(count + 1):
+            u = pattern.first + (pattern.last - pattern.first) * index / count
+            if pattern.folded(u, v):
+                if len(current) > 1:
+                    edges.append(current)
+                current = []
+                continue
+            current.append(pattern.point(u, v))
+        if len(current) > 1:
+            edges.append(current)
+    marks_ = [(mark_color(fill, 0.08 + 0.34 * strength), max(0.8, min(2.0, pitch * 0.30)), ribs),
+              (mark_color(fill, 0.18 + 0.50 * strength), max(1.0, min(2.2, width * 0.05)), edges)]
+    return [], [mark for mark in marks_ if mark[2]]
+
+
 def marks(texture, points, normals, width, fill, strength, scale, frame=(0.0, 1), extend=(0.0, 0.0), step=3.0,
           light=(-0.7071, -0.7071)):
     """(under, over) marks of a texture for a sampled centre line: ``under``
@@ -341,4 +460,10 @@ def marks(texture, points, normals, width, fill, strength, scale, frame=(0.0, 1)
         return leather_marks(pattern, width, fill, strength, scale)
     if texture == 'gloss':
         return gloss_marks(pattern, width, fill, strength, scale, light, step)
+    if texture == 'stripes':
+        return stripes_marks(pattern, width, fill, strength, scale)
+    if texture == 'yarn':
+        return yarn_marks(pattern, width, fill, strength, scale)
+    if texture == 'strap':
+        return strap_marks(pattern, width, fill, strength, scale, step)
     return wood_marks(pattern, width, fill, strength, scale, step)

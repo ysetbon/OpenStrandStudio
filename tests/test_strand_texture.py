@@ -33,7 +33,7 @@ from strand_style_translations import STRAND_STYLE_TRANSLATIONS
 from test_strand_style import (FILL, PersistenceCanvas, StyleCanvas, _settings_section, covered, crossing, diff, grow,
                                make_strand, open_dialog, persisted_crossing, render)
 
-MATERIALS = ('rope', 'braid', 'leather', 'gloss', 'wood')
+MATERIALS = ('rope', 'braid', 'leather', 'gloss', 'wood', 'stripes', 'yarn', 'strap')
 
 
 def straight_line(length=200.0, y=50.0):
@@ -189,6 +189,54 @@ def test_leather_stitches_run_along_both_edges():
     ys = {round(y, 2) for _x, y in mark_points(over)}
     inset = 40.0 * strand_texture.STITCH_INSET
     assert ys == {round(50.0 - 20.0 + inset, 2), round(50.0 + 20.0 - inset, 2)}
+
+
+def test_stripes_are_a_lighter_band_and_a_darker_one_on_a_white_strand():
+    points, normals = straight_line()
+    under, over = strand_texture.marks('stripes', points, normals, 40.0, QColor(FILL), 0.6, 1.0)
+    assert not over and len(under) == 1
+    color, thickness, _lines = under[0]
+    assert color.lightness() > QColor(FILL).lightness()
+    assert thickness == pytest.approx(40.0 * strand_texture.STRIPE_PITCH * strand_texture.STRIPE_SHARE)
+    under, _over = strand_texture.marks('stripes', points, normals, 40.0, QColor(255, 255, 255), 0.6, 1.0)
+    assert under[0][0].lightness() < 255
+
+
+def test_yarn_fibres_stray_the_same_way_every_time_and_wherever_the_line_starts():
+    points, normals = straight_line(200.0)
+    first = strand_texture.marks('yarn', points, normals, 40.0, QColor(FILL), 0.6, 1.0)
+    again = strand_texture.marks('yarn', points, normals, 40.0, QColor(FILL), 0.6, 1.0)
+    assert [mark_points(part) for part in first] == [mark_points(part) for part in again]
+    under, over = first
+    assert len(under) == 2 and len(over) == 1  # darker fibres, lighter fibres, the lines between plies
+    assert under[0][0].lightness() < QColor(FILL).lightness() < under[1][0].lightness()
+
+    # the second half of the line alone, placed 100 px on in the pattern, shows the same fibres there
+    half_points = [(x - 100.0, y) for x, y in points if x >= 100.0]
+    half = strand_texture.marks('yarn', half_points, normals[:len(half_points)], 40.0, QColor(FILL), 0.6, 1.0,
+                                (100.0, 1))
+    whole = {(round(x - 100.0, 2), round(y, 2)) for x, y in mark_points(under + over) if 110.0 <= x <= 190.0}
+    part = {(round(x, 2), round(y, 2)) for x, y in mark_points(half[0] + half[1]) if 10.0 <= x <= 90.0}
+    assert whole and whole == part
+
+
+def test_strap_ribs_of_neighbouring_columns_lie_half_a_pitch_apart():
+    points, normals = straight_line(400.0)
+    _under, over = strand_texture.marks('strap', points, normals, 40.0, QColor(FILL), 0.6, 1.0)
+    (_c, _w, ribs), (_c2, _w2, edges) = over
+    inner = 20.0 * strand_texture.STRAP_EDGE
+    assert {round(y, 2) for line in edges for _x, y in line} == {round(50.0 - inner, 2), round(50.0 + inner, 2)}
+    pitch = 40.0 * strand_texture.STRAP_PITCH
+    columns = {}
+    for (x0, y0), (x1, y1) in ribs:
+        assert x0 == pytest.approx(x1)  # a rib runs straight across
+        columns.setdefault(round(min(y0, y1), 2), []).append(x0)
+    assert len(columns) == strand_texture.STRAP_COLUMNS
+    rows = [sorted(xs) for _y, xs in sorted(columns.items())]
+    for xs in rows:
+        assert all(b - a == pytest.approx(pitch) for a, b in zip(xs, xs[1:]))
+    for near, far in zip(rows, rows[1:]):
+        assert min(abs(x - near[5]) for x in far) == pytest.approx(pitch / 2.0)
 
 
 # ----------------------------------------------------------------------------
@@ -430,6 +478,7 @@ def test_the_settings_section_offers_the_materials():
     assert canvas.default_strand_style['texture'] == 'braid'
     section.load(True, strand_style.preset_style('soft'))
     assert section.current_style()['texture'] == 'none' and not section.sliders['scale'].isEnabled()
+
 
 
 # ----------------------------------------------------------------------------

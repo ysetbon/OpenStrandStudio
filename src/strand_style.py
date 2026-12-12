@@ -7,7 +7,9 @@ each side of the strand. The side that faces the light gets a lighter band and
 the other side a darker one, worked out along the curve, so a strand that
 turns shades the right way all along. A texture (the lay of a rope, the
 sheath of a braided cord, the stitches of a leather lace, the sheen of a satin
-cord, the grain of wood: see strand_texture.py) is drawn along the same curve.
+cord, the grain of wood, the stripes of a two-colour cord, the fibres of a
+yarn, the weave of a strap: see strand_texture.py) is drawn along the same
+curve.
 
 Records
 -------
@@ -20,7 +22,8 @@ A style record is a small dict::
 ``highlight`` and ``shade`` how much lighter and darker the bands are (0-100),
 and ``light`` the direction the light comes from in degrees (0 = from the
 right, 90 = from above, 135 = from the top left). ``texture`` is 'none' or
-one of strand_texture.TEXTURES ('rope', 'braid', 'leather', 'gloss', 'wood'),
+one of strand_texture.TEXTURES ('rope', 'braid', 'leather', 'gloss', 'wood',
+'stripes', 'yarn', 'strap'),
 ``pattern`` how strongly it is drawn (0-100) and ``scale`` its size as a
 percentage (100 = the pattern's own size for the strand's width).
 
@@ -61,7 +64,8 @@ TEXTURES = strand_texture.TEXTURES
 # The fields that only act on a texture
 TEXTURE_FIELDS = ('pattern', 'scale')
 
-PRESET_ORDER = ('classic', 'bevel', 'tube', 'soft', 'rope', 'braid', 'leather', 'gloss', 'wood')
+PRESET_ORDER = ('classic', 'bevel', 'tube', 'soft', 'rope', 'braid', 'leather', 'gloss', 'wood',
+                'stripes', 'yarn', 'strap')
 PRESETS = {
     'classic': {'edge': 0, 'highlight': 0, 'shade': 0, 'texture': 'none'},
     'bevel': {'edge': 16, 'highlight': 40, 'shade': 36, 'texture': 'none'},
@@ -72,6 +76,9 @@ PRESETS = {
     'leather': {'edge': 8, 'highlight': 14, 'shade': 30, 'texture': 'leather'},
     'gloss': {'edge': 28, 'highlight': 25, 'shade': 45, 'texture': 'gloss'},
     'wood': {'edge': 10, 'highlight': 18, 'shade': 24, 'texture': 'wood'},
+    'stripes': {'edge': 10, 'highlight': 24, 'shade': 34, 'texture': 'stripes'},
+    'yarn': {'edge': 14, 'highlight': 14, 'shade': 30, 'texture': 'yarn'},
+    'strap': {'edge': 6, 'highlight': 12, 'shade': 22, 'texture': 'strap'},
 }
 for _preset in PRESETS.values():
     _preset.update(light=135, pattern=60, scale=100)

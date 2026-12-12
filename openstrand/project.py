@@ -135,10 +135,10 @@ def detail(data):
 
 
 STYLE_FIELDS = ('edge', 'highlight', 'shade', 'light')
-TEXTURE_FIELDS = ('pattern', 'scale')  # of a strand style with a texture (rope, braid, leather, gloss, wood)
+TEXTURE_FIELDS = ('pattern', 'scale')  # of a strand style with a texture (rope, braid, leather, gloss, wood, stripes, yarn, strap)
 # What the textured presets set (src/strand_style.py PRESETS); pattern 60 and scale 100 for all
 TEXTURE_PRESETS = {'rope': (26, 35, 45), 'braid': (24, 30, 42), 'leather': (8, 14, 30), 'gloss': (28, 25, 45),
-                   'wood': (10, 18, 24)}
+                   'wood': (10, 18, 24), 'stripes': (10, 24, 34), 'yarn': (14, 14, 30), 'strap': (6, 12, 22)}
 DEPTH_SHAPES = ('rounded', 'pointed', 'notched', 'concave')  # end shapes that take a depth
 
 

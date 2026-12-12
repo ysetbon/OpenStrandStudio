@@ -838,6 +838,12 @@ class Recorder:
         from PyQt5.QtCore import QPoint
 
         span_l, span_r = self._caption_span(w)
+        if self.caption_top:
+            # A top caption is centred on the frame, as the bottom ones are.
+            # Its width is kept symmetric about the frame centre and inside
+            # the canvas, so a long one wraps instead of being pushed aside.
+            half = min(w / 2 - span_l, span_r - w / 2)
+            span_l, span_r = w / 2 - half, w / 2 + half
         pad_x, pad_y = 34, 16
         point_size = self.caption_pt or 22
         while True:
@@ -857,15 +863,8 @@ class Recorder:
                                     self.caption_text)
         box_h = text_rect.height() + 2 * pad_y
         x = (w - box_w) / 2
-        canvas = getattr(self.window, "canvas", None)
-        if self.caption_top and canvas is not None and canvas.isVisible():
-            # A top caption sits over the canvas (and the agent chat below
-            # it), so it is centred on the canvas, not on the whole frame:
-            # the layer panel beside the canvas would otherwise pull it
-            # off-centre (to the right, or to the left in right-to-left
-            # languages).
-            x = (span_l + span_r - box_w) / 2
         x = max(span_l, min(x, span_r - box_w))
+        canvas = getattr(self.window, "canvas", None)
         y = h - box_h - (12 if self.caption_low else 36)
         if self.caption_top and canvas is not None:
             canvas_top = canvas.mapTo(self.window, QPoint(0, 0)).y()

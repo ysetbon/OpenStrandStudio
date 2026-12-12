@@ -679,6 +679,7 @@ class Recorder:
         # One point size for every caption of the clip (see
         # common_caption_size); None fits each caption on its own.
         self.caption_pt = None
+        self._wrapped_warned = set()
         self.t0 = None
         self.elapsed = 0.0
         self.timer = QTimer()
@@ -862,6 +863,12 @@ class Recorder:
                                     Qt.AlignCenter | Qt.TextWordWrap,
                                     self.caption_text)
         box_h = text_rect.height() + 2 * pad_y
+        if (text_rect.height() > 1.5 * fm.lineSpacing()
+                and self.caption_text not in self._wrapped_warned):
+            self._wrapped_warned.add(self.caption_text)
+            print(f"[record] caption wraps onto two lines (text "
+                  f"{text_w}px, room {span_r - span_l - 2 * pad_x:.0f}px): "
+                  f"{self.caption_text}", flush=True)
         x = (w - box_w) / 2
         x = max(span_l, min(x, span_r - box_w))
         canvas = getattr(self.window, "canvas", None)

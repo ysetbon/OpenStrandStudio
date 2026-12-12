@@ -115,6 +115,10 @@ OUT_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "recordings"
 from tutorial_captions import CAPTIONS, LANGUAGES
 
 
+# Extra pixels a caption line may use before it wraps (see _draw_caption).
+CAPTION_SLACK = 6
+
+
 def cap(key):
     """Caption ``key`` in the recording language, with the control names
     filled in from the app's own translations (so a caption names a button
@@ -826,8 +830,8 @@ class Recorder:
                 break
             point_size -= 1
         box_w = min(text_w + 2 * pad_x, span_r - span_l)
-        rect = fm.boundingRect(0, 0, int(box_w - 2 * pad_x), 10000,
-                               Qt.AlignCenter | Qt.TextWordWrap, text)
+        rect = fm.boundingRect(0, 0, int(box_w - 2 * pad_x) + CAPTION_SLACK,
+                               10000, Qt.AlignCenter | Qt.TextWordWrap, text)
         return rect.height() + 2 * pad_y
 
     def _draw_caption(self, painter, w, h):
@@ -859,8 +863,11 @@ class Recorder:
         box_w = min(text_w + 2 * pad_x, span_r - span_l)
         # A long caption (some languages run much longer than English) wraps
         # onto a second line instead of running out of the box.
-        text_rect = fm.boundingRect(0, 0, int(box_w - 2 * pad_x), 10000,
-                                    Qt.AlignCenter | Qt.TextWordWrap,
+        # The wrap width gets a few pixels of slack: at exactly the text's
+        # own advance, rounding can wrap a line that fits, and the box was
+        # then drawn two lines tall around one line of text.
+        text_rect = fm.boundingRect(0, 0, int(box_w - 2 * pad_x) + CAPTION_SLACK,
+                                    10000, Qt.AlignCenter | Qt.TextWordWrap,
                                     self.caption_text)
         box_h = text_rect.height() + 2 * pad_y
         if (text_rect.height() > 1.5 * fm.lineSpacing()
@@ -882,8 +889,9 @@ class Recorder:
         painter.setBrush(QBrush(QColor(20, 20, 25, 215)))
         painter.drawRoundedRect(rect, 14, 14)
         painter.setPen(QPen(QColor(255, 255, 255)))
-        painter.drawText(rect, Qt.AlignCenter | Qt.TextWordWrap,
-                         self.caption_text)
+        inset = pad_x - CAPTION_SLACK / 2
+        painter.drawText(rect.adjusted(inset, 0, -inset, 0),
+                         Qt.AlignCenter | Qt.TextWordWrap, self.caption_text)
 
 
 # ---------------------------------------------------------------------------

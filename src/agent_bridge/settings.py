@@ -160,9 +160,8 @@ class SettingsActions:
         if spec.kind == 'style_switch':
             return dialog.strand_style_section.use_box.isChecked()
         if spec.kind == 'style':
-            record = dialog.strand_style_section.current_style()
-            return {'preset': record['preset'], **{field: record[field] for field in ('edge', 'highlight', 'shade',
-                                                                                        'light')}}
+            from .layers import strand_style_value
+            return strand_style_value(dialog.strand_style_section.current_style())
         if spec.kind == 'end_style':
             return dict(dialog.end_style_section.current_record())
         color, stroke = dialog.default_strand_width, dialog.default_stroke_width

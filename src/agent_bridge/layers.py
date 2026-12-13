@@ -44,11 +44,21 @@ GRID_UNIT = 27  # px per grid square in the width dialog (WidthConfigDialog)
 END_STYLE_KEYS = ('shape', 'tilt', 'depth', 'offset', 'line_width', 'line_color', 'show_line', 'both_ends')
 
 
+def strand_style_value(record):
+    """A Strand Style record as the agent reads it: its name and every value,
+    so that giving the reply back to strand_style_record makes the same record
+    again (a material's pattern strength and size included)."""
+    import strand_style
+    return {'preset': record['preset'], **{field: record[field] for field in strand_style.FIELDS},
+            'texture': record['texture']}
+
+
 def strand_style_record(value, base):
     """The agent's Strand Style value as a clean record: a preset name, or
     {preset, edge, highlight, shade, light, texture, pattern, scale} (the values
     not given come from the preset, else from ``base``, the record the layer
-    paints with now)."""
+    paints with now). The preset "custom", as a record with values of its own
+    is named when read, stands for no preset."""
     import strand_style
     takes = (f'strand_style: value is a preset ({", ".join(strand_style.PRESET_ORDER)}), or {{"preset", '
              + ', '.join(f'"{f}": {strand_style.LIMITS[f][0]}..{strand_style.LIMITS[f][1]}' for f in strand_style.FIELDS)
@@ -65,6 +75,9 @@ def strand_style_record(value, base):
     preset = value.get('preset')
     if preset is not None:
         preset = str(preset).strip().lower()
+        if preset == 'custom':
+            preset = None
+    if preset is not None:
         if preset not in strand_style.PRESETS:
             raise BridgeError(f'strand_style preset: {", ".join(strand_style.PRESET_ORDER)}')
         record = strand_style.preset_style(preset)

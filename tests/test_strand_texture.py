@@ -9,6 +9,7 @@ the agent's value and the translations.
 import json
 import os
 import sys
+from types import SimpleNamespace
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -501,6 +502,40 @@ def test_the_agents_value_takes_a_material():
         strand_style_record({'scale': 1000}, base)
     # the pattern values of a look without a texture are not worth words
     assert strand_style_words(strand_style.normalize_style(dict(strand_style.preset_style('tube'), scale=200))) == 'tube'
+
+
+def _records_to_read_back():
+    records = [strand_style.preset_style(name) for name in strand_style.PRESET_ORDER]
+    records.append(dict(strand_style.preset_style('rope'), pattern=20, scale=150))            # a tuned material
+    records.append(dict(strand_style.preset_style('wood'), edge=3, highlight=7, light=40))     # with bands of its own
+    records.append(dict(strand_style.preset_style('tube'), edge=21, shade=9))                  # custom, no texture
+    records.append(dict(strand_style.preset_style('tube'), edge=21, texture='yarn', pattern=95, scale=60))
+    return [strand_style.normalize_style(record) for record in records]
+
+
+@pytest.mark.parametrize("record", _records_to_read_back(), ids=lambda record: "-".join(
+    str(record[key]) for key in ('preset', 'edge', 'pattern', 'scale')))
+def test_the_agent_reads_a_style_setting_it_can_give_back_unchanged(record):
+    """What Settings says the project's style is, given back as the new value, is the same
+    style: a material keeps its pattern strength and size."""
+    from agent_bridge.layers import strand_style_record
+    from agent_bridge.settings import SettingsActions
+    canvas = StyleCanvas()
+    section = _settings_section(canvas)
+    section.load(True, record)
+    assert section.current_style() == record
+    bridge = SimpleNamespace(settings_dialog=SimpleNamespace(strand_style_section=section))
+    bridge.takes = lambda spec: SettingsActions.takes(bridge, spec)
+    read = SettingsActions.setting_value(bridge, 'strand_style_default')
+    assert set(read) == {'preset', 'texture'} | set(strand_style.FIELDS)
+    assert {key: read[key] for key in strand_style.FIELDS + ('texture',)} == \
+        {key: record[key] for key in strand_style.FIELDS + ('texture',)}
+    # given back over any other style, it is the record that was read
+    for base in (strand_style.preset_style('classic'), strand_style.preset_style('strap'), record):
+        assert strand_style_record(read, base) == record
+    # and through the setting itself, whatever the section holds meanwhile
+    section.load(True, strand_style.preset_style('bevel'))
+    assert SettingsActions.setting_input(bridge, 'strand_style_default', read) == record
 
 
 def test_the_cli_words_for_a_material():

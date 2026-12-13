@@ -211,7 +211,7 @@ def _toolbar_buttons(window):
         window.angle_adjust_button,
         window.save_button,
         window.load_button,
-        window.save_image_button,
+        window.advanced_export_button,
         window.toggle_control_points_button,
         window.toggle_shadow_button,
         window.tabs_button,

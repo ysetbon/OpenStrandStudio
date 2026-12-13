@@ -27,7 +27,7 @@ window ops (change the tab; saved in the undo history as the buttons save them):
   reset_history   the home button: the undo history keeps only the tab as it is now
 window_file ops (write a file of the tab showing):
   save            path (.json; the tab's own file by default), overwrite: the Save button
-  save_image      path (.png), overwrite: the Image button (the view as it shows, at 4x)
+  save_image      path (.png), overwrite: the view as it shows, at 4x (save_canvas_as_image)
 """
 import os
 
@@ -248,7 +248,7 @@ class WindowActions:
     def image_path(args):
         path = str(args.get('path') or '')
         if path and not path.lower().endswith('.png'):
-            path += '.png'  # as the Image button adds it
+            path += '.png'  # as save_canvas_as_image adds it
         return os.path.normpath(path) if path else ''
 
     def check_window_file(self, args, session):

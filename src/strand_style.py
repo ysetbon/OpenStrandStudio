@@ -49,7 +49,7 @@ import math
 from contextlib import contextmanager
 from functools import wraps
 
-from PyQt5.QtCore import QPointF, Qt
+from PyQt5.QtCore import QPointF, QRectF, Qt
 from PyQt5.QtGui import QColor, QPainterPath, QPainterPathStroker
 
 import strand_texture
@@ -767,14 +767,13 @@ def _prepare_marks(marks):
     return prepared
 
 
-def _styled(points, normals, width, fill, style, frame=(0.0, 1), extend=(0.0, 0.0), bands=None):
+def _styled(points, normals, width, fill, style, frame=(0.0, 1), extend=(0.0, 0.0)):
     """Everything a record paints along a sampled centre line, prepared and
-    in painting order: the texture's lower marks, the bands (``bands``: runs
-    to use in place of the line's own), the texture's upper marks."""
+    in painting order: the texture's lower marks, the bands, the texture's
+    upper marks."""
     under, over = _texture_marks(points, normals, width, fill, style, frame, extend)
-    if bands is None:
-        bands = _bands(points, normals, width, fill, style, extend)
-    return _prepare_marks(under) + _prepare(bands) + _prepare_marks(over)
+    return (_prepare_marks(under) + _prepare(_bands(points, normals, width, fill, style, extend))
+            + _prepare_marks(over))
 
 
 def styled_line(centerline, width, fill, style, extend=(0.0, 0.0)):
@@ -938,6 +937,55 @@ def _draw(painter, prepared, clip_paths=()):
         painter.restore()
 
 
+class _Clipped:
+    """A painter that draws one thing after another, each clipped to its own
+    list of paths. The paths at the head of the list that two drawings in a
+    row share are set once for both: setting a strand's whole fill as a clip
+    costs as much as painting a joint. The clip a drawing gets is the one
+    _draw gives it: the same paths, cut into one another in the same order.
+    (The long way of painting, see REFERENCE, sets every clip anew.)"""
+
+    def __init__(self, painter):
+        self.painter = painter
+        self.set = []
+
+    def to(self, clip_paths):
+        """Clip the painter to these paths (None ones are skipped)."""
+        clips = [clip for clip in clip_paths if clip is not None]
+        shared = 0
+        while shared < len(self.set) and shared < len(clips) and self.set[shared] is clips[shared]:
+            shared += 1
+        while len(self.set) > shared:
+            self.painter.restore()
+            self.set.pop()
+        for clip in clips[shared:]:
+            self.painter.save()
+            self.set.append(clip)
+            self.painter.setClipPath(clip, Qt.IntersectClip)
+
+    def draw(self, prepared, clip_paths=()):
+        """Fill prepared runs, clipped to every path in ``clip_paths``."""
+        if not prepared:
+            return
+        if REFERENCE:
+            _draw(self.painter, prepared, clip_paths)
+            return
+        self.to(clip_paths)
+        painter = self.painter
+        painter.save()
+        try:
+            painter.setPen(Qt.NoPen)
+            for color, outline in prepared:
+                painter.setBrush(color)
+                painter.drawPath(outline)
+        finally:
+            painter.restore()
+
+    def done(self):
+        """Give the painter back as it was."""
+        self.to(())
+
+
 def paint_runs(painter, runs, clip_paths=()):
     """Stroke the runs, clipped to every path in ``clip_paths``."""
     _draw(painter, _prepare(runs), clip_paths)
@@ -1003,19 +1051,150 @@ def _remember(store, key, value, limit=3):
     return value
 
 
+# True paints the long way: everything a repaint draws is made anew for it,
+# and all of it is drawn. Nothing is kept from one repaint to the next and
+# nothing is left out. It is what the pictures are defined by, and slow. The
+# short way (False, what the app uses) keeps what it made for as long as it
+# still holds, and at a joint draws only what can reach the joint: it must
+# paint the same picture to the pixel (see tests/test_strand_style_speed.py).
+REFERENCE = False
+
+
 def _body_bands(strand, path, signature, fill, style, frame=(0.0, 1)):
-    """The strand's own bands and texture, prepared (kept until its shape,
-    colour, style or place in the pattern changes: making them is most of the
-    work of a repaint)."""
+    """The strand's own bands and texture, prepared: making them is most of
+    the work of a repaint, so they are kept. The bands are kept until the
+    strand's shape, colour or style changes. The texture's marks also change
+    with the strand's place in the pattern, as when a strand further up its
+    chain is being dragged: then only the marks are made again."""
     extend = _free_end_extension(strand)
     width = float(strand.width)
-    key = (signature, width, fill.rgba(), _style_key(style), extend, frame)
-    store = _cache(strand, 'body')
-    prepared = store.get(key)
-    if prepared is None:
+    if REFERENCE:
         points, normals = _sample_path(path, _band_step(width))
-        prepared = _remember(store, key, _styled(points, normals, width, fill, style, frame, extend))
+        return _styled(points, normals, width, fill, style, frame, extend)
+    key = (signature, width, fill.rgba(), _style_key(style), extend)
+    store = _cache(strand, 'body')
+    kept = store.get(key)
+    if kept is None:
+        points, normals = _sample_path(path, _band_step(width))
+        kept = _remember(store, key, {'line': (points, normals), 'frames': {},
+                                      'bands': _prepare(_bands(points, normals, width, fill, style, extend))})
+    prepared = kept['frames'].get(frame)
+    if prepared is None:
+        points, normals = kept['line']
+        under, over = _texture_marks(points, normals, width, fill, style, frame, extend)
+        prepared = _remember(kept['frames'], frame, _prepare_marks(under) + kept['bands'] + _prepare_marks(over))
     return prepared
+
+
+def _clearance(painter):
+    """How near to a clip, in the painter's own units, a shape may come and
+    still paint nothing inside it: two pixels of what is painted on (a shape
+    further off touches no pixel of the clip, soft edges included). It is
+    given as 2, 4, 8, ...: what was left out for one zoom is then still right
+    while the zoom changes a little. None in the long way of painting, and
+    when the painter's scale cannot be told: nothing is left out then."""
+    if REFERENCE:
+        return None
+    try:
+        transform = painter.deviceTransform()
+        if not transform.isAffine():
+            return None
+        a, b, c, d = transform.m11(), transform.m12(), transform.m21(), transform.m22()
+    except Exception:
+        return None
+    # the smallest length a length of 1 can become (the transform may also
+    # turn or shear what it paints)
+    total = a * a + b * b + c * c + d * d
+    area = a * d - b * c
+    smallest = math.sqrt(max(0.0, (total - math.sqrt(max(0.0, total * total - 4.0 * area * area))) / 2.0))
+    if not smallest > 1e-3:
+        return None
+    clearance = 2.0
+    while clearance * smallest < 2.0:
+        clearance *= 2.0
+    return clearance
+
+
+def _may_touch(line, pad, region, bounds):
+    """Whether a line can paint inside ``region`` (``bounds``: its bounding
+    rectangle). ``pad`` is half the line's thickness and the clearance (see
+    _clearance) together. The line's stroke lies within half its thickness of
+    its points (flat caps, round joins), so a line whose box, grown by
+    ``pad``, misses the region stays the clearance away from it."""
+    left = right = line[0][0]
+    top = bottom = line[0][1]
+    for x, y in line:
+        if x < left:
+            left = x
+        elif x > right:
+            right = x
+        if y < top:
+            top = y
+        elif y > bottom:
+            bottom = y
+    left, right, top, bottom = left - pad, right + pad, top - pad, bottom + pad
+    if right < bounds.left() or left > bounds.right() or bottom < bounds.top() or top > bounds.bottom():
+        return False
+    return region.intersects(QRectF(left, top, right - left, bottom - top))
+
+
+def _stretches(line, pad, bounds):
+    """The stretches of a line that can paint inside the rectangle
+    ``bounds`` (``pad`` as in _may_touch): the line itself when all of it
+    can. A piece of the line (from one point to the next) is left out when
+    both its ends lie more than ``pad`` beyond the same side of the
+    rectangle. A stretch then ends at such a point: its stroke differs from
+    the whole line's only round that point (a flat end where the line went
+    on), and that is the clearance away from the rectangle."""
+    left, right = bounds.left() - pad, bounds.right() + pad
+    top, bottom = bounds.top() - pad, bounds.bottom() + pad
+    stretches = []
+    first = None
+    px, py = line[0]
+    for index in range(1, len(line)):
+        x, y = line[index]
+        if ((px < left and x < left) or (px > right and x > right)
+                or (py < top and y < top) or (py > bottom and y > bottom)):
+            if first is not None:
+                stretches.append(line[first:index])
+                first = None
+        elif first is None:
+            first = index - 1
+        px, py = x, y
+    if first is not None:
+        stretches.append(line[first:] if first else line)
+    return stretches
+
+
+def _marks_near(marks, region, bounds, clearance):
+    """``marks`` without what cannot paint inside ``region``: the lines
+    that stay clear of it, and of a line that passes it the parts that do."""
+    near = []
+    for color, thickness, lines in marks:
+        pad = thickness / 2.0 + clearance
+        kept = []
+        for line in lines:
+            if len(line) >= 2 and _may_touch(line, pad, region, bounds):
+                kept.extend(_stretches(line, pad, bounds))
+        if kept:
+            near.append((color, thickness, kept))
+    return near
+
+
+def _runs_near(runs, region, bounds, clearance):
+    """Band ``runs`` without what cannot paint inside ``region`` (see
+    _marks_near). A run that is cut to clips of its own is kept whole: the
+    cut is worked out from all of its outline."""
+    near = []
+    for run in runs:
+        pad = run[1] / 2.0 + clearance
+        if len(run[2]) < 2 or not _may_touch(run[2], pad, region, bounds):
+            continue
+        if len(run) > 3 and run[3]:
+            near.append(run)
+        else:
+            near.extend(run[:2] + (stretch,) + run[3:] for stretch in _stretches(run[2], pad, bounds))
+    return near
 
 
 def paint_strand_bevel(painter, strand, fill_path, extra_clip=None):
@@ -1031,9 +1210,13 @@ def paint_strand_bevel(painter, strand, fill_path, extra_clip=None):
     signature = _path_signature(path)
     frames = _pass_frames()
     frame = _frame_of(strand, style, frames)
-    plan = _joint_plan(strand, path, signature, fill, style, frame, frames)
-    _draw(painter, _body_bands(strand, path, signature, fill, style, frame), (fill_path, extra_clip, plan['keep']))
-    _draw_joints(painter, plan, (extra_clip,), fill_path)
+    plan = _joint_plan(strand, path, signature, fill, style, frame, frames, _clearance(painter))
+    clipped = _Clipped(painter)
+    try:
+        clipped.draw(_body_bands(strand, path, signature, fill, style, frame), (fill_path, extra_clip, plan['keep']))
+        _draw_joints(painter, plan, (extra_clip,), fill_path, clipped=clipped)
+    finally:
+        clipped.done()
 
 
 def _end_frame(points, normals, side):
@@ -1153,7 +1336,7 @@ def _mitre_normal(inward, partner_inward):
     return nx / length, ny / length
 
 
-def _joint_plan(strand, path, signature, fill, style, frame=(0.0, 1), frames=None):
+def _joint_plan(strand, path, signature, fill, style, frame=(0.0, 1), frames=None, clearance=None):
     """What to paint at the strand's rounded ends, prepared and kept until
     something it depends on changes: {'keep': clip for the strand's own
     bands (None unless a seamless joint is mitred), 'ops': [(side, prepared
@@ -1170,21 +1353,30 @@ def _joint_plan(strand, path, signature, fill, style, frame=(0.0, 1), frames=Non
     own carried straight on into the rest of the disc.
 
     ``soft`` marks runs that may be painted to the edge of their region and
-    not only inside the strand's own fill (see _draw_joints)."""
+    not only inside the strand's own fill (see _draw_joints).
+
+    ``clearance`` (see _clearance): an op's runs are only those that can
+    paint inside its region, as the op is only ever painted clipped to it.
+    None: every op has all the runs of its stretch of the line.
+
+    The shapes (see _joint_shapes) are kept until a strand at the joint
+    changes its shape, width, colour or style; only the texture's marks are
+    made again when the strands move along the pattern."""
     width = float(strand.width)
-    sides = []
+    sides, places = [], []
     for side in (0, 1):
         if not _has_rounded_end(strand, side):
             sides.append(None)
+            places.append(())
             continue
         seamless = _joint_is_seamless(strand, side)
-        partners = ()
+        met = ()
         if seamless:
             end = strand.start if side == 0 else strand.end
-            partners = tuple(
-                (id(partner), _path_signature(partner.get_path()), float(partner.width),
-                 QColor(partner.color).rgba() == fill.rgba(), _frame_of(partner, style, frames))
-                for partner in _joint_partners(strand, side, (end.x(), end.y())))
+            met = _joint_partners(strand, side, (end.x(), end.y()))
+        partners = tuple((id(partner), _path_signature(partner.get_path()), float(partner.width),
+                          QColor(partner.color).rgba() == fill.rgba()) for partner in met)
+        places.append(tuple(_frame_of(partner, style, frames) for partner in met))
         lowered = side == 0 and bool(getattr(strand, '_start_cap_lowered', False))
         depth = None  # of an elliptical cap (the partner's width); None: round
         try:
@@ -1194,11 +1386,19 @@ def _joint_plan(strand, path, signature, fill, style, frame=(0.0, 1), frames=Non
         except Exception:
             pass
         sides.append((seamless, lowered, partners, depth))
-    key = (signature, width, fill.rgba(), _style_key(style), tuple(sides), frame)
+    places = tuple(places)
+    if REFERENCE:
+        return _place_joints(_joint_shapes(path, width, fill, style, sides), width, fill, style, frame, places, None)
+    key = (signature, width, fill.rgba(), _style_key(style), tuple(sides))
     store = _cache(strand, 'joints')
-    plan = store.get(key)
+    shapes = store.get(key)
+    if shapes is None:
+        shapes = _remember(store, key, _joint_shapes(path, width, fill, style, sides))
+    placed = (frame, places, clearance)
+    plan = shapes['plans'].get(placed)
     if plan is None:
-        plan = _remember(store, key, _build_joint_plan(path, width, fill, style, sides, frame))
+        plan = _remember(shapes['plans'], placed,
+                         _place_joints(shapes, width, fill, style, frame, places, clearance), limit=4)
     return plan
 
 
@@ -1207,14 +1407,30 @@ def _moved_frame(frame, distance):
     return frame[0] + frame[1] * distance, frame[1]
 
 
-def _build_joint_plan(path, width, fill, style, sides, frame=(0.0, 1)):
-    plan = {'keep': None, 'ops': []}
+def _joint_shapes(path, width, fill, style, sides):
+    """All of a joint plan that stays the same wherever the strands lie in
+    the pattern: {'keep': as in the plan, 'pieces': [piece, ...], 'plans':
+    the plans made from these shapes}.
+
+    A piece is a stretch of a centre line that is painted at a joint:
+    {'side', 'line': (points, normals), 'extend': how far past its ends the
+    texture runs, 'runs': its band runs, 'partner': which of the side's
+    partners the line is of (None: the strand's own), 'along': how far along
+    that line the stretch starts, 'regions': [(region it is painted in,
+    soft, the region's bounding rectangle)], 'bands': the runs prepared}."""
+    shapes = {'keep': None, 'pieces': [], 'plans': {}}
     if not any(sides):
-        return plan
+        return shapes
+
+    def piece(side, line, extend, runs, partner, along, regions):
+        shapes['pieces'].append({
+            'side': side, 'line': line, 'extend': extend, 'runs': runs, 'partner': partner, 'along': along,
+            'regions': [(region, soft, region.boundingRect()) for region, soft in regions], 'bands': {}})
+
     step = _band_step(width)
     points, normals = _sample_path(path, step)
     if len(points) < 2:
-        return plan
+        return shapes
     cuts = []
     reach = width * 2.5
     for side, described in enumerate(sides):
@@ -1226,19 +1442,18 @@ def _build_joint_plan(path, width, fill, style, sides, frame=(0.0, 1)):
         bodies = QPainterPath()
         bodies.setFillRule(Qt.WindingFill)
         same_width = []
-        for _id, partner_signature, partner_width, same_colour, partner_frame in partners:
+        for number, (_id, partner_signature, partner_width, same_colour) in enumerate(partners):
             if abs(partner_width - width) > 0.5:
                 continue  # another width: this end is a cap of its own
             partner_points, partner_normals = _sample_path(_path_from_signature(partner_signature), step)
             first, stop = _near(partner_points, center, reach)
             if stop - first >= 2:
                 near, near_normals = partner_points[first:stop], partner_normals[first:stop]
-                near_frame = _moved_frame(partner_frame, _length(partner_points, 0, first))
                 same_width.append((near, near_normals, first == 0, _body(near, partner_width), same_colour,
-                                   near_frame))
+                                   number, _length(partner_points, 0, first)))
         wedge = None
         if len(same_width) == 1:
-            near, near_normals, at_start, body, _same, _frame = same_width[0]
+            near, near_normals, at_start, body, _same, _number, _along = same_width[0]
             _tip, partner_out = _end_frame(near, near_normals, 0 if at_start else 1)
             normal = _mitre_normal((-direction[0], -direction[1]), (-partner_out[0], -partner_out[1]))
             if normal is not None:
@@ -1247,25 +1462,24 @@ def _build_joint_plan(path, width, fill, style, sides, frame=(0.0, 1)):
                 # the partner's bands start on top of them: no hairline
                 inset = (center[0] + normal[0], center[1] + normal[1])
                 cuts.append(_half_disc(inset, normal, reach).intersected(body))
-        for near, near_normals, _at_start, body, same_colour, near_frame in same_width:
+        for near, near_normals, _at_start, body, same_colour, number, along in same_width:
             bodies.addPath(body)
-            prepared = _styled(near, near_normals, width, fill, style, near_frame)
             # The disc's soft edge let the plain fill show as a hairline
             # across the bands: with the same colour on both sides, these
             # may be painted to the edge of the cap (1 px larger than the disc)
-            plan['ops'].append((side, prepared, cap.intersected(body), same_colour and not lowered))
+            regions = [(cap.intersected(body), same_colour and not lowered)]
             if wedge is not None:
-                plan['ops'].append((side, prepared, wedge, False))
+                regions.append((wedge, False))
+            piece(side, (near, near_normals), (0.0, 0.0), _bands(near, near_normals, width, fill, style),
+                  number, along, regions)
         outside = cap.subtracted(bodies) if not bodies.isEmpty() else cap
         if not outside.isEmpty():
             # the strand's own texture, carried straight on past its end
             first, stop = _near(points, center, reach)
             past = max(width / 2.0, depth or 0.0) + 2.0
-            prepared = _styled(points[first:stop], normals[first:stop], width, fill, style,
-                               _moved_frame(frame, _length(points, 0, first)),
-                               (past, 0.0) if side == 0 else (0.0, past),
-                               bands=cap_runs(center, direction, width, fill, style, depth))
-            plan['ops'].append((side, prepared, outside, False))
+            piece(side, (points[first:stop], normals[first:stop]), (past, 0.0) if side == 0 else (0.0, past),
+                  cap_runs(center, direction, width, fill, style, depth), None, _length(points, 0, first),
+                  [(outside, False)])
     cuts = [cut for cut in cuts if not cut.isEmpty()]
     if cuts:
         margin = 4.0 * width + 100.0
@@ -1273,7 +1487,46 @@ def _build_joint_plan(path, width, fill, style, sides, frame=(0.0, 1)):
         keep.addRect(path.boundingRect().adjusted(-margin, -margin, margin, margin))
         for cut in cuts:
             keep = keep.subtracted(cut)
-        plan['keep'] = keep
+        shapes['keep'] = keep
+    return shapes
+
+
+def _piece_bands(piece, number=None, clearance=None):
+    """A piece's band runs, prepared: all of them, or (``clearance`` given)
+    those that can paint inside its region ``number``."""
+    key = (number, clearance) if clearance is not None else None
+    prepared = piece['bands'].get(key)
+    if prepared is None:
+        runs = piece['runs']
+        if clearance is not None:
+            region, _soft, bounds = piece['regions'][number]
+            runs = _runs_near(runs, region, bounds, clearance)
+        prepared = _remember(piece['bands'], key, _prepare(runs), limit=8)
+    return prepared
+
+
+def _place_joints(shapes, width, fill, style, frame, places, clearance):
+    """The joint plan (see _joint_plan) made from ``shapes`` for a strand at
+    ``frame`` of the pattern whose partners are at ``places`` (a tuple of
+    frames for each side)."""
+    plan = {'keep': shapes['keep'], 'ops': []}
+    for piece in shapes['pieces']:
+        side = piece['side']
+        points, normals = piece['line']
+        start = frame if piece['partner'] is None else places[side][piece['partner']]
+        under, over = _texture_marks(points, normals, width, fill, style, _moved_frame(start, piece['along']),
+                                     piece['extend'])
+        whole = None
+        for number, (region, soft, bounds) in enumerate(piece['regions']):
+            if clearance is None:
+                if whole is None:
+                    whole = _prepare_marks(under) + _piece_bands(piece) + _prepare_marks(over)
+                prepared = whole
+            else:
+                prepared = (_prepare_marks(_marks_near(under, region, bounds, clearance))
+                            + _piece_bands(piece, number, clearance)
+                            + _prepare_marks(_marks_near(over, region, bounds, clearance)))
+            plan['ops'].append((side, prepared, region, soft))
     return plan
 
 
@@ -1294,20 +1547,28 @@ def _path_from_signature(signature):
     return path
 
 
-def _draw_joints(painter, plan, clip_paths, fill_path=None, sides=(0, 1)):
+def _draw_joints(painter, plan, clip_paths, fill_path=None, sides=(0, 1), clipped=None):
     """Paint a joint plan inside ``clip_paths`` and, when the strand has
-    just painted its own fill, inside that ``fill_path`` too."""
+    just painted its own fill, inside that ``fill_path`` too. ``clipped``:
+    the _Clipped the strand's body was drawn with, to go on with."""
     clip_paths = tuple(clip_paths)
     # (The regions are clipped by the painter, not cut out of the bands
     # beforehand: a band's edge lies exactly on its region's edge, and path
     # intersection gets such touching edges wrong.)
-    for side, prepared, region, soft in plan['ops']:
-        if side not in sides:
-            continue
-        if soft and fill_path is not None:
-            _draw(painter, prepared, clip_paths + (region,))
-        else:
-            _draw(painter, prepared, clip_paths + (fill_path, region))
+    own = clipped is None
+    if own:
+        clipped = _Clipped(painter)
+    try:
+        for side, prepared, region, soft in plan['ops']:
+            if side not in sides:
+                continue
+            if soft and fill_path is not None:
+                clipped.draw(prepared, clip_paths + (region,))
+            else:
+                clipped.draw(prepared, clip_paths + (fill_path, region))
+    finally:
+        if own:
+            clipped.done()
 
 
 def paint_joint_caps(painter, strand, fill, style, clip_paths, sides=(0, 1), fill_path=None):
@@ -1318,7 +1579,8 @@ def paint_joint_caps(painter, strand, fill, style, clip_paths, sides=(0, 1), fil
         return
     path = strand.get_path()
     frames = _pass_frames()
-    plan = _joint_plan(strand, path, _path_signature(path), QColor(fill), style, _frame_of(strand, style, frames), frames)
+    plan = _joint_plan(strand, path, _path_signature(path), QColor(fill), style, _frame_of(strand, style, frames),
+                       frames, _clearance(painter))
     _draw_joints(painter, plan, clip_paths, fill_path, sides)
 
 
@@ -1339,6 +1601,10 @@ def paint_mask_bevel(painter, mask, mask_fill_path):
     signature = _path_signature(path)
     frames = _pass_frames()
     frame = _frame_of(top, style, frames)
-    plan = _joint_plan(top, path, signature, fill, style, frame, frames)
-    _draw(painter, _body_bands(top, path, signature, fill, style, frame), (mask_fill_path, plan['keep']))
-    _draw_joints(painter, plan, (mask_fill_path,))
+    plan = _joint_plan(top, path, signature, fill, style, frame, frames, _clearance(painter))
+    clipped = _Clipped(painter)
+    try:
+        clipped.draw(_body_bands(top, path, signature, fill, style, frame), (mask_fill_path, plan['keep']))
+        _draw_joints(painter, plan, (mask_fill_path,), clipped=clipped)
+    finally:
+        clipped.done()

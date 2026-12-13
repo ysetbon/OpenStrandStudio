@@ -406,7 +406,11 @@ def test_a_long_chain_is_followed_to_its_first_strand():
 @pytest.mark.parametrize("material", MATERIALS)
 def test_a_long_chain_paints_the_same_strand_by_strand_as_in_one_repaint(material, failures):
     canvas, strands = long_chain(material)
-    view = SimpleNamespace(zoom=1.0)
+    view = BY_KEY['long_chain']     # at half size: the whole chain is in the picture
+    for point in (strands[0].start, strands[200].start, strands[-1].end):
+        x = (point.x() - scenes.SIZE[0] / 2.0) * view.zoom + scenes.SIZE[0] / 2.0
+        y = (point.y() - scenes.SIZE[1] / 2.0) * view.zoom + scenes.SIZE[1] / 2.0
+        assert 0 < x < scenes.SIZE[0] and 0 < y < scenes.SIZE[1], "a part of the chain is outside the picture"
     with strand_style.paint_pass():
         together = pixels(scenes.paint(view, strands))
     alone = pixels(scenes.paint(view, strands))

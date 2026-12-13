@@ -94,9 +94,14 @@ def paint_app(out):
     import tempfile
 
     from PyQt5.QtWidgets import QApplication
-    os.environ.setdefault("APPDATA", tempfile.mkdtemp(prefix="oss_gallery_"))
     os.environ["OPENSTRAND_KEYCHAIN"] = "off"
     import test_strand_texture_app as live_tests
+    # the app's settings and undo files go to folders of this run's own
+    for name in live_tests.OWN_FOLDERS:
+        if name != "HOME" or sys.platform == "darwin":
+            os.environ[name] = tempfile.mkdtemp(prefix="oss_gallery_")
+    if sys.platform == "darwin":
+        (Path(os.environ["HOME"]) / "Library" / "Application Support").mkdir(parents=True)
     app = QApplication.instance() or QApplication([])
     cwd = os.getcwd()
     os.chdir(ROOT / "src")

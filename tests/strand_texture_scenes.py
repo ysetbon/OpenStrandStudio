@@ -270,6 +270,35 @@ def _chain(material):
     return canvas, chain(canvas, [(25, 60), (120, 60), (205, 130), (290, 60), (380, 110), (300, 215)], width=34)
 
 
+LONG = 230      # more strands than any walk up a chain was once cut off at (200)
+
+
+def long_chain(material, count=LONG):
+    """``count`` strands attached end to start: rows of seventeen in a line,
+    each row joined to the next by one strand down, the rows running to and
+    fro (laid out for a view at half size). Returns (canvas, strands)."""
+    canvas = canvas_for(material)
+    points = []
+    row = 0
+    while len(points) < count + 1:
+        across = [-181 + 46 * column for column in range(18)]
+        points.extend((x, -110 + 40 * row) for x in (across if row % 2 == 0 else reversed(across)))
+        row += 1
+    points = points[:count + 1]
+    strands = [add(canvas, points[0], points[1], width=16, name="1_1")]
+    for index, point in enumerate(points[2:]):
+        strands.append(attach(canvas, strands[-1], 1, point, f"1_{index + 2}", folded=False))
+    return canvas, strands
+
+
+@scene('long_chain', 'Attached strands', 'A chain of 230 strands',
+       'One cord running to and fro in rows of seventeen strands, seen at half size. The pattern runs on through '
+       'every joint to the last strand; it does not start again anywhere, also not in the twelfth row, where the '
+       '200th strand is.', zoom=0.5)
+def _long_chain(material):
+    return long_chain(material)
+
+
 @scene('three_on_joint', 'Attached strands', 'Two strands attached at the same end',
        'Both branches carry the pattern on from the first strand; the joint has no hole and no patch of plain '
        'colour.')

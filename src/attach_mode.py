@@ -473,9 +473,11 @@ class AttachMode(QObject):
                     except RuntimeError:
                         pass
 
-        # Replace with our optimized paint event
+        # Replace with our optimized paint event (one paint pass, as the canvas's own:
+        # the pattern of a Strand Style is then worked out once for a chain of strands)
         try:
-            self.canvas.paintEvent = optimized_paint_event.__get__(self.canvas, type(self.canvas))
+            from strand_style import in_paint_pass
+            self.canvas.paintEvent = in_paint_pass(optimized_paint_event).__get__(self.canvas, type(self.canvas))
         except RuntimeError:
             return
 

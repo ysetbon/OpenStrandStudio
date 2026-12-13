@@ -18,11 +18,13 @@ the same things are checked of all of them:
 import os
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 SRC_DIR = Path(__file__).resolve().parents[1] / "src"
 TESTS_DIR = Path(__file__).resolve().parent
+ROOT = TESTS_DIR.parent
 for folder in (SRC_DIR, TESTS_DIR):
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
@@ -366,6 +368,125 @@ def test_a_recoloured_strand_has_no_trace_of_the_old_colour(material):
     close = ((abs(after[:, :, 2] - old.red()) < 6) & (abs(after[:, :, 1] - old.green()) < 6)
              & (abs(after[:, :, 0] - old.blue()) < 6))
     assert not close.any()
+
+
+# --------------------------------------------------------------------------
+# Long chains: the pattern is followed to the first strand, however far that is
+# --------------------------------------------------------------------------
+LONG = scenes.LONG
+
+
+def long_chain(material='rope'):
+    return scenes.long_chain(material)
+
+
+def true_frames(strands):
+    """Each strand's place in the pattern, added up from the first strand."""
+    frames, phase = [], 0.0
+    for index, strand in enumerate(strands):
+        if index:
+            phase = round(phase + strands[index - 1].get_path().length(), 2)
+        frames.append((phase, 1))
+    return frames
+
+
+def test_a_long_chain_is_followed_to_its_first_strand():
+    _canvas, strands = long_chain()
+    truth = true_frames(strands)
+    assert truth[-1][0] > 2000
+    # each strand asked on its own
+    assert [strand_style.pattern_frame(strand) for strand in strands] == truth
+    # in one repaint, from the first strand on, and from the last strand back
+    known = {}
+    assert [strand_style.pattern_frame(strand, known) for strand in strands] == truth
+    known = {}
+    assert [strand_style.pattern_frame(strand, known) for strand in reversed(strands)] == truth[::-1]
+
+
+@pytest.mark.parametrize("material", MATERIALS)
+def test_a_long_chain_paints_the_same_strand_by_strand_as_in_one_repaint(material, failures):
+    canvas, strands = long_chain(material)
+    view = SimpleNamespace(zoom=1.0)
+    with strand_style.paint_pass():
+        together = pixels(scenes.paint(view, strands))
+    alone = pixels(scenes.paint(view, strands))
+    assert (together == alone).all(), f"{int((together != alone).any(axis=2).sum())} pixels differ"
+    for strand in strands:
+        if hasattr(strand, '_strand_style_cache'):
+            del strand._strand_style_cache
+    fresh = pixels(scenes.paint(view, list(strands)))
+    assert (fresh == alone).all()
+    assert not failures, failures
+
+
+@pytest.fixture()
+def save_image(monkeypatch, tmp_path):
+    """The app's Save Image, run for a canvas: returns the saved picture."""
+    cwd = os.getcwd()
+    os.chdir(ROOT / "src")
+    try:
+        import main_window
+    finally:
+        os.chdir(cwd)
+    target = tmp_path / "saved.png"
+    monkeypatch.setattr(main_window.QFileDialog, 'getSaveFileName',
+                        staticmethod(lambda *args, **kwargs: (str(target), 'PNG Files (*.png)')))
+
+    def save(canvas):
+        canvas.resize(*scenes.SIZE)
+        for name, value in (('pan_offset_x', 0), ('pan_offset_y', 0), ('zoom_factor', 1.0), ('show_grid', False),
+                            ('selected_strand', None), ('current_strand', None), ('should_draw_names', False)):
+            setattr(canvas, name, value)
+        if target.exists():
+            target.unlink()
+        main_window.MainWindow.save_canvas_as_image(SimpleNamespace(canvas=canvas))
+        saved = QImage(str(target))
+        assert not saved.isNull(), "no image was saved"
+        return saved
+    return save
+
+
+@pytest.mark.parametrize("order", ("first strand first", "last strand first"))
+def test_a_saved_image_of_a_long_chain_has_the_pattern_of_the_canvas(order, save_image, monkeypatch, failures):
+    canvas, strands = long_chain('rope')
+    truth = dict(zip(map(id, strands), true_frames(strands)))
+    if order == "last strand first":
+        canvas.strands.reverse()
+    used, passes = {}, []
+    real = strand_style.pattern_frame
+
+    def watched(strand, known=None):
+        frame = real(strand, known)
+        used.setdefault(id(strand), set()).add(frame)
+        passes.append(strand_style._PASS['depth'])
+        return frame
+    monkeypatch.setattr(strand_style, 'pattern_frame', watched)
+    saved = save_image(canvas)
+    assert not failures, failures
+    assert set(used) == set(truth)
+    wrong = [strand.layer_name for strand in strands if used[id(strand)] != {truth[id(strand)]}]
+    assert not wrong, f"saved with another place in the pattern: {wrong[:5]} ({len(wrong)} strands)"
+    assert passes and min(passes) >= 1, "the image is painted as one pass, the chain walked once"
+    # and the saved image shows the pattern: it is not what is saved with the look off
+    canvas.strand_style_enabled = False
+    plain = save_image(canvas)
+    assert (pixels(saved) != pixels(plain)).any()
+    assert (saved.width(), saved.height()) == (scenes.SIZE[0] * 4, scenes.SIZE[1] * 4)
+
+
+def test_a_paint_handler_run_as_a_pass_shares_what_it_works_out():
+    depths = []
+
+    def handler(canvas, event):
+        """the handler's own words"""
+        depths.append(strand_style._PASS['depth'])
+        return 'painted'
+    wrapped = strand_style.in_paint_pass(handler)
+    assert wrapped('canvas', 'event') == 'painted' and depths == [1]
+    assert wrapped.__doc__ == handler.__doc__
+    with strand_style.paint_pass():
+        wrapped('canvas', 'event')
+    assert depths == [1, 2] and strand_style._PASS['depth'] == 0 and strand_style._PASS['frames'] is None
 
 
 # --------------------------------------------------------------------------

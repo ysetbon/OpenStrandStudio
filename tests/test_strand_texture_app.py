@@ -60,11 +60,22 @@ def grown(mask, by=1):
     return out
 
 
+OWN_FOLDERS = ("APPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "HOME")
+
+
 @pytest.fixture(scope="module")
 def window(tmp_path_factory):
     app = QApplication.instance() or QApplication([])
-    old_appdata = os.environ.get("APPDATA")
-    os.environ["APPDATA"] = str(tmp_path_factory.mktemp("appdata"))
+    # Everything the app keeps (settings, the undo history's files) goes to this run's own
+    # folders: two runs side by side would otherwise step through each other's undo files.
+    # The settings are found through APPDATA, the undo history through Qt's app data folder,
+    # which follows XDG_DATA_HOME on Linux and the home folder on macOS.
+    old_env = {name: os.environ.get(name) for name in OWN_FOLDERS}
+    for name in OWN_FOLDERS:
+        if name != "HOME" or sys.platform == "darwin":
+            os.environ[name] = str(tmp_path_factory.mktemp(name.lower()))
+    if sys.platform == "darwin":
+        (Path(os.environ["HOME"]) / "Library" / "Application Support").mkdir(parents=True)
     cwd = os.getcwd()
     os.chdir(ROOT / "src")
     try:
@@ -81,10 +92,11 @@ def window(tmp_path_factory):
     yield w
     w._confirm_close_with_dirty_tabs = lambda *a, **k: True
     w.close()
-    if old_appdata is None:
-        os.environ.pop("APPDATA", None)
-    else:
-        os.environ["APPDATA"] = old_appdata
+    for name, value in old_env.items():
+        if value is None:
+            os.environ.pop(name, None)
+        else:
+            os.environ[name] = value
 
 
 class Live:
@@ -669,3 +681,83 @@ def test_deleting_the_attached_strand_and_closing_the_knot(live, material):
     live.check()
     live.layers('close_knot', ['1_2'])
     live.check()
+
+
+# ----------------------------------------------------------------------------
+# One paint pass, a saved image, this run's own folders
+# ----------------------------------------------------------------------------
+@pytest.fixture()
+def frames_asked(monkeypatch):
+    """Every pattern frame the app asks for: (layer name, depth of paint passes it was asked in)."""
+    asked = []
+    real = strand_style.pattern_frame
+
+    def watched(strand, known=None):
+        asked.append((getattr(strand, 'layer_name', '?'), strand_style._PASS['depth']))
+        return real(strand, known)
+    monkeypatch.setattr(strand_style, 'pattern_frame', watched)
+    return asked
+
+
+def test_dragging_and_attaching_paint_in_one_pass(live, frames_asked):
+    """The move and attach modes paint the canvas themselves while the mouse is down: as the
+    canvas's own repaint, they work a chain's pattern out once, not once for every strand."""
+    weave(live, 'rope')
+    pump(60)
+    del frames_asked[:]
+    live.drag('2_1', 'end', (420, 600))
+    dragged = list(frames_asked)
+    assert dragged, "nothing was painted during the drag"
+    assert all(depth >= 1 for _name, depth in dragged), sorted({name for name, depth in dragged if depth < 1})
+    del frames_asked[:]
+    live.attach('2_1', 1, (560, 520))
+    attached = list(frames_asked)
+    assert attached, "nothing was painted while attaching"
+    assert all(depth >= 1 for _name, depth in attached), sorted({name for name, depth in attached if depth < 1})
+    live.check()
+
+
+@pytest.mark.parametrize("material", MATERIALS)
+def test_a_saved_image_shows_the_material(live, material, frames_asked, monkeypatch, tmp_path):
+    import main_window
+    weave(live, material)
+    live.call('window_view', op='deselect')
+    target = tmp_path / "picture.png"
+    monkeypatch.setattr(main_window.QFileDialog, 'getSaveFileName',
+                        staticmethod(lambda *args, **kwargs: (str(target), 'PNG Files (*.png)')))
+    grid = live.canvas.show_grid
+    live.canvas.show_grid = False
+    try:
+        del frames_asked[:]
+        live.window.save_canvas_as_image()
+        asked = list(frames_asked)
+        saved = QImage(str(target))
+        assert not saved.isNull(), "no image was saved"
+        assert not live.failures, live.failures
+        assert all(depth >= 1 for _name, depth in asked)
+        on_canvas = {name: strand_style.pattern_frame(live.strand(name)) for name in ('1_1', '1_2', '2_1')}
+        assert on_canvas['1_2'][0] > 0
+        target.unlink()
+        live.canvas.strand_style_enabled = False
+        live.window.save_canvas_as_image()
+        plain = QImage(str(target))
+    finally:
+        live.canvas.strand_style_enabled = True
+        live.canvas.show_grid = grid
+    assert (saved.width(), saved.height()) == (live.canvas.width() * 4, live.canvas.height() * 4)
+    with_look, without = pixels(QPixmap.fromImage(saved)), pixels(QPixmap.fromImage(plain))
+    changed = (with_look != without).any(axis=2)
+    assert changed.any(), "the saved image is the plain one"
+    # the look is only where the plain image has strands
+    drawn = grown(without[:, :, 3] > 0, by=2)
+    assert not (changed & ~drawn).any()
+    live.check()
+
+
+@pytest.mark.skipif(sys.platform.startswith("win"), reason="Qt on Windows asks the system for its data folder")
+def test_the_window_keeps_its_undo_files_in_this_runs_own_folder(window, tmp_path_factory):
+    own = Path(tmp_path_factory.getbasetemp()).resolve()
+    kept = Path(window.layer_panel.undo_redo_manager.get_temp_dir()).resolve()
+    assert own in kept.parents, f"{kept} is not under {own}"
+    home = Path.home().resolve()
+    assert home not in kept.parents or own in kept.parents

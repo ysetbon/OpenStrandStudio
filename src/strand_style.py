@@ -47,6 +47,7 @@ them.
 
 import math
 from contextlib import contextmanager
+from functools import wraps
 
 from PyQt5.QtCore import QPointF, Qt
 from PyQt5.QtGui import QColor, QPainterPath, QPainterPathStroker
@@ -797,10 +798,6 @@ def _path_length(strand):
     return length
 
 
-# How many strands up a chain of attached strands the pattern is followed
-PATTERN_CHAIN = 200
-
-
 def pattern_frame(strand, known=None):
     """Where a strand lies in its texture's pattern: (phase, direction).
     The strand's start is ``phase`` px along the pattern, which it runs with
@@ -808,7 +805,11 @@ def pattern_frame(strand, known=None):
 
     A strand of its own starts the pattern. One attached to another carries
     the pattern on from it: from the end of its parent it runs on with it,
-    from the start of its parent it runs away the other way.
+    from the start of its parent it runs away the other way. The chain is
+    followed to its first strand however long it is: stopping part way would
+    give a strand another frame when asked on its own than when asked after
+    the strands it hangs from, and so another pattern in a saved image than
+    on the canvas.
 
     ``known`` (a dict, for one repaint) keeps the frames worked out on the
     way, the strand's and those of the strands it hangs from, so the strands
@@ -818,7 +819,7 @@ def pattern_frame(strand, known=None):
     chain = []
     seen = set()
     frame = None
-    while len(chain) < PATTERN_CHAIN:
+    while True:
         frame = known.get(id(strand))
         if frame is not None:
             break
@@ -866,6 +867,16 @@ def paint_pass():
         if _PASS['depth'] <= 0:
             _PASS['depth'] = 0
             _PASS['frames'] = None
+
+
+def in_paint_pass(paint):
+    """``paint`` (a paint handler that stands in for the canvas's own, as the
+    move and attach modes install while dragging), run as one paint pass."""
+    @wraps(paint)
+    def run(*args, **kwargs):
+        with paint_pass():
+            return paint(*args, **kwargs)
+    return run
 
 
 def _pass_frames():

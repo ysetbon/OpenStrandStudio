@@ -362,8 +362,13 @@ def test_the_pattern_frame_is_not_worked_out_without_a_texture(monkeypatch):
     canvas = StyleCanvas(default='tube')
     parent = canvas.add(make_strand(start=(40, 120), end=(200, 120), cp1=(90, 120), cp2=(150, 120)))
     child = _attached(canvas, parent, 1, (300, 120), "1_2")
-    monkeypatch.setattr(strand_style, 'pattern_frame', lambda strand: pytest.fail('not needed for bands'))
+    asked = []
+    # (the real signature: a call must reach the list, not fail on its arguments
+    # where the paint path would swallow the error)
+    monkeypatch.setattr(strand_style, 'pattern_frame',
+                        lambda strand, known=None: asked.append(strand) or (0.0, 1))
     render([parent, child])
+    assert not asked, 'not needed for bands'
 
 
 def test_a_loop_of_parents_does_not_hang():

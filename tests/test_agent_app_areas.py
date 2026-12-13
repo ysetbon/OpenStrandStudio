@@ -606,6 +606,20 @@ def test_agent_sets_the_project_strand_style_in_settings_with_one_undo_step(tab,
                                 ({"strand_style": "yes"}, "true/false")]:
             with pytest.raises((AppError, Exception), match=message):
                 tab.runner.app_tool("app_settings", {"op": "set", "values": values})
+        # A material: its pattern strength and size are read and reported like the other values.
+        tab.runner.app_tool("app_settings", {"op": "set", "values": {
+            "strand_style_default": {"preset": "rope", "pattern": 30}}})
+        summary, text = tab.runner.app_tool("app_settings", {"op": "set", "values": {
+            "strand_style_default": {"pattern": 80, "scale": 150}}})
+        record = strand_style.project_default(canvas)
+        assert (record["texture"], record["pattern"], record["scale"]) == ("rope", 80, 150)
+        assert "nothing to change" not in summary + text and "strand_style_default" in summary + text
+        summary, text = tab.runner.app_tool("read_settings", {})
+        assert "'texture': 'rope'" in text and "'pattern': 80" in text and "'scale': 150" in text
+        # what was read, given back, changes nothing
+        read = tab.bridge.setting_value("strand_style_default")
+        summary, text = tab.runner.app_tool("app_settings", {"op": "set", "values": {"strand_style_default": read}})
+        assert "nothing to change" in summary + text and strand_style.project_default(canvas) == record
     finally:
         tab.runner.app_tool("app_settings", {"op": "set", "values": {
             "strand_style": old[0], "strand_style_default": dict(old[1])}})

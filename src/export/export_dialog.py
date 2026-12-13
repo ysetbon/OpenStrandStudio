@@ -1307,13 +1307,14 @@ class ExportDialog(QDialog):
                 pages.append((items, n, indices, len(page_groups(len(items), o))))
         self._preview_index = min(self._preview_index, len(pages) - 1)
         items, page_number, indices, total = pages[self._preview_index]
-        rects = [self.world_rect_for_item(i) for i in items]
-        step_offset = page_number * o.per_page()
-        page = layout_page(o, page_number + 1, total, indices, items, step_offset, art_aspect(rects))
-        for i in indices:
+        # Measure before laying out: the page's own designs, and the first
+        # one of the PDF (an artwork-sized page takes its shape from it).
+        for i in sorted(set(indices) | {0}):
             if self._bounds_of(items[i]) is None and o.area == 'artwork':
                 self._measure_one(items[i])
         rects = [self.world_rect_for_item(i) for i in items]
+        step_offset = page_number * o.per_page()
+        page = layout_page(o, page_number + 1, total, indices, items, step_offset, art_aspect(rects))
 
         def scene_for(i):
             try:

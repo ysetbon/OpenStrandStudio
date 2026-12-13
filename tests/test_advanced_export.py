@@ -1017,3 +1017,36 @@ def test_dialog_matches_the_apps_dialogs(app, tmp_path):
         assert not dialog._bounds, "the old measurements were kept for the new list"
         dialog.reject()
         dialog.deleteLater()
+
+
+def test_pdf_preview_of_an_artwork_sized_page_uses_the_measured_artwork(app, tmp_path):
+    """An artwork-sized PDF page takes its shape from the PDF's first design
+    (here the tall Plait). Previewing the second page first, before that
+    design was measured, must still give the page its real shape, not the
+    shape of the fallback rectangle."""
+    import time
+    from export.export_bounds import artwork_bounds, world_rect_for
+    from export.export_dialog import ExportDialog
+    from export.export_settings import ExportSettings, SettingsStore
+    files = []
+    for name, source in (("a_plait.json", PLAIT), ("b_bridge.json", BRIDGE), ("c_bridge.json", BRIDGE)):
+        shutil.copy(source, tmp_path / name)
+        files.append(str(tmp_path / name))
+    store = SettingsStore(str(tmp_path / "export_settings.json"))
+    store.last = ExportSettings(format="pdf", paper="artwork", area="artwork", source="files", rows=1, columns=2)
+    dialog = ExportDialog(None, "en", "light", store=store)
+    dialog.set_files(files)
+    dialog._preview_index = 1   # the second page, before anything is drawn
+    deadline = time.time() + 20
+    while dialog.preview.image is None and time.time() < deadline:
+        app.processEvents()
+    image = dialog.preview.image
+    context, scene, options = load(PLAIT, format="pdf", paper="artwork", area="artwork", rows=1, columns=2)
+    world = world_rect_for(options, own_bounds=artwork_bounds(scene, options))
+    context.close()
+    width, height = options.paper_size_mm(world.width() / world.height())
+    assert abs(image.height() / image.width() - height / width) < 0.02
+    fallback = options.paper_size_mm(440 / 340)
+    assert abs(height / width - fallback[1] / fallback[0]) > 0.3, "the test cannot tell the two apart"
+    dialog.reject()
+    dialog.deleteLater()

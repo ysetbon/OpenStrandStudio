@@ -254,7 +254,7 @@ src/export_translations.py   the dialog's texts in the app's twelve languages
 
 ## Verification
 
-`tests/test_advanced_export.py` (59 tests) checks:
+`tests/test_advanced_export.py` (60 tests) checks:
 
 - **PNG**:
   - exact pixel sizes, a transparent background and the DPI metadata

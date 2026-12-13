@@ -1109,3 +1109,39 @@ def test_dialog_layout_warnings_belong_to_the_page_shown(app, tmp_path):
     assert dialog.t("warn_text_cut") in dialog.message_label.text()
     dialog.reject()
     dialog.deleteLater()
+
+
+def test_dialog_says_after_the_export_what_was_cut_in_the_pdf(app, tmp_path):
+    """Text the PDF had to cut, descriptions it had to cut and spacing it had
+    to reduce are said when the export ends, from the job's own record: the
+    preview's warning is replaced then, and may never have been drawn."""
+    import time
+    from export.export_dialog import ExportDialog
+    from export.export_settings import ExportSettings, SettingsStore
+    store = SettingsStore(str(tmp_path / "export_settings.json"))
+    store.last = ExportSettings(format="pdf", source="files", rows=1, columns=3)
+    dialog = ExportDialog(None, "en", "light", store=store)
+    dialog.set_files([str(PLAIT), str(BRIDGE)])
+    dialog.folder_edit.setText(str(tmp_path))
+    deadline = time.time() + 20
+    while dialog.preview.image is None and time.time() < deadline:
+        app.processEvents()
+    # Changed after the last preview, and exported before the next one.
+    dialog.title_edit.setText("word " * 3000)
+    dialog.spacing_h_spin.setValue(100.0)
+    dialog.options.captions[dialog.items[1].key] = "a description " * 400
+    dialog._preview_timer.stop()
+    assert dialog.start_export() is not None
+    deadline = time.time() + 60
+    while dialog.last_summary is None and time.time() < deadline:
+        app.processEvents()
+    summary = dialog.last_summary
+    assert summary is not None and len(summary.written) == 1 and not summary.errors
+    assert ("caption_too_long", 2) in summary.warnings
+    shown = dialog.message_label.text()
+    assert dialog.t("warn_text_cut") in shown
+    assert dialog.t("warn_layout_tight") in shown
+    assert dialog.t("error_caption_long", n=2) in shown
+    assert dialog.t("error_caption_long", n=1) not in shown
+    dialog.reject()
+    dialog.deleteLater()

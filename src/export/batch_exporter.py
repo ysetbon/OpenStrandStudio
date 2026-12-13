@@ -32,7 +32,7 @@ class ExportSummary:
     written: list = field(default_factory=list)     # paths
     skipped: list = field(default_factory=list)     # (title, reason)
     errors: list = field(default_factory=list)      # (title, message)
-    warnings: set = field(default_factory=set)
+    warnings: set = field(default_factory=set)      # names; ('caption_too_long', step) for a cut caption
     cancelled: bool = False
     folder: str = ''
     seconds: float = 0.0
@@ -226,7 +226,7 @@ class ExportJob(QObject):
             if self._pdf is not None:
                 self._pdf.finish()
                 self.summary.written.append(self._pdf.path)
-                self.summary.warnings.update(w if isinstance(w, str) else w[0] for w in self._pdf.warnings)
+                self.summary.warnings.update(self._pdf.warnings)
                 self._pdf = None
 
     def _measure(self, index):

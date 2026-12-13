@@ -38,6 +38,7 @@ from .export_settings import (AREA_CUSTOM, AREA_SHARED, AREA_VIEWPORT, BACKGROUN
 
 PREVIEW_MAX_SIDE = 1400   # pixels of a preview picture at most
 PREVIEW_DELAY_MS = 250
+MAX_CAPTION_WARNINGS = 5  # steps named after an export whose descriptions were cut
 
 _EXTRA = {
     'dark': dict(field='#2B2B2B', ink='white', line='#555555', list='#3D3D3D', alt='#383838', head='#2C2C2C',
@@ -1397,6 +1398,23 @@ class ExportDialog(QDialog):
         self.progress.setValue(0)
         return job
 
+    def _summary_warnings(self, summary):
+        """What the finished export had to change in the files it wrote, said
+        from the job's own record: the preview may not have shown that page,
+        or may not have been drawn since the last change."""
+        found = summary.warnings
+        warnings = []
+        if 'raster_image' in found or 'texture_kept' in found:
+            warnings.append(self.t('warn_raster'))
+        if 'text_too_long' in found:
+            warnings.append(self.t('warn_text_cut'))
+        if 'cells_too_small' in found or 'margins_too_large' in found:
+            warnings.append(self.t('warn_layout_tight'))
+        steps = sorted({w[1] for w in found if isinstance(w, tuple) and w[0] == 'caption_too_long'})
+        for n in steps[:MAX_CAPTION_WARNINGS]:
+            warnings.append(self.t('error_caption_long', n=n))
+        return warnings
+
     def _set_running(self, running):
         self.export_button.setEnabled(not running)
         self.cancel_button.setText(self.t('cancel') if running else self.t('close'))
@@ -1427,10 +1445,7 @@ class ExportDialog(QDialog):
         if extra:
             text += ' (' + ', '.join(extra) + ')'
         self.status_label.setText(text)
-        warnings = []
-        if 'raster_image' in summary.warnings or 'texture_kept' in summary.warnings:
-            warnings.append(self.t('warn_raster'))
-        self._show_messages([], warnings)
+        self._show_messages([], self._summary_warnings(summary))
         if summary.errors and self.isVisible():
             from dialog_lifetime import exec_and_free
             box = self._message_box(self.t('errors_title'), '\n'.join('%s: %s' % e for e in summary.errors[:30]),

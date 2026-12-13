@@ -41,6 +41,8 @@ SUBTITLE_SCALE = 1.25
 SMALL_SCALE = 0.85
 CAPTION_MAX_SHARE = 0.4  # at most this share of a cell for its caption
 MIN_CELL_MM = 5.0        # a cell is never narrower or lower than this
+TITLE_MAX_SHARE = 0.35   # of the page's height inside the margins, for the title block
+HEADER_MAX_SHARE = 0.15  # the same for the header, and for the footer
 
 
 def is_rtl(text):
@@ -127,12 +129,23 @@ def layout_page(options, page_number, total_pages, indices, items, step_offset, 
         left, right, top, bottom = 2.0, w - 2.0, 2.0, h - 2.0
     body_font = _font(options)
     small = _font(options, SMALL_SCALE)
-    gap = options.font_size * 0.35  # mm between blocks: about half a line
+    # The text round the steps never takes the page: each block has a share
+    # of the page's height at most (longer text is cut with an ellipsis and
+    # reported), which leaves the steps a fifth of it at the very least.
+    inner = bottom - top
+    gap = min(options.font_size * 0.35, inner * 0.03)  # mm between blocks: about half a line
+
+    def capped(height, share):
+        if height > inner * share:
+            if 'text_too_long' not in page.warnings:
+                page.warnings.append('text_too_long')
+            return inner * share
+        return height
 
     # Header: logo and header text on every page, the title block on page 1.
     header_h = 0.0
     if options.header_text.strip():
-        header_h = _text_height_mm(options.header_text, small, right - left)
+        header_h = capped(_text_height_mm(options.header_text, small, right - left), HEADER_MAX_SHARE)
     logo_h = 0.0
     if options.logo_path and os.path.isfile(options.logo_path):
         logo_h = min(14.0, (bottom - top) * 0.1)
@@ -150,14 +163,16 @@ def layout_page(options, page_number, total_pages, indices, items, step_offset, 
         if options.author.strip():
             title_h += _text_height_mm(options.author, body_font, right - left)
         if title_h:
+            title_h = capped(title_h, TITLE_MAX_SHARE)
             page.title_rect = QRectF(left, top, right - left, title_h)
             top += title_h + gap * 2
 
     # Footer: footer text and the page number.
     footer_h = 0.0
     if options.footer_text.strip() or options.page_numbers:
-        footer_h = max(_text_height_mm(options.footer_text or '0', small, (right - left) * 0.75),
-                       _text_height_mm('0', small, right - left))
+        footer_h = max(capped(_text_height_mm(options.footer_text or '0', small, (right - left) * 0.75),
+                              HEADER_MAX_SHARE),
+                       min(_text_height_mm('0', small, right - left), inner * HEADER_MAX_SHARE))
         page.footer_rect = QRectF(left, bottom - footer_h, right - left, footer_h)
         bottom -= footer_h + gap
 
@@ -180,13 +195,16 @@ def layout_page(options, page_number, total_pages, indices, items, step_offset, 
     needed = max([_text_height_mm(c, body_font, cell_w) for c in captions] or [0.0])
     limit = cell_h * CAPTION_MAX_SHARE
     caption_h = min(needed, limit)
+    # the gap over a caption gives way in a low cell: the artwork always
+    # keeps half the cell or more
+    cell_gap = min(gap, cell_h * 0.1) if caption_h else 0.0
     for n, index in enumerate(indices):
         row, col = divmod(n, cols)
         x = left + col * (cell_w + sh)
         y = top + row * (cell_h + sv)
         cell = QRectF(x, y, cell_w, cell_h)
-        art = QRectF(x, y, cell_w, cell_h - (caption_h + gap if caption_h else 0.0))
-        caption_rect = QRectF(x, art.bottom() + (gap if caption_h else 0.0), cell_w, caption_h)
+        art = QRectF(x, y, cell_w, cell_h - caption_h - cell_gap)
+        caption_rect = QRectF(x, art.bottom() + cell_gap, cell_w, caption_h)
         fits = _text_height_mm(captions[n], body_font, cell_w) <= caption_h + 1e-6
         if not fits:
             page.warnings.append(('caption_too_long', step_offset + n + 1))
@@ -247,21 +265,30 @@ def paint_page(painter, page, options, items, world_rects, scene_for, units_per_
         for text, font in ((options.title, _font(options, TITLE_SCALE, True)),
                            (options.subtitle, _font(options, SUBTITLE_SCALE)),
                            (options.author, _font(options))):
-            if text.strip():
-                h = _text_height_mm(text, font, width)
-                _draw_text(painter, r(QRectF(page.title_rect.left(), y, width, h + 0.5)), text, font, text_color)
+            room = page.title_rect.bottom() - y
+            if text.strip() and room > 0:
+                h = min(_text_height_mm(text, font, width), room)  # cut where the block ends
+                _draw_text(painter, r(QRectF(page.title_rect.left(), y, width, h + 0.5)), text, font, text_color,
+                           elide=True)
                 y += h
     if page.header_rect is not None and options.header_text.strip():
         _draw_text(painter, r(page.header_rect), options.header_text, _font(options, SMALL_SCALE), text_color,
-                   Qt.AlignLeft | Qt.AlignTop if not is_rtl(options.header_text) else Qt.AlignRight | Qt.AlignTop)
+                   Qt.AlignLeft | Qt.AlignTop if not is_rtl(options.header_text) else Qt.AlignRight | Qt.AlignTop,
+                   elide=True)
     if page.logo_rect is not None and logo is not None:
         logo.draw(painter, r(page.logo_rect))
     if page.footer_rect is not None:
         small = _font(options, SMALL_SCALE)
         if options.footer_text.strip():
-            _draw_text(painter, r(page.footer_rect), options.footer_text, small, text_color,
-                       Qt.AlignLeft | Qt.AlignVCenter if not is_rtl(options.footer_text)
-                       else Qt.AlignRight | Qt.AlignVCenter)
+            # in the three quarters of the line it was measured for: the
+            # page number has the rest
+            rtl = is_rtl(options.footer_text)
+            room = QRectF(page.footer_rect)
+            room.setWidth(page.footer_rect.width() * 0.75)
+            if rtl:
+                room.moveRight(page.footer_rect.right())
+            _draw_text(painter, r(room), options.footer_text, small, text_color,
+                       (Qt.AlignRight if rtl else Qt.AlignLeft) | Qt.AlignVCenter, elide=True)
         if options.page_numbers:
             number = '%d / %d' % (page.number, page.total)
             align = Qt.AlignRight if not is_rtl(options.footer_text) else Qt.AlignLeft

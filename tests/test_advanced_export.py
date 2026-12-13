@@ -1050,3 +1050,62 @@ def test_pdf_preview_of_an_artwork_sized_page_uses_the_measured_artwork(app, tmp
     assert abs(height / width - fallback[1] / fallback[0]) > 0.3, "the test cannot tell the two apart"
     dialog.reject()
     dialog.deleteLater()
+
+
+def test_pdf_text_never_takes_the_steps_room(app):
+    """A title, header or footer of any length is cut to its share of the
+    page (and reported), so every cell and caption stays between them; in a
+    very low cell the artwork still has room above its caption."""
+    from export.export_settings import ExportSettings
+    from export.pdf_exporter import layout_page
+    items = pdf_items()[:4]
+    long = "a long line of words " * 400
+    options = ExportSettings(format="pdf", rows=2, columns=2, title=long, subtitle=long, author=long,
+                             header_text=long, footer_text=long)
+    page = layout_page(options, 1, 1, [0, 1, 2, 3], items, 0, 1.0)
+    assert "text_too_long" in page.warnings
+    assert page.header_rect.bottom() <= page.title_rect.top() and page.title_rect.bottom() <= page.footer_rect.top()
+    for cell in page.cells:
+        assert cell.cell.top() >= page.title_rect.bottom() and cell.cell.bottom() <= page.footer_rect.top() + 1e-6
+        assert cell.cell.height() > 20 and cell.art.height() > cell.cell.height() * 0.5 - 1e-6
+    # twelve rows on a small page: cells a few millimetres high
+    low = ExportSettings(format="pdf", paper="custom", custom_paper_width=60, custom_paper_height=60, margin_mm=5,
+                         rows=12, columns=1, spacing_v_mm=0, title="T")
+    twelve = (pdf_items() * 3)[:12]
+    page = layout_page(low, 1, 1, list(range(12)), twelve, 0, 1.0)
+    for cell in page.cells:
+        assert cell.art.height() > 0 and cell.caption_rect.bottom() <= cell.cell.bottom() + 1e-6
+        assert 5 - 1e-6 <= cell.cell.top() and cell.cell.bottom() <= 55 + 1e-6
+    # short text is laid out as before: nothing cut
+    plain = layout_page(ExportSettings(format="pdf", rows=2, columns=2, title="Square Knot", footer_text="F"),
+                        1, 1, [0, 1, 2, 3], items, 0, 1.0)
+    assert not plain.warnings
+
+
+def test_dialog_layout_warnings_belong_to_the_page_shown(app, tmp_path):
+    """The warning about spacing that does not fit shows with the preview it
+    is about, and goes when the layout fits again (not one refresh late)."""
+    import time
+    from export.export_dialog import ExportDialog
+    from export.export_settings import ExportSettings, SettingsStore
+    store = SettingsStore(str(tmp_path / "export_settings.json"))
+    store.last = ExportSettings(format="pdf", source="files", rows=1, columns=3)
+    dialog = ExportDialog(None, "en", "light", store=store)
+    dialog.set_files([str(PLAIT), str(BRIDGE)])
+    dialog.folder_edit.setText(str(tmp_path))
+    deadline = time.time() + 20
+    while dialog.preview.image is None and time.time() < deadline:
+        app.processEvents()
+    tight = dialog.t("warn_layout_tight")
+    assert tight not in dialog.message_label.text()
+    dialog.options.spacing_h_mm = 100.0
+    dialog._update_preview()
+    assert tight in dialog.message_label.text()
+    dialog.options.spacing_h_mm = 8.0
+    dialog._update_preview()
+    assert tight not in dialog.message_label.text()
+    dialog.options.title = "word " * 3000
+    dialog._update_preview()
+    assert dialog.t("warn_text_cut") in dialog.message_label.text()
+    dialog.reject()
+    dialog.deleteLater()

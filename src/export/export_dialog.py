@@ -1243,11 +1243,10 @@ class ExportDialog(QDialog):
         self.next_button.setEnabled(self._preview_index < count - 1)
         self.position_label.setText(self.t('preview_of', n=min(self._preview_index + 1, count), total=count)
                                     if count else '')
-        errors, warnings = self.validate()
         if not included:
             self.preview.set_image(None, message=self.t('preview_none'))
             self.info_label.setText('')
-            self._show_messages(errors, warnings)
+            self._show_messages(*self.validate())
             return
         if self.options.area in ('artwork', AREA_SHARED):
             needed = self._missing_bounds() if self.options.area == AREA_SHARED else \
@@ -1264,7 +1263,8 @@ class ExportDialog(QDialog):
                 self._preview_picture(included)
         except ProjectError as error:
             self.preview.set_image(None, message=str(error))
-        self._show_messages(errors, warnings)
+        # after the drawing: the page just laid out says what does not fit
+        self._show_messages(*self.validate())
 
     def _measure_one(self, item):
         try:
@@ -1333,6 +1333,8 @@ class ExportDialog(QDialog):
                 self._caption_warnings = getattr(self, '_caption_warnings', set()) | {warning[1]}
             elif warning in ('cells_too_small', 'margins_too_large'):
                 self._layout_tight = True
+            elif warning == 'text_too_long':
+                self._text_cut = True
 
     # -------------------------------------------------------- validation
     def validate(self):
@@ -1359,6 +1361,9 @@ class ExportDialog(QDialog):
         if o.format == FORMAT_PDF and getattr(self, '_layout_tight', False):
             warnings.append(self.t('warn_layout_tight'))
         self._layout_tight = False
+        if o.format == FORMAT_PDF and getattr(self, '_text_cut', False):
+            warnings.append(self.t('warn_text_cut'))
+        self._text_cut = False
         return errors, warnings
 
     def _show_messages(self, errors, warnings):

@@ -199,6 +199,7 @@ The dialog reports both cases. The whole artwork is never rasterized.
 
 - A title, subtitle and author on the first page.
 - An optional header, footer and logo (PNG, JPEG or SVG; an SVG logo stays vector) on every page.
+- The title block, the header and the footer each have a share of the page at most (35 %, 15 % and 15 % of the height inside the margins). Longer text is cut with "…" and the dialog warns, so the steps always keep their room.
 - Page numbers (*n / N*) and step numbers.
 - **Captions**: a description for each step, edited in the dialog's table. Tab or file names are used by default.
   - Captions wrap within their cell and never overlap the drawing or the neighbouring cells.
@@ -254,7 +255,7 @@ src/export_translations.py   the dialog's texts in the app's twelve languages
 
 ## Verification
 
-`tests/test_advanced_export.py` (60 tests) checks:
+`tests/test_advanced_export.py` (62 tests) checks:
 
 - **PNG**:
   - exact pixel sizes, a transparent background and the DPI metadata

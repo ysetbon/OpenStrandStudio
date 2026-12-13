@@ -30,6 +30,7 @@ Why 2.0? Masks now feel much more natural to use. Weaving is key to tying knots,
 - Precise angle/length controls
 - Grid snapping
 - Multilingual (EN/FR/IT/ES/PT/HE/DE)
+- **Advanced Export** (toolbar *Export…*, or Ctrl+Shift+E): batch PNG of any number of tabs or project files, native editable SVG with the over-under crossings kept as vector clip paths, and multi-page instructional PDFs with step captions (Hebrew included). Shared bounds keep a sequence of steps perfectly still from frame to frame. See [docs/advanced_export.md](docs/advanced_export.md).
 
 ## Screenshots
 

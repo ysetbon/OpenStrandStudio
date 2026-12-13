@@ -64,6 +64,16 @@ def color_hex(color):
     return '#%02x%02x%02x' % (color.red(), color.green(), color.blue())
 
 
+_XML_ILLEGAL = re.compile('[^\\x09\\x0A\\x0D\\x20-\\uD7FF\\uE000-\\uFFFD\\U00010000-\\U0010FFFF]')
+
+
+def xml_text(text):
+    """The text without the characters XML 1.0 cannot hold at all (control
+    characters such as U+001F): escaping does not help those, a parser
+    rejects the file. Tabs, line breaks and every other character stay."""
+    return _XML_ILLEGAL.sub('', str(text))
+
+
 def safe_id(text):
     """An XML id made of the text's letters, digits, '_', '-' and '.'."""
     text = re.sub(r'[^A-Za-z0-9_.-]', '_', str(text))
@@ -428,7 +438,8 @@ class SvgWriter:
     # ---------------------------------------------------------- write
     def wrap_clips(self, op, inner):
         """The op's elements inside one <g clip-path> per clip (editable)."""
-        if self.compatible or not op.clips:
+        # (compatible: clips are already in the geometry, except a bitmap's)
+        if not op.clips or (self.compatible and op.image is None):
             return inner
         text = inner
         for clip in reversed(op.clips):
@@ -470,9 +481,21 @@ def _same_coverage(shape, clips, result):
         painter.fillPath(result, Qt.black)
     a = _coverage(reference, rect)
     b = _coverage(candidate, rect)
-    differ = int((a != b).sum())
-    edge = max(int(a.sum() ** 0.5 * 4), 24)
-    return differ <= edge
+    wrong = a != b
+    if not wrong.any():
+        return True
+    # Only the pixels along the reference's outline may differ (the two
+    # rasterizations round an edge differently). A pixel inside it, or away
+    # from it, that differs is a lost or an added area, however small.
+    import numpy
+    padded = numpy.pad(a, 1)
+    h, w = a.shape
+    shifts = [padded[1 + dy:1 + dy + h, 1 + dx:1 + dx + w] for dy in (-1, 0, 1) for dx in (-1, 0, 1)]
+    grown = numpy.logical_or.reduce(shifts)
+    shrunk = numpy.logical_and.reduce(shifts)
+    if (wrong & ~(grown & ~shrunk)).any():
+        return False
+    return int(wrong.sum()) <= max(int(a.sum() ** 0.5 * 4), 24)
 
 
 def _role(op, strand):
@@ -516,6 +539,7 @@ def build_svg(scene, options, geometry, title=''):
         paint_artwork(painter, scene, options, geometry.world_rect)
     finally:
         painter.end()
+    title = xml_text(title)
     writer = SvgWriter(geometry.width, geometry.height, options.svg_mode, title=title)
     writer.warnings |= painter.warnings
     body = []
@@ -536,14 +560,14 @@ def build_svg(scene, options, geometry, title=''):
     artwork = []
     for tag, ops in runs:
         kind, strand = tag if isinstance(tag, tuple) else (None, None)
-        layer = getattr(strand, 'layer_name', '') if strand is not None else ''
+        layer = xml_text(getattr(strand, 'layer_name', '')) if strand is not None else ''
         if kind in ('strand', 'mask'):
             gid = writer.unique_id('%s_%s' % (kind, layer or 'unnamed'))
             label = layer or kind
             attrs = ' id="%s" data-layer-name=%s inkscape:label=%s data-kind="%s"' % (
                 gid, quoteattr(layer), quoteattr(label), kind)
             if kind == 'strand':
-                attrs += ' data-set="%s"' % escape(str(getattr(strand, 'set_number', '')))
+                attrs += ' data-set="%s"' % escape(xml_text(getattr(strand, 'set_number', '')), {'"': '&quot;'})
                 if getattr(strand, 'is_hidden', False):
                     attrs += ' data-hidden="true"'
             heading = '<title>%s</title>' % escape(label)
@@ -585,7 +609,7 @@ def build_svg(scene, options, geometry, title=''):
             data = path_data(path, transform)
             if not data:
                 continue
-            layer = getattr(strand, 'layer_name', '')
+            layer = xml_text(getattr(strand, 'layer_name', ''))
             lines.append('<path id="%s" data-layer-name=%s inkscape:label=%s d="%s" fill="none" '
                          'stroke="%s" stroke-width="1"/>'
                          % (writer.unique_id('centerline_%s' % (layer or 'unnamed')), quoteattr(layer),

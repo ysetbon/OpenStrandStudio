@@ -586,7 +586,7 @@ def expected_main_cue(w, b, checked_after):
     modes = {id(w.view_button): "mode_view", id(w.select_strand_button): "mode_select",
              id(w.rotate_button): "mode_rotate", id(w.angle_adjust_button): "mode_angle",
              id(w.move_button): "mode_move", id(w.attach_button): "mode_attach",
-             id(w.load_button): "toolbar_action", id(w.save_image_button): "toolbar_image"}
+             id(w.load_button): "toolbar_action", id(w.advanced_export_button): "toolbar_image"}
     if id(b) in modes:
         return modes[id(b)]
     if b in (lp.add_new_strand_button, lp.new_mask_button):

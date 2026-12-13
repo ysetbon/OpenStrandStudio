@@ -29,8 +29,11 @@ class ProjectError(ValueError):
 # ---------------------------------------------------------------- sorting
 def natural_key(text):
     """Sort key that orders numbers by value: Step_2 before Step_10."""
+    # re.split with a capture alternates text, digits, text, ...: the odd
+    # parts are the runs \d matched (str.isdigit would also accept "²",
+    # which int() refuses).
     parts = re.split(r'(\d+)', str(text).casefold())
-    return [(0, int(p), '') if p.isdigit() else (1, 0, p) for p in parts]
+    return [(0, int(p), '') if n % 2 else (1, 0, p) for n, p in enumerate(parts)]
 
 
 def natural_sorted(paths):
@@ -72,6 +75,8 @@ def project_state_of(project):
         raise ProjectError('not a project')
     settings = read_project_settings(project)
     if project.get('states'):
+        if not isinstance(project['states'], list):
+            raise ProjectError('the history cannot be read')
         states = [s for s in project['states'] if isinstance(s, dict) and isinstance(s.get('data'), dict)]
         if not states:
             raise ProjectError('the history holds no readable step')
@@ -83,7 +88,7 @@ def project_state_of(project):
         if chosen is None:
             try:
                 chosen = states[max(0, min(int(current) - 1, len(states) - 1))]
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):  # 1e400 reads as infinity
                 chosen = states[-1]
         state = chosen['data']
     elif 'strands' in project:
@@ -99,20 +104,32 @@ def project_state_of(project):
 
 
 def items_from_tabs(tab_manager, tab_ids=None):
-    """One item per open tab, in tab-bar order, from each tab's in-memory
-    snapshot (the active tab is captured first, so its unsaved changes are
-    in). Only the tabs in ``tab_ids`` when given, in the order given."""
+    """One item per open tab, in tab-bar order. Only the tabs in
+    ``tab_ids`` when given, in the order given.
+
+    The active tab is read straight from the canvas with the app's own
+    serializer, so its latest changes are in, saved to the undo history or
+    not. That is a read only: TabManager.capture_for_save is not used here,
+    because it ends a mask edit in progress and can add an undo step (and
+    so drop the redo steps) when the canvas is ahead of its history. The
+    other tabs come from their in-memory snapshots."""
     if tab_manager is None:
         return []
-    if not tab_manager.capture_for_save():
-        raise ProjectError('the active tab could not be captured')
     tabs = list(tab_manager.tabs)
     if tab_ids is not None:
         by_id = {t.id: t for t in tabs}
         tabs = [by_id[i] for i in tab_ids if i in by_id]
     items = []
     for tab in tabs:
-        data = tab_manager.tab_file_data(tab.id)
+        if tab.id == tab_manager.active_tab_id:
+            try:
+                data = _live_project_data(tab_manager)
+            except Exception as error:
+                items.append(ExportItem(key='tab:' + tab.id, title=tab_manager.title_for(tab), tab_id=tab.id,
+                                        error='cannot be read (%s)' % error.__class__.__name__))
+                continue
+        else:
+            data = tab_manager.tab_file_data(tab.id)
         # The tab's title, not its file's name, is what the user sees: the
         # tab's file is never opened here.
         item = ExportItem(key='tab:' + tab.id, title=tab_manager.title_for(tab), project=data,
@@ -120,6 +137,23 @@ def items_from_tabs(tab_manager, tab_ids=None):
         _check(item)
         items.append(item)
     return items
+
+
+def _live_project_data(tab_manager):
+    """The active tab as a project dict, read from the canvas without
+    changing anything (what TabManager.capture_active_session serializes,
+    minus the undo history)."""
+    from project_settings import PROJECT_SETTINGS_KEY, capture_project_settings
+    from save_load_manager import serialize_project_state
+    window = tab_manager.main_window
+    canvas = window.canvas
+    groups = {}
+    manager = getattr(window, 'group_layer_manager', None)
+    if manager is not None:
+        groups = manager.get_group_data()
+    data = dict(serialize_project_state(canvas.strands, groups, canvas))
+    data[PROJECT_SETTINGS_KEY] = capture_project_settings(canvas, getattr(window, 'settings_dialog', None))
+    return data
 
 
 def items_from_files(paths):

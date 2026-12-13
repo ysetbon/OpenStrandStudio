@@ -1,8 +1,8 @@
 # Advanced Export
 
-Advanced Export writes OpenStrand Studio designs as **PNG pictures**, **native SVG vector files** and **multi-page PDF documents**, one design or hundreds at a time. Open it with the **Export…** button next to *Save as Image* in the toolbar, or with **Ctrl+Shift+E** (⌘⇧E on a Mac).
+Advanced Export writes OpenStrand Studio designs as **PNG pictures**, **native SVG vector files** and **multi-page PDF documents**, one design or hundreds at a time. Open it with the **Export…** button in the toolbar, or with **Ctrl+Shift+E** (⌘⇧E on a Mac).
 
-*Save as Image* is unchanged. It still saves the canvas as you see it, at 4× size, with the current zoom and pan.
+**Export…** has taken the place of the toolbar's old *Image* button. For a single picture of what the canvas shows, choose the *Current view* export area. The old `save_canvas_as_image` routine is still in the code, because the agent's `save_image` tool uses it.
 
 Exporting never changes anything in the editor. Each design is loaded into a hidden export canvas of its own, using the app's own loader and drawn by the app's own drawing code. The visible canvas, the active tab, the selection, the undo history, the saved/unsaved state of each tab, the zoom and pan, the layer visibility, the groups and the project files on disk all stay as they were.
 
@@ -13,6 +13,14 @@ Exporting never changes anything in the editor. Each design is loaded into a hid
 | Preset, format, source (with a list to tick, untick and reorder the designs), export area and background, content, the options of the chosen format, output folder and file names | Live preview with ◀ ▶ navigation, zoom (− / + / Fit, Ctrl+wheel), the output size, and the number of files or pages | Export, Cancel/Close, Open Folder, progress bar, status line, and validation messages |
 
 The left side scrolls, so the dialog fits small screens and high-DPI Windows displays. The dialog follows the app's light and dark themes and all twelve languages; for Hebrew it is mirrored right to left.
+
+It is built from the same pieces as the app's other dialogs, so it looks like them:
+
+- the stylesheet, section frames, hints and colour swatches of the *Stylize End Side* and *Strand Style* dialogs
+- the Settings dialog's segmented `[ − | value | + ]` steppers and drop-down arrow
+- the blue tick boxes of the *Save tabs* and *Create Mask Grid* dialogs
+- a button row with the extra action first and Export / Close at the end
+- the app's own small name prompt (as *Rename Group*) and message boxes with translated buttons
 
 ## Sources
 
@@ -26,7 +34,7 @@ The left side scrolls, so the dialog fits small screens and high-DPI Windows dis
 
 In every source the list can be reordered by drag and drop or with *Up* / *Down*, and each design can be ticked or unticked.
 
-- **Open tabs** are read through the tab manager's own serialization, the same snapshot that Save writes. The active tab is captured first, so its latest unsaved changes are in.
+- **Open tabs**: the active tab is read straight from the canvas with the app's own serializer, so its latest changes are in, whether or not an undo step holds them yet. This is a read only: it adds no undo step, drops no redo step and does not end a mask edit. The other tabs come from the tab manager's in-memory snapshots, the same ones Save writes.
 - **Files** are only read, never opened in the editor and never written. They are sorted in natural order, so `Step_2.json` comes before `Step_10.json`.
   - A session file (several tabs saved together) gives one design per tab.
   - A file saved with its undo history exports the step that was showing when it was saved.
@@ -83,7 +91,7 @@ Use it for tutorial steps, animation frames and before/after pairs.
   - 1×, 2×, 4× or 8× of the drawing's own units.
   - Custom pixel dimensions. With *Keep aspect ratio* the drawing is never stretched: the world rectangle is widened evenly around its centre to fill the picture.
 - The picture is rasterized once at its final size, with the app's high-quality antialiasing. It is never a scaled-up screenshot.
-- **Write DPI** stores a resolution in the PNG; it does not change the number of pixels.
+- **Write DPI** stores a resolution in the PNG; it does not change the number of pixels. Without it, the file carries no resolution at all (no `pHYs` chunk).
 - **Memory**: a picture is refused before anything is allocated if a side is over 32,767 px, or if it needs more than 1 GiB (or 60 % of the free memory, when the system reports it). You get a message, not a crash.
 
 ## Batch export, file names and overwriting
@@ -185,7 +193,7 @@ The dialog reports both cases. The whole artwork is never rasterized.
   - artwork-sized (A4-wide, as tall as the artwork needs)
   - portrait or landscape
 - **Layout**: 1×1, 1×2, 2×1, 2×2, 2×3, 3×2, 3×3, 4×4, or custom rows × columns.
-- **Spacing and borders**: page margins, horizontal and vertical spacing, and optional cell borders.
+- **Spacing and borders**: page margins, horizontal and vertical spacing, and optional cell borders. If the margins or spacing leave no room for the cells, the spacing is reduced so every cell stays on the page, and the dialog says so.
 
 **Text**:
 
@@ -246,7 +254,7 @@ src/export_translations.py   the dialog's texts in the app's twelve languages
 
 ## Verification
 
-`tests/test_advanced_export.py` (48 tests) checks:
+`tests/test_advanced_export.py` (59 tests) checks:
 
 - **PNG**:
   - exact pixel sizes, a transparent background and the DPI metadata
@@ -268,7 +276,9 @@ src/export_translations.py   the dialog's texts in the app's twelve languages
   - vector pages contain Bézier operators and no images, while raster pages contain one image per step
 - **Batch**: numbering, broken files reported, "ask" never overwrites, and Cancel leaves no PDF or temporary file.
 - **State**: after exporting all open tabs, with unsaved changes in one, the active tab, the tab states, the selection, the zoom and pan, the undo history, the current mode and the project files on disk are unchanged.
-- **App**: *Save as Image* still writes its 4× picture. The button and Ctrl+Shift+E open the dialog, and the dialog previews and exports in Hebrew/dark and English/light. Every language has the dialog's texts.
+- **App**: Export has the *Image* button's place in the toolbar, and `save_canvas_as_image` still writes its 4× picture for the agent. The button and Ctrl+Shift+E open the dialog, and the dialog previews and exports in Hebrew/dark and English/light. Every language has the dialog's texts.
+- **Dialog style**: the dialog uses the End Style stylesheet and section frames, segmented steppers, tick boxes and colour swatches, in both themes.
+- **Robustness** (from code review): odd file names and damaged histories stay one file's problem; bad numbers in the settings file fall back to defaults; a failed settings save leaves nothing behind; a folder that cannot be made ends the export with an error; two designs renamed at once get different names; a damaged logo and impossible PDF spacing do not break the page.
 
 Beyond the test suite, both SVG modes were compared with the PNG over 96 scenes (all samples and every test scene in `tests/`). With librsvg, the mean difference per pixel stayed under 0.3 of 255, and the only differences are antialiasing at path edges.
 

@@ -11,12 +11,15 @@ PNG paints it on a QImage, PDF on a QPdfWriter page, SVG and the bounds on a
 RecordingPainter: the same calls in every case.
 """
 
+import math
+
 from PyQt5.QtCore import QLineF, QRectF, Qt
 from PyQt5.QtGui import QColor, QPainter, QPen, QTransform
 
 from .export_settings import BACKGROUND_CUSTOM, BACKGROUND_WHITE
 
 GRID_COLOR = QColor(200, 200, 200)  # StrandDrawingCanvas.draw_grid at zoom 1
+MAX_GRID_LINES = 20000              # a grid denser than this is not drawn
 
 
 def _tag(painter, value):
@@ -45,19 +48,17 @@ def draw_grid(painter, canvas, world_rect):
         painter.setPen(QPen(GRID_COLOR, 1))
         painter.setBrush(Qt.NoBrush)
         left, top, right, bottom = world_rect.left(), world_rect.top(), world_rect.right(), world_rect.bottom()
-        lines = []
-        x = int(left // size) * size
-        while x <= right:
-            if x >= left:
-                lines.append(QLineF(x, top, x, bottom))
-            x += size
-        y = int(top // size) * size
-        while y <= bottom:
-            if y >= top:
-                lines.append(QLineF(left, y, right, y))
-            y += size
-        for line in lines:
-            painter.drawLine(line)
+        # Lines by whole index (index * size), so a far-away rectangle cannot
+        # stall a loop of float additions, and never more than MAX_GRID_LINES.
+        first_x, last_x = math.ceil(left / size), math.floor(right / size)
+        first_y, last_y = math.ceil(top / size), math.floor(bottom / size)
+        count = max(last_x - first_x + 1, 0) + max(last_y - first_y + 1, 0)
+        if count > MAX_GRID_LINES or not all(math.isfinite(v) for v in (left, top, right, bottom)):
+            return
+        for i in range(first_x, last_x + 1):
+            painter.drawLine(QLineF(i * size, top, i * size, bottom))
+        for i in range(first_y, last_y + 1):
+            painter.drawLine(QLineF(left, i * size, right, i * size))
     finally:
         painter.restore()
 
@@ -74,6 +75,11 @@ def paint_artwork(painter, scene, options, world_rect=None, with_grid=True):
     # painter draws several designs (the cells of a PDF page), whose strands
     # can reuse the ids of the previous design's: start every design afresh.
     _reset_frame_cache(painter)
+    # RenderUtils sets a painter up once and marks it. A painter that draws
+    # several designs has its state restored after each (paint_into), which
+    # takes the render hints away but leaves the mark: set up afresh.
+    if hasattr(painter, '_renderutils_configured'):
+        del painter._renderutils_configured
     RenderUtils.setup_painter(painter, enable_high_quality=True)
     if with_grid and options.include_grid and world_rect is not None:
         draw_grid(painter, canvas, world_rect)

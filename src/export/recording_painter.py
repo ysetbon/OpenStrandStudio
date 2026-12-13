@@ -63,11 +63,9 @@ def _pen_reach(pen):
     """How far a stroke can reach past its path, in the pen's own units."""
     width = pen.widthF() or 1.0
     reach = width / 2.0
-    if pen.joinStyle() in (Qt.MiterJoin, Qt.SvgMiterJoin):
-        reach *= max(pen.miterLimit(), 1.0)
-    elif pen.capStyle() == Qt.SquareCap:
-        reach *= 1.4143
-    return reach
+    join = max(pen.miterLimit(), 1.0) if pen.joinStyle() in (Qt.MiterJoin, Qt.SvgMiterJoin) else 1.0
+    cap = 1.4143 if pen.capStyle() == Qt.SquareCap else 1.0  # a square cap's corner, on a diagonal
+    return reach * max(join, cap)
 
 
 def _op_bounds(op):
@@ -126,7 +124,8 @@ class RecordingPainter(QPainter):
         entry = ClipEntry(device_path)
         if operation == Qt.NoClip:
             self._clips = ()
-        elif operation == Qt.IntersectClip and self._clips:
+        elif operation == Qt.IntersectClip and self._clips and self._clip_on:
+            # (with clipping switched off, QPainter replaces: nothing to intersect with)
             self._clips = self._clips + (entry,)
         else:  # ReplaceClip, or intersecting with no clip
             self._clips = (entry,)
@@ -306,13 +305,25 @@ class RecordingPainter(QPainter):
         self._record(self._line_path(lines), pen=self.pen(), brush=None, use_state=False)
 
     def drawPoint(self, *args):
+        # A point is a dot as wide as the pen: round with a round cap, else a
+        # square. (A zero-length line would record nothing: QPainterPath
+        # drops a lineTo to the current point.)
         point = QPointF(args[0]) if len(args) == 1 else QPointF(float(args[0]), float(args[1]))
-        pen = QPen(self.pen())
-        pen.setCapStyle(Qt.SquareCap if pen.capStyle() == Qt.FlatCap else pen.capStyle())
+        pen = self.pen()
+        if pen.style() == Qt.NoPen:
+            return
+        width = pen.widthF() or 1.0
+        if pen.isCosmetic():  # a width in device pixels, whatever the transform
+            t = self.worldTransform()
+            scale = abs(t.m11() * t.m22() - t.m12() * t.m21()) ** 0.5
+            width = width / scale if scale > 0 else width
+        half = width / 2.0
         path = QPainterPath()
-        path.moveTo(point)
-        path.lineTo(point)
-        self._record(path, pen=pen, brush=None, use_state=False)
+        if pen.capStyle() == Qt.RoundCap:
+            path.addEllipse(point, half, half)
+        else:
+            path.addRect(QRectF(point.x() - half, point.y() - half, width, width))
+        self._record(path, pen=None, brush=pen.brush(), use_state=False)
 
     def drawPoints(self, *args):
         points = args[0] if len(args) == 1 else args

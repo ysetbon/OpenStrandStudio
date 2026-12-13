@@ -16,10 +16,10 @@ import os
 from PyQt5.QtCore import Qt, QTimer, QUrl
 from PyQt5.QtGui import QColor, QDesktopServices, QFont
 from PyQt5.QtWidgets import (QAbstractItemView, QColorDialog, QComboBox, QDialog, QDoubleSpinBox,
-                             QFileDialog, QFontComboBox, QFormLayout, QGridLayout, QGroupBox,
-                             QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit,
+                             QFileDialog, QFontComboBox, QFormLayout, QFrame, QGridLayout,
+                             QHBoxLayout, QHeaderView, QLabel, QLineEdit,
                              QListWidget, QListWidgetItem, QMessageBox, QProgressBar, QPushButton,
-                             QScrollArea, QSizePolicy, QSpinBox, QSplitter, QTableWidget,
+                             QSizePolicy, QSpinBox, QSplitter, QTableWidget,
                              QTableWidgetItem, QVBoxLayout, QWidget)
 
 from export_translations import export_text
@@ -39,56 +39,58 @@ from .export_settings import (AREA_CUSTOM, AREA_SHARED, AREA_VIEWPORT, BACKGROUN
 PREVIEW_MAX_SIDE = 1400   # pixels of a preview picture at most
 PREVIEW_DELAY_MS = 250
 
-_STYLES = {
-    'dark': """
-        QDialog, QWidget#exportLeft, QWidget#exportRight { background-color: #2C2C2C; color: white; }
-        QLabel, QCheckBox { color: white; background: transparent; }
-        QLabel#exportHint { color: #B0B0B0; }
-        QLabel#exportError { color: #FF8A80; }
-        QLabel#exportWarning { color: #FFD180; }
-        QGroupBox { color: white; border: 1px solid #555555; border-radius: 4px; margin-top: 14px; padding-top: 6px; }
-        QGroupBox::title { subcontrol-origin: margin; left: 8px; padding: 0 4px; font-weight: bold; }
-        QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QFontComboBox {
-            background-color: #3D3D3D; color: white; border: 1px solid #555555; border-radius: 3px; padding: 2px 4px; }
-        QComboBox QAbstractItemView { background-color: #3D3D3D; color: white; selection-background-color: #4A6FA5; }
-        QListWidget, QTableWidget { background-color: #3D3D3D; color: white; border: 1px solid #555555;
-            alternate-background-color: #383838; }
-        QHeaderView::section { background-color: #2C2C2C; color: white; border: 1px solid #555555; padding: 2px; }
-        QPushButton { background-color: #252525; color: white; border: 2px solid #000000;
-                      padding: 5px 10px; border-radius: 4px; font-weight: bold; }
-        QPushButton:hover { background-color: #353535; border: 2px solid #4A6FA5; }
-        QPushButton:pressed { background-color: #1A1A1A; }
-        QPushButton:disabled { color: #777777; border: 2px solid #1A1A1A; }
-        QProgressBar { border: 1px solid #555555; border-radius: 3px; background: #3D3D3D; color: white; text-align: center; }
-        QProgressBar::chunk { background-color: #4A6FA5; }
-        QScrollArea { background: transparent; border: none; }
-        QPushButton#exportSmallButton { padding: 2px 6px; }
-    """,
-    'light': """
-        QDialog, QWidget#exportLeft, QWidget#exportRight { background-color: #F5F5F5; color: black; }
-        QLabel, QCheckBox { color: black; background: transparent; }
-        QLabel#exportHint { color: #666666; }
-        QLabel#exportError { color: #B71C1C; }
-        QLabel#exportWarning { color: #8D6E00; }
-        QGroupBox { color: black; border: 1px solid #CCCCCC; border-radius: 4px; margin-top: 14px; padding-top: 6px; }
-        QGroupBox::title { subcontrol-origin: margin; left: 8px; padding: 0 4px; font-weight: bold; }
-        QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QFontComboBox {
-            background-color: white; color: black; border: 1px solid #BBBBBB; border-radius: 3px; padding: 2px 4px; }
-        QComboBox QAbstractItemView { background-color: white; color: black; selection-background-color: #A0C0E0; }
-        QListWidget, QTableWidget { background-color: white; color: black; border: 1px solid #CCCCCC;
-            alternate-background-color: #FAFAFA; }
-        QHeaderView::section { background-color: #E8E8E8; color: black; border: 1px solid #CCCCCC; padding: 2px; }
-        QPushButton { background-color: #FFFFFF; color: black; border: 2px solid #CCCCCC;
-                      padding: 5px 10px; border-radius: 4px; font-weight: bold; }
-        QPushButton:hover { background-color: #E8E8E8; border: 2px solid #A0C0E0; }
-        QPushButton:pressed { background-color: #D0D0D0; }
-        QPushButton:disabled { color: #AAAAAA; border: 2px solid #DDDDDD; }
-        QProgressBar { border: 1px solid #CCCCCC; border-radius: 3px; background: white; text-align: center; }
-        QProgressBar::chunk { background-color: #7090C0; }
-        QScrollArea { background: transparent; border: none; }
-        QPushButton#exportSmallButton { padding: 2px 6px; }
-    """,
+_EXTRA = {
+    'dark': dict(field='#2B2B2B', ink='white', line='#555555', list='#3D3D3D', alt='#383838', head='#2C2C2C',
+                 pick='#4A6FA5', error='#FF8A80', warning='#FFD180', hover='#4d4d4d', chunk='#4A6FA5'),
+    'light': dict(field='#FFFFFF', ink='#000000', line='#CCCCCC', list='#FFFFFF', alt='#FAFAFA', head='#E8E8E8',
+                  pick='#A0C0E0', error='#B71C1C', warning='#8D6E00', hover='#e0e0e0', chunk='#7090C0'),
 }
+
+
+def dialog_stylesheet(theme, rtl=False):
+    """The look of the app's dialogs: the Stylize End Side / Strand Style
+    stylesheet (dialog ground, bold buttons, section frames, hints, colour
+    swatches) with, in the same colours, the controls only this dialog has:
+    drop-downs with the Settings dialog's arrow picture, the list and the
+    table (Create Mask Grid's), the progress bar and the message colours."""
+    from end_style_dialog import _dialog_stylesheet
+    c = _EXTRA[theme]
+    arrow = _image_url('menu_arrow_on_dark.png' if theme == 'dark' else 'menu_arrow_on_light.png')
+    side = 'left' if rtl else 'right'
+    return _dialog_stylesheet(theme) + f"""
+        QWidget#exportLeft, QWidget#exportRight {{ background: transparent; }}
+        QCheckBox {{ color: {c['ink']}; background: transparent; }}
+        QLabel {{ background: transparent; }}
+        QLabel#exportError {{ color: {c['error']}; }}
+        QLabel#exportWarning {{ color: {c['warning']}; }}
+        QComboBox, QFontComboBox {{ background-color: {c['field']}; color: {c['ink']}; border: 1px solid {c['line']};
+            border-radius: 4px; padding: 4px 8px; min-height: 18px; }}
+        QComboBox:disabled {{ color: #808080; }}
+        QComboBox::drop-down {{ subcontrol-origin: padding; subcontrol-position: {side} center; width: 24px;
+            border: none; }}
+        QComboBox::drop-down:hover {{ background-color: {c['hover']}; border-radius: 4px; }}
+        QComboBox::down-arrow {{ image: url({arrow}); width: 10px; height: 6px; }}
+        QComboBox QAbstractItemView {{ background-color: {c['field']}; color: {c['ink']};
+            selection-background-color: {c['pick']}; }}
+        QListWidget, QTableWidget {{ background-color: {c['list']}; color: {c['ink']}; border: 1px solid {c['line']};
+            gridline-color: {c['line']}; alternate-background-color: {c['alt']}; }}
+        QHeaderView::section {{ background-color: {c['head']}; color: {c['ink']}; border: 1px solid {c['line']};
+            padding: 2px; }}
+        QProgressBar {{ border: 1px solid {c['line']}; border-radius: 4px; background: {c['list']}; color: {c['ink']};
+            text-align: center; }}
+        QProgressBar::chunk {{ background-color: {c['chunk']}; border-radius: 3px; }}
+        QPushButton#rowButton {{ min-width: 0px; padding: 6px 12px; }}
+        QPushButton#exportSmallButton {{ min-width: 0px; padding: 3px 9px; }}
+    """
+
+
+def _image_url(name):
+    """A picture of the app's images folder, as a style sheet url() wants it
+    (agent_panel.icon_path, without importing the agent)."""
+    import sys
+    base = getattr(sys, '_MEIPASS', None) or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base, 'images', name).replace('\\', '/')
+
 
 SCALES = (1.0, 2.0, 4.0, 8.0)
 
@@ -105,7 +107,9 @@ class ExportDialog(QDialog):
         super().__init__(parent if parent is not None else main_window)
         self.main_window = main_window
         self.language = language or 'en'
+        self.theme_name = theme if theme in ('dark', 'light', 'default') else 'default'
         self.theme = 'dark' if theme == 'dark' else 'light'
+        self.is_dark = self.theme == 'dark'
         self.store = store if store is not None else SettingsStore()
         self.options = self.store.last.copy()
         self.items = []
@@ -135,8 +139,11 @@ class ExportDialog(QDialog):
 
         self.setWindowTitle(self.t('advanced_export'))
         self.setObjectName('advancedExportDialog')
-        self.setStyleSheet(_STYLES[self.theme])
-        if self.language == 'he':
+        self.setModal(True)
+        self.setWindowFlags(self.windowFlags() & ~Qt.WindowContextHelpButtonHint)
+        self.is_rtl = self.language == 'he'
+        self.setStyleSheet(dialog_stylesheet(self.theme, self.is_rtl))
+        if self.is_rtl:
             self.setLayoutDirection(Qt.RightToLeft)
         self.setSizeGripEnabled(True)
         self._preview_timer = QTimer(self)
@@ -148,6 +155,11 @@ class ExportDialog(QDialog):
 
         self._loading_ui = True
         self._build()
+        # the Settings dialog's segmented [ - | value | + ] steppers, for every number
+        from segmented_spin_box import upgrade_and_style_all
+        upgrade_and_style_all(self, self.theme_name, self.is_rtl)
+        for spin in self.rect_spins + [self.width_spin, self.height_spin]:
+            spin.setFixedWidth(132)  # room for six digits
         self._loading_ui = False
         self._load_options(self.options)
         self._refresh_items()
@@ -160,6 +172,10 @@ class ExportDialog(QDialog):
     # ---------------------------------------------------------- building
     def _build(self):
         root = QVBoxLayout(self)
+        root.setSpacing(10)
+        self.header_label = QLabel(self.t('advanced_export'))
+        self.header_label.setObjectName('header')
+        root.addWidget(self.header_label)
         splitter = QSplitter(Qt.Horizontal)
         splitter.setChildrenCollapsible(False)
         root.addWidget(splitter, 1)
@@ -167,7 +183,8 @@ class ExportDialog(QDialog):
         left = QWidget()
         left.setObjectName('exportLeft')
         left_layout = QVBoxLayout(left)
-        left_layout.setContentsMargins(4, 4, 4, 4)
+        left_layout.setContentsMargins(0, 0, 8, 0)
+        left_layout.setSpacing(10)
         self._build_preset_row(left_layout)
         self._build_format_source(left_layout)
         self._build_shared(left_layout)
@@ -176,9 +193,8 @@ class ExportDialog(QDialog):
         self._build_pdf(left_layout)
         self._build_output(left_layout)
         left_layout.addStretch(1)
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        from shrinkable_dialog import scroll_area
+        scroll = scroll_area()  # the frameless, see-through one of the app's dialogs
         scroll.setWidget(left)
         scroll.setMinimumWidth(min(left.sizeHint().width() + 24, 470))
         splitter.addWidget(scroll)
@@ -213,7 +229,7 @@ class ExportDialog(QDialog):
         self.preview = PreviewView()
         right_layout.addWidget(self.preview, 1)
         self.info_label = QLabel()
-        self.info_label.setObjectName('exportHint')
+        self.info_label.setObjectName('hint')
         self.info_label.setWordWrap(True)
         right_layout.addWidget(self.info_label)
         splitter.addWidget(right)
@@ -232,33 +248,53 @@ class ExportDialog(QDialog):
         self.message_label = QLabel()
         self.message_label.setWordWrap(True)
         self.message_label.setObjectName('exportWarning')
+        self.message_label.hide()
         root.addWidget(self.message_label)
-        bottom = QHBoxLayout()
+        progress_row = QHBoxLayout()
         self.progress = QProgressBar()
         self.progress.setRange(0, 1)
         self.progress.setValue(0)
         self.progress.setTextVisible(True)
+        self.progress.setFixedHeight(18)
         self.status_label = QLabel(self.t('status_ready'))
+        self.status_label.setObjectName('hint')
         self.status_label.setWordWrap(True)
+        progress_row.addWidget(self.status_label, 1)
+        progress_row.addWidget(self.progress, 1)
+        root.addLayout(progress_row)
+        # The button row of the app's dialogs: the extra action first, then
+        # a gap, then the two that end the dialog.
+        bottom = QHBoxLayout()
         self.open_folder_button = QPushButton(self.t('open_folder'))
         self.open_folder_button.setEnabled(False)
         self.export_button = QPushButton(self.t('export'))
         self.export_button.setDefault(True)
         self.cancel_button = QPushButton(self.t('close'))
-        bottom.addWidget(self.progress, 1)
         bottom.addWidget(self.open_folder_button)
+        bottom.addStretch()
         bottom.addWidget(self.export_button)
         bottom.addWidget(self.cancel_button)
         root.addLayout(bottom)
-        root.addWidget(self.status_label)
         self.export_button.clicked.connect(self.start_export)
         self.cancel_button.clicked.connect(self._cancel_or_close)
         self.open_folder_button.clicked.connect(self._open_folder)
 
     def _group(self, layout, key):
-        box = QGroupBox(self.t(key))
-        form = QFormLayout(box)
+        """A section as the Stylize End Side dialog makes them: a rounded
+        frame with its bold title, here over a form."""
+        box = QFrame()
+        box.setObjectName('section')
+        inner = QVBoxLayout(box)
+        inner.setContentsMargins(12, 10, 12, 12)
+        inner.setSpacing(8)
+        title = QLabel(self.t(key))
+        title.setObjectName('sectionTitle')
+        inner.addWidget(title)
+        form = QFormLayout()
         form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+        form.setHorizontalSpacing(10)
+        form.setVerticalSpacing(8)
+        inner.addLayout(form)
         layout.addWidget(box)
         return box, form
 
@@ -280,6 +316,41 @@ class ExportDialog(QDialog):
         spin.valueChanged.connect(self._changed)
         return spin
 
+    def _swatch(self, pick, tooltip):
+        """The colour swatch button of the Stylize End Side dialog."""
+        button = QPushButton()
+        button.setObjectName('colorSwatch')
+        button.setFixedSize(44, 28)
+        button.setToolTip(tooltip)
+        button.clicked.connect(pick)
+        return button
+
+    def _paint_swatch(self, button, color):
+        border = '#888888' if self.is_dark else '#666666'
+        if color is None:  # transparent: an empty swatch
+            fill = 'transparent'
+        else:
+            c = QColor(color)
+            fill = 'rgba(%d, %d, %d, %d)' % (c.red(), c.green(), c.blue(), c.alpha())
+        button.setStyleSheet('QPushButton#colorSwatch { background-color: %s; min-width: 0px; padding: 0px; '
+                             'border: 1px solid %s; border-radius: 3px; }' % (fill, border))
+
+    def _stack(self, widget):
+        """A holder for a control and the extra rows that show under it for
+        some of its choices: hidden rows then leave no gap in the form."""
+        holder = QWidget()
+        column = QVBoxLayout(holder)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(8)
+        column.addWidget(widget)
+        return holder
+
+    def _row_button(self, key):
+        """A button inside the settings column: the app's button, less padded."""
+        button = QPushButton(self.t(key))
+        button.setObjectName('rowButton')
+        return button
+
     def _check(self, key):
         box = _checkbox(self.t(key), self.theme)
         box.toggled.connect(self._changed)
@@ -296,9 +367,9 @@ class ExportDialog(QDialog):
         self.preset_combo = QComboBox()
         self.preset_combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         row.addWidget(self.preset_combo, 1)
-        self.save_preset_button = QPushButton(self.t('save_preset'))
-        self.rename_preset_button = QPushButton(self.t('rename_preset'))
-        self.delete_preset_button = QPushButton(self.t('delete_preset'))
+        self.save_preset_button = self._row_button('save_preset')
+        self.rename_preset_button = self._row_button('rename_preset')
+        self.delete_preset_button = self._row_button('delete_preset')
         layout.addLayout(row)
         buttons = QHBoxLayout()
         buttons.addWidget(self.save_preset_button)
@@ -355,13 +426,13 @@ class ExportDialog(QDialog):
         self.item_list.currentRowChanged.connect(self._list_row_selected)
         form.addRow(self.item_list)
         buttons = QHBoxLayout()
-        self.add_files_button = QPushButton(self.t('add_files'))
-        self.choose_folder_button = QPushButton(self.t('choose_folder'))
-        self.remove_button = QPushButton(self.t('remove'))
-        self.up_button = QPushButton(self.t('move_up'))
-        self.down_button = QPushButton(self.t('move_down'))
-        self.all_button = QPushButton(self.t('select_all'))
-        self.none_button = QPushButton(self.t('select_none'))
+        self.add_files_button = self._row_button('add_files')
+        self.choose_folder_button = self._row_button('choose_folder')
+        self.remove_button = self._row_button('remove')
+        self.up_button = self._row_button('move_up')
+        self.down_button = self._row_button('move_down')
+        self.all_button = self._row_button('select_all')
+        self.none_button = self._row_button('select_none')
         for b in (self.add_files_button, self.choose_folder_button, self.remove_button):
             buttons.addWidget(b)
         buttons.addStretch(1)
@@ -383,7 +454,8 @@ class ExportDialog(QDialog):
         _box, form = self._group(layout, 'area')
         self.area_combo = self._combo([('artwork', 'area_artwork'), (AREA_SHARED, 'area_shared'),
                                        (AREA_VIEWPORT, 'area_viewport'), (AREA_CUSTOM, 'area_custom')])
-        form.addRow(self.area_combo)
+        area_box = self._stack(self.area_combo)
+        form.addRow(area_box)
         self.custom_rect_widget = QWidget()
         grid = QGridLayout(self.custom_rect_widget)
         grid.setContentsMargins(0, 0, 0, 0)
@@ -393,14 +465,13 @@ class ExportDialog(QDialog):
             grid.addWidget(QLabel(self.t(key)), n // 2, (n % 2) * 2)
             grid.addWidget(spin, n // 2, (n % 2) * 2 + 1)
             self.rect_spins.append(spin)
-        form.addRow(self.custom_rect_widget)
+        area_box.layout().addWidget(self.custom_rect_widget)
         self.padding_spin = self._spin(0, 10000, 5, decimals=1)
         form.addRow(self.t('padding'), self.padding_spin)
         background_row = QHBoxLayout()
         self.background_combo = self._combo([('transparent', 'bg_transparent'), ('white', 'bg_white'),
                                              (BACKGROUND_CUSTOM, 'bg_custom')])
-        self.color_button = QPushButton(self.t('choose_color'))
-        self.color_button.clicked.connect(self._choose_background)
+        self.color_button = self._swatch(self._choose_background, self.t('choose_color'))
         background_row.addWidget(self.background_combo, 1)
         background_row.addWidget(self.color_button)
         form.addRow(self.t('background'), background_row)
@@ -421,7 +492,8 @@ class ExportDialog(QDialog):
             self.scale_combo.addItem('%gx' % scale, scale)
         self.scale_combo.addItem(self.t('scale_custom'), None)
         self.scale_combo.currentIndexChanged.connect(self._changed)
-        form.addRow(self.t('size'), self.scale_combo)
+        size_box = self._stack(self.scale_combo)
+        form.addRow(self.t('size'), size_box)
         size_row = QHBoxLayout()
         self.width_spin = self._spin(1, 60000, 10)
         self.height_spin = self._spin(1, 60000, 10)
@@ -434,9 +506,9 @@ class ExportDialog(QDialog):
         self.size_widget = QWidget()
         self.size_widget.setLayout(size_row)
         size_row.setContentsMargins(0, 0, 0, 0)
-        form.addRow(self.size_widget)
+        size_box.layout().addWidget(self.size_widget)
         self.aspect_check = self._check('keep_aspect')
-        form.addRow(self.aspect_check)
+        size_box.layout().addWidget(self.aspect_check)
         dpi_row = QHBoxLayout()
         self.dpi_check = self._check('write_dpi')
         self.dpi_spin = self._spin(1, 4800, 50)
@@ -451,7 +523,7 @@ class ExportDialog(QDialog):
         self.centerline_check = self._check('svg_centerlines')
         form.addRow(self.centerline_check)
         note = QLabel(self.t('svg_note'))
-        note.setObjectName('exportHint')
+        note.setObjectName('hint')
         note.setWordWrap(True)
         form.addRow(note)
 
@@ -459,7 +531,8 @@ class ExportDialog(QDialog):
         self.pdf_box, form = self._group(layout, 'pdf_options')
         self.paper_combo = self._combo([('a4', 'paper_a4'), ('a3', 'paper_a3'), ('letter', 'paper_letter'),
                                         ('custom', 'paper_custom'), ('artwork', 'paper_artwork')])
-        form.addRow(self.t('paper'), self.paper_combo)
+        paper_box = self._stack(self.paper_combo)
+        form.addRow(self.t('paper'), paper_box)
         custom = QHBoxLayout()
         self.paper_w_spin = self._spin(10, 5000, 1, decimals=1)
         self.paper_h_spin = self._spin(10, 5000, 1, decimals=1)
@@ -471,7 +544,7 @@ class ExportDialog(QDialog):
         self.paper_custom_widget = QWidget()
         custom.setContentsMargins(0, 0, 0, 0)
         self.paper_custom_widget.setLayout(custom)
-        form.addRow(self.paper_custom_widget)
+        paper_box.layout().addWidget(self.paper_custom_widget)
         self.orientation_combo = self._combo([('portrait', 'portrait'), ('landscape', 'landscape')])
         form.addRow(self.t('orientation'), self.orientation_combo)
         self.layout_combo = QComboBox()
@@ -479,7 +552,8 @@ class ExportDialog(QDialog):
             self.layout_combo.addItem('%d × %d' % (cols, rows), '%dx%d' % (rows, cols))
         self.layout_combo.addItem(self.t('layout_custom'), None)
         self.layout_combo.currentIndexChanged.connect(self._changed)
-        form.addRow(self.t('layout'), self.layout_combo)
+        layout_box = self._stack(self.layout_combo)
+        form.addRow(self.t('layout'), layout_box)
         grid_row = QHBoxLayout()
         self.rows_spin = self._spin(1, 12)
         self.cols_spin = self._spin(1, 12)
@@ -490,7 +564,7 @@ class ExportDialog(QDialog):
         self.grid_widget = QWidget()
         grid_row.setContentsMargins(0, 0, 0, 0)
         self.grid_widget.setLayout(grid_row)
-        form.addRow(self.grid_widget)
+        layout_box.layout().addWidget(self.grid_widget)
         self.margin_spin = self._spin(0, 100, 1, decimals=1)
         self.spacing_h_spin = self._spin(0, 100, 1, decimals=1)
         self.spacing_v_spin = self._spin(0, 100, 1, decimals=1)
@@ -514,8 +588,8 @@ class ExportDialog(QDialog):
         form.addRow(self.t('footer'), self.footer_edit)
         logo_row = QHBoxLayout()
         self.logo_edit = self._line()
-        logo_browse = QPushButton(self.t('browse'))
-        logo_clear = QPushButton(self.t('clear'))
+        logo_browse = self._row_button('browse')
+        logo_clear = self._row_button('clear')
         logo_browse.clicked.connect(self._choose_logo)
         logo_clear.clicked.connect(lambda: self.logo_edit.setText(''))
         logo_row.addWidget(self.logo_edit, 1)
@@ -537,12 +611,14 @@ class ExportDialog(QDialog):
         self.font_combo = QFontComboBox()
         self.font_combo.currentFontChanged.connect(self._changed)
         self.font_size_spin = self._spin(4, 72, 0.5, decimals=1)
-        self.text_color_button = QPushButton(self.t('text_color'))
-        self.text_color_button.clicked.connect(self._choose_text_color)
+        self.text_color_button = self._swatch(self._choose_text_color, self.t('text_color'))
         font_row.addWidget(self.font_combo, 1)
-        font_row.addWidget(self.font_size_spin)
         form.addRow(self.t('font'), font_row)
-        form.addRow(self.text_color_button)
+        form.addRow(self.t('font_size'), self.font_size_spin)
+        color_row = QHBoxLayout()
+        color_row.addWidget(self.text_color_button)
+        color_row.addStretch()
+        form.addRow(self.t('text_color'), color_row)
         self.pdf_mode_combo = self._combo([(PDF_VECTOR, 'pdf_vector'), (PDF_RASTER, 'pdf_raster')])
         form.addRow(self.t('pdf_mode'), self.pdf_mode_combo)
         self.raster_dpi_combo = QComboBox()
@@ -557,7 +633,7 @@ class ExportDialog(QDialog):
         _box, form = self._group(layout, 'output')
         folder_row = QHBoxLayout()
         self.folder_edit = self._line()
-        browse = QPushButton(self.t('browse'))
+        browse = self._row_button('browse')
         browse.clicked.connect(self._choose_output)
         folder_row.addWidget(self.folder_edit, 1)
         folder_row.addWidget(browse)
@@ -565,7 +641,7 @@ class ExportDialog(QDialog):
         self.template_edit = self._line()
         form.addRow(self.t('filename'), self.template_edit)
         help_label = QLabel(self.t('filename_help'))
-        help_label.setObjectName('exportHint')
+        help_label.setObjectName('hint')
         help_label.setWordWrap(True)
         form.addRow(help_label)
         self.start_spin = self._spin(0, 10 ** 7)
@@ -575,14 +651,9 @@ class ExportDialog(QDialog):
         form.addRow(self.t('overwrite'), self.overwrite_combo)
 
     def _resize_to_screen(self):
-        from PyQt5.QtWidgets import QApplication
-        screen = QApplication.primaryScreen()
-        if screen is None:
-            self.resize(1100, 760)
-            return
-        room = screen.availableGeometry()
-        self.resize(min(1180, int(room.width() * 0.92)), min(820, int(room.height() * 0.9)))
+        from shrinkable_dialog import cap_to_screen
         self.setMinimumSize(560, 420)
+        cap_to_screen(self, 1180, 820)
 
     # ------------------------------------------------- options <-> UI
     def _set_combo(self, combo, value):
@@ -621,6 +692,9 @@ class ExportDialog(QDialog):
             self._set_combo(self.svg_mode_combo, o.svg_mode)
             self.centerline_check.setChecked(o.svg_include_centerlines)
             self._set_combo(self.paper_combo, o.paper)
+            low, high = (10.0, 5000.0) if o.custom_paper_unit == 'mm' else (0.4, 196.0)
+            self.paper_w_spin.setRange(low, high)
+            self.paper_h_spin.setRange(low, high)
             self.paper_w_spin.setValue(o.custom_paper_width)
             self.paper_h_spin.setValue(o.custom_paper_height)
             self._set_combo(self.paper_unit_combo, o.custom_paper_unit)
@@ -738,6 +812,13 @@ class ExportDialog(QDialog):
         self.aspect_check.setVisible(o.size_mode == SIZE_CUSTOM)
         self.dpi_spin.setEnabled(o.write_dpi)
         self.paper_custom_widget.setVisible(o.paper == 'custom')
+        # 10 mm to 5 m, in the unit shown (so 4 x 6 in can be typed)
+        low, high = (10.0, 5000.0) if o.custom_paper_unit == 'mm' else (0.4, 196.0)
+        for spin in (self.paper_w_spin, self.paper_h_spin):
+            if spin.minimum() != low:
+                spin.blockSignals(True)
+                spin.setRange(low, high)
+                spin.blockSignals(False)
         self.orientation_combo.setEnabled(o.paper != 'artwork')
         self.grid_widget.setVisible(self.layout_combo.currentData() is None)
         self.raster_dpi_combo.setEnabled(o.pdf_mode == PDF_RASTER)
@@ -745,8 +826,9 @@ class ExportDialog(QDialog):
         self.add_files_button.setVisible(files)
         self.remove_button.setVisible(files)
         self.choose_folder_button.setVisible(o.source == SOURCE_FOLDER)
-        self.color_button.setStyleSheet('' if o.background != BACKGROUND_CUSTOM else
-                                        'QPushButton { border-left: 14px solid %s; }' % o.background_color)
+        self._paint_swatch(self.color_button, o.background_color if o.background == BACKGROUND_CUSTOM
+                           else ('#ffffff' if o.background == 'white' else None))
+        self._paint_swatch(self.text_color_button, o.text_color)
 
     # ---------------------------------------------------------- changes
     def _changed(self, *args):
@@ -796,6 +878,7 @@ class ExportDialog(QDialog):
         color = QColorDialog.getColor(QColor(self.options.text_color), self, self.t('text_color'))
         if color.isValid():
             self.options.text_color = color.name()
+            self._sync_visibility()
             self._schedule_preview()
 
     def _choose_logo(self):
@@ -830,7 +913,7 @@ class ExportDialog(QDialog):
         self._schedule_preview()
 
     def _save_preset(self):
-        name, ok = QInputDialog.getText(self, self.t('save_preset'), self.t('preset_name'))
+        name, ok = self._ask_name(self.t('save_preset'))
         if ok and name.strip():
             self.store.add_preset(name.strip(), self._read_options())
             self._fill_presets(select=('user', name.strip()))
@@ -839,7 +922,7 @@ class ExportDialog(QDialog):
         data = self.preset_combo.currentData()
         if not (isinstance(data, tuple) and data[0] == 'user'):
             return
-        name, ok = QInputDialog.getText(self, self.t('rename_preset'), self.t('preset_name'), text=data[1])
+        name, ok = self._ask_name(self.t('rename_preset'), data[1])
         if ok and name.strip() and self.store.rename_preset(data[1], name.strip()):
             self._fill_presets(select=('user', name.strip()))
 
@@ -847,10 +930,67 @@ class ExportDialog(QDialog):
         data = self.preset_combo.currentData()
         if not (isinstance(data, tuple) and data[0] == 'user'):
             return
-        answer = QMessageBox.question(self, self.t('delete_preset'), self.t('delete_preset_confirm', name=data[1]))
-        if answer == QMessageBox.Yes:
+        if self._ask_yes_no(self.t('delete_preset'), self.t('delete_preset_confirm', name=data[1])):
             self.store.delete_preset(data[1])
             self._fill_presets()
+
+    def _app_text(self, key, fallback):
+        from translations import translations
+        return translations.get(self.language, translations['en']).get(key, fallback)
+
+    def _ask_name(self, title, text=''):
+        """The app's own name prompt (the one Rename Group opens): a small
+        themed dialog with translated OK / Cancel, rather than QInputDialog,
+        whose buttons ignore the theme on Windows. Returns (name, accepted)."""
+        from dialog_lifetime import exec_and_free
+        dialog = QDialog(self)
+        dialog.setWindowTitle(title.rstrip('…. '))
+        dialog.setModal(True)
+        dialog.setWindowFlags(dialog.windowFlags() & ~Qt.WindowContextHelpButtonHint)
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(QLabel(self.t('preset_name')))
+        field = QLineEdit(text)
+        field.setMinimumWidth(260)
+        field.selectAll()
+        layout.addWidget(field)
+        buttons = QHBoxLayout()
+        ok_button = QPushButton(self._app_text('ok', 'OK'))
+        cancel_button = QPushButton(self._app_text('cancel', 'Cancel'))
+        buttons.addStretch()
+        buttons.addWidget(ok_button)
+        buttons.addWidget(cancel_button)
+        layout.addLayout(buttons)
+        ok_button.setDefault(True)
+        ok_button.clicked.connect(dialog.accept)
+        cancel_button.clicked.connect(dialog.reject)
+        field.returnPressed.connect(dialog.accept)
+        accepted = exec_and_free(dialog) == QDialog.Accepted
+        return field.text(), accepted
+
+    def _message_box(self, title, text, icon):
+        box = QMessageBox(self)
+        box.setWindowTitle(title)
+        box.setText(text)
+        box.setIcon(icon)
+        return box
+
+    @staticmethod
+    def _add_button(box, text, role):
+        """A button of a message box that shows its whole text: the theme's
+        bold, padded buttons are otherwise cut ("Overwrite Al")."""
+        button = box.addButton(text, role)
+        button.setMinimumWidth(button.fontMetrics().horizontalAdvance(text) + 44)
+        return button
+
+    def _ask_yes_no(self, title, text):
+        """A translated Yes / No question (as LayerPanel._ask_yes_no)."""
+        from dialog_lifetime import exec_and_free
+        box = self._message_box(title.rstrip('…. '), text, QMessageBox.Question)
+        yes = self._add_button(box, self._app_text('yes', 'Yes'), QMessageBox.YesRole)
+        no = self._add_button(box, self._app_text('no', 'No'), QMessageBox.NoRole)
+        box.setDefaultButton(no)
+        exec_and_free(box)
+        return box.clickedButton() == yes
 
     # ------------------------------------------------------------ items
     def _tab_manager(self):
@@ -879,6 +1019,8 @@ class ExportDialog(QDialog):
         except ProjectError as error:
             self._show_messages([str(error)], [])
         self.items = items
+        # the designs were read again: what was measured of the old ones is void
+        self._bounds = {}
         self._fill_list()
         self._fill_captions()
         self._bounds_invalidate()
@@ -969,7 +1111,8 @@ class ExportDialog(QDialog):
     def _remove_items(self):
         rows = sorted({i.row() for i in self.item_list.selectedIndexes()}, reverse=True)
         keys = {self.item_list.item(r).data(Qt.UserRole) for r in rows}
-        paths = {k[len('file:'):].split('#')[0] for k in keys if k.startswith('file:')}
+        # by the item's own path (a file name may hold any character, '#' too)
+        paths = {item.source_path for item in self.items if item.key in keys and item.source_path}
         self._file_paths = [p for p in self._file_paths if p not in paths]
         self._refresh_items()
 
@@ -1187,6 +1330,8 @@ class ExportDialog(QDialog):
         for warning in page.warnings:
             if isinstance(warning, tuple) and warning[0] == 'caption_too_long':
                 self._caption_warnings = getattr(self, '_caption_warnings', set()) | {warning[1]}
+            elif warning in ('cells_too_small', 'margins_too_large'):
+                self._layout_tight = True
 
     # -------------------------------------------------------- validation
     def validate(self):
@@ -1210,6 +1355,9 @@ class ExportDialog(QDialog):
         for n in sorted(getattr(self, '_caption_warnings', ())):
             warnings.append(self.t('error_caption_long', n=n))
         self._caption_warnings = set()
+        if o.format == FORMAT_PDF and getattr(self, '_layout_tight', False):
+            warnings.append(self.t('warn_layout_tight'))
+        self._layout_tight = False
         return errors, warnings
 
     def _show_messages(self, errors, warnings):
@@ -1219,6 +1367,7 @@ class ExportDialog(QDialog):
         self.message_label.style().unpolish(self.message_label)
         self.message_label.style().polish(self.message_label)
         self.message_label.setText('\n'.join(lines))
+        self.message_label.setVisible(bool(lines))
         self.export_button.setEnabled(not errors and self._job is None)
 
     # ----------------------------------------------------------- export
@@ -1277,13 +1426,15 @@ class ExportDialog(QDialog):
             warnings.append(self.t('warn_raster'))
         self._show_messages([], warnings)
         if summary.errors and self.isVisible():
-            QMessageBox.warning(self, self.t('errors_title'),
-                                '\n'.join('%s: %s' % e for e in summary.errors[:30]))
+            from dialog_lifetime import exec_and_free
+            box = self._message_box(self.t('errors_title'), '\n'.join('%s: %s' % e for e in summary.errors[:30]),
+                                    QMessageBox.Warning)
+            self._add_button(box, self._app_text('ok', 'OK'), QMessageBox.AcceptRole)
+            exec_and_free(box)
 
     def _ask_overwrite(self, path):
-        box = QMessageBox(self)
-        box.setWindowTitle(self.t('overwrite_title'))
-        box.setText(self.t('overwrite_question', name=os.path.basename(path)))
+        box = self._message_box(self.t('overwrite_title'),
+                                self.t('overwrite_question', name=os.path.basename(path)), QMessageBox.Question)
         buttons = {}
         for key, answer, role in (('overwrite_yes', 'replace', QMessageBox.AcceptRole),
                                   ('overwrite_yes_all', 'replace_all', QMessageBox.AcceptRole),
@@ -1291,10 +1442,7 @@ class ExportDialog(QDialog):
                                   ('overwrite_no', 'skip', QMessageBox.RejectRole),
                                   ('overwrite_no_all', 'skip_all', QMessageBox.RejectRole),
                                   ('cancel', 'cancel', QMessageBox.DestructiveRole)):
-            button = box.addButton(self.t(key), role)
-            # the bold, padded buttons of the theme need their text's full width
-            button.setMinimumWidth(button.fontMetrics().horizontalAdvance(button.text()) + 44)
-            buttons[button] = answer
+            buttons[self._add_button(box, self.t(key), role)] = answer
         box.exec_()
         answer = buttons.get(box.clickedButton(), 'skip')
         box.deleteLater()

@@ -89,7 +89,7 @@ def test_mode_buttons_stay_off_while_editing(window):  # noqa: F811
     lp.request_edit_mask(index)
     for button in (window.view_button, window.attach_button, window.move_button,
                    window.rotate_button, window.select_strand_button,
-                   window.save_button, window.load_button, window.save_image_button):
+                   window.save_button, window.load_button, window.advanced_export_button):
         assert not button.isEnabled()
     press_escape(window)
     assert window.view_button.isEnabled() and not window.attach_button.isEnabled()

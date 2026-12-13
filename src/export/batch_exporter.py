@@ -159,7 +159,14 @@ class ExportJob(QObject):
     def start(self):
         self._started = time.time()
         self._steps = self._plan()
-        os.makedirs(self.options.output_folder or '.', exist_ok=True)
+        try:
+            os.makedirs(self.options.output_folder or '.', exist_ok=True)
+        except OSError as error:
+            # The folder cannot be made (its name is a file's, no permission):
+            # the job ends at once, with the reason, like any other job.
+            self._steps = []
+            self.summary.errors.append((self.options.output_folder, '%s: %s' % (error.__class__.__name__,
+                                                                               error.strerror or error)))
         QTimer.singleShot(0, self._tick)
 
     def cancel(self):
@@ -247,14 +254,20 @@ class ExportJob(QObject):
         o = self.options
         extension = output_extension(o)
         candidate, n = stem, 2
+        # A name is taken by an earlier design of this export under its
+        # template name, or under the name the overwrite policy gave it
+        # ("a" renamed to "a_2" while its file is still being written).
         while candidate.casefold() in self._used_names:
             candidate = '%s_%d' % (stem, n)
             n += 1
         self._used_names.add(candidate.casefold())
         path = os.path.join(o.output_folder, candidate + extension)
-        target, self.policy, cancelled = resolve_target(path, self.policy, self.ask_overwrite)
+        target, self.policy, cancelled = resolve_target(path, self.policy, self.ask_overwrite,
+                                                        taken=self._used_names)
         if cancelled:
             raise _Cancelled()
+        if target is not None:
+            self._used_names.add(os.path.splitext(os.path.basename(target))[0].casefold())
         return target
 
     def _render(self, index):

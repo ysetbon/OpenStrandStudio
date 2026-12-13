@@ -73,17 +73,18 @@ def unique_names(names):
     return result
 
 
-def free_name(folder, stem, extension):
-    """stem.ext, or stem_2.ext, stem_3.ext ... whichever is not taken."""
-    candidate = os.path.join(folder, stem + extension)
-    n = 2
-    while os.path.exists(candidate):
-        candidate = os.path.join(folder, '%s_%d%s' % (stem, n, extension))
+def free_name(folder, stem, extension, taken=()):
+    """stem.ext, or stem_2.ext, stem_3.ext ... whichever is not taken: by a
+    file on disk, or by a name in *taken* (the casefolded stems an export has
+    already given out, whose files may not be written yet)."""
+    name, n = stem, 2
+    while os.path.exists(os.path.join(folder, name + extension)) or name.casefold() in taken:
+        name = '%s_%d' % (stem, n)
         n += 1
-    return candidate
+    return os.path.join(folder, name + extension)
 
 
-def resolve_target(path, policy, ask=None):
+def resolve_target(path, policy, ask=None, taken=()):
     """Where to write *path* under an overwrite policy: the path, another
     free path, or None to skip it. ``ask(path)`` answers for OVERWRITE_ASK:
     'replace', 'skip', 'rename', 'replace_all', 'skip_all' or 'cancel'
@@ -98,14 +99,14 @@ def resolve_target(path, policy, ask=None):
     if policy == OVERWRITE_SKIP:
         return None, policy, False
     if policy == OVERWRITE_RENAME:
-        return free_name(folder, stem, extension), policy, False
+        return free_name(folder, stem, extension, taken), policy, False
     answer = ask(path) if ask is not None else 'skip'
     if answer == 'replace':
         return path, OVERWRITE_ASK, False
     if answer == 'replace_all':
         return path, OVERWRITE_REPLACE, False
     if answer == 'rename':
-        return free_name(folder, stem, extension), OVERWRITE_ASK, False
+        return free_name(folder, stem, extension, taken), OVERWRITE_ASK, False
     if answer == 'skip_all':
         return None, OVERWRITE_SKIP, False
     if answer == 'cancel':

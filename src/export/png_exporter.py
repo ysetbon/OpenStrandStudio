@@ -12,6 +12,7 @@ from .export_bounds import image_size_problem
 from .export_renderer import background_color, paint_artwork
 
 INCH_PER_METRE = 39.37007874015748
+DPI_KEY = 'openstrand-dpi'
 
 
 class ImageTooLarge(ValueError):
@@ -42,6 +43,7 @@ def render_image(scene, options, geometry):
         dots = int(round(options.dpi * INCH_PER_METRE))
         image.setDotsPerMeterX(dots)
         image.setDotsPerMeterY(dots)
+        image.setText(DPI_KEY, str(options.dpi))  # tells encode_png to keep the resolution
     return image
 
 
@@ -56,4 +58,21 @@ def encode_png(image):
     buffer.close()
     if not ok:
         raise IOError(writer.errorString())
-    return bytes(data)
+    data = bytes(data)
+    if not image.text(DPI_KEY):
+        # Qt always writes a pHYs chunk (a QImage has a screen resolution by
+        # default): without "Write DPI" the file carries no resolution.
+        data = without_chunk(data, b'pHYs')
+    return data
+
+
+def without_chunk(png, kind):
+    """The PNG file *png* without its chunks of type *kind*."""
+    signature, position, out = png[:8], 8, []
+    while position + 8 <= len(png):
+        length = int.from_bytes(png[position:position + 4], 'big')
+        end = position + 12 + length
+        if png[position + 4:position + 8] != kind:
+            out.append(png[position:end])
+        position = end
+    return signature + b''.join(out)

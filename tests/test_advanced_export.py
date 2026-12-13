@@ -21,14 +21,12 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-os.environ.setdefault("APPDATA", tempfile.mkdtemp(prefix="oss_export_"))
 
 ROOT = Path(__file__).resolve().parents[1]
 for folder in (ROOT, ROOT / "src"):
@@ -44,6 +42,15 @@ HIDDEN = ROOT / "tests" / "shadow_scenes" / "erased_mask" / "mask_hidden.json"
 TEXTURED = ROOT / "tests" / "levels" / "duplicate_samples" / "23_styled_layers.json"
 SVG_NS = "{http://www.w3.org/2000/svg}"
 RSVG = shutil.which("rsvg-convert")
+
+
+@pytest.fixture(scope="module", autouse=True)
+def own_settings_folder(tmp_path_factory):
+    """The app's settings folder is this file's own while its tests run (the
+    canvas and the dialog read it), and the environment is as it was after."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("APPDATA", str(tmp_path_factory.mktemp("export_appdata")))
+        yield
 
 
 @pytest.fixture(scope="module")
@@ -563,8 +570,13 @@ def test_settings_and_presets_keep_their_own_file(tmp_path):
     assert again.delete_preset("Book") and not SettingsStore(str(tmp_path / "export_settings.json")).presets
     assert user_settings.read_text(encoding="utf-8") == "Theme: dark\n"
     assert len(builtin_presets()) == 8
-    for _key, changes in builtin_presets():
-        assert apply_preset(ExportSettings(), changes).format in ("png", "svg", "pdf")
+    applied = {key: apply_preset(ExportSettings(), changes) for key, changes in builtin_presets()}
+    four = applied["preset_pdf_a4_4"]
+    assert (four.format, four.rows, four.columns, four.area) == ("pdf", 2, 2, "shared")
+    printed = applied["preset_png_print_300"]
+    assert (printed.format, printed.write_dpi, printed.dpi) == ("png", True, 300)
+    assert applied["preset_svg_technical"].include_shadows is False
+    assert applied["preset_animation_frames"].filename_template == "frame_{index:04d}"
     assert ExportSettings.from_dict({"scale": "x", "rows": 99, "format": "gif"}).rows == 12
 
 
@@ -588,36 +600,30 @@ def test_every_language_has_the_dialog_texts():
 def window(app, tmp_path_factory):
     import sound_manager
     tmp = tmp_path_factory.mktemp("export_window")
-    previous = {name: os.environ.get(name) for name in ("APPDATA", "HOME")}
-    os.environ["APPDATA"] = str(tmp / "appdata")
-    if sys.platform == "darwin":
-        home = tmp / "home"
-        (home / "Library" / "Application Support").mkdir(parents=True)
-        os.environ["HOME"] = str(home)
-    real_play = sound_manager.play
-    sound_manager.play = lambda cue: None
-    cwd = os.getcwd()
-    os.chdir(ROOT / "src")
-    try:
+    # Everything changed here is registered first, so it is put back even if
+    # the window cannot be built.
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("APPDATA", str(tmp / "appdata"))
+        if sys.platform == "darwin":
+            home = tmp / "home"
+            (home / "Library" / "Application Support").mkdir(parents=True)
+            patch.setenv("HOME", str(home))
+        patch.setattr(sound_manager, "play", lambda cue: None)
+        patch.chdir(ROOT / "src")
         from main_window import MainWindow
         w = MainWindow()
-    finally:
-        os.chdir(cwd)
-    states = tmp / "temp_states"
-    states.mkdir()
-    w.layer_panel.undo_redo_manager.temp_dir = str(states)
-    w.resize(1400, 900)
-    w.show()
-    app.processEvents()
-    yield w
-    w._confirm_close_with_dirty_tabs = lambda *a, **k: True
-    w.close()
-    sound_manager.play = real_play
-    for name, value in previous.items():
-        if value is None:
-            os.environ.pop(name, None)
-        else:
-            os.environ[name] = value
+        patch.chdir(ROOT)
+        states = tmp / "temp_states"
+        states.mkdir()
+        w.layer_panel.undo_redo_manager.temp_dir = str(states)
+        w.resize(1400, 900)
+        w.show()
+        app.processEvents()
+        try:
+            yield w
+        finally:
+            w._confirm_close_with_dirty_tabs = lambda *a, **k: True
+            w.close()
 
 
 def digest(path):
@@ -680,7 +686,16 @@ def test_export_leaves_the_window_as_it_was(app, window, tmp_path):
     assert scene.canvas.strands[0].is_hidden is False
 
 
-def test_save_as_image_still_works(app, window, tmp_path, monkeypatch):
+def test_image_button_gave_its_place_to_export(app, window):
+    """The toolbar has Export where Image was; save_canvas_as_image itself
+    stays for the agent's "save_image"."""
+    assert not hasattr(window, "save_image_button")
+    row = window._toolbar_row_widgets()
+    assert row[row.index(window.load_button) + 1] is window.advanced_export_button
+    assert callable(window.save_canvas_as_image)
+
+
+def test_save_canvas_as_image_still_works(app, window, tmp_path, monkeypatch):
     from PyQt5.QtWidgets import QFileDialog
     from PyQt5.QtGui import QImage
     target = tmp_path / "canvas"
@@ -725,3 +740,280 @@ def test_button_shortcut_and_dialog(app, window, tmp_path, monkeypatch):
         dialog.reject()
         dialog.deleteLater()
     assert SettingsStore(str(tmp_path / "export_settings.json")).last.output_folder == str(tmp_path / "en")
+
+
+# ------------------------------------------------------- review findings
+def test_odd_file_names_and_histories_stay_one_items_problem(app, tmp_path):
+    """A name with a superscript digit sorts as text; a history that is not
+    a list, or whose current step is not a usable number, is that file's own
+    error (or falls back to its last step) and never stops the others."""
+    from export.export_scene import items_from_files, natural_sorted, project_state_of
+    assert [os.path.basename(p) for p in natural_sorted(["Step_10.json", "\u00b2.json", "Step_2.json"])] \
+        == ["Step_2.json", "Step_10.json", "\u00b2.json"]
+    good = write_project(tmp_path, "good.json", plain_strand_project())
+    (tmp_path / "bad_history.json").write_text('{"states": 42}', encoding="utf-8")
+    history = project_data(PLAIT)
+    assert "states" in history
+    history["current_step"] = float("inf")  # what 1e400 reads as
+    state, _settings = project_state_of(history)
+    assert state is history["states"][-1]["data"]
+    items = items_from_files([str(tmp_path / "bad_history.json"), str(good)])
+    assert [(i.title, i.ok) for i in items] == [("bad_history", False), ("good", True)]
+
+
+def test_collecting_tabs_does_not_touch_the_undo_history(app, window):
+    """The canvas ahead of its history (a change no undo step holds yet):
+    reading the tabs for the export adds no step and drops no redo step, and
+    the change is in the exported design."""
+    from export.export_scene import items_from_tabs, project_state_of
+    assert window.load_project_file(str(BRIDGE))
+    app.processEvents()
+    undo = window.layer_panel.undo_redo_manager
+    undo.save_state()
+    undo.undo()                    # one redo step is waiting
+    app.processEvents()
+    canvas = window.canvas
+    before = (undo.current_step, undo.max_step)
+    assert before[0] < before[1]
+    canvas.strands[0].is_hidden = not canvas.strands[0].is_hidden
+    hidden = canvas.strands[0].is_hidden
+    items = items_from_tabs(window.tab_manager)
+    assert (undo.current_step, undo.max_step) == before
+    active = next(i for i in items if i.tab_id == window.tab_manager.active_tab_id)
+    state, settings = project_state_of(active.project)
+    assert state["strands"][0]["is_hidden"] is hidden and settings is not None
+    canvas.strands[0].is_hidden = not hidden
+
+
+def test_settings_survive_bad_numbers_and_failed_saves(tmp_path, monkeypatch):
+    from export import export_settings
+    from export.export_settings import ExportSettings, SettingsStore
+    loaded = ExportSettings.from_dict({"dpi": float("inf"), "scale": float("nan"), "rows": 3,
+                                       "custom_rect": [0, 0, float("nan"), 5]})
+    assert (loaded.dpi, loaded.scale, loaded.rows) == (300, 4.0, 3)
+    assert loaded.custom_rect == ExportSettings().custom_rect
+    # 4 x 6 in stays 4 x 6 in through a save and a reload
+    inches = ExportSettings(paper="custom", custom_paper_width=4, custom_paper_height=6, custom_paper_unit="in")
+    again = ExportSettings.from_dict(json.loads(json.dumps(inches.to_dict())))
+    assert (again.custom_paper_width, again.custom_paper_height) == (4, 6)
+    assert again.paper_size_mm() == (4 * 25.4, 6 * 25.4)
+    # a save that fails leaves no temporary file and no half-made change
+    store = SettingsStore(str(tmp_path / "export_settings.json"))
+    assert store.add_preset("Book", ExportSettings(rows=3))
+
+    def refuse(source, target):
+        raise OSError("disk full")
+    monkeypatch.setattr(export_settings.os, "replace", refuse)
+    assert not store.rename_preset("Book", "Draft") and list(store.presets) == ["Book"]
+    assert not store.add_preset("Other", ExportSettings()) and list(store.presets) == ["Book"]
+    assert not store.delete_preset("Book") and list(store.presets) == ["Book"]
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["export_settings.json"]
+
+
+def png_chunks(data):
+    position, kinds = 8, []
+    while position + 8 <= len(data):
+        length = int.from_bytes(data[position:position + 4], "big")
+        kinds.append(data[position + 4:position + 8])
+        position += 12 + length
+    return kinds
+
+
+def test_png_holds_a_resolution_only_when_asked(app):
+    from PyQt5.QtGui import QImage
+    from export.png_exporter import encode_png, render_image
+    context, scene, options = load(BRIDGE, scale=0.5)
+    plain = encode_png(render_image(scene, options, geometry_of(scene, options)))
+    assert b"pHYs" not in png_chunks(plain) and png_chunks(plain)[0] == b"IHDR" and png_chunks(plain)[-1] == b"IEND"
+    assert not QImage.fromData(plain, "PNG").isNull()
+    context, scene, options = load(BRIDGE, scale=0.5, write_dpi=True, dpi=300)
+    with_dpi = encode_png(render_image(scene, options, geometry_of(scene, options)))
+    assert b"pHYs" in png_chunks(with_dpi)
+    assert round(QImage.fromData(with_dpi, "PNG").dotsPerMeterX() * 0.0254) == 300
+    context.close()
+
+
+def test_recorder_follows_qpainter(app):
+    """drawPoint is a dot, a clip set while clipping is off replaces, and a
+    square cap's reach counts beside a miter join's."""
+    from PyQt5.QtCore import QPointF, QRectF, Qt
+    from PyQt5.QtGui import QColor, QPainterPath, QPen
+    from export.recording_painter import RecordingPainter, recorded_bounds, _pen_reach
+    painter = RecordingPainter()
+    pen = QPen(QColor("red"), 6)
+    pen.setCapStyle(Qt.RoundCap)
+    painter.setPen(pen)
+    painter.drawPoint(QPointF(50, 50))
+    dot = recorded_bounds(painter.ops)
+    assert abs(dot.width() - 6) < 0.01 and abs(dot.center().x() - 50) < 0.01
+    first, second = QPainterPath(), QPainterPath()
+    first.addRect(QRectF(0, 0, 10, 10))
+    second.addRect(QRectF(100, 100, 10, 10))
+    painter.setClipPath(first)
+    painter.setClipping(False)
+    painter.setClipPath(second, Qt.IntersectClip)
+    painter.fillRect(QRectF(100, 100, 10, 10), QColor("blue"))
+    assert len(painter.ops[-1].clips) == 1
+    assert painter.ops[-1].device_bounds() == QRectF(100, 100, 10, 10)
+    painter.end()
+    square = QPen(QColor("black"), 10)
+    square.setCapStyle(Qt.SquareCap)
+    square.setJoinStyle(Qt.MiterJoin)
+    square.setMiterLimit(1)
+    assert _pen_reach(square) > 7.07
+
+
+def test_grid_far_away_and_pdf_cells_alike(app):
+    """A grid at a huge coordinate ends at once (no stalled loop); two PDF
+    cells of one design, painted with one painter, are the same pixels."""
+    import time
+    from PyQt5.QtCore import QRectF, Qt
+    from PyQt5.QtGui import QImage
+    from export.export_renderer import GuardedPainter, draw_grid, paint_into
+    from export.recording_painter import RecordingPainter
+    context, scene, options = load(BRIDGE)
+    recorder = RecordingPainter()
+    started = time.time()
+    draw_grid(recorder, scene.canvas, QRectF(2.0 ** 60, 0, 1024, 1024))
+    draw_grid(recorder, scene.canvas, QRectF(0, 0, 1e9, 1e9))   # far too many lines: none drawn
+    count = len(recorder.ops)
+    draw_grid(recorder, scene.canvas, QRectF(0, 0, 280, 280))
+    recorder.end()
+    assert time.time() - started < 2 and count < 200 and len(recorder.ops) - count == 22
+    world = geometry_of(scene, options).world_rect
+    image = QImage(400, 200, QImage.Format_ARGB32_Premultiplied)
+    image.fill(Qt.white)
+    painter = GuardedPainter(image)
+    for left in (0, 200):
+        paint_into(painter, scene, options, world, QRectF(left, 0, 200, 200))
+    painter.end()
+    pixels = np_image(image)
+    assert abs(pixels[:, :200] - pixels[:, 200:]).max() == 0
+    context.close()
+
+
+def test_svg_bitmap_clip_illegal_characters_and_lost_pieces(app):
+    from PyQt5.QtCore import QRectF, Qt
+    from PyQt5.QtGui import QColor, QImage, QPainterPath
+    from export.recording_painter import RecordingPainter
+    from export.svg_exporter import SvgWriter, _same_coverage, build_svg, xml_text
+    # a bitmap keeps its clip in the compatibility mode too
+    recorder = RecordingPainter()
+    clip = QPainterPath()
+    clip.addRect(QRectF(0, 0, 10, 20))
+    recorder.setClipPath(clip)
+    bitmap = QImage(20, 20, QImage.Format_ARGB32)
+    bitmap.fill(QColor("green"))
+    recorder.drawImage(QRectF(0, 0, 20, 20), bitmap)
+    recorder.end()
+    writer = SvgWriter(20, 20, "compatible")
+    op = recorder.ops[0]
+    assert "clip-path" in writer.wrap_clips(op, "".join(writer.op_elements(op, "")))
+    # a control character in a title never reaches the file
+    assert xml_text("a\x1fb\tc\nd \u05e9") == "ab\tc\nd \u05e9"
+    context, scene, options = load(BRIDGE)
+    document, _warnings = build_svg(scene, options, geometry_of(scene, options), title="Knot\x1f <1>")
+    assert ET.fromstring(document.encode("utf-8")).find(SVG_NS + "title").text == "Knot <1>"
+    context.close()
+    # a clipped result that lost a small separate piece is not accepted
+    shape = QPainterPath()
+    shape.setFillRule(Qt.WindingFill)
+    shape.addRect(QRectF(0, 0, 100, 100))
+    shape.addRect(QRectF(150, 40, 12, 12))
+    everything = QPainterPath()
+    everything.addRect(QRectF(-10, -10, 400, 400))
+
+    class Clip:
+        path = everything
+    lost = QPainterPath()
+    lost.addRect(QRectF(0, 0, 100, 100))
+    assert _same_coverage(shape, [Clip], shape)
+    assert not _same_coverage(shape, [Clip], lost)
+
+
+def test_pdf_bad_logo_and_impossible_spacing(app, tmp_path):
+    from PyQt5.QtCore import QRectF, Qt
+    from PyQt5.QtGui import QImage, QPainter
+    from export.export_settings import ExportSettings
+    from export.pdf_exporter import Logo, layout_page
+    broken = tmp_path / "logo.png"
+    broken.write_bytes(b"not a picture")
+    logo = Logo(str(broken))
+    assert not logo.ok and logo.size().isEmpty()
+    image = QImage(20, 20, QImage.Format_ARGB32)
+    image.fill(Qt.white)
+    painter = QPainter(image)
+    logo.draw(painter, QRectF(0, 0, 20, 20))   # draws nothing, raises nothing
+    painter.end()
+    items = pdf_items()[:3]
+    options = ExportSettings(format="pdf", rows=1, columns=3, margin_mm=15, spacing_h_mm=100)
+    page = layout_page(options, 1, 1, [0, 1, 2], items, 0, 1.0)
+    assert "cells_too_small" in page.warnings
+    for cell in page.cells:
+        assert cell.cell.left() >= 15 - 1e-6 and cell.cell.right() <= page.size_mm.width() - 15 + 1e-6
+    assert not any(a.cell.intersects(b.cell) for a in page.cells for b in page.cells if a is not b)
+    roomy = layout_page(ExportSettings(format="pdf", rows=1, columns=3, spacing_h_mm=10), 1, 1, [0, 1, 2], items, 0, 1.0)
+    assert abs(roomy.cells[1].cell.left() - roomy.cells[0].cell.right() - 10) < 1e-6
+
+
+def test_job_ends_when_the_folder_cannot_be_made_and_renames_apart(app, tmp_path):
+    from export.batch_exporter import ExportJob
+    from export.export_scene import ExportContext, items_from_files
+    from export.export_settings import ExportSettings
+    # the output "folder" is a file: the job ends at once and says why
+    blocker = tmp_path / "not_a_folder"
+    blocker.write_text("x", encoding="utf-8")
+    items = items_from_files([str(PLAIT)])
+    summary = ExportJob(items, ExportSettings(output_folder=str(blocker)), ExportContext()).run_blocking(timeout=20)
+    assert summary is not None and not summary.written and summary.errors
+    # two designs of one name, "a.png" already there, policy Rename: two files
+    for folder in ("one", "two"):
+        (tmp_path / folder).mkdir()
+        write_project(tmp_path / folder, "a.json", plain_strand_project(far=folder == "two"))
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "a.png").write_bytes(b"mine")
+    items = items_from_files([str(tmp_path / "one" / "a.json"), str(tmp_path / "two" / "a.json")])
+    options = ExportSettings(format="png", scale=1.0, output_folder=str(out), filename_template="{project}",
+                             overwrite="rename")
+    summary = ExportJob(items, options, ExportContext()).run_blocking()
+    assert sorted(os.path.basename(p) for p in summary.written) == ["a_2.png", "a_3.png"]
+    assert (out / "a.png").read_bytes() == b"mine"
+    assert digest(out / "a_2.png") != digest(out / "a_3.png")
+
+
+def test_dialog_matches_the_apps_dialogs(app, tmp_path):
+    """Built from the app's own pieces: the End Style stylesheet and section
+    frames, the segmented steppers, the blue tick boxes, colour swatches;
+    and its list is rebuilt, and measured again, from the files' own paths."""
+    import time
+    from PyQt5.QtWidgets import QAbstractSpinBox, QFrame, QGroupBox, QPushButton
+    from end_style_dialog import _dialog_stylesheet
+    from export.export_dialog import ExportDialog
+    from export.export_settings import SettingsStore
+    from save_tabs_dialog import TickCheckBox
+    odd = tmp_path / "knot#1.json"
+    odd.write_text(json.dumps(plain_strand_project()), encoding="utf-8")
+    for theme in ("dark", "light"):
+        dialog = ExportDialog(None, "en", theme, store=SettingsStore(str(tmp_path / (theme + ".json"))))
+        assert dialog.styleSheet().startswith(_dialog_stylesheet(theme))
+        assert not dialog.findChildren(QGroupBox)
+        assert len([f for f in dialog.findChildren(QFrame) if f.objectName() == "section"]) >= 7
+        spins = dialog.findChildren(QAbstractSpinBox)
+        assert spins and all(spin.property("segmented") for spin in spins)
+        assert dialog.shadows_check.__class__ is TickCheckBox
+        assert dialog.color_button.objectName() == dialog.text_color_button.objectName() == "colorSwatch"
+        assert all(b.text() or b.objectName() == "colorSwatch" for b in dialog.findChildren(QPushButton))
+        dialog.set_files([str(odd), str(PLAIT)])
+        deadline = time.time() + 20
+        while dialog.preview.image is None and time.time() < deadline:
+            app.processEvents()
+        assert dialog._bounds, "nothing was measured"
+        dialog.item_list.setCurrentRow(0)
+        dialog.item_list.item(0).setSelected(True)
+        assert dialog.item_list.item(0).text() == "knot#1"
+        dialog._remove_items()
+        assert [i.title for i in dialog.items] == ["plait"]
+        assert not dialog._bounds, "the old measurements were kept for the new list"
+        dialog.reject()
+        dialog.deleteLater()

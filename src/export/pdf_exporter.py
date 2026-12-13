@@ -40,6 +40,7 @@ TITLE_SCALE = 1.8
 SUBTITLE_SCALE = 1.25
 SMALL_SCALE = 0.85
 CAPTION_MAX_SHARE = 0.4  # at most this share of a cell for its caption
+MIN_CELL_MM = 5.0        # a cell is never narrower or lower than this
 
 
 def is_rtl(text):
@@ -164,9 +165,16 @@ def layout_page(options, page_number, total_pages, indices, items, step_offset, 
     sh, sv = options.spacing_h_mm, options.spacing_v_mm
     cell_w = (right - left - sh * (cols - 1)) / cols
     cell_h = (bottom - top - sv * (rows - 1)) / rows
-    if cell_w < 5 or cell_h < 5:
+    if cell_w < MIN_CELL_MM or cell_h < MIN_CELL_MM:
+        # The spacing asked for leaves no room for the cells: give the
+        # spacing up (never the page), so every cell stays on the page.
         page.warnings.append('cells_too_small')
-        cell_w, cell_h = max(cell_w, 5.0), max(cell_h, 5.0)
+        if cell_w < MIN_CELL_MM:
+            cell_w = min(MIN_CELL_MM, (right - left) / cols)
+            sh = (right - left - cell_w * cols) / (cols - 1) if cols > 1 else 0.0
+        if cell_h < MIN_CELL_MM:
+            cell_h = min(MIN_CELL_MM, max(bottom - top, 1.0) / rows)
+            sv = (max(bottom - top, 1.0) - cell_h * rows) / (rows - 1) if rows > 1 else 0.0
 
     captions = [caption_text(options, items[i], step_offset + n + 1) for n, i in enumerate(indices)]
     needed = max([_text_height_mm(c, body_font, cell_w) for c in captions] or [0.0])
@@ -321,9 +329,13 @@ class Logo:
     def size(self):
         if self.svg is not None:
             return QSizeF(self.svg.defaultSize())
-        return QSizeF(self.image.size())
+        if self.image is not None:
+            return QSizeF(self.image.size())
+        return QSizeF()
 
     def draw(self, painter, rect):
+        if not self.ok:  # an empty or damaged logo file: no logo, the export goes on
+            return
         size = self.size()
         if size.isEmpty():
             return

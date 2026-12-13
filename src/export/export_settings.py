@@ -12,6 +12,7 @@ or written here.
 
 import copy
 import json
+import math
 import os
 import sys
 import tempfile
@@ -68,6 +69,11 @@ PDF_RASTER = 'raster'
 PDF_DPIS = (150, 300, 600)
 
 MM_PER_INCH = 25.4
+
+
+def _finite(value):
+    """A real number (JSON also reads NaN and Infinity, and 1e400 as inf)."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
 @dataclass
@@ -162,21 +168,22 @@ class ExportSettings:
                     if isinstance(value, bool):
                         setattr(settings, f.name, value)
                 elif isinstance(default, int):
-                    if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    if _finite(value):
                         setattr(settings, f.name, int(value))
                 elif isinstance(default, float):
-                    if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    if _finite(value):
                         setattr(settings, f.name, float(value))
                 elif isinstance(default, str):
                     if isinstance(value, str):
                         setattr(settings, f.name, value)
                 elif isinstance(default, tuple):
-                    if isinstance(value, (list, tuple)) and len(value) == len(default):
+                    if isinstance(value, (list, tuple)) and len(value) == len(default) \
+                            and all(_finite(v) for v in value):
                         setattr(settings, f.name, tuple(float(v) for v in value))
                 elif isinstance(default, dict):
                     if isinstance(value, dict):
                         setattr(settings, f.name, {str(k): str(v) for k, v in value.items()})
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 pass
         settings.clamp()
         return settings
@@ -215,8 +222,11 @@ class ExportSettings:
         self.margin_mm = min(max(self.margin_mm, 0.0), 100.0)
         self.spacing_h_mm = min(max(self.spacing_h_mm, 0.0), 100.0)
         self.spacing_v_mm = min(max(self.spacing_v_mm, 0.0), 100.0)
-        self.custom_paper_width = min(max(self.custom_paper_width, 10.0), 5000.0)
-        self.custom_paper_height = min(max(self.custom_paper_height, 10.0), 5000.0)
+        # 10 mm to 5 m, whatever the unit the numbers are in (4 x 6 in stays 4 x 6)
+        unit = MM_PER_INCH if self.custom_paper_unit == 'in' else 1.0
+        low, high = 10.0 / unit, 5000.0 / unit
+        self.custom_paper_width = min(max(self.custom_paper_width, low), high)
+        self.custom_paper_height = min(max(self.custom_paper_height, low), high)
         self.start_index = min(max(self.start_index, 0), 10 ** 7)
         x, y, w, h = self.custom_rect
         self.custom_rect = (float(x), float(y), max(float(w), 1.0), max(float(h), 1.0))
@@ -320,6 +330,7 @@ class SettingsStore:
         data = {'version': 1, 'last': self._portable(self.last),
                 'presets': {name: self._portable(s) for name, s in self.presets.items()}}
         folder = os.path.dirname(self.path)
+        temp = None
         try:
             os.makedirs(folder, exist_ok=True)
             fd, temp = tempfile.mkstemp(prefix='.export_settings_', suffix='.tmp', dir=folder)
@@ -328,6 +339,11 @@ class SettingsStore:
             os.replace(temp, self.path)
             return True
         except OSError:
+            if temp is not None:  # no half-made file is left behind
+                try:
+                    os.remove(temp)
+                except OSError:
+                    pass
             return False
 
     @staticmethod
@@ -340,17 +356,25 @@ class SettingsStore:
         name = name.strip()
         if not name:
             return False
-        self.presets[name] = settings.copy()
-        return self.save()
+        return self._change(lambda presets: presets.__setitem__(name, settings.copy()))
+
+    def _change(self, change):
+        """Change the presets and save; a change that cannot be saved is
+        taken back, so a later save never writes it."""
+        before = dict(self.presets)
+        change(self.presets)
+        if self.save():
+            return True
+        self.presets = before
+        return False
 
     def rename_preset(self, old, new):
         new = new.strip()
         if old not in self.presets or not new or (new in self.presets and new != old):
             return False
-        self.presets[new] = self.presets.pop(old)
-        return self.save()
+        return self._change(lambda presets: presets.__setitem__(new, presets.pop(old)))
 
     def delete_preset(self, name):
-        if self.presets.pop(name, None) is None:
+        if name not in self.presets:
             return False
-        return self.save()
+        return self._change(lambda presets: presets.pop(name))

@@ -1291,7 +1291,10 @@ class ExportDialog(QDialog):
                                   ('overwrite_no', 'skip', QMessageBox.RejectRole),
                                   ('overwrite_no_all', 'skip_all', QMessageBox.RejectRole),
                                   ('cancel', 'cancel', QMessageBox.DestructiveRole)):
-            buttons[box.addButton(self.t(key), role)] = answer
+            button = box.addButton(self.t(key), role)
+            # the bold, padded buttons of the theme need their text's full width
+            button.setMinimumWidth(button.fontMetrics().horizontalAdvance(button.text()) + 44)
+            buttons[button] = answer
         box.exec_()
         answer = buttons.get(box.clickedButton(), 'skip')
         box.deleteLater()

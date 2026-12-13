@@ -35,7 +35,7 @@ for folder in (SRC_DIR, TESTS_DIR):
 
 import pytest
 from PyQt5.QtCore import QPointF, Qt
-from PyQt5.QtGui import QColor, QImage, QPainter, QPainterPath, QPainterPathStroker
+from PyQt5.QtGui import QColor, QImage, QPainter, QPainterPath, QPainterPathStroker, QTransform
 
 import strand_style
 import strand_texture_scenes as scenes
@@ -372,4 +372,74 @@ def test_a_closed_knot_follows_the_other_cord_along_its_pattern(look, failures, 
     assert differing == 0, f"{differing} pixels differ from the long way"
     if look != 'gloss':     # (a sheen is the same wherever the strand lies in the pattern)
         assert (short != before).any()
+    assert not failures, failures
+
+
+# ----------------------------------------------------------------------------
+# Export: the drawing is recorded, not painted
+# ----------------------------------------------------------------------------
+def recorded(layers, scale):
+    """What the export's recording painter keeps of the layers' drawing."""
+    from export.recording_painter import RecordingPainter
+    painter = RecordingPainter(QTransform.fromScale(scale, scale))
+    try:
+        with strand_style.paint_pass():
+            for layer in layers:
+                painter.save()
+                layer.draw(painter, skip_painter_setup=True)
+                painter.restore()
+        return list(painter.ops)
+    finally:
+        painter.end()
+
+
+def replayed(ops, scale):
+    """Recorded drawing painted as it was recorded: every shape inside its clips."""
+    image = QImage(int(scenes.SIZE[0] * scale), int(scenes.SIZE[1] * scale), QImage.Format_ARGB32_Premultiplied)
+    image.fill(QColor('white'))
+    painter = QPainter(image)
+    painter.setRenderHint(QPainter.Antialiasing)
+    for op in ops:
+        assert op.image is None
+        painter.save()
+        for clip in op.clips:               # (in the picture's own pixels)
+            painter.setClipPath(clip.path, Qt.IntersectClip)
+        painter.setWorldTransform(op.transform)
+        painter.setOpacity(op.opacity)
+        painter.setPen(op.pen if op.pen is not None else Qt.NoPen)
+        painter.setBrush(op.brush if op.brush is not None else Qt.NoBrush)
+        painter.drawPath(op.path)
+        painter.restore()
+    painter.end()
+    return pixels(image)
+
+
+EXPORTED = [pytest.param(BY_KEY[key], look, scale, id=f"{key}-{look}-{scale}")
+            for key in ('chain', 'attached_unfolded', 'u_turn', 'mask', 'end_shapes')
+            for look in ('rope', 'wood', 'strap', 'tube')
+            for scale in (1.0, 0.4, 3.0)]
+
+
+@pytest.mark.parametrize("scene, look, scale", EXPORTED)
+def test_an_export_records_the_same_picture_the_short_way(scene, look, scale, looks, failures, monkeypatch):
+    """An SVG or PDF export records the shapes and their clips and paints
+    them later, at any size: what the short way leaves out must be clear of
+    its clip there too."""
+    _canvas, layers = scene.make(look)
+    short = recorded(layers, scale)
+    monkeypatch.setattr(strand_style, 'REFERENCE', True)
+    long = recorded(layers, scale)
+    assert len(short) <= len(long)
+    assert sum(op.path.elementCount() for op in short) <= sum(op.path.elementCount() for op in long)
+    differing = int((replayed(short, scale) != replayed(long, scale)).any(axis=2).sum())
+    assert differing == 0, f"{differing} pixels differ from the long way"
+    # and looked at closer than it was recorded for, as a vector file can be
+    closer = [copy.copy(op) for op in short], [copy.copy(op) for op in long]
+    zoom = QTransform.fromScale(4.0, 4.0)
+    for ops in closer:
+        for op in ops:
+            op.transform = op.transform * zoom
+            op.clips = tuple(type(clip)(zoom.map(clip.path)) for clip in op.clips)
+    differing = int((replayed(closer[0], scale * 4.0) != replayed(closer[1], scale * 4.0)).any(axis=2).sum())
+    assert differing == 0, f"4 times closer: {differing} pixels differ from the long way"
     assert not failures, failures

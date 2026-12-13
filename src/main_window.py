@@ -2674,8 +2674,11 @@ class MainWindow(QMainWindow):
                         for strand in self.canvas.strands:
                             self.canvas.draw_strand_label(painter, strand)
 
-                # Perform the custom painting
-                paint_canvas(painter)
+                # Perform the custom painting (as one paint pass, like a repaint of
+                # the canvas: a chain of attached strands is walked once for its pattern)
+                from strand_style import paint_pass
+                with paint_pass():
+                    paint_canvas(painter)
                 
                 # End painting
                 painter.end()

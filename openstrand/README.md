@@ -391,8 +391,10 @@ calls them:
 - `edit_layers_in_tab`: the layer panel's right-click menu (hide, shadows,
   colors, widths, side lines, arrows, dashes, circles, full arrows, end styles,
   Strand Style, fold the start edge, close the knot, copy and paste strand
-  data). `strand_style` takes a preset (`classic`, `bevel`, `tube`, `soft`), the
-  values `{edge, highlight, shade, light}` or null (follow the project or the
+  data). `strand_style` takes a preset (`classic`, `bevel`, `tube`, `soft`, or
+  a material: `rope`, `braid`, `leather`, `gloss`, `wood`, `stripes`, `yarn`,
+  `strap`), the values
+  `{edge, highlight, shade, light, texture, pattern, scale}` or null (follow the project or the
   top strand); scope `"layer"` is Strand Style (This Layer Only)…, `"set"` is
   Strand Style… (every strand of the set and their masks), and `"all"` makes it
   the project default. `read_tab` shows each

@@ -1874,7 +1874,9 @@ class StrandDrawingCanvas(QWidget):
 
         self._painting_in_progress = True
         try:
-            self._paintEventInner(event)
+            from strand_style import paint_pass
+            with paint_pass():  # what one strand works out about its style's pattern serves the next
+                self._paintEventInner(event)
         except Exception as e:
             import traceback
             print(f"[CRASH] paintEvent failed: {e}", flush=True)

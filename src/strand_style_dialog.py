@@ -1,7 +1,8 @@
 """The "Strand Style" dialog.
 
 Opened from a layer button's right-click menu (Strand Style…) for a strand or
-a mask. It edits the bevel shading of the fill (see strand_style.py) and, like
+a mask. It edits the bevel shading and the texture of the fill (see
+strand_style.py) and, like
 the Stylize End Side dialog it is built to match, previews every change live
 on the canvas: Cancel puts everything back as it was when the dialog opened,
 OK keeps the result and saves one undo step.
@@ -44,30 +45,31 @@ def body_paths(centerline, width, stroke_width):
 
 
 def paint_sample(painter, centerline, width, stroke_width, fill, stroke, style):
-    """A strand painted as the canvas paints it: stroke, fill, then the bevel
-    (``style`` None = classic)."""
+    """A strand painted as the canvas paints it: stroke, fill, then the style's
+    bevel and texture (``style`` None = classic)."""
     stroke_path, fill_path = body_paths(centerline, width, stroke_width)
     painter.setPen(Qt.NoPen)
     painter.setBrush(QColor(stroke))
     painter.drawPath(stroke_path)
     painter.setBrush(QColor(fill))
     painter.drawPath(fill_path)
-    if style is not None and not strand_style.is_flat(style) and QColor(fill).alpha() == 255:
-        runs = strand_style.band_runs(centerline, width, QColor(fill), style)
-        strand_style.paint_runs(painter, runs, (fill_path,))
+    if style is not None and QColor(fill).alpha() == 255:
+        strand_style.paint_prepared(painter, strand_style.styled_line(centerline, width, fill, style), (fill_path,))
 
 
 class PresetGrid(ShapeGrid):
-    """The End Style dialog's shape-button grid, for four presets: one row
-    when there is room, otherwise two rows of two."""
+    """The End Style dialog's shape-button grid, for the presets: as many to
+    a row as the dialog's width has room for (never fewer than two)."""
 
     def __init__(self, buttons, parent=None):
         super().__init__(buttons, parent)
-        self._reflow(4)
+        self._reflow(self.columns_for(440))
+
+    def columns_for(self, width):
+        return max(2, min(len(self._buttons), int(width) // (self.BUTTON[0] + 6)))
 
     def resizeEvent(self, event):
-        needed = len(self._buttons) * (self.BUTTON[0] + 6)
-        self._reflow(4 if self.width() >= needed else 2)
+        self._reflow(self.columns_for(self.width()))
         QWidget.resizeEvent(self, event)
 
 
@@ -128,6 +130,7 @@ class StrandStyleDialog(QDialog):
         self._updating = False
         self._accepted = False
         self._preset = 'custom'
+        self._texture = 'none'
 
         self.language_code = getattr(layer_panel, 'language_code', 'en')
         _ = translations.get(self.language_code, translations['en'])
@@ -215,22 +218,17 @@ class StrandStyleDialog(QDialog):
         return strand_style.style_source(self.strand)
 
     def current_style(self):
-        record = {
-            'edge': self.edge_slider.value(),
-            'highlight': self.highlight_slider.value(),
-            'shade': self.shade_slider.value(),
-            'light': self.light_slider.value(),
-        }
+        record = {field: getattr(self, field + '_slider').value() for field in strand_style.FIELDS}
+        record['texture'] = self._texture
         return strand_style.normalize_style(record)
 
     def _load_controls(self, record):
         record = strand_style.normalize_style(record) or strand_style.factory_default()
         self._updating = True
         try:
-            self.edge_slider.setValue(record['edge'])
-            self.highlight_slider.setValue(record['highlight'])
-            self.shade_slider.setValue(record['shade'])
-            self.light_slider.setValue(record['light'])
+            self._texture = record['texture']
+            for field in strand_style.FIELDS:
+                getattr(self, field + '_slider').setValue(record[field])
             for field, label, field_edit, fmt in self._value_widgets:
                 value = record[field]
                 label.setText(fmt(value))
@@ -238,6 +236,7 @@ class StrandStyleDialog(QDialog):
             self._check_preset(record['preset'])
         finally:
             self._updating = False
+        self._sync_enabled_state()
 
     def _check_preset(self, name):
         self._preset = name
@@ -307,6 +306,8 @@ class StrandStyleDialog(QDialog):
             ('highlight', 'strand_style_highlight', 'Highlight', 0, 100, lambda v: f"{v} %"),
             ('shade', 'strand_style_shade', 'Shade', 0, 100, lambda v: f"{v} %"),
             ('light', 'strand_style_light', 'Light angle', 0, 359, lambda v: f"{v}°"),
+            ('pattern', 'strand_style_pattern', 'Pattern', 0, 100, lambda v: f"{v} %"),
+            ('scale', 'strand_style_scale', 'Pattern size', 25, 300, lambda v: f"{v} %"),
         )
         self._row_labels = {}
         for field, tr_key, fallback, lo, hi, fmt in rows:
@@ -453,12 +454,16 @@ class StrandStyleDialog(QDialog):
         editable = not self._controls_locked()
         for button in self.preset_buttons.values():
             button.setEnabled(editable)
-        for field in ('edge', 'highlight', 'shade', 'light'):
-            getattr(self, field + '_slider').setEnabled(editable)
-            self._row_labels[field].setEnabled(editable)
-        for _field, label, edit, _fmt in self._value_widgets:
-            label.setEnabled(editable)
-            edit.setEnabled(editable)
+        # The pattern's own sliders act only on a look that has a pattern
+        usable = {field: editable and (field not in strand_style.TEXTURE_FIELDS or self._texture != 'none')
+                  for field in strand_style.FIELDS}
+        for field in strand_style.FIELDS:
+            getattr(self, field + '_slider').setEnabled(usable[field])
+            self._row_labels[field].setEnabled(usable[field])
+            self._hints[field].setEnabled(usable[field])
+        for field, label, edit, _fmt in self._value_widgets:
+            label.setEnabled(usable[field])
+            edit.setEnabled(usable[field])
         for box in (self.apply_all_box, self.follow_box):
             if box is not None:
                 box.setEnabled(on)
@@ -521,8 +526,12 @@ class StrandStyleDialog(QDialog):
         self._refresh_preview()
 
     def _on_preset(self, name):
+        """A preset sets the bands and the texture; the light and the
+        pattern's strength and size stay as the sliders have them."""
         record = strand_style.preset_style(name)
-        record['light'] = self.light_slider.value()
+        for field in strand_style.FIELDS:
+            if field not in strand_style.PRESET_FIELDS:
+                record[field] = getattr(self, field + '_slider').value()
         self._load_controls(record)
         self._apply_live()
 
@@ -645,11 +654,13 @@ class StrandStyleDialog(QDialog):
                 ('edge', 'Edge width', "Width of the lit and shaded bands, as a share of the strand's width."),
                 ('highlight', 'Highlight', 'How much lighter the side facing the light is.'),
                 ('shade', 'Shade', 'How much darker the side away from the light is.'),
-                ('light', 'Light angle', 'Where the light comes from. 90° is from above, 135° from the top left.')):
+                ('light', 'Light angle', 'Where the light comes from. 90° is from above, 135° from the top left.'),
+                ('pattern', 'Pattern', 'How strongly the pattern of the chosen material is drawn.'),
+                ('scale', 'Pattern size', "Size of the pattern. 100 % is its own size for the strand's width.")):
             self._row_labels[field].setText(_tr(_, 'strand_style_' + field, fallback))
             self._hints[field].setText(_tr(_, 'strand_style_' + field + '_hint', hint_fallback))
         self.untouched_hint.setText(_tr(_, 'strand_style_untouched_hint',
-                                        'Only the fill is shaded: stroke width, stroke colour and shadows stay as they are.'))
+                                        'Only the fill is styled: stroke width, stroke colour and shadows stay as they are.'))
         if self.follow_box is not None:
             top = self.top_strand()
             text = _tr(_, 'strand_style_follow_top', 'Follow top strand ({layer})')

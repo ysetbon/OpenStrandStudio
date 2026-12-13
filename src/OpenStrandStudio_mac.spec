@@ -6,6 +6,12 @@ import sys
 # repository root and scripts/sample_geometry.py, with numpy. It imports them inside a function,
 # so they are named here for PyInstaller to bundle.
 REPO = os.path.abspath(os.path.join(SPECPATH, '..'))
+# Advanced Export (src/export): imported when the dialog opens, so listed here.
+EXPORT_MODULES = ['export', 'export.export_manager', 'export.export_dialog', 'export.export_preview',
+                  'export.export_settings', 'export.export_scene', 'export.recording_painter',
+                  'export.export_renderer', 'export.export_bounds', 'export.png_exporter',
+                  'export.svg_exporter', 'export.pdf_exporter', 'export.filenames',
+                  'export.batch_exporter', 'export_translations', 'PyQt5.QtSvg']
 KNOT_TOOLS = ['stretch_group', 'stretch_group_dialog', 'numpy', 'sample_geometry', 'openstrand',
               'openstrand.bends', 'openstrand.colors', 'openstrand.draw', 'openstrand.identify',
               'openstrand.invariants', 'openstrand.progress', 'openstrand.recipes', 'openstrand.simulate',
@@ -44,7 +50,7 @@ a = Analysis(
         ('images/*.png', 'images/'),  # the assistant's Image button picture
         ('sounds/*.wav', 'sounds/')  # UI sound effects
     ],
-    hiddenimports=['PyQt5', 'PyQt5.QtCore', 'PyQt5.QtGui', 'PyQt5.QtWidgets', 'PyQt5.QtSvg', 'PyQt5.QtMultimedia', 'PyQt5.QtMultimediaWidgets', 'PIL'] + KNOT_TOOLS + AGENT_IMPORTS,
+    hiddenimports=['PyQt5', 'PyQt5.QtCore', 'PyQt5.QtGui', 'PyQt5.QtWidgets', 'PyQt5.QtSvg', 'PyQt5.QtMultimedia', 'PyQt5.QtMultimediaWidgets', 'PIL'] + KNOT_TOOLS + AGENT_IMPORTS + EXPORT_MODULES,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

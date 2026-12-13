@@ -43,8 +43,8 @@ TOOLS = [
             'File ops write a file of the tab showing:\n'
             '- save: path, a full path ending in .json (the tab\'s own file if it has one); the tab saved with its '
             'history, as the Save button does. overwrite true to replace another file.\n'
-            '- save_image: path, a full .png path: the view as it shows (zoom it first), at 4x, as the Image '
-            'button. overwrite true to replace a file.'),
+            '- save_image: path, a full .png path: the view as it shows (zoom it first), at 4x. '
+            'overwrite true to replace a file.'),
         'input_schema': {'type': 'object', 'properties': {
             'op': {'type': 'string', 'enum': list(OPS)},
             'tab_id': {'type': 'string', 'description': 'from list_tabs (the tab showing); edit and file ops need it'},

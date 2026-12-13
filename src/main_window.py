@@ -131,6 +131,11 @@ class MainWindow(QMainWindow):
         self.agent_shortcut = QShortcut(QKeySequence("Ctrl+J"), self)
         self.agent_shortcut.setContext(Qt.WindowShortcut)
         self.agent_shortcut.activated.connect(self.toggle_agent)
+
+        # Ctrl+Shift+E opens Advanced Export (Cmd+Shift+E on a Mac).
+        self.advanced_export_shortcut = QShortcut(QKeySequence("Ctrl+Shift+E"), self)
+        self.advanced_export_shortcut.setContext(Qt.WindowShortcut)
+        self.advanced_export_shortcut.activated.connect(self.open_advanced_export)
         # Log initial state
         self.layer_state_manager.save_initial_state()
         self.layer_state_manager.log_layer_state()
@@ -164,7 +169,7 @@ class MainWindow(QMainWindow):
             self.load_button: 'toolbar_action',
             self.settings_button: 'toolbar_settings',
             self.agent_button: 'agent_panel_{state}',
-            self.save_image_button: 'toolbar_image',
+            self.advanced_export_button: 'toolbar_image',
             self.toggle_shadow_button: 'toggle_shadow_{state}',
             self.tabs_button: 'toggle_tabs_{state}',
             self.layer_state_button: 'layer_state_{state}',
@@ -177,7 +182,7 @@ class MainWindow(QMainWindow):
                        self.move_button, self.rotate_button, self.angle_adjust_button,
                        self.toggle_grid_button, self.toggle_control_points_button,
                        self.toggle_shadow_button, self.tabs_button, self.layer_state_button,
-                       self.save_button, self.load_button, self.save_image_button,
+                       self.save_button, self.load_button, self.advanced_export_button,
                        self.settings_button, self.agent_button):
             sound_manager.set_hover_cue(button, 'hover_toolbar')
         panel = self.layer_panel
@@ -303,7 +308,7 @@ class MainWindow(QMainWindow):
         self.select_strand_button.setText(_['select_mode'])
         self.save_button.setText(_['save'])
         self.load_button.setText(_['load'])
-        self.save_image_button.setText(_['save_image'])
+        self._retranslate_advanced_export()
         self.layer_state_button.setText(_['layer_state'])
         self.toggle_control_points_button.setText(_['toggle_control_points'])
         self.toggle_shadow_button.setText(_['toggle_shadow'])
@@ -437,7 +442,10 @@ class MainWindow(QMainWindow):
         self.angle_adjust_button = QPushButton("Angle Adjust Mode")
         self.save_button = QPushButton("Save")
         self.load_button = QPushButton("Load")
-        self.save_image_button = QPushButton("Save as Image")
+        # Advanced Export (batch PNG, SVG, PDF) has the place the Image
+        # button had; save_canvas_as_image itself is kept (the agent's
+        # "save_image" still calls it).
+        self.advanced_export_button = QPushButton("Export…")
         self.select_strand_button = QPushButton("Select Strand")
         # Masks are made from the layer panel's Masks tab (New Mask), so the
         # toolbar has no Mask Mode button.
@@ -445,7 +453,7 @@ class MainWindow(QMainWindow):
         # Set all buttons to expand proportionally with a maximum width
         for btn in [self.view_button, self.attach_button, self.move_button, self.rotate_button,
                     self.toggle_grid_button, self.angle_adjust_button, self.save_button,
-                    self.load_button, self.save_image_button, self.select_strand_button]:
+                    self.load_button, self.advanced_export_button, self.select_strand_button]:
             btn.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
             btn.setMaximumWidth(90)
 
@@ -514,7 +522,7 @@ class MainWindow(QMainWindow):
         button_layout.addWidget(self.angle_adjust_button)
         button_layout.addWidget(self.save_button)
         button_layout.addWidget(self.load_button)
-        button_layout.addWidget(self.save_image_button)
+        button_layout.addWidget(self.advanced_export_button)
         button_layout.addWidget(self.toggle_control_points_button)
         button_layout.addWidget(self.toggle_shadow_button)
         button_layout.addWidget(self.tabs_button)
@@ -617,7 +625,7 @@ class MainWindow(QMainWindow):
             self.angle_adjust_button,
             self.save_button,
             self.load_button,
-            self.save_image_button,
+            self.advanced_export_button,
             self.select_strand_button,
             self.toggle_control_points_button,
             self.toggle_shadow_button
@@ -827,7 +835,7 @@ class MainWindow(QMainWindow):
             self.view_button, self.select_strand_button,
             self.attach_button, self.move_button, self.rotate_button,
             self.toggle_grid_button, self.angle_adjust_button,
-            self.save_button, self.load_button, self.save_image_button,
+            self.save_button, self.load_button, self.advanced_export_button,
             self.toggle_control_points_button, self.toggle_shadow_button,
             self.tabs_button, self.layer_state_button, self.agent_button, self.settings_button,
         ]
@@ -995,7 +1003,7 @@ class MainWindow(QMainWindow):
         self.angle_adjust_button.clicked.connect(self.handle_angle_adjust_click)
         self.save_button.clicked.connect(self.save_tabs)
         self.load_button.clicked.connect(self.load_project)
-        self.save_image_button.clicked.connect(self.save_canvas_as_image)
+        self.advanced_export_button.clicked.connect(self.open_advanced_export)
         self.select_strand_button.clicked.connect(self.set_select_mode)
         self.settings_button.clicked.connect(self.open_settings_dialog)
 
@@ -1814,8 +1822,8 @@ class MainWindow(QMainWindow):
                 "#8D6E63"     # disabled
             ),
             (
-                self.save_image_button,
-                "#7D344D",    # normal (maroon)
+                self.advanced_export_button,
+                "#7D344D",    # normal (maroon: the colour the Image button had)
                 "#B36E89",    # hover (much lighter maroon)
                 "#7D344D",    # pressed
                 "#7D344D"     # disabled
@@ -1838,7 +1846,7 @@ class MainWindow(QMainWindow):
 
         # Apply styles to buttons
         for button, bg_color, hover_color, pressed_color, checked_color in buttons:
-            if button in [self.save_button, self.load_button, self.save_image_button]:
+            if button in [self.save_button, self.load_button, self.advanced_export_button]:
                 # Non-checkable buttons
                 button.setStyleSheet(non_checkable_button_style.format(
                     bg_color=bg_color,
@@ -2051,7 +2059,7 @@ class MainWindow(QMainWindow):
         self.angle_adjust_button.clicked.connect(self.handle_angle_adjust_click)
         self.save_button.clicked.connect(self.save_tabs)
         self.load_button.clicked.connect(self.load_project)
-        self.save_image_button.clicked.connect(self.save_canvas_as_image)
+        self.advanced_export_button.clicked.connect(self.open_advanced_export)
         self.select_strand_button.clicked.connect(self.set_select_mode)
         self.settings_button.clicked.connect(self.open_settings_dialog)
 
@@ -2686,6 +2694,23 @@ class MainWindow(QMainWindow):
                 # Save the image
                 image.save(filename)
                 pass
+
+    def open_advanced_export(self):
+        """Advanced Export: batch PNG, native SVG and multi-page PDF of the
+        open tabs or of project files (src/export). Nothing about the
+        window changes: tabs, selection, undo history, zoom and pan stay."""
+        if not self.advanced_export_button.isEnabled():
+            return None
+        from export.export_manager import open_advanced_export
+        return open_advanced_export(self)
+
+    def _retranslate_advanced_export(self):
+        if not hasattr(self, 'advanced_export_button'):
+            return
+        from export_translations import export_text
+        language = getattr(self, 'language_code', 'en')
+        self.advanced_export_button.setText(export_text(language, 'advanced_export_button'))
+        self.advanced_export_button.setToolTip(export_text(language, 'advanced_export_tooltip'))
 
     def handle_color_change(self, set_number, color):
         self.canvas.update_color_for_set(set_number, color)
@@ -3526,7 +3551,7 @@ class MainWindow(QMainWindow):
         self.select_strand_button.setText(_['select_mode'])
         self.save_button.setText(_['save'])
         self.load_button.setText(_['load'])
-        self.save_image_button.setText(_['save_image'])
+        self._retranslate_advanced_export()
         self.layer_state_button.setText(_['layer_state'])
         self.toggle_control_points_button.setText(_['toggle_control_points'])
         self.toggle_shadow_button.setText(_['toggle_shadow'])
@@ -3589,7 +3614,7 @@ class MainWindow(QMainWindow):
             self.select_strand_button,
             self.save_button,
             self.load_button,
-            self.save_image_button,
+            self.advanced_export_button,
             self.toggle_control_points_button,
             self.settings_button,
             self.layer_state_button
@@ -3608,7 +3633,7 @@ class MainWindow(QMainWindow):
             self.select_strand_button,
             self.save_button,
             self.load_button,
-            self.save_image_button,
+            self.advanced_export_button,
             self.toggle_control_points_button,
             self.settings_button,
             self.layer_state_button

@@ -16,6 +16,7 @@ Each change goes in as the agent sends it and must undo to exactly the tab befor
 it and redo to exactly the tab after it. Each look must also show on the canvas,
 differently from the ones beside it.
 """
+import json
 import math
 import os
 import sys
@@ -192,6 +193,49 @@ def test_a_trim_that_would_leave_nothing_of_the_strand_is_refused(tab):
     assert strand(tab, name).end_has_knot(1)
 
 
+def test_the_trim_refusal_names_the_trim_that_would_be_allowed(tab):
+    """The refusal tells the agent what it may trim: under half the strand at each end
+    for both ends, else what the other end's trim leaves; and that trim is then taken."""
+    name = tab.free
+    length = strand(tab, name).get_path().length()
+    half = math.floor(length / 2 * 10) / 10
+    with pytest.raises(refused(), match=f"trim less than {half:g} px at each end"):
+        end(tab, "end", {"shape": "straight", "offset": -round(length * 0.75), "both_ends": True})
+    end(tab, "end", {"shape": "straight", "offset": -(half - 1), "both_ends": True})
+    assert end_style(tab, name, 0)["offset"] == end_style(tab, name)["offset"] == pytest.approx(-(half - 1))
+    other = round(length * 0.3)
+    end(tab, "start", {"shape": "straight", "offset": -other})
+    left = math.floor((length - other) * 10) / 10
+    with pytest.raises(refused(), match=f"trim less than {left:g} px"):
+        end(tab, "end", {"shape": "rounded", "offset": -round(length * 0.8)})
+    end(tab, "end", {"shape": "rounded", "offset": -(left - 1)})
+    assert end_style(tab, name)["offset"] == pytest.approx(-(left - 1))
+
+
+def test_a_style_under_a_circle_does_not_count_toward_the_trim(tab):
+    """An end under a circle keeps its style record but draws none of it (the circle wins):
+    its trim takes nothing off the strand, so it must not stop the free end's trim."""
+    s = next(x for x in tab.canvas.strands if type(x).__name__ == "AttachedStrand"
+             and not (x.has_circles or [False, False])[1])
+    name, length = s.layer_name, s.get_path().length()
+    s.set_end_style(0, {"shape": "straight", "offset": -round(length * 0.6)})  # as a file can hold it
+    assert not s._end_style_active(0)
+    read(tab)                                   # the agent reads the tab as it now is
+    end(tab, "end", {"shape": "rounded", "offset": -round(length * 0.5)}, name=name)
+    assert end_style(tab, name)["offset"] == -round(length * 0.5)
+
+
+def test_an_already_so_end_style_keeps_its_record_as_it_was(tab):
+    """'Already so' saves no undo step, so it must leave the record untouched too: a value
+    within the tolerance was written and then not kept by the history."""
+    name = tab.free
+    end(tab, "end", {"shape": "rounded", "offset": 20})
+    steps = tab.steps()
+    reply = end(tab, "end", {"shape": "rounded", "offset": 20.0000005})
+    assert "already so" in json.dumps(reply)
+    assert end_style(tab, name)["offset"] == 20 and tab.steps() == steps
+
+
 def test_tilt_on_a_straight_end_is_refused_instead_of_dropped(tab):
     """A straight end is always square: the app dropped the tilt, and the agent was told
     "already so" (or, on a styled end, saw it turned straight)."""
@@ -256,7 +300,10 @@ def test_both_ends_gives_the_two_ends_one_look_in_one_step(tab, shape, finish):
     value = {"shape": shape, "finish": finish, "both_ends": True, "show_line": False, "line_width": 3}
     if shape in TILTED:
         value["tilt"] = 20
+    at = tab.steps()
+    assert tab.top() == at
     checked(tab, lambda: end(tab, "end", value))
+    assert tab.top() == at + 1 and tab.steps() == at + 1  # both ends (and their knots) are one entry
     s = strand(tab, name)
     assert es.styles_equal(s.get_end_style(0), s.get_end_style(1))
     assert s.get_end_style(0)["shape"] == shape and s.get_end_style(0)["finish"] == finish
@@ -511,20 +558,42 @@ def test_custom_keeps_what_the_layer_paints_with_and_changes_only_what_is_given(
     assert strand_style.styles_equal(own_look(tab, name), strand_style.preset_style("tube"))
 
 
-def test_what_read_tab_says_gives_the_same_look_back(tab):
-    """The agent can give back what it read: the record it makes is the one it read."""
+def style_from_words(words):
+    """The strand_style value an agent writes from read_tab's words for a look: 'strap',
+    'gloss, light 300°' or 'custom (edge 33 %, highlight 20 %, shade 18 %, light 135°)'."""
+    import re
+    match = re.fullmatch(r"(\w+)(?:, light (\d+)°)?(?: \((.*)\))?", words)
+    assert match, f"read_tab's words for a strand style: {words!r}"
+    name, light, fields = match.groups()
+    value = {"preset": name}
+    if light:
+        value["light"] = int(light)
+    for part in fields.split(", ") if fields else []:
+        key, number = part.split(" ", 1)
+        value[key] = int(number.rstrip(" %°"))
+    return value
+
+
+@pytest.mark.parametrize("value", [
+    "strap", {"preset": "gloss", "light": 300, "scale": 250}, {"preset": "classic", "texture": "yarn", "pattern": 30},
+    {"preset": "soft", "edge": 33}, {"preset": "tube", "light": 300}, {"preset": "rope", "edge": 5, "scale": 40}])
+def test_what_read_tab_says_gives_the_same_look_back(tab, value):
+    """The agent can give back what it read: a look written from read_tab's words (all
+    the agent sees of it) is the look it read."""
     import strand_style
     from agent_bridge.layers import strand_style_record, strand_style_value
-    name = tab.free
-    for value in ("strap", {"preset": "gloss", "light": 300, "scale": 250},
-                  {"preset": "classic", "texture": "yarn", "pattern": 30}, {"preset": "soft", "edge": 33}):
-        layers(tab, "strand_style", [name], value=value)
-        record = own_look(tab, name)
-        assert strand_style.styles_equal(strand_style_record(strand_style_value(record), None), record)
-        other = "1_3"
-        layers(tab, "strand_style", [other], value=strand_style_value(record))
-        assert strand_style.styles_equal(own_look(tab, other), record)
-        assert strand_text(tab, other).split("strand style", 1)[1] == strand_text(tab, name).split("strand style", 1)[1]
+    name, other = tab.free, "1_3"
+    layers(tab, "strand_style", [name], value=value)
+    record = own_look(tab, name)
+    words = strand_text(tab, name).split("strand style ", 1)[1]
+    for key, number in (value.items() if isinstance(value, dict) else []):
+        if key not in ("preset", "texture"):
+            assert f"{key} {number}" in words, f"read_tab leaves out {key} {number}: {words!r}"
+    layers(tab, "strand_style", [other], value=style_from_words(words))
+    assert strand_style.styles_equal(own_look(tab, other), record)
+    assert strand_text(tab, other).split("strand style ", 1)[1] == words
+    # and the bridge's own record of it goes back the same way
+    assert strand_style.styles_equal(strand_style_record(strand_style_value(record), None), record)
 
 
 @pytest.mark.parametrize("value, message", [

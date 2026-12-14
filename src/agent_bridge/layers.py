@@ -26,6 +26,8 @@ ops (args: layers, op, and value / side / scope as each needs):
   close_knot   (the strand's one free end joins the nearest free end of its set)
   paste_from   value {source, properties, anchor}: Copy / Paste Strand Data
 """
+import math
+
 from .base import Action, BridgeError
 
 SIDES = {'start': 0, 'end': 1}
@@ -337,17 +339,23 @@ class LayerActions:
         if value.get('both_ends'):
             other = trim
         else:
+            # Only a style the renderer draws counts: one under a circle is dormant.
             style = end_style.normalize_style(layer.get_end_style(1 - index))
-            other = max(0.0, -style['offset']) if style is not None and not end_style.has_knot(style) else 0.0
+            active = getattr(layer, '_end_style_active', lambda side: True)(1 - index)
+            other = (max(0.0, -style['offset'])
+                     if active and style is not None and not end_style.has_knot(style) else 0.0)
         try:
             length = float(layer.get_path().length())
         except Exception:
             return
         if trim + other >= length:
             where = ' with the other end\'s trim' if other else ''
+            # The trim this end may have: under half the strand for both ends, else what the other leaves.
+            limit = length / 2 if value.get('both_ends') else max(0.0, length - other)
+            per_end = ' at each end' if value.get('both_ends') else ''
             raise BridgeError(f'end_style offset {offset:g}: trims {trim + other:g} px{where} of a strand '
-                              f'{length:.0f} px long, so nothing of it would be drawn: trim less than '
-                              f'{max(0.0, length - other):.0f} px')
+                              f'{length:.1f} px long, so nothing of it would be drawn: trim less than '
+                              f'{math.floor(limit * 10) / 10:g} px{per_end}')
 
     def shadow_values(self, layer, value):
         if not isinstance(value, dict) or 'receiver' not in value:
@@ -629,6 +637,8 @@ class LayerActions:
             visible = layer.start_line_visible if side == 0 else layer.end_line_visible
             setattr(layer, 'start_line_visible' if other == 0 else 'end_line_visible', visible)
         if self.same_end_looks(was, self.end_looks(layer)):
+            for index, kept in enumerate(was[0]):  # within the tolerance: keep the records as they were
+                layer.set_end_style(index, kept)
             return None  # already so: no undo step, as the dialog's OK saves none for no change
         layer.update_shape()
         for other in self.canvas.strands:  # the dialog's _refresh_canvas

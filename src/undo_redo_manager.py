@@ -3314,6 +3314,26 @@ class UndoRedoManager(QObject):
         except Exception as e:
             return False
 
+    def _refresh_saved_shadow(self):
+        """The shadow switch records no step (the same-state check leaves it out), so
+        the step on show can hold the switch as it was before the person flipped it.
+        A loaded file shows its shadows as saved: write the switch as it is now into
+        that step, adding no step and dropping no Redo."""
+        if self.current_step <= 0:
+            return
+        filename = self._get_state_filename(self.current_step)
+        try:
+            with open(filename, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            shadows = bool(getattr(self.canvas, 'shadow_enabled', True))
+            if data.get("shadow_enabled", True) == shadows:
+                return
+            data["shadow_enabled"] = shadows
+            with open(filename, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2)
+        except Exception:
+            pass
+
     def export_history_payload(self):
         """Build the in-memory history payload (the same structure export_history
         writes to disk) without touching the filesystem.
@@ -3334,6 +3354,8 @@ class UndoRedoManager(QObject):
                 else:
                     self.save_state(action='system.setting', source='system',
                                     detail='captured before exporting the history')
+            else:
+                self._refresh_saved_shadow()
 
             history_payload = {
                 "type": "OpenStrandStudioHistory",

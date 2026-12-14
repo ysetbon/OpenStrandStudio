@@ -42,9 +42,13 @@ from test_agent_style_history import (PRESETS, SHAPES, agent_on, between_request
 END_BOX = (10, 190, 690, 420)    # around the strand from (60, 300) to (260, 300) and its knot's tail
 
 
+APP = []  # the QApplication, kept for the whole run (PyQt deletes one no name holds)
+
+
 def make_window():
     from PyQt5.QtWidgets import QApplication
     app = QApplication.instance() or QApplication([])
+    APP[:] = [app]
     cwd = os.getcwd()
     os.chdir(ROOT / "src")
     try:
@@ -433,14 +437,21 @@ now refused with what to give instead (angled, or another shape).</li>
 <li><b>A trim as long as the strand made it vanish.</b> The agent may trim up to 1000 px (the dialog only half
 the strand's width); a trim that, with the other end's, reached the strand's length left nothing drawn, while
 read_tab still listed the strand. Such a trim is now refused with how much is left to trim.</li>
+<li><b>A Save right after the shadow switch kept the old switch.</b> The switch records no undo step, so a Save
+just after it found the tab unchanged and wrote the switch as the last step had it: the file opened with the
+shadows the person had just turned off (or on). Save now writes the switch as it is, without adding a step.</li>
+<li><b>A strand attached where one was deleted drew its joint as a free end.</b> Delete Strand marks the freed
+end so it stays free; attaching a new strand there now takes the mark off.</li>
 </ul><p class="lead">Found, not fixed (the tests mark the first one as an expected failure):</p><ul class="find">
 <li>Once a group's strand angles and shadows have been changed, one Undo of Duplicate or Delete of that group stops
-half way; a second Undo finishes it. The layer panel puts the masks back on top after the step is saved, so the saved
+part way; more Undos finish it (two more for Duplicate, one for Delete). The layer panel puts the masks back on top after the step is saved, so the saved
 order never matches the canvas. The same mismatch makes Save add one identical step at the end of the history.</li>
 <li>Redo stops on the first of two identical steps that one Undo click skips (a new strand records two), so the step
 number after Undo then Redo is one lower. The design is the same.</li>
 <li>Deleting one set renames the layers of other sets by position (e.g. 1_2 became 1_7 after 2_1 was deleted).
 The agent reads the tab again after every change, so it is not misled, but the person's names change.</li>
+<li>On a design with an attached strand, the app's same-state check never matches (it counts attached strands
+under a key the saved state never has), so the shadow switch and each Save add an undo step that changes nothing.</li>
 </ul></section>
 """
 

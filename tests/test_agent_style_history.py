@@ -590,6 +590,33 @@ def test_after_a_delete_undo_and_redo_still_draw_the_joints(tab):
     assert joints() == circles
 
 
+def test_a_strand_attached_where_one_was_deleted_draws_its_joint(tab):
+    """Delete Strand marks the parent's end as freed, so the attachment updates (back on
+    after the deletion) keep it a free end; a new strand attached at that end must take
+    the mark off, or its joint is drawn as a free end."""
+    from PyQt5.QtCore import QPointF
+    canvas = tab.canvas
+    child = next(s for s in canvas.strands if type(s).__name__ == "AttachedStrand"
+                 and not getattr(s, "attached_strands", None) and not hasattr(s, "get_mask_path"))
+    parent = child.parent
+    side = 0 if canvas.points_are_close(child.start, parent.start) else 1
+    point = QPointF(child.start)
+    window_op(tab, "delete", layers=[child.layer_name])
+    state(tab)
+    assert not parent.has_circles[side]
+    canvas.set_mode("attach")
+    mode = canvas.attach_mode
+    mode.start_attachment(parent, point, side)
+    release = SimpleNamespace(pos=lambda: QPointF(point.x() + 90, point.y() + 70))
+    mode.mouseReleaseEvent(release)
+    between_requests()
+    canvas.update_attachment_statuses()
+    assert parent.has_circles[side], "the new joint is drawn as a free end"
+    assert any(getattr(s, "parent", None) is parent and canvas.points_are_close(s.start, point)
+               for s in canvas.strands), "no strand was attached"
+    assert ("start", "end")[side] not in getattr(parent, "_deletion_freed_ends", set())
+
+
 def test_a_new_change_after_undo_drops_the_steps_that_were_undone(tab):
     name = tab.free
     layers(tab, "end_style", [name], side="end", value={"shape": "rounded"})
@@ -724,9 +751,46 @@ def test_a_loaded_file_shows_its_shadows_as_they_were_saved(tab, shadows):
         assert canvas.shadow_enabled == shadows and window.toggle_shadow_button.isChecked() == shadows
         assert {s.should_draw_shadow for s in canvas.strands} == {shadows}
         assert picture(loaded) == shown
-        undo(loaded)                      # undo and redo keep the button as it is
-        redo(loaded)
-        assert canvas.shadow_enabled == shadows
+        for step in (undo, redo):         # undo and redo keep the button as it is
+            step(loaded)
+            assert canvas.shadow_enabled == shadows and window.toggle_shadow_button.isChecked() == shadows
+    finally:
+        if not window.canvas.shadow_enabled:
+            window.toggle_shadow_button.click()
+            between_requests()
+
+
+@pytest.mark.parametrize("after_undo", [False, True])
+def test_a_file_saved_right_after_the_shadow_switch_keeps_the_switch(tab, after_undo):
+    """The shadow switch records no undo step, so a Save right after it found the tab
+    unchanged and wrote the switch as the last step had it: the file came back with
+    the shadows the person had just turned off (or on). (Free strands only: a design
+    with an attached strand never counts as unchanged, so its Save adds a step.)"""
+    window = tab.window
+    try:
+        window_op(tab, "delete_all", value="strands")
+        window_op(tab, "new_strand", start=[120, 300], end=[520, 320])
+        name = window.canvas.strands[0].layer_name
+        for value in ({"shape": "rounded"}, {"shape": "pointed"}):
+            layers(tab, "end_style", [name], side="end", value=value)
+        if after_undo:
+            undo(tab)
+        for shadows in (False, True, False):
+            window_op(tab, "shadow", value=shadows)
+            assert window.canvas.shadow_enabled == shadows
+            steps = (tab.steps(), tab.top())
+            loaded = reload(tab, save(tab, f"shadows-{shadows}.json"))
+            assert (loaded.steps(), loaded.top()) == steps  # no step added, no Redo lost
+            assert loaded.canvas.shadow_enabled == shadows
+            assert window.toggle_shadow_button.isChecked() == shadows
+            assert {s.should_draw_shadow for s in loaded.canvas.strands} == {shadows}
+            assert end_style(loaded, name)["shape"] == ("rounded" if after_undo else "pointed")
+            if after_undo:
+                redo(loaded)
+                assert end_style(loaded, name)["shape"] == "pointed"
+                assert loaded.canvas.shadow_enabled == shadows
+                undo(loaded)
+            tab = loaded
     finally:
         if not window.canvas.shadow_enabled:
             window.toggle_shadow_button.click()
@@ -748,8 +812,9 @@ def test_saving_after_an_undo_keeps_the_undone_steps_for_redo(tab):
 def test_save_then_load_then_save_again_gives_the_same_tab(tab):
     styled(tab)
     first = reload(tab, save(tab, "first.json"), "First")
+    loaded = state(first)                 # state() reads the tab on show: before the second opens
     second = reload(first, save(first, "second.json"), "Second")
-    assert same(state(second), state(first))
+    assert same(state(second), loaded)
 
 
 def test_the_tab_is_unsaved_after_a_change_and_saved_after_save(tab):
@@ -821,20 +886,38 @@ def test_duplicate_and_delete_each_undo_in_one_click(tab):
     checked(tab, lambda: groups(tab, "delete", "Knot"))
 
 
-@pytest.mark.xfail(strict=True, reason=(
+DUPLICATE_DELETE_UNDO_BUG = (
     "app bug, not yet fixed: once a group's strand angles and shadows were changed, Duplicate and Delete "
     "each record a step the layer panel then reorders (masks back on top, after the step is saved), so "
     "one Undo stops between their steps (the copies left without their group, or the group still gone); "
-    "a second Undo finishes it"))
+    "further Undos (two more for Duplicate, one for Delete) finish it")
+
+
 @pytest.mark.parametrize("op", ["duplicate", "delete"])
 def test_duplicate_or_delete_after_angles_and_shadows_undoes_in_one_click(tab, op):
+    """Only the one known fault is expected: the set-up, the change, the further Undos and
+    Redo must all work."""
     groups(tab, "create", "Knot", sets=["1"])
     groups(tab, "move", "Knot", grid_steps=[2, 1])
     free = next(s.layer_name for s in tab.canvas.strands if not hasattr(s, "get_mask_path") and s.is_attachable()
                 and s.layer_name.startswith("1_") and not s.layer_name.endswith("_1"))
     groups(tab, "angles", "Knot", angles={free: 120})
     groups(tab, "shadow", "Knot", receivers="below", visible=False)
-    checked(tab, lambda: groups(tab, op, "Knot"))
+    before, at = state(tab), tab.steps()
+    groups(tab, op, "Knot")
+    after, now = state(tab), tab.steps()
+    assert now > at and not same(before, after)
+    undo(tab)
+    one_click = same(state(tab), before)
+    while not same(state(tab), before) and tab.steps() > at:
+        undo(tab)                                       # the further Undos finish it
+    assert same(state(tab), before), differences(before, state(tab))
+    while tab.steps() < now and not same(state(tab), after):
+        redo(tab)
+    assert same(state(tab), after), differences(after, state(tab))
+    if one_click:
+        pytest.fail("the app bug is fixed (one Undo takes the whole change back): drop DUPLICATE_DELETE_UNDO_BUG")
+    pytest.xfail(DUPLICATE_DELETE_UNDO_BUG)
 
 
 def test_moving_and_turning_a_group_carries_its_styles(tab):

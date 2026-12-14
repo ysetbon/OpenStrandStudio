@@ -22,7 +22,7 @@ from attached_strand import AttachedStrand
 # Provenance of each saved state: which mode / panel / dialog produced it.
 from undo_redo_metadata import (
     ACTIONS, append_journal, build_metadata, describe, read_metadata, short_label,
-    write_metadata,
+    write_metadata, METADATA_KEY,
 )
 
 # StrokeTextButton class incorporated directly into this file
@@ -1211,18 +1211,12 @@ class UndoRedoManager(QObject):
                 if current_shadow_overrides != prev_shadow_overrides:
                     return False
 
-                # Compare attached strands count - critical for detecting new attached strands
-                current_attached_count = 0
-                for strand in self.canvas.strands:
-                    if hasattr(strand, 'attached_strands'):
-                        current_attached_count += len(strand.attached_strands)
-
-                prev_attached_count = 0
-                for strand_data in prev_data.get('strands', []):
-                    if 'attached_strands' in strand_data:
-                        prev_attached_count += len(strand_data['attached_strands'])
-
-                if current_attached_count != prev_attached_count:
+                # Everything else the state file holds, as it would be written now: a
+                # change the checks above leave out still counts as a change. (This
+                # replaces a count of attached strands read from a key the state file
+                # never has: on any design with an attached strand nothing was ever
+                # "identical", so the shadow switch and every Save added an empty step.)
+                if not self._same_as_saved(prev_data):
                     return False
 
                 # If we made it here, states are identical based on checked properties
@@ -1233,6 +1227,22 @@ class UndoRedoManager(QObject):
             
         # Default to allowing the save if anything goes wrong
         return False
+
+    # What a state file holds that is not the drawing: no undo step for these alone.
+    # (The shadow switch is excluded from undo/redo; selecting a layer is not an edit.)
+    NOT_AN_EDIT = ('shadow_enabled', 'selected_strand_name', METADATA_KEY, PROJECT_SETTINGS_KEY)
+
+    def _same_as_saved(self, prev_data):
+        """Whether the canvas, written as a state file now, holds what prev_data holds
+        (apart from NOT_AN_EDIT)."""
+        from save_load_manager import serialize_project_state, SafeJSONEncoder
+        groups = self.canvas.groups if hasattr(self.canvas, 'groups') else {}
+        now = json.loads(json.dumps(serialize_project_state(self.canvas.strands, groups, self.canvas),
+                                    cls=SafeJSONEncoder))
+
+        def drawing(data):
+            return {k: v for k, v in data.items() if k not in self.NOT_AN_EDIT}
+        return drawing(now) == drawing(prev_data)
 
     def _clear_future_states(self):
         """Remove any state files from current_step + 1 to max_step."""
@@ -3314,26 +3324,6 @@ class UndoRedoManager(QObject):
         except Exception as e:
             return False
 
-    def _refresh_saved_shadow(self):
-        """The shadow switch records no step (the same-state check leaves it out), so
-        the step on show can hold the switch as it was before the person flipped it.
-        A loaded file shows its shadows as saved: write the switch as it is now into
-        that step, adding no step and dropping no Redo."""
-        if self.current_step <= 0:
-            return
-        filename = self._get_state_filename(self.current_step)
-        try:
-            with open(filename, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            shadows = bool(getattr(self.canvas, 'shadow_enabled', True))
-            if data.get("shadow_enabled", True) == shadows:
-                return
-            data["shadow_enabled"] = shadows
-            with open(filename, "w", encoding="utf-8") as f:
-                json.dump(data, f, indent=2)
-        except Exception:
-            pass
-
     def export_history_payload(self):
         """Build the in-memory history payload (the same structure export_history
         writes to disk) without touching the filesystem.
@@ -3354,8 +3344,6 @@ class UndoRedoManager(QObject):
                 else:
                     self.save_state(action='system.setting', source='system',
                                     detail='captured before exporting the history')
-            else:
-                self._refresh_saved_shadow()
 
             history_payload = {
                 "type": "OpenStrandStudioHistory",
@@ -3372,6 +3360,12 @@ class UndoRedoManager(QObject):
                 try:
                     with open(state_file, "r", encoding="utf-8") as f:
                         state_data = json.load(f)
+                    if step == self.current_step and isinstance(state_data, dict):
+                        # The shadow switch records no step (the same-state check leaves it
+                        # out), so the step on show can hold the switch as it was before the
+                        # person flipped it. A loaded file shows its shadows as saved: export
+                        # the switch as it is now, adding no step and dropping no Redo.
+                        state_data["shadow_enabled"] = bool(getattr(self.canvas, 'shadow_enabled', True))
                     history_payload["states"].append({
                         "step": step,
                         "data": state_data

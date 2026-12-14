@@ -442,6 +442,10 @@ just after it found the tab unchanged and wrote the switch as the last step had 
 shadows the person had just turned off (or on). Save now writes the switch as it is, without adding a step.</li>
 <li><b>A strand attached where one was deleted drew its joint as a free end.</b> Delete Strand marks the freed
 end so it stays free; attaching a new strand there now takes the mark off.</li>
+<li><b>On a design with an attached strand, steps that changed nothing piled up.</b> The app's same-state check
+counted attached strands under a key the saved state never has, so nothing was ever "the same": the shadow switch,
+every Save and even hiding a layer (two steps) added an undo step that changed nothing. It now compares everything
+the state file holds, so a real change is still caught (fields it does not name one by one included).</li>
 </ul><p class="lead">Found, not fixed (the tests mark the first one as an expected failure):</p><ul class="find">
 <li>Once a group's strand angles and shadows have been changed, one Undo of Duplicate or Delete of that group stops
 part way; more Undos finish it (two more for Duplicate, one for Delete). The layer panel puts the masks back on top after the step is saved, so the saved
@@ -450,8 +454,6 @@ order never matches the canvas. The same mismatch makes Save add one identical s
 number after Undo then Redo is one lower. The design is the same.</li>
 <li>Deleting one set renames the layers of other sets by position (e.g. 1_2 became 1_7 after 2_1 was deleted).
 The agent reads the tab again after every change, so it is not misled, but the person's names change.</li>
-<li>On a design with an attached strand, the app's same-state check never matches (it counts attached strands
-under a key the saved state never has), so the shadow switch and each Save add an undo step that changes nothing.</li>
 </ul></section>
 """
 

@@ -617,6 +617,58 @@ def test_a_strand_attached_where_one_was_deleted_draws_its_joint(tab):
     assert ("start", "end")[side] not in getattr(parent, "_deletion_freed_ends", set())
 
 
+def test_on_a_design_with_attached_strands_no_empty_step_is_saved(tab):
+    """The same-state check read the attached strands from a key the state file never
+    has, so on a design with an attached strand nothing was ever "the same": the
+    shadow switch and every Save added an undo step that changed nothing."""
+    assert any(type(s).__name__ == "AttachedStrand" for s in tab.canvas.strands)
+    window, steps = tab.window, (tab.steps(), tab.top())
+    try:
+        for shadows in (False, True):
+            window_op(tab, "shadow", value=shadows)
+            assert (tab.steps(), tab.top()) == steps, f"shadows {shadows} added a step"
+        save(tab)
+        save(tab, "again.json")
+        assert (tab.steps(), tab.top()) == steps, "Save added a step"
+        assert tab.canvas.undo_redo_manager._would_be_identical_save()
+    finally:
+        if not window.canvas.shadow_enabled:
+            window.toggle_shadow_button.click()
+            between_requests()
+
+
+@pytest.mark.parametrize("edit", ["color", "width", "end_style", "strand_style", "hide", "group"])
+def test_on_a_design_with_attached_strands_each_edit_is_still_one_step(tab, edit):
+    """With the same-state check working, a real change must still be a step of its own
+    (and Undo must take it back)."""
+    name = next(s.layer_name for s in tab.canvas.strands if type(s).__name__ == "AttachedStrand")
+    change = {
+        "color": lambda: layers(tab, "color", [name], value="teal", scope="layer"),
+        "width": lambda: layers(tab, "width", [name], value={"width": 60, "stroke_width": 4}, scope="layer"),
+        "end_style": lambda: layers(tab, "end_style", [tab.free], side="end", value={"shape": "pointed"}),
+        "strand_style": lambda: layers(tab, "strand_style", [name], value="rope"),
+        "hide": lambda: layers(tab, "visible", [name], value=False),
+        "group": lambda: groups(tab, "create", "Loop", sets=["2"]),
+    }[edit]
+    at = tab.steps()
+    assert tab.top() == at
+    checked(tab, change)
+    assert tab.top() == at + 1, f"{edit} made {tab.top() - at} steps"
+
+
+def test_a_change_only_the_whole_state_shows_is_still_a_step(tab):
+    """Fields the same-state check does not name one by one (here a strand's elliptical
+    end caps) are still compared, through what the state file would hold."""
+    manager = tab.canvas.undo_redo_manager
+    s = next(x for x in tab.canvas.strands if type(x).__name__ == "AttachedStrand")
+    assert manager._would_be_identical_save()
+    at = tab.steps()
+    s.elliptical_end_caps = not s.elliptical_end_caps
+    assert not manager._would_be_identical_save()
+    manager.save_state()
+    assert tab.steps() == at + 1
+
+
 def test_a_new_change_after_undo_drops_the_steps_that_were_undone(tab):
     name = tab.free
     layers(tab, "end_style", [name], side="end", value={"shape": "rounded"})

@@ -444,12 +444,14 @@ shadows the person had just turned off (or on). Save now writes the switch as it
 end so it stays free; attaching a new strand there now takes the mark off.</li>
 <li><b>On a design with an attached strand, steps that changed nothing piled up.</b> The app's same-state check
 counted attached strands under a key the saved state never has, so nothing was ever "the same": the shadow switch,
-every Save and even hiding a layer (two steps) added an undo step that changed nothing. It now compares everything
-the state file holds, so a real change is still caught (fields it does not name one by one included).</li>
+every Save and even hiding a layer (two steps) added an undo step that changed nothing, and one Undo of a group's
+Delete stopped on such a step. It now compares everything the state file holds, so a real change is still caught
+(fields it does not name one by one included).</li>
 </ul><p class="lead">Found, not fixed (the tests mark the first one as an expected failure):</p><ul class="find">
-<li>Once a group's strand angles and shadows have been changed, one Undo of Duplicate or Delete of that group stops
-part way; more Undos finish it (two more for Duplicate, one for Delete). The layer panel puts the masks back on top after the step is saved, so the saved
-order never matches the canvas. The same mismatch makes Save add one identical step at the end of the history.</li>
+<li>Once a group's strand angles and shadows have been changed, one Undo of Duplicate of that group stops part
+way; two more Undos finish it. The layer panel puts the masks back on top after the step is saved, so the saved
+order never matches the canvas. (Delete had the same fault through an empty extra step; the same-state fix above
+cured it.)</li>
 <li>Redo stops on the first of two identical steps that one Undo click skips (a new strand records two), so the step
 number after Undo then Redo is one lower. The design is the same.</li>
 <li>Deleting one set renames the layers of other sets by position (e.g. 1_2 became 1_7 after 2_1 was deleted).

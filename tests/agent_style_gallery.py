@@ -243,20 +243,23 @@ class Gallery:
     # ------------------------------------------------------------------ page
     def page(self, results):
         passed = sum(1 for r in results if r[1] == "passed")
-        figure = f"{passed}/{len(results)}" if results else "5"
-        caption = "tests passed" if results else "bugs found and fixed"
+        expected = sum(1 for r in results if r[1] == "expected failure")
+        fixed = FINDINGS.split("Found, not fixed")[0].count("<li>")
+        figure = f"{passed}/{len(results) - expected}" if results else str(fixed)
+        caption = ("tests passed" + (f" (and {expected} expected failures, a known bug)" if expected else "")
+                   if results else "bugs found and fixed")
         parts = [HEAD, '<header><div><h1>The agent\'s tools: styles, undo and redo, save and load, groups</h1>'
                  '<p class="lead">Every picture comes from a real OpenStrand Studio window, changed only through '
                  'the agent\'s own tools (<code>edit_layers_in_tab</code>, <code>edit_groups_in_tab</code>, '
                  '<code>app_window</code>), as <code>tests/test_agent_style_history.py</code> does. A ✓ means the '
                  'check held; a ✗ in red means it did not.</p></div>'
-                 f'<div class="field"><b>{figure}</b><span>{caption}; 5 bugs found and fixed</span></div></header><main>']
+                 f'<div class="field"><b>{figure}</b><span>{caption}; {fixed} bugs found and fixed</span></div></header><main>']
         parts.append(FINDINGS)
         if results:
             parts.append('<section><h2>Test run</h2><p class="lead">Every test in '
                          '<code>tests/test_agent_style_history.py</code>.</p><div class="scroll"><table>')
             for name, outcome, message in results:
-                parts.append(f'<tr class="{outcome}"><td>{html.escape(name)}</td><td>{outcome}</td>'
+                parts.append(f'<tr class="{outcome.split()[0]}"><td>{html.escape(name)}</td><td>{outcome}</td>'
                              f'<td>{html.escape(message[:200])}</td></tr>')
             parts.append('</table></div></section>')
         for title, intro, cards in self.sections:
@@ -285,7 +288,10 @@ def read_results(path):
         failure = case.find("failure") if case.find("failure") is not None else case.find("error")
         skipped = case.find("skipped")
         outcome = "failed" if failure is not None else "skipped" if skipped is not None else "passed"
-        message = (failure.get("message") if failure is not None else "") or ""
+        if skipped is not None and skipped.get("type") == "pytest.xfail":
+            outcome = "expected failure"
+        message = (failure if failure is not None else skipped)
+        message = (message.get("message") if message is not None else "") or ""
         out.append((case.get("name"), outcome, message))
     return out
 
@@ -306,7 +312,7 @@ h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-heigh
 header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 header>div{padding:40px max(16px,4vw)}
 header .field{background:var(--mint);color:#0b0b0b;display:flex;flex-direction:column;justify-content:flex-end}
-header .field b{font:700 clamp(64px,12vw,140px)/1 "Space Grotesk",sans-serif}
+header .field b{font:700 clamp(64px,12vw,140px)/1.1 "Space Grotesk",sans-serif;margin-bottom:12px}
 h1{font-size:clamp(32px,4.4vw,52px);margin-bottom:14px}
 h2{font-size:28px;margin:56px 0 6px}h3{font-size:16px;margin:0 0 8px}
 main{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 72px}
@@ -321,7 +327,7 @@ main{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 72px}
 figure{margin:0}figcaption{font-size:13px;color:var(--mute);text-align:center;margin-top:4px}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
 td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-tr.passed td:nth-child(2){color:var(--mintink);font-weight:600}tr.failed td:nth-child(2){color:var(--bad);font-weight:600}
+tr.expected td:nth-child(2){color:var(--mute);font-weight:600}tr.passed td:nth-child(2){color:var(--mintink);font-weight:600}tr.failed td:nth-child(2){color:var(--bad);font-weight:600}
 ul.find{padding-left:20px;max-width:80ch}ul.find li{margin:8px 0}code{font-size:14px;overflow-wrap:anywhere}
 @media(max-width:700px){header{grid-template-columns:1fr}}
 </style></head><body>
@@ -340,6 +346,10 @@ cleanup meant to do it was never called). They now come back on once the deletio
 <li><b>The agent got stuck on an empty tab.</b> After Delete All, or an Undo back past the first strand, the
 agent's tool reported an error although the change was made, and then refused its own Undo and Redo.</li>
 <li><b>The same end style twice made a second undo step</b> and said "styled" instead of "already so".</li>
+<li><b>Every saved file loaded without its shadows.</b> Load turned the shadow button off before reading a saved
+history, and reading the history then kept the button as it was, so a design saved with shadows came back flat
+(5,919 pixels of the knot's crossings in the save and load picture). Load now uses the shadows the file was saved
+with; undo, redo and tab switches still leave the button alone.</li>
 </ul><p class="lead">Found, not fixed (the tests mark the first one as an expected failure):</p><ul class="find">
 <li>Once a group's strand angles and shadows have been changed, one Undo of Duplicate or Delete of that group stops
 half way; a second Undo finishes it. The layer panel puts the masks back on top after the step is saved, so the saved

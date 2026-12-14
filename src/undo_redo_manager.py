@@ -2503,7 +2503,7 @@ class UndoRedoManager(QObject):
             pass
 
 
-    def _load_state(self, step, respect_shadow_state=True):
+    def _load_state(self, step, respect_shadow_state=True, use_saved_shadow=False):
         """Load the state for the specified step and apply it.
 
         Args:
@@ -2547,6 +2547,8 @@ class UndoRedoManager(QObject):
             loaded_strands, loaded_groups_data, selected_strand_name, locked_layers, lock_mode, shadow_enabled, show_control_points, shadow_overrides = load_strands(filename, self.canvas)
             # --- END MODIFIED ---
 
+            if use_saved_shadow:   # loading a file: its shadows as they were saved
+                current_shadow_enabled = bool(shadow_enabled)
             # Preserve current shadow state - undo/redo should not affect shadow toggle
             self.canvas.shadow_enabled = current_shadow_enabled
 
@@ -3374,11 +3376,13 @@ class UndoRedoManager(QObject):
             return False
         return self.import_history_payload(history_payload)
 
-    def import_history_payload(self, history_payload):
+    def import_history_payload(self, history_payload, use_saved_shadow=False):
         """Rebuild the undo/redo stack from an in-memory history payload (the same
         structure import_history reads from disk) and load the current state.
 
         Used by the tabs feature to restore a tab's full history without a file.
+        use_saved_shadow: a file being loaded shows its shadows as they were saved;
+        a tab switch keeps the shadow button as it is.
         """
         try:
             if not isinstance(history_payload, dict) or "states" not in history_payload:
@@ -3415,7 +3419,8 @@ class UndoRedoManager(QObject):
 
             # Load the canvas state corresponding to current_step
             # Use respect_shadow_state=True to honor the saved shadow state from the JSON file
-            load_success = self._load_state(self.current_step, respect_shadow_state=True)
+            load_success = self._load_state(self.current_step, respect_shadow_state=True,
+                                            use_saved_shadow=use_saved_shadow)
             if not load_success:
                 return False
 

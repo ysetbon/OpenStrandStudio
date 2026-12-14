@@ -706,6 +706,33 @@ def test_a_loaded_file_keeps_its_undo_history(tab):
     assert end_style(loaded, name)["shape"] == "notched"
 
 
+@pytest.mark.parametrize("shadows", [True, False])
+def test_a_loaded_file_shows_its_shadows_as_they_were_saved(tab, shadows):
+    """Load turned the shadow button off before reading a saved history, and the
+    history's load kept the button as it was: every saved file came back flat."""
+    window = tab.window
+    try:
+        if window.canvas.shadow_enabled != shadows:
+            window.toggle_shadow_button.click()
+        between_requests()
+        assert window.canvas.shadow_enabled == shadows
+        window_op(tab, "zoom", value="fit")
+        shown = picture(tab)
+        loaded = reload(tab, save(tab))
+        window_op(loaded, "zoom", value="fit")
+        canvas = loaded.canvas
+        assert canvas.shadow_enabled == shadows and window.toggle_shadow_button.isChecked() == shadows
+        assert {s.should_draw_shadow for s in canvas.strands} == {shadows}
+        assert picture(loaded) == shown
+        undo(loaded)                      # undo and redo keep the button as it is
+        redo(loaded)
+        assert canvas.shadow_enabled == shadows
+    finally:
+        if not window.canvas.shadow_enabled:
+            window.toggle_shadow_button.click()
+            between_requests()
+
+
 def test_saving_after_an_undo_keeps_the_undone_steps_for_redo(tab):
     name = tab.free
     layers(tab, "end_style", [name], side="end", value={"shape": "rounded"})

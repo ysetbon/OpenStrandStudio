@@ -367,6 +367,43 @@ def test_the_layer_lands_in_place_on_any_device_scale(monkeypatch, ratio, zoom, 
     assert differing(layered, straight) < 0.004 * layered.width() * layered.height()
 
 
+@pytest.mark.parametrize('mode', ['editable', 'compatible'])
+def test_svg_export_keeps_the_knot_as_paths(tmp_path, mode):
+    """The SVG export records the drawing with its own painter, on a small
+    image (so the engine says raster): the knot must still give it paths,
+    never a bitmap."""
+    from test_advanced_export import BRIDGE, build
+    data = json.loads(BRIDGE.read_text())
+    strands = data['states'][-1]['data']['strands']
+    free = next(s for s in strands if s.get('type') != 'MaskedStrand' and not s.get('has_circles', [True, True])[1])
+    free['end_styles'] = [None, {'shape': 'straight', 'finish': 'knot'}]
+    path = tmp_path / 'knot.json'
+    path.write_text(json.dumps(data))
+    document, warnings, _image, _geometry = build(path, format='svg', svg_mode=mode)
+    assert '<image' not in document and 'data:image' not in document
+    assert 'raster_image' not in warnings and 'composition_mode' not in warnings
+    plain, _warnings, _image, _geometry = build(BRIDGE, format='svg', svg_mode=mode)
+    assert document.count('<path') > plain.count('<path')   # the knot is there, as paths
+
+
+def test_the_recording_painter_gets_paths():
+    from PyQt5.QtGui import QTransform
+    from export.recording_painter import RecordingPainter
+    canvas = StyleCanvas(enabled=True, default='stripes')
+    strand = make_strand()
+    strand.canvas = canvas
+    canvas.strands.append(strand)
+    strand.set_end_style(1, KNOT)
+    recorder = RecordingPainter(QTransform())
+    try:
+        with strand_style.paint_pass():
+            strand.draw(recorder, skip_painter_setup=True)
+    finally:
+        recorder.end()
+    assert recorder.ops and not [op for op in recorder.ops if op.image is not None]
+    assert not recorder.warnings
+
+
 def test_a_vector_device_keeps_the_runs_as_paths():
     from PyQt5.QtCore import QBuffer, QByteArray
     from PyQt5.QtSvg import QSvgGenerator
@@ -382,6 +419,47 @@ def test_a_vector_device_keeps_the_runs_as_paths():
     strand.draw(painter)
     painter.end()
     assert b'<image' not in bytes(data)
+
+
+@pytest.mark.parametrize('width,side', [(30, 1), (100, 1), (100, 0)])
+def test_the_pattern_runs_on_unbroken_where_runs_join(monkeypatch, width, side):
+    """Each run lays its texture out along its own samples; where one run
+    starts over another, both must put the same place at the same point of
+    the pattern (measured along the curve instead, a 100 px strand's
+    pattern jumped 2.5 px at the top of the loop)."""
+    canvas = StyleCanvas(enabled=True, default='stripes')
+    strand = make_strand(width=width, stroke_width=2, start=(400, 400), end=(660, 400), cp1=(480, 380), cp2=(580, 420))
+    strand.canvas = canvas
+    canvas.strands.append(strand)
+    strand.set_end_style(side, KNOT)
+    knot = knot_of(strand, side)
+    calls = []
+    styled = strand_style._styled
+
+    def spy(points, normals, width, fill, style, frame=(0.0, 1), extend=(0.0, 0.0)):
+        calls.append((list(points), frame))
+        return styled(points, normals, width, fill, style, frame, extend)
+
+    monkeypatch.setattr(strand_style, '_styled', spy)
+    render([strand], size=(1400, 900))
+    first, second, over = calls[-3:]
+
+    def place_in_pattern(run, target):
+        """The pattern coordinate a run gives the sample nearest ``target``."""
+        points, (phase, direction) = run
+        along, best = 0.0, None
+        for index, point in enumerate(points):
+            if index:
+                along += math.hypot(point[0] - points[index - 1][0], point[1] - points[index - 1][1])
+            gap = math.hypot(point[0] - target.x(), point[1] - target.y())
+            if best is None or gap < best[0]:
+                best = (gap, phase + direction * along)
+        assert best[0] < 0.5   # the run has a sample there
+        return best[1]
+
+    for later, span in ((second, end_knot.SECOND_HALF[0]), (over, end_knot.OVER[0]), (over, end_knot.OVER[1])):
+        target = knot.transform.map(knot._spans[span][0])
+        assert place_in_pattern(later, target) == pytest.approx(place_in_pattern(first, target), abs=0.05)
 
 
 def test_strand_style_pattern_runs_through_the_knot(monkeypatch):

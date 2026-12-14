@@ -313,6 +313,33 @@ class Knot:
         points.append(self.transform.map(QPointF(self.knot_length + 0.5 * MIN_TAIL * self.total, 0.0)))
         return points
 
+    def sampled_distance(self, span, step):
+        """How far along the line span ``span`` begins, measured as Strand
+        Style measures it: along the centre line sampled ``step`` px apart
+        (see strand_style._sample_path), which runs a little shorter than
+        the curve on a tight bend. The texture of a run is laid out from its
+        own samples, so the run that starts here must take its place in the
+        pattern from the same measure, or the pattern jumps at the join."""
+        key = ('sampled', span, round(step, 4))
+        distance = self._paths.get(key)
+        if distance is None:
+            distance = _polyline_length(self.line(0, span), step) if span > 0 else 0.0
+            self._paths[key] = distance
+        return distance
+
+    def sampled_lead(self, span, lead, step):
+        """How long the lead of a run that starts at span ``span`` is, by
+        the same measure (see sampled_distance)."""
+        if lead <= 0:
+            return 0.0
+        key = ('sampled lead', span, round(lead, 4), round(step, 4))
+        length = self._paths.get(key)
+        if length is None:
+            end = min(span + 1, len(self._spans))
+            length = _polyline_length(self.line(span, end, lead=lead), step) - _polyline_length(self.line(span, end), step)
+            self._paths[key] = length
+        return length
+
     # -- the runs ----------------------------------------------------------
     def runs(self, ahead):
         """The runs in painting order, each as (name, span range, the line
@@ -348,6 +375,13 @@ class Knot:
         return clip
 
 
+def _polyline_length(line, step):
+    """The length of a line sampled as Strand Style samples it."""
+    import strand_style
+    points, _normals = strand_style._sample_path(line, step)
+    return sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(points, points[1:]))
+
+
 def _frame(strand, style, side, distance):
     """Where a run that starts ``distance`` px into the knot lies in the
     strand's pattern (see strand_style.pattern_frame): the knot carries the
@@ -363,11 +397,15 @@ def _marks(strand, knot, side, name, spans, line, lead, ahead, style, fill):
     """The Strand Style of a run (bands and texture), prepared and kept
     with the knot until the look or the place in the pattern changes."""
     import strand_style
-    frame = _frame(strand, style, side, knot.distance_to(spans[0]) - lead)
+    step = strand_style._band_step(knot.width)
+    # Where the run's first sample lies in the pattern, measured along the
+    # samples, as the texture measures (see Knot.sampled_distance)
+    distance = knot.sampled_distance(spans[0], step) - knot.sampled_lead(spans[0], lead, step)
+    frame = _frame(strand, style, side, distance)
     key = (name, strand_style._style_key(style), fill.rgba(), frame, round(ahead, 3))
     prepared = knot._prepared.get(key)
     if prepared is None:
-        points, normals = strand_style._sample_path(line, strand_style._band_step(knot.width))
+        points, normals = strand_style._sample_path(line, step)
         prepared = strand_style._styled(points, normals, knot.width, fill, style, frame) if len(points) > 1 else []
         knot._prepared = {k: v for k, v in knot._prepared.items() if k[0] != name}
         knot._prepared[key] = prepared
@@ -446,8 +484,12 @@ def _paint_layer(painter, outline, fill, prepared):
     over the same cord and the same pattern (the lead, see LEAD) nothing
     changes and no hairline shows. Painted straight on the fill and then the
     marks would each blend the edge pixels, and the two blends leave a faint
-    line of the plain fill colour. Only on a raster device (a vector export
-    keeps its paths): returns False when the run was not painted."""
+    line of the plain fill colour. Only on a raster device, and not for a
+    painter that records paths for a vector file (the SVG export's records
+    on a small image of its own, see export/recording_painter.py): a vector
+    export keeps its paths. Returns False when the run was not painted."""
+    if getattr(painter, 'keeps_vectors', False):
+        return False
     engine = painter.paintEngine()
     if engine is None or engine.type() != QPaintEngine.Raster:
         return False
@@ -491,36 +533,6 @@ def _paint_layer(painter, outline, fill, prepared):
     painter.save()
     try:
         painter.setTransform(device_scale)
-        painter.drawImage(QPoint(rect.x(), rect.y()), layer)
-    finally:
-        painter.restore()
-    return True
-    device = painter.device()
-    ratio = device.devicePixelRatioF() if device is not None else 1.0
-    width, height = int(math.ceil(rect.width() * ratio)), int(math.ceil(rect.height() * ratio))
-    if width * height > MAX_LAYER:
-        return False
-    layer = QImage(width, height, QImage.Format_ARGB32_Premultiplied)
-    layer.setDevicePixelRatio(ratio)
-    layer.fill(Qt.transparent)
-    inner = QPainter(layer)
-    try:
-        inner.setRenderHint(QPainter.Antialiasing)
-        inner.translate(-rect.x(), -rect.y())
-        inner.setTransform(transform, True)
-        inner.setPen(Qt.NoPen)
-        inner.setBrush(fill)
-        inner.drawPath(outline)
-        # Each mark only where the run is, and only as much as the run is
-        inner.setCompositionMode(QPainter.CompositionMode_SourceAtop)
-        for color, mark in prepared:
-            inner.setBrush(color)
-            inner.drawPath(mark)
-    finally:
-        inner.end()
-    painter.save()
-    try:
-        painter.resetTransform()
         painter.drawImage(QPoint(rect.x(), rect.y()), layer)
     finally:
         painter.restore()

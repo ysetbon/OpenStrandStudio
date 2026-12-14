@@ -96,6 +96,11 @@ class RecordingPainter(QPainter):
     """See the module docstring. ``tag`` is set by the caller to what is
     being drawn; every op keeps the tag current when it was painted."""
 
+    # Drawing code that would composite a bitmap on a raster device (it
+    # reports one here: the recorder paints on a QImage of its own) asks
+    # this, and draws plain paths instead
+    keeps_vectors = True
+
     def __init__(self, base_transform=None):
         self._device = QImage(8, 8, QImage.Format_ARGB32_Premultiplied)
         self._device.fill(0)

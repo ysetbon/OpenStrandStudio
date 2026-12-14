@@ -311,11 +311,43 @@ class LayerActions:
         for key in ('show_line', 'both_ends'):
             if key in value and not isinstance(value[key], bool):
                 raise BridgeError(f'end_style {key}: true or false')
+        if value.get('shape', 'straight') == 'straight' and value.get('tilt'):
+            # The app keeps a straight end square: the tilt would be dropped without a word
+            # (and a styled end turned straight, as values not given go back to plain).
+            raise BridgeError('end_style tilt: a straight end is always square to the strand (a shape not given '
+                              'is straight): give the shape to tilt, "angled" for a slanted cut, or rounded, '
+                              'pointed, notched, concave')
+        self.check_trim(layer, index, value)
         if value.get('both_ends') and (hasattr(layer, 'parent') and type(layer).__name__ == 'AttachedStrand'
                                        or any(getattr(layer, 'has_circles', None) or [])):
             raise BridgeError('end_style both_ends: only for a strand with two free ends')
         if value.get('line_color') is not None:
             qcolor(value['line_color'])
+
+    @staticmethod
+    def check_trim(layer, index, value):
+        """A trim (a negative offset) that, with the other end's, is as long as the strand
+        leaves nothing of it drawn: the strand would vanish from the canvas while still a
+        layer. (A stopper knot's offset moves its tail, not the strand's end.)"""
+        import end_style
+        offset = value.get('offset') or 0
+        if offset >= 0 or value.get('finish') == 'knot':
+            return
+        trim = -float(offset)
+        if value.get('both_ends'):
+            other = trim
+        else:
+            style = end_style.normalize_style(layer.get_end_style(1 - index))
+            other = max(0.0, -style['offset']) if style is not None and not end_style.has_knot(style) else 0.0
+        try:
+            length = float(layer.get_path().length())
+        except Exception:
+            return
+        if trim + other >= length:
+            where = ' with the other end\'s trim' if other else ''
+            raise BridgeError(f'end_style offset {offset:g}: trims {trim + other:g} px{where} of a strand '
+                              f'{length:.0f} px long, so nothing of it would be drawn: trim less than '
+                              f'{max(0.0, length - other):.0f} px')
 
     def shadow_values(self, layer, value):
         if not isinstance(value, dict) or 'receiver' not in value:

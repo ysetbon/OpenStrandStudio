@@ -490,6 +490,9 @@ Tests: `python -m pytest tests/test_openstrand_cli.py tests/test_openstrand_draw
 The agent's app tools on a real window: `tests/test_agent_app_areas.py` (each op of the
 layer menu, the group panel, the window's buttons and Settings) and
 `tests/test_agent_style_history.py` (every end style and strand style, each change undone to
-exactly the tab before it and redone to exactly the tab after it, save and load, groups).
-`python tests/agent_style_gallery.py OUT_FOLDER --results junit.xml` draws what the second
-checks into a page of pictures (pytest's `--junitxml` gives the results).
+exactly the tab before it and redone to exactly the tab after it, save and load, groups) and
+`tests/test_agent_style_matrix.py` (every combination: each end shape with and without a knot
+on either end, tilt, depth, offset and the side line across their range, every preset at every
+scope, every texture on other bands, each value at its limits, every bad value).
+`python tests/agent_style_gallery.py OUT_FOLDER --results history.xml matrix.xml` draws what
+the last two check into a page of pictures (pytest's `--junitxml` gives the results).

@@ -1,17 +1,20 @@
-"""Pictures of what test_agent_style_history.py checks, for a person to look through.
+"""Pictures of what test_agent_style_history.py and test_agent_style_matrix.py check,
+for a person to look through.
 
-    python tests/agent_style_gallery.py OUT_FOLDER [--results junit.xml]
+    python tests/agent_style_gallery.py OUT_FOLDER [--results junit.xml [junit.xml ...]]
 
 drives the agent's own tools (edit_layers_in_tab, edit_groups_in_tab, app_window) on a
 real app window, as the tests do, and writes OUT_FOLDER/index.html and OUT_FOLDER/img/*.png:
 
 - every end shape (Stylize End Side), the stopper knot, a trim and an extension;
+- every end shape with and without a knot, each tilt and depth at both ends of its range;
 - every strand style (Strand Style…), on the whole design;
+- every texture on bevel bands, the light from each side, each value at its limits;
 - a change, its Undo and its Redo, with how many pixels differ from the picture before;
 - a tab saved and loaded again, picture against picture;
 - the group panel's ops (create, move, rotate, duplicate) and Undo of each.
 
-With --results (pytest's --junitxml), the page also lists every test and whether it passed.
+With --results (pytest's --junitxml files), the page also lists every test and whether it passed.
 """
 import html
 import json
@@ -34,6 +37,9 @@ for folder in (ROOT, ROOT / "src", ROOT / "scripts", TESTS):
 from test_agent_app_areas import TIGHT, groups, layers, window_op  # noqa: E402
 from test_agent_style_history import (PRESETS, SHAPES, agent_on, between_requests, open_design,  # noqa: E402
                                       reload, same, save, state)
+
+
+END_BOX = (10, 190, 690, 420)    # around the strand from (60, 300) to (260, 300) and its knot's tail
 
 
 def make_window():
@@ -83,10 +89,15 @@ class Gallery:
                             if s.layer_name.endswith("_1") and s.layer_name != "1_1")
         return tab
 
-    def shot(self, tab, name, fit=None):
-        """The canvas as the person sees it, zoomed to fit the design (or some layers)."""
+    def shot(self, tab, name, fit=None, crop=None):
+        """The canvas as the person sees it, zoomed to fit the design (or some layers); or,
+        with ``crop`` (x0, y0, x1, y1 on the canvas), at 100 % from the reset view and cut to
+        that box (for what reaches past the points: a knot's tail)."""
+        from PyQt5.QtCore import QRect
         from PyQt5.QtWidgets import QApplication
-        if fit:
+        if crop:
+            window_op(tab, "zoom", value="reset")
+        elif fit:
             window_op(tab, "zoom", value="fit", layers=fit)
         else:
             window_op(tab, "zoom", value="fit")
@@ -99,6 +110,9 @@ class Gallery:
             if image is not None and again == image:
                 break
             image = again
+        if crop:
+            x0, y0, x1, y1 = crop
+            image = image.copy(QRect(x0, y0, x1 - x0, y1 - y0))
         path = self.img / f"{name}.png"
         image.save(str(path))
         return f"img/{name}.png", image
@@ -159,6 +173,67 @@ class Gallery:
         self.section("Strand styles (Strand Style…)",
                      "The whole design with each preset and material as the project default (scope \"all\").",
                      cards)
+
+    def end_matrix(self):
+        tab = self.fresh("Every end", free=False)
+        window_op(tab, "new_strand", start=[60, 300], end=[260, 300])
+        name = "2_1"
+        cards = []
+        for shape in ("straight",) + SHAPES:
+            for finish in ("none", "knot"):
+                value = {"shape": shape, "finish": finish, "offset": 15}
+                if shape != "straight":
+                    value["tilt"] = 20
+                if shape in SHAPES[1:]:
+                    value["depth"] = 0.8
+                layers(tab, "end_style", [name], side="end", value=value)
+                src, _ = self.shot(tab, f"every_{shape}_{finish}", crop=END_BOX)
+                cards.append((f"{shape.capitalize()}{', stopper knot' if finish == 'knot' else ''}", src,
+                              json.dumps(value), "ok"))
+        self.section("Every end shape, with and without a stopper knot",
+                     "The same end of one strand, each look one edit_layers_in_tab call. The knot's short tail "
+                     "carries the shape and the offset.", cards)
+        cards = []
+        for shape in SHAPES:
+            for tilt in (-60, 60):
+                layers(tab, "end_style", [name], side="end", value={"shape": shape, "tilt": tilt, "depth": 1})
+                src, _ = self.shot(tab, f"tilt_{shape}_{tilt}", crop=END_BOX)
+                cards.append((f"{shape.capitalize()}, tilt {tilt}°", src, "depth 1: the deepest", "ok"))
+        for shape in SHAPES[1:]:
+            layers(tab, "end_style", [name], side="end", value={"shape": shape, "depth": 0})
+            src, _ = self.shot(tab, f"depth_{shape}_0", crop=END_BOX)
+            cards.append((f"{shape.capitalize()}, depth 0", src, "no depth: the end is cut straight", "ok"))
+        self.section("Tilt and depth at the ends of their range",
+                     "Tilt −60° and +60° lean the cut each way; depth runs from 0 to the whole width.", cards)
+
+    def strand_matrix(self):
+        tab = self.fresh("Every texture", free=False)
+        window_op(tab, "new_strand", start=[200, 300], end=[520, 300])
+        name = "2_1"
+        cards = []
+        for texture in ("rope", "braid", "leather", "gloss", "wood", "stripes", "yarn", "strap"):
+            value = {"preset": "bevel", "texture": texture}
+            layers(tab, "strand_style", [name], value=value)
+            src, _ = self.shot(tab, f"texture_{texture}", fit=[name])
+            cards.append((f"{texture.capitalize()} on bevel bands", src, json.dumps(value), "ok"))
+        self.section("Every texture on another preset's bands",
+                     "A texture draws on whatever bands it is given; here bevel's, on one strand.", cards)
+        cards = []
+        for light in (0, 90, 180, 270):
+            value = {"preset": "tube", "light": light}
+            layers(tab, "strand_style", [name], value=value)
+            src, _ = self.shot(tab, f"light_{light}", fit=[name])
+            cards.append((f"Light from {light}°", src, json.dumps(value), "ok"))
+        for field, low, high in (("edge", 0, 45), ("highlight", 0, 100), ("shade", 0, 100), ("pattern", 0, 100),
+                                 ("scale", 25, 300)):
+            for number in (low, high):
+                value = {"preset": "rope", field: number}
+                layers(tab, "strand_style", [name], value=value)
+                src, _ = self.shot(tab, f"field_{field}_{number}", fit=[name])
+                cards.append((f"Rope, {field} {number}", src, json.dumps(value), "ok"))
+        self.section("The light from each side, and each value at its limits",
+                     "Tube lit from the right, top, left and bottom; then rope with each value at its lowest and "
+                     "its highest.", cards)
 
     def undo_redo(self):
         cards = []
@@ -251,13 +326,15 @@ class Gallery:
         parts = [HEAD, '<header><div><h1>The agent\'s tools: styles, undo and redo, save and load, groups</h1>'
                  '<p class="lead">Every picture comes from a real OpenStrand Studio window, changed only through '
                  'the agent\'s own tools (<code>edit_layers_in_tab</code>, <code>edit_groups_in_tab</code>, '
-                 '<code>app_window</code>), as <code>tests/test_agent_style_history.py</code> does. A ✓ means the '
+                 '<code>app_window</code>), as <code>tests/test_agent_style_history.py</code> and '
+                 '<code>tests/test_agent_style_matrix.py</code> do. A ✓ means the '
                  'check held; a ✗ in red means it did not.</p></div>'
                  f'<div class="field"><b>{figure}</b><span>{caption}; {fixed} bugs found and fixed</span></div></header><main>']
         parts.append(FINDINGS)
         if results:
             parts.append('<section><h2>Test run</h2><p class="lead">Every test in '
-                         '<code>tests/test_agent_style_history.py</code>.</p><div class="scroll"><table>')
+                         '<code>tests/test_agent_style_history.py</code> and '
+                         '<code>tests/test_agent_style_matrix.py</code>.</p><div class="scroll"><table>')
             for name, outcome, message in results:
                 parts.append(f'<tr class="{outcome.split()[0]}"><td>{html.escape(name)}</td><td>{outcome}</td>'
                              f'<td>{html.escape(message[:200])}</td></tr>')
@@ -350,6 +427,12 @@ agent's tool reported an error although the change was made, and then refused it
 history, and reading the history then kept the button as it was, so a design saved with shadows came back flat
 (5,919 pixels of the knot's crossings in the save and load picture). Load now uses the shadows the file was saved
 with; undo, redo and tab switches still leave the button alone.</li>
+<li><b>A tilt on a straight end was dropped without a word.</b> The agent was told "already so", or, on a styled
+end (values not given go back to plain), saw it turned straight. A straight end is always square, so the tilt is
+now refused with what to give instead (angled, or another shape).</li>
+<li><b>A trim as long as the strand made it vanish.</b> The agent may trim up to 1000 px (the dialog only half
+the strand's width); a trim that, with the other end's, reached the strand's length left nothing drawn, while
+read_tab still listed the strand. Such a trim is now refused with how much is left to trim.</li>
 </ul><p class="lead">Found, not fixed (the tests mark the first one as an expected failure):</p><ul class="find">
 <li>Once a group's strand angles and shadows have been changed, one Undo of Duplicate or Delete of that group stops
 half way; a second Undo finishes it. The layer panel puts the masks back on top after the step is saved, so the saved
@@ -367,10 +450,17 @@ def main():
     if not args:
         raise SystemExit(__doc__)
     out = Path(args[0]).resolve()
-    results = read_results(args[args.index("--results") + 1]) if "--results" in args else []
+    results = []
+    if "--results" in args:
+        for path in args[args.index("--results") + 1:]:
+            if path.startswith("--"):
+                break
+            results += read_results(path)
     gallery = Gallery(out)
     gallery.end_styles()
+    gallery.end_matrix()
     gallery.strand_styles()
+    gallery.strand_matrix()
     gallery.undo_redo()
     gallery.save_load()
     gallery.groups()

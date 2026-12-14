@@ -1232,6 +1232,19 @@ class UndoRedoManager(QObject):
     # (The shadow switch is excluded from undo/redo; selecting a layer is not an edit.)
     NOT_AN_EDIT = ('shadow_enabled', 'selected_strand_name', METADATA_KEY, PROJECT_SETTINGS_KEY)
 
+    def _steps_same_drawing(self, step, other):
+        """Whether two saved steps hold the same drawing (apart from NOT_AN_EDIT); True
+        when either cannot be read, so Undo and Redo keep their own checks then."""
+        drawings = []
+        for number in (step, other):
+            try:
+                with open(self._get_state_filename(number), "r", encoding="utf-8") as f:
+                    data = json.load(f)
+            except Exception:
+                return True
+            drawings.append({k: v for k, v in data.items() if k not in self.NOT_AN_EDIT})
+        return drawings[0] == drawings[1]
+
     def _same_as_saved(self, prev_data):
         """Whether the canvas, written as a state file now, holds what prev_data holds
         (apart from NOT_AN_EDIT)."""
@@ -1915,6 +1928,11 @@ class UndoRedoManager(QObject):
                             # --- END ADD ---
 
                     # If no visual difference found, skip this state and continue undoing
+                    # A field the checks above do not name (the same-state check sees them all)
+                    # still makes this step one of its own: never skip it.
+                    if not has_visual_difference and not self._steps_same_drawing(self.current_step,
+                                                                                  self.current_step + 1):
+                        has_visual_difference = True
                     if not has_visual_difference:
                         # Recursively call undo to get to the next state
                         return self._undo_impl()
@@ -2400,6 +2418,11 @@ class UndoRedoManager(QObject):
                             # --- END ADD ---
 
                     # If no visual difference found, skip this state and continue redoing
+                    # A field the checks above do not name (the same-state check sees them all)
+                    # still makes this step one of its own: never skip it.
+                    if not has_visual_difference and not self._steps_same_drawing(self.current_step,
+                                                                                  self.current_step - 1):
+                        has_visual_difference = True
                     if not has_visual_difference:
                         # Recursively call redo to get to the next state
                         return self._redo_impl() # Return the result of the recursive call
@@ -3340,7 +3363,8 @@ class UndoRedoManager(QObject):
                     # After an undo: a new step here would drop every step Redo
                     # brings back (a Save, or switching tabs, would cost the person
                     # their redo history). The canvas is kept in the step it is at.
-                    self._save_state_file(self.current_step, self.metadata_for_step(self.current_step))
+                    if not self._save_state_file(self.current_step, self.metadata_for_step(self.current_step)):
+                        return None  # the step on disk would be stale: no export from it
                 else:
                     self.save_state(action='system.setting', source='system',
                                     detail='captured before exporting the history')

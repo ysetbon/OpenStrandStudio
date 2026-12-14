@@ -671,6 +671,30 @@ def test_a_change_only_the_whole_state_shows_is_still_a_step(tab):
     assert tab.steps() == at + 1
 
 
+def test_undo_and_redo_stop_on_a_change_only_the_whole_state_shows(tab):
+    """Undo and Redo skip a step that looks the same as the one they left, by their own list
+    of fields: a step that only changed a field off that list (elliptical end caps) was
+    skipped, so one Undo took back the edit before it too."""
+    manager = tab.canvas.undo_redo_manager
+    name = next(x.layer_name for x in tab.canvas.strands if type(x).__name__ == "AttachedStrand")
+    layers(tab, "color", [name], value="teal", scope="layer")
+    teal = live(tab.canvas, name).color.name()
+    s = live(tab.canvas, name)
+    caps = s.elliptical_end_caps
+    s.elliptical_end_caps = not caps
+    at = tab.steps()
+    manager.save_state()
+    assert tab.steps() == at + 1
+    manager.undo()
+    between_requests()
+    s = live(tab.canvas, name)
+    assert tab.steps() == at and s.elliptical_end_caps == caps
+    assert s.color.name() == teal, "one Undo also took back the color before it"
+    manager.redo()
+    between_requests()
+    assert tab.steps() == at + 1 and live(tab.canvas, name).elliptical_end_caps == (not caps)
+
+
 def test_a_new_change_after_undo_drops_the_steps_that_were_undone(tab):
     name = tab.free
     layers(tab, "end_style", [name], side="end", value={"shape": "rounded"})
@@ -940,41 +964,18 @@ def test_duplicate_and_delete_each_undo_in_one_click(tab):
     checked(tab, lambda: groups(tab, "delete", "Knot"))
 
 
-DUPLICATE_UNDO_BUG = (
-    "app bug, not yet fixed: once a group's strand angles and shadows were changed, Duplicate records "
-    "steps the layer panel then reorders (masks back on top, after the step is saved), so one Undo stops "
-    "between them (the copies left without their group); two more Undos finish it")
-
-
 @pytest.mark.parametrize("op", ["duplicate", "delete"])
 def test_duplicate_or_delete_after_angles_and_shadows_undoes_in_one_click(tab, op):
-    """Delete undoes in one click (its extra step was an empty one, which the same-state
-    check now drops). For Duplicate only the one known fault is expected: the set-up,
-    the change, the further Undos and Redo must all work."""
+    """Once a group's strand angles and shadows were changed, one Undo of Duplicate or
+    Delete stopped part way: it landed on an empty extra step (the same-state check never
+    matched on a design with attached strands). That step is no longer saved."""
     groups(tab, "create", "Knot", sets=["1"])
     groups(tab, "move", "Knot", grid_steps=[2, 1])
     free = next(s.layer_name for s in tab.canvas.strands if not hasattr(s, "get_mask_path") and s.is_attachable()
                 and s.layer_name.startswith("1_") and not s.layer_name.endswith("_1"))
     groups(tab, "angles", "Knot", angles={free: 120})
     groups(tab, "shadow", "Knot", receivers="below", visible=False)
-    if op == "delete":
-        checked(tab, lambda: groups(tab, op, "Knot"))
-        return
-    before, at = state(tab), tab.steps()
-    groups(tab, op, "Knot")
-    after, now = state(tab), tab.steps()
-    assert now > at and not same(before, after)
-    undo(tab)
-    one_click = same(state(tab), before)
-    while not same(state(tab), before) and tab.steps() > at:
-        undo(tab)                                       # the further Undos finish it
-    assert same(state(tab), before), differences(before, state(tab))
-    while tab.steps() < now and not same(state(tab), after):
-        redo(tab)
-    assert same(state(tab), after), differences(after, state(tab))
-    if one_click:
-        pytest.fail("the app bug is fixed (one Undo takes the whole change back): drop DUPLICATE_UNDO_BUG")
-    pytest.xfail(DUPLICATE_UNDO_BUG)
+    checked(tab, lambda: groups(tab, op, "Knot"))
 
 
 def test_moving_and_turning_a_group_carries_its_styles(tab):

@@ -310,7 +310,8 @@ def test_bad_strand_and_end_style_requests_say_what_is_wrong(tab):
             ("end_style", [free.layer_name], {"side": "end", "value": {"shape": "pointy"}}, "pointed"),
             ("end_style", [free.layer_name], {"side": "end", "value": {"shape": "rounded", "depth": 2}}, "depth: 0 to 1"),
             ("end_style", [free.layer_name], {"side": "end", "value": {"shape": "angled", "angle": 20}}, "angle"),
-            ("end_style", [free.layer_name], {"side": "end", "value": {"line_width": 0}}, "line_width: 0.5 to 100")]:
+            ("end_style", [free.layer_name], {"side": "end", "value": {"line_width": 0}}, "line_width: 0.5 to 100"),
+            ("end_style", [free.layer_name], {"side": "end", "value": {"finish": "bow"}}, "finish: none, knot")]:
         with pytest.raises((AppError, ToolError), match=message):
             layers(tab, op, names, **more)
     import strand_style
@@ -325,6 +326,9 @@ def test_read_tab_gives_every_value_of_an_end_style(tab):
     assert "end: style concave depth 0.3 tilt -15° offset +6 px line 2.5 px #112233" in line
     from openstrand import project
     assert f"{free.layer_name} end: end style concave" in "\n".join(project.styles_text(tab.runner.workspace.data))
+    layers(tab, "end_style", [free.layer_name], side="end", value={"shape": "angled", "tilt": 10, "finish": "knot"})
+    assert free.end_has_knot(1)
+    assert "stopper knot" in project_detail(tab).split(f"strand {free.layer_name}")[1].splitlines()[0]
 
 
 # ------------------------------------------------------------------ groups

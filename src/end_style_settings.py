@@ -50,6 +50,7 @@ def factory_default():
     """Straight, square, no extend: the classic flat end."""
     record = end_style.default_style()
     record.pop('line_color', None)
+    record.pop('finish', None)  # a stopper knot is tied in one end, it is not a default
     return record
 
 

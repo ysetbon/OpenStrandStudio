@@ -30,6 +30,9 @@ Each button opens a modal **Stylize End Side** dialog for that one end:
 
 - **End Shape** — Straight (today), Angled, Rounded, Pointed, Notched, Concave
 - **Tilt** (−60°…+60°), **Depth** (0–100 % of the width), **Extend / Trim** (px; the endpoint never moves)
+- **Stopper knot** — a finish (`"finish": "knot"` in the record): the strand ties an overhand knot
+  in itself past the endpoint and leaves a short tail. The tail carries the shape, tilt, depth and
+  side line; Extend / Trim lengthens or shortens the tail. See `src/end_knot.py`
 - **Side Line** — show (same flag as Show/Hide End Line), thickness, colour (default: stroke colour); the spec audits every existing menu action for collisions
 - Controls reuse the app's own widgets: mask-grid checkboxes, move-group slider rows, settings-dialog +/- steppers
 - **Apply to both free ends** (only when the strand has two free ends), **Reset to Straight**, OK / Cancel
@@ -43,6 +46,12 @@ colour), the inner fill (footprint inset by `stroke_width`), the side-line band,
 (footprint dilated by the blur radius). Masks intersect the same footprint, so a mask over a
 styled end takes the new shape automatically. With the default settings the footprint is
 pixel-identical to today's flat cap + side line.
+
+The stopper knot adds its cord (the stroke of one smooth centre line) to that footprint, so the
+selection, shadow and masks follow it too, and then paints its three crossings over the body as
+single strokes of the same line, so no seam shows inside the knot. The strand's Strand Style
+(bands and texture) carries on through the knot. A see-through strand shows only the knot's
+outline, and the Settings default end style never carries a knot.
 
 ## Files
 

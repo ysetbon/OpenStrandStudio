@@ -418,6 +418,16 @@ class EndStyleDialog(QDialog):
         self.extend_hint.setObjectName('hint')
         self.extend_hint.setWordWrap(True)
         layout.addWidget(self.extend_hint)
+
+        # Stopper knot: an overhand knot tied in the end (see end_knot.py)
+        self.knot_box = self._checkbox(_tr(_, 'end_stopper_knot', 'Stopper knot'),
+                                       end_style.has_knot(current))
+        self.knot_box.toggled.connect(lambda _c: self._apply_live())
+        layout.addWidget(self.knot_box)
+        self.knot_hint = QLabel()
+        self.knot_hint.setObjectName('hint')
+        self.knot_hint.setWordWrap(True)
+        layout.addWidget(self.knot_hint)
         root.addWidget(frame)
 
         # Side line
@@ -533,9 +543,18 @@ class EndStyleDialog(QDialog):
         total = float(strand.width) + 2.0 * float(strand.stroke_width)
         scale = min(1.6, 0.6 * h / max(total, 1.0))
         point = strand.start if self.side == 0 else strand.end
+        centre = point
+        geometry = strand._end_geometry() if hasattr(strand, '_end_geometry') else None
+        knot = getattr(geometry, 'knots', {}).get(self.side) if geometry is not None else None
+        if knot is not None:
+            # A stopper knot reaches well past the endpoint and is some three
+            # strands tall: show all of it, the endpoint to the tail's tip
+            centre = QPointF((point.x() + knot.tip.x()) / 2.0, (point.y() + knot.tip.y()) / 2.0)
+            reach = knot.tip_x + 2.0 * total
+            scale = min(scale, 0.9 * h / max(reach, 1.0), 0.9 * w / max(reach, 1.0))
         painter.translate(w / 2.0, h / 2.0)
         painter.scale(scale, scale)
-        painter.translate(-point.x(), -point.y())
+        painter.translate(-centre.x(), -centre.y())
 
         self._paint_strand_body(painter, strand)
 
@@ -592,6 +611,7 @@ class EndStyleDialog(QDialog):
             'offset': self._exact_or('offset', float(self.offset_spin.value()), lambda v: int(round(v))),
             'line_width': line_width,
             'line_color': line_color,
+            'finish': 'knot' if self.knot_box.isChecked() else 'none',
         }
 
     def _exact_or(self, field, shown, as_control):
@@ -692,6 +712,7 @@ class EndStyleDialog(QDialog):
             self.thickness_spin.setValue(max(1, int(round(float(self.strand.stroke_width)))))
             self.use_stroke_color_box.setChecked(True)
             self.show_line_box.setChecked(True)
+            self.knot_box.setChecked(False)
         finally:
             self._updating = False
         self._sync_enabled_state()
@@ -793,6 +814,11 @@ class EndStyleDialog(QDialog):
         self.extend_px.setText(_tr(_, 'px', 'px'))
         self.extend_hint.setText(_tr(_, 'end_extend_trim_hint',
                                      '+ extends past the endpoint, − trims. The endpoint itself never moves.'))
+        self.knot_box.setText(_tr(_, 'end_stopper_knot', 'Stopper knot'))
+        self.knot_hint.setText(_tr(_, 'end_stopper_knot_hint',
+                                   'Ties an overhand knot in the end, past the endpoint. The shape, the tilt and '
+                                   'the side line move to the tip of its tail; Extend / Trim sets how long the '
+                                   'tail is.'))
         self.line_title.setText(_tr(_, 'side_line_section', 'Side Line'))
         self.show_line_box.setText(_tr(_, 'show_side_line', 'Show side line'))
         self.thickness_label.setText(_tr(_, 'side_line_thickness', 'Thickness'))

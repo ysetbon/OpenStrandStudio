@@ -1016,7 +1016,11 @@ def _free_end_extension(strand):
             continue
         shift = 0.0
         try:
-            shift = float(strand.get_end_extent_shift(side))
+            # A stopper knot paints its own bands along its own line (see
+            # end_knot.py): the strand's stop at the endpoint
+            knotted = getattr(strand, 'end_has_knot', None)
+            if not (knotted and knotted(side)):
+                shift = float(strand.get_end_extent_shift(side))
         except Exception:
             pass
         reach.append(max(0.0, shift) + JOINT_OVERLAP)

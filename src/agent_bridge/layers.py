@@ -587,6 +587,7 @@ class LayerActions:
                                                          'line_color', 'finish')}
         if style.get('line_color') is not None:
             style['line_color'] = qcolor(style['line_color'])
+        was = self.end_looks(layer)
         layer.set_end_style(side, style)
         if show_line is not None:
             setattr(layer, 'start_line_visible' if side == 0 else 'end_line_visible', bool(show_line))
@@ -595,6 +596,8 @@ class LayerActions:
             layer.set_end_style(other, end_style.copy_style(layer.get_end_style(side)))
             visible = layer.start_line_visible if side == 0 else layer.end_line_visible
             setattr(layer, 'start_line_visible' if other == 0 else 'end_line_visible', visible)
+        if self.same_end_looks(was, self.end_looks(layer)):
+            return None  # already so: no undo step, as the dialog's OK saves none for no change
         layer.update_shape()
         for other in self.canvas.strands:  # the dialog's _refresh_canvas
             if (getattr(other, 'first_selected_strand', None) is layer
@@ -609,6 +612,18 @@ class LayerActions:
         return (f"{args['side']}{' and the other end' if both else ''} of {layer.layer_name} styled "
                 f"{(shown or {}).get('shape', 'straight')}"
                 + (', with a stopper knot' if end_style.has_knot(shown) else ''))
+
+    @staticmethod
+    def end_looks(layer):
+        """Both ends' styles and side lines, to tell whether an end style changed anything."""
+        import end_style
+        return ([end_style.copy_style(layer.get_end_style(side)) for side in (0, 1)],
+                [bool(getattr(layer, 'start_line_visible', True)), bool(getattr(layer, 'end_line_visible', True))])
+
+    @staticmethod
+    def same_end_looks(a, b):
+        import end_style
+        return a[1] == b[1] and all(end_style.styles_equal(x, y) for x, y in zip(a[0], b[0]))
 
     def layer_strand_style(self, layer, args):
         """What the Strand Style dialog's OK does, with the agent's style (the undo step is saved

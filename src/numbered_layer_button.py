@@ -1913,17 +1913,23 @@ class NumberedLayerButton(QPushButton):
             set_number = int(self.text().split('_')[0])
             self.attachable_changed.emit(set_number, attachable)  # Emit the signal
 
-    def set_hidden(self, hidden):
+    def set_hidden(self, hidden, save=True):
         """
         Set the hidden state of the button and update its appearance.
 
         Args:
             hidden (bool): Whether the button should be hidden.
+            save (bool): Save an undo step for the change. False when the button only
+                shows a strand's state (the layer panel rebuilding its buttons, after an
+                undo, a load or a new strand): such a save would land in the middle of an
+                undo and drop the steps Redo would bring back.
         """
         if self.is_hidden != hidden:
             self.is_hidden = hidden
             self.update_style()
             self.update() # Trigger repaint
+            if not save:
+                return
             # --- ADD: Save state after toggling visibility ---
             try:
                 # Find LayerPanel parent

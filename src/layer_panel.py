@@ -1322,8 +1322,8 @@ class LayerPanel(StrandDataClipboardMixin, QWidget):
         if isinstance(strand, MaskedStrand):
             button.set_border_color(strand.second_selected_strand.color)
 
-        # Set initial hidden state
-        button.set_hidden(strand.is_hidden)
+        # Set initial hidden state (the strand's own: no undo step)
+        button.set_hidden(strand.is_hidden, save=False)
 
         return button
 
@@ -4904,7 +4904,7 @@ class LayerPanel(StrandDataClipboardMixin, QWidget):
                         # Component strand's C++ object was deleted
                         pass
 
-                btn.set_hidden(strand.is_hidden)
+                btn.set_hidden(strand.is_hidden, save=False)
 
                 self.scroll_layout.insertWidget(0, btn, 0, Qt.AlignHCenter)
                 self.layer_buttons.append(btn)
@@ -5073,7 +5073,7 @@ class LayerPanel(StrandDataClipboardMixin, QWidget):
                 button.set_attachable(is_deletable)
                 
                 # Restore hidden and shadow-only states from strand data
-                button.set_hidden(getattr(strand, 'is_hidden', False))
+                button.set_hidden(getattr(strand, 'is_hidden', False), save=False)
                 button.set_shadow_only(getattr(strand, 'shadow_only', False))
                 
                 # No hover tooltip on layer buttons — the deletability tooltips

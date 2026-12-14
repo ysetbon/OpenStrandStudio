@@ -1045,7 +1045,10 @@ class UndoRedoManager(QObject):
                         prev_closed = prev_strand.get('closed_connections', [False, False])
                         if current_closed != prev_closed:
                             return False
-                    elif hasattr(current_strand, 'closed_connections') != ('closed_connections' in prev_strand):
+                    elif list(getattr(current_strand, 'closed_connections', None) or [False, False]) != \
+                            list(prev_strand.get('closed_connections') or [False, False]):
+                        # A strand drawn by hand has no closed_connections until it is
+                        # saved and loaded; the file always has them, [False, False].
                         return False
                     # --- END ADD ---
                     
@@ -3321,8 +3324,14 @@ class UndoRedoManager(QObject):
             # This guarantees that any changes since the last automatic save
             # are included in the exported history.
             if not self._would_be_identical_save():
-                self.save_state(action='system.setting', source='system',
-                                detail='captured before exporting the history')
+                if 0 < self.current_step < self.max_step:
+                    # After an undo: a new step here would drop every step Redo
+                    # brings back (a Save, or switching tabs, would cost the person
+                    # their redo history). The canvas is kept in the step it is at.
+                    self._save_state_file(self.current_step, self.metadata_for_step(self.current_step))
+                else:
+                    self.save_state(action='system.setting', source='system',
+                                    detail='captured before exporting the history')
 
             history_payload = {
                 "type": "OpenStrandStudioHistory",

@@ -486,3 +486,10 @@ done with the canvas's own mask code (Reset Mask, `create_masked_layer`,
 ask mode.
 
 Tests: `python -m pytest tests/test_openstrand_cli.py tests/test_openstrand_draw.py tests/test_knot_tools.py tests/test_bends.py tests/test_agent.py tests/test_agent_skills.py tests/test_mask_tools.py`
+
+The agent's app tools on a real window: `tests/test_agent_app_areas.py` (each op of the
+layer menu, the group panel, the window's buttons and Settings) and
+`tests/test_agent_style_history.py` (every end style and strand style, each change undone to
+exactly the tab before it and redone to exactly the tab after it, save and load, groups).
+`python tests/agent_style_gallery.py OUT_FOLDER --results junit.xml` draws what the second
+checks into a page of pictures (pytest's `--junitxml` gives the results).

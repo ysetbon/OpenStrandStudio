@@ -5838,7 +5838,19 @@ class StrandDrawingCanvas(QWidget):
                 print(f"[GROUP DELETE]   WARNING: Orphan groups in group_panel (not in canvas): {orphan_panel}")
             if not orphan_canvas and not orphan_panel:
                 print(f"[GROUP DELETE]   OK: canvas.groups and group_panel.groups are in sync")
+        # Attachment updates come back on once the redraws this deletion queued have run.
+        # Nothing turned them on again before, so after one Delete Strand the canvas (every
+        # tab shares it) never recomputed a joint's circles: an Undo or Redo after it left
+        # every joint drawn as a free end. The freed ends stay free: update_attachment_statuses
+        # keeps each strand's _deletion_freed_ends itself.
+        QTimer.singleShot(0, self._end_deletion_suppression)
         return True
+
+    def _end_deletion_suppression(self):
+        try:
+            self._suppress_attachment_updates_during_deletion = False
+        except RuntimeError:
+            pass  # the canvas is gone
     
     def _cleanup_after_deletion(self):
         """Clean up flags and temporary data after strand deletion is complete."""

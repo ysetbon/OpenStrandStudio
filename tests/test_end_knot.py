@@ -505,6 +505,35 @@ def test_mask_repaints_the_crossings_of_its_top_strand(monkeypatch):
     assert len(rasterize(mask.get_mask_path(), size=SIZE)) > 0
 
 
+@pytest.mark.parametrize('zoom,pan', [(1.0, (0, 0)), (1.5, (0, 0)), (1.0, (40, -25))])
+def test_a_mask_drawn_zoomed_or_panned_repaints_the_crossings_too(monkeypatch, zoom, pan):
+    """A zoomed or panned canvas draws masks the direct way: that way too
+    must paint the knot's crossings again over the piece it lays down."""
+    over = make_strand(layer_name="1_1")
+    under = make_strand(start=(235, 20), end=(235, 240), cp1=(235, 90), cp2=(235, 170), layer_name="2_1")
+    over.set_end_style(1, KNOT)
+    canvas = fake_canvas([under, over])
+    canvas.zoom_factor = zoom
+    canvas.pan_offset_x, canvas.pan_offset_y = pan
+    canvas.shadow_enabled = False
+    for strand in (under, over):
+        strand.canvas = canvas
+    mask = MaskedStrand(over, under)
+    mask.canvas = canvas
+    assert not mask.get_mask_path().isEmpty()
+    calls = []
+    monkeypatch.setattr(MaskedStrand, '_paint_top_end_knots',
+                        lambda self, painter, stroke, fill: calls.append((stroke, fill)))
+    image = QImage(*SIZE, QImage.Format_ARGB32_Premultiplied)
+    image.fill(QColor('white'))
+    painter = QPainter(image)
+    mask.draw(painter)
+    painter.end()
+    assert len(calls) == 1
+    stroke, fill = calls[0]
+    assert stroke is not None and not stroke.isEmpty() and not fill.isEmpty()
+
+
 def test_shadow_follows_the_knot():
     plain = make_strand()
     knotted = make_strand()

@@ -874,11 +874,13 @@ class MaskedStrand(Strand):
                     self._clip_piece(painter)
 
                     # Draw stroke layer first
+                    stroke_mask_path = None
                     try:
                         fresh_mask_path_stroke = self.get_mask_path_stroke()
                         if not fresh_mask_path_stroke.isEmpty():
                             painter.setBrush(self.first_selected_strand.stroke_color)
                             painter.drawPath(fresh_mask_path_stroke)
+                            stroke_mask_path = fresh_mask_path_stroke
                     except Exception as _e:
                         pass
                 
@@ -889,6 +891,8 @@ class MaskedStrand(Strand):
                             painter.setBrush(self.first_selected_strand.color)
                             painter.drawPath(fresh_mask_path)
                             self._paint_style_bevel(painter, fresh_mask_path)
+                            # Same as draw(): the piece has covered a stopper knot's crossings
+                            self._paint_top_end_knots(painter, stroke_mask_path, fresh_mask_path)
                     except Exception as _e:
                         pass
                     self._restore_shadows_on_piece(painter)

@@ -658,11 +658,13 @@ class MaskedStrand(Strand):
                             painter.setRenderHint(QPainter.HighQualityAntialiasing, True)
                             painter.setPen(Qt.NoPen)
                             self._clip_piece(painter)
+                            stroke_mask_path = None
                             try:
                                 fresh_mask_path = self.get_mask_path_stroke()
                                 if not fresh_mask_path.isEmpty():
                                     painter.setBrush(self.first_selected_strand.stroke_color)
                                     painter.drawPath(fresh_mask_path)
+                                    stroke_mask_path = fresh_mask_path
                             except Exception as _e:
                                 pass
                             try:
@@ -672,6 +674,7 @@ class MaskedStrand(Strand):
                                     painter.setBrush(self.first_selected_strand.color)
                                     painter.drawPath(fresh_mask_path)
                                     self._paint_style_bevel(painter, fresh_mask_path)
+                                    self._paint_top_end_knots(painter, stroke_mask_path, fresh_mask_path)
                             except Exception as _e:
                                 pass
                             self._restore_shadows_on_piece(painter)
@@ -698,6 +701,28 @@ class MaskedStrand(Strand):
             except ImportError:
                 from src.strand_style import paint_mask_bevel
             paint_mask_bevel(painter, self, mask_fill_path)
+        except Exception:
+            pass
+
+    def _paint_top_end_knots(self, painter, stroke_mask_path, mask_fill_path):
+        """Where the mask's piece lies on a stopper knot of its top strand,
+        paint the knot's crossings again, inside the piece (see end_knot.py):
+        the piece has just covered them with the plain colours."""
+        top = getattr(self, 'first_selected_strand', None)
+        if top is None or stroke_mask_path is None or not hasattr(top, '_end_geometry'):
+            return
+        try:
+            geometry = top._end_geometry()
+            if not getattr(geometry, 'knots', None):
+                return
+            try:
+                import end_knot
+                from strand_style import effective_style
+            except ImportError:
+                from src import end_knot
+                from src.strand_style import effective_style
+            end_knot.paint(painter, top, geometry, effective_style(self),
+                           stroke_clip=stroke_mask_path, fill_clip=mask_fill_path)
         except Exception:
             pass
 
@@ -849,11 +874,13 @@ class MaskedStrand(Strand):
                     self._clip_piece(painter)
 
                     # Draw stroke layer first
+                    stroke_mask_path = None
                     try:
                         fresh_mask_path_stroke = self.get_mask_path_stroke()
                         if not fresh_mask_path_stroke.isEmpty():
                             painter.setBrush(self.first_selected_strand.stroke_color)
                             painter.drawPath(fresh_mask_path_stroke)
+                            stroke_mask_path = fresh_mask_path_stroke
                     except Exception as _e:
                         pass
                 
@@ -864,6 +891,8 @@ class MaskedStrand(Strand):
                             painter.setBrush(self.first_selected_strand.color)
                             painter.drawPath(fresh_mask_path)
                             self._paint_style_bevel(painter, fresh_mask_path)
+                            # Same as draw(): the piece has covered a stopper knot's crossings
+                            self._paint_top_end_knots(painter, stroke_mask_path, fresh_mask_path)
                     except Exception as _e:
                         pass
                     self._restore_shadows_on_piece(painter)

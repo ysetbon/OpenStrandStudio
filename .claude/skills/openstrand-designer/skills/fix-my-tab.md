@@ -24,7 +24,8 @@ Which tool, by what is wrong:
   still the right one.
 - How layers look (color, width, arrows, dashes, circles, hidden, shadows, end styles,
   strand style): edit_layers_in_tab. An end style cuts one free end (angled, rounded,
-  pointed, notched, concave); the strand style shades the whole fill (bevel, tube, soft;
+  pointed, notched, concave) and can tie a stopper knot in it (finish knot); the
+  strand style shades the whole fill (bevel, tube, soft;
   classic is plain) or draws it as a material (rope, braid, leather, gloss, wood,
   stripes, yarn, strap: the
   strand keeps its color). "Make it 3D / like a cord / like rope, paracord, leather, wood"

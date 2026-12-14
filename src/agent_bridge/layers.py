@@ -17,7 +17,7 @@ ops (args: layers, op, and value / side / scope as each needs):
   arrow_sizes  value {head_length, head_width, head_stroke_width, gap_length, line_length, line_width}
   start_edge   value "fold" (Fold Over Start Edge) or "unfold" (Unfold Start Edge)
   closing_side value "transparent" or "default" (a closed knot's ending edge)
-  end_style    side, value {shape, tilt, depth, offset, line_width, line_color, show_line, both_ends}
+  end_style    side, value {shape, tilt, depth, offset, line_width, line_color, finish, show_line, both_ends}
   strand_style value a preset name, {preset, edge, highlight, shade, light, texture, pattern, scale}
                or null (follow again);
                scope "layer" (default: Strand Style (This Layer Only)), "set" (Strand Style: every
@@ -41,7 +41,7 @@ ARROW_SIZES = {'head_length': (float, 0, 500), 'head_width': (float, 0, 500), 'h
                'gap_length': (float, 0, 1000), 'line_length': (float, 0, 1000), 'line_width': (float, 0.1, 100)}
 PASTE_PROPERTIES = ('start_point', 'end_point', 'control_points', 'width', 'strand_color', 'stroke_color')
 GRID_UNIT = 27  # px per grid square in the width dialog (WidthConfigDialog)
-END_STYLE_KEYS = ('shape', 'tilt', 'depth', 'offset', 'line_width', 'line_color', 'show_line', 'both_ends')
+END_STYLE_KEYS = ('shape', 'tilt', 'depth', 'offset', 'line_width', 'line_color', 'finish', 'show_line', 'both_ends')
 
 
 def strand_style_value(record):
@@ -290,7 +290,7 @@ class LayerActions:
             raise BridgeError(f'{layer.layer_name}: a circle covers its {side} (hide the circle first): '
                               'only a free end takes a style')
         if not isinstance(value, dict):
-            raise BridgeError('end_style: value is {shape, tilt, depth, offset, line_width, line_color, '
+            raise BridgeError('end_style: value is {shape, tilt, depth, offset, line_width, line_color, finish, '
                               'show_line, both_ends}')
         unknown = set(value) - set(END_STYLE_KEYS)
         if unknown:
@@ -298,6 +298,8 @@ class LayerActions:
         import end_style
         if value.get('shape', 'straight') not in end_style.SHAPES:
             raise BridgeError(f'end_style shape: {", ".join(end_style.SHAPES)}')
+        if value.get('finish', 'none') not in end_style.FINISHES:
+            raise BridgeError(f'end_style finish: {", ".join(end_style.FINISHES)}')
         for key, (low, high) in (('tilt', (-end_style.TILT_MAX, end_style.TILT_MAX)), ('depth', (0.0, 1.0)),
                                  ('offset', (-1000.0, 1000.0)), ('line_width', (end_style.MIN_LINE_WIDTH, 100.0))):
             number = value.get(key)
@@ -582,7 +584,7 @@ class LayerActions:
         side, value = SIDES[args['side']], dict(args['value'])
         show_line, both = value.pop('show_line', None), value.pop('both_ends', False)
         style = {k: v for k, v in value.items() if k in ('shape', 'tilt', 'depth', 'offset', 'line_width',
-                                                         'line_color')}
+                                                         'line_color', 'finish')}
         if style.get('line_color') is not None:
             style['line_color'] = qcolor(style['line_color'])
         layer.set_end_style(side, style)
@@ -605,7 +607,8 @@ class LayerActions:
         self.button(layer)._refresh_dependent_masks(layer, self.layer_panel)
         shown = end_style.normalize_style(style)
         return (f"{args['side']}{' and the other end' if both else ''} of {layer.layer_name} styled "
-                f"{(shown or {}).get('shape', 'straight')}")
+                f"{(shown or {}).get('shape', 'straight')}"
+                + (', with a stopper knot' if end_style.has_knot(shown) else ''))
 
     def layer_strand_style(self, layer, args):
         """What the Strand Style dialog's OK does, with the agent's style (the undo step is saved

@@ -34,6 +34,9 @@ from PyQt5.QtGui import QColor, QPainterPath, QPainterPathStroker, QTransform
 
 SHAPES = ('straight', 'angled', 'rounded', 'pointed', 'notched', 'concave')
 DEPTH_SHAPES = ('rounded', 'pointed', 'notched', 'concave')
+# What is done to the end besides its cut: 'knot' ties a stopper knot in it
+# (see end_knot.py), with a short tail that carries the shape
+FINISHES = ('none', 'knot')
 TILT_MAX = 60.0
 MIN_LINE_WIDTH = 0.5
 
@@ -50,6 +53,7 @@ def default_style():
         'offset': 0.0,      # px along the tangent, + extends, - trims (the endpoint never moves)
         'line_width': None, # px, None = follow stroke_width
         'line_color': None, # QColor, None = follow stroke_color
+        'finish': 'none',   # 'knot' ties a stopper knot in the end (then offset is the tail's extend / trim)
     }
 
 
@@ -114,6 +118,8 @@ def normalize_style(style):
     line_width = _as_float(style.get('line_width'), None)
     clean['line_width'] = None if line_width is None else max(MIN_LINE_WIDTH, line_width)
     clean['line_color'] = _as_color(style.get('line_color'))
+    finish = style.get('finish', 'none')
+    clean['finish'] = finish if isinstance(finish, str) and finish in FINISHES else 'none'
     if is_default_style(clean):
         return None
     return clean
@@ -127,7 +133,13 @@ def is_default_style(style):
             and abs(_as_float(style.get('tilt'), 0.0)) < 1e-9
             and abs(_as_float(style.get('offset'), 0.0)) < 1e-9
             and style.get('line_width') is None
-            and style.get('line_color') is None)
+            and style.get('line_color') is None
+            and style.get('finish', 'none') in ('none', None))
+
+
+def has_knot(style):
+    """Whether the record ties a stopper knot in the end."""
+    return bool(style) and style.get('finish') == 'knot'
 
 
 def copy_style(style):
@@ -145,8 +157,8 @@ def styles_equal(a, b):
     b = normalize_style(b)
     if a is None or b is None:
         return a is b
-    for key in ('shape', 'tilt', 'depth', 'offset'):
-        if key == 'shape':
+    for key in ('shape', 'finish', 'tilt', 'depth', 'offset'):
+        if key in ('shape', 'finish'):
             if a[key] != b[key]:
                 return False
         elif abs(a[key] - b[key]) > 1e-6:
@@ -178,6 +190,9 @@ def serialize_style(style):
     color = style['line_color']
     if color is not None:
         data['line_color'] = {'r': color.red(), 'g': color.green(), 'b': color.blue(), 'a': color.alpha()}
+    if style['finish'] != 'none':
+        # only when there is one: a record without a finish is saved as it always was
+        data['finish'] = style['finish']
     return data
 
 
@@ -207,7 +222,7 @@ def style_key(style):
     color = style['line_color']
     return (style['shape'], round(style['tilt'], 4), round(style['depth'], 4),
             round(style['offset'], 4), style['line_width'],
-            color.rgba() if color is not None else None)
+            color.rgba() if color is not None else None, style['finish'])
 
 
 # ----------------------------------------------------------------------------
@@ -701,12 +716,16 @@ class EndStyleGeometry:
         self.stroke_width = float(strand.stroke_width)
         self.total = self.width + 2.0 * self.stroke_width
         self.ends = {}
+        self.knots = {}
         for side in sides:
             style = normalize_style(strand.end_styles[side]) if strand.end_styles[side] else None
             if style is None:
                 continue
             visible = bool(strand.start_line_visible if side == 0 else strand.end_line_visible)
-            self.ends[side] = StyledEnd(strand, side, style, visible)
+            if has_knot(style):
+                self.ends[side] = self._knotted_end(strand, side, style, visible)
+            else:
+                self.ends[side] = StyledEnd(strand, side, style, visible)
         self._strokes = {}
 
         # Paint bodies: winding-filled multi-subpath paths, no boolean ops
@@ -714,18 +733,39 @@ class EndStyleGeometry:
         self._fill_body = None
         # Boolean footprint for selection, shadows and masks
         self.outer = self._boolean_footprint(
-            self.total, Qt.MiterJoin,
-            [p for e in self.ends.values() for p in e.ahead_pieces()],
-            [p for e in self.ends.values() for p in e.behind_cuts()])
+            self.total, Qt.MiterJoin, lambda e: e.ahead_pieces(), lambda e: e.behind_cuts())
         self._inner = None
         self._bands = {}
         self._dilated = {}
 
+    def _knotted_end(self, strand, side, style, visible):
+        """An end with a stopper knot (see end_knot.py): the knot lies ahead
+        of the endpoint and the end's own edge sits on the tip of its tail.
+        The extend / trim of the record is the tail's, not the edge's."""
+        import end_knot
+        point, angle = end_frame(strand, side)
+        edge = dict(style, offset=0.0)
+        # The edge as it will sit on the tip (a frame does not change its
+        # shape): how far it cuts back says how long the tail must be
+        probe = StyledEnd(strand, side, edge, visible, frame=(point, angle))
+        reach = max(end_knot.back_reach(probe.profile, probe.half),
+                    end_knot.back_reach(probe.inner_profile, probe.half))
+        knot = end_knot.Knot(point, angle, self.total, self.width, style.get('offset', 0.0), reach)
+        end = StyledEnd(strand, side, edge, visible, frame=(knot.tip, angle))
+        end.extent_shift += knot.tip_x
+        self.knots[side] = knot
+        return end
+
     # -- bodies -------------------------------------------------------------
     def _classic(self, width, join=Qt.MiterJoin):
+        """The strand stroked ``width`` wide with flat ends, and with it
+        every knot tied in an end (one winding-filled path)."""
         key = (round(width, 3), int(join))
         if key not in self._strokes:
-            self._strokes[key] = _stroke(self.base_path, width, join, Qt.FlatCap)
+            body = _stroke(self.base_path, width, join, Qt.FlatCap)
+            for knot in self.knots.values():
+                body.addPath(knot.stroke(width, join))
+            self._strokes[key] = body
         return self._strokes[key]
 
     def _paint_body(self, width, pieces, join=Qt.MiterJoin):
@@ -742,8 +782,9 @@ class EndStyleGeometry:
     _JITTER = ((0.0, 0.0), (0.031, 0.017), (-0.023, 0.029), (0.019, -0.037), (-0.041, -0.013),
                (0.13, 0.07), (-0.11, 0.17), (0.09, -0.19), (-0.31, -0.23), (0.37, 0.29))
 
-    def _boolean_footprint(self, width, join, pieces, cuts):
-        """(classic − cuts) ∪ pieces, for the path consumers.
+    def _boolean_footprint(self, width, join, pieces_of, cuts_of):
+        """(classic − cuts) ∪ pieces, for the path consumers. ``pieces_of``
+        and ``cuts_of`` give an end's pieces and cuts for this width.
 
         Qt's clipper now and then drops most of the result when an edge of a
         cut or a piece lies almost on an edge of the body (an angled end on a
@@ -755,9 +796,24 @@ class EndStyleGeometry:
         Sometimes it is the union that drops the body, with every nudge:
         each nudge is also tried as piece ∪ body, then with the pieces
         nudged and the cuts left where they are (a piece shares an edge with
-        its cut, and nudged together they still do)."""
+        its cut, and nudged together they still do).
+
+        A stopper knot crosses itself, and at a few angles no nudge gets its
+        outline through the clipper whole: the footprint is then put together
+        from parts that never meet it (see _pieced_footprint)."""
+        ends = list(self.ends.values())
+        pieces = [piece for end in ends for piece in pieces_of(end)]
+        cuts = [cut for end in ends for cut in cuts_of(end)]
         classic = self._classic(width, join)
-        probes = self._probes(classic, cuts)
+        result, whole = self._combine(classic, self._probes(classic, cuts), pieces, cuts,
+                                      (lambda path: self._holds_knots(path, width, join)) if self.knots else None)
+        if whole or not self.knots:
+            return result
+        return self._pieced_footprint(width, join, pieces_of, cuts_of)
+
+    def _combine(self, classic, probes, pieces, cuts, also=None):
+        """(classic − cuts) ∪ pieces and whether it holds what it must (the
+        first try is returned when none does)."""
         first = None
         for order in (('together', 'piece first', 'apart') if pieces else ('together',)):
             for dx, dy in self._JITTER:
@@ -777,11 +833,39 @@ class EndStyleGeometry:
                 result.setFillRule(Qt.WindingFill)
                 if first is None:
                     first = result
-                if self._holds(result, probes, use_pieces):
-                    return result
-        return first
+                if self._holds(result, probes, use_pieces) and (also is None or also(result)):
+                    return result, True
+                if not use_cuts and not use_pieces:
+                    break  # nothing to nudge: every try is this one
+        return first, False
 
-    def _probes(self, classic, cuts):
+    def _holds_knots(self, result, width, join=Qt.MiterJoin):
+        """Whether a footprint still reaches as far as every knot does (the
+        clipper can hand back a knot with a lobe missing, its middle whole)."""
+        bounds = result.boundingRect().adjusted(-1.0, -1.0, 1.0, 1.0)
+        return all(bounds.contains(knot.bounds(width, join)) for knot in self.knots.values())
+
+    def _pieced_footprint(self, width, join, pieces_of, cuts_of):
+        """The footprint as one winding-filled path of parts laid over one
+        another, with no boolean operation on a knot: the body with the
+        pieces and cuts of its plain ends, each knot's own stroke up to where
+        the edge at its tail's tip may cut, and that tip with its pieces and
+        cuts (a plain rectangle, like the end of a straight strand)."""
+        plain = [end for side, end in self.ends.items() if side not in self.knots]
+        pieces = [piece for end in plain for piece in pieces_of(end)]
+        cuts = [cut for end in plain for cut in cuts_of(end)]
+        body = _stroke(self.base_path, width, join, Qt.FlatCap)
+        body, _ = self._combine(body, self._probes(body, cuts, knots=False), pieces, cuts)
+        whole = QPainterPath(body)
+        whole.setFillRule(Qt.WindingFill)
+        for side, knot in self.knots.items():
+            end = self.ends[side]
+            whole.addPath(knot.stroke(width, join, before_tip=True))
+            tip, _ = self._combine(knot.tip_stroke(width), [knot.tip_probe()], pieces_of(end), cuts_of(end))
+            whole.addPath(tip)
+        return whole
+
+    def _probes(self, classic, cuts, knots=True):
         """Points along the centre line that are inside the body and clear of
         every cut (with a margin): the footprint must keep them."""
         probes = []
@@ -797,6 +881,13 @@ class EndStyleGeometry:
             if any(cut.intersects(near) for cut in cuts):
                 continue
             probes.append(point)
+        # ... and every knot: its middle is clear of the cuts at the tail's tip
+        for knot in (self.knots.values() if knots else ()):
+            for point in knot.probes():
+                near = QPainterPath()
+                near.addEllipse(point, 1.5, 1.5)
+                if not any(cut.intersects(near) for cut in cuts):
+                    probes.append(point)
         return probes
 
     @staticmethod
@@ -873,9 +964,7 @@ class EndStyleGeometry:
         inner edge."""
         if self._inner is None:
             self._inner = self._boolean_footprint(
-                self.width, Qt.MiterJoin,
-                [p for e in self.ends.values() for p in e.ahead_fill_pieces()],
-                [p for e in self.ends.values() for p in e.behind_fill_cuts()])
+                self.width, Qt.MiterJoin, lambda e: e.ahead_fill_pieces(), lambda e: e.behind_fill_cuts())
         return self._inner
 
     def band(self, side):
@@ -900,16 +989,22 @@ class EndStyleGeometry:
         key = (round(margin, 3), int(join))
         if key in self._dilated:
             return self._dilated[key]
+        wide = self.total + 2.0 * margin
         result = self._boolean_footprint(
-            self.total + 2.0 * margin, join,
-            [p for e in self.ends.values() for p in e.ahead_pieces(margin)],
-            [p for e in self.ends.values() for p in e.behind_cuts(margin)])
+            wide, join, lambda e: e.ahead_pieces(margin), lambda e: e.behind_cuts(margin))
         for end in self.ends.values():
             piece = self.outer.intersected(end.zone(margin))
             if not piece.isEmpty():
                 # A hair wider than the body stroke so the union never sees
                 # two coincident long edges (which the clipper mishandles).
-                result = result.united(dilate(piece, margin + 0.3))
+                grown = dilate(piece, margin + 0.3)
+                joined = result.united(grown)
+                if self.knots and not self._holds_knots(joined, wide, join):
+                    # the union lost part of a knot: lay the piece on instead
+                    joined = QPainterPath(result)
+                    joined.setFillRule(Qt.WindingFill)
+                    joined.addPath(grown)
+                result = joined
         result.setFillRule(Qt.WindingFill)
         self._dilated[key] = result
         return result

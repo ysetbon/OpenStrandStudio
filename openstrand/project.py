@@ -174,7 +174,8 @@ def project_style_line(data):
 
 
 def end_style_words(style):
-    """A Stylize End Side record in words: 'pointed depth 0.8 tilt 10° offset +6 px line 2 px #dc143c'."""
+    """A Stylize End Side record in words: 'pointed depth 0.8 tilt 10° offset +6 px line 2 px #dc143c',
+    with 'stopper knot' last when a knot is tied in the end."""
     shape = style.get('shape', 'straight')
     words = [shape]
     if shape in DEPTH_SHAPES and style.get('depth') is not None:
@@ -192,6 +193,8 @@ def end_style_words(style):
                     + ('' if color.get('a', 255) == 255 else '%02x' % color['a']))
     if line:
         words.append('line ' + ' '.join(line))
+    if style.get('finish') == 'knot':
+        words.append('stopper knot')
     return ' '.join(words)
 
 

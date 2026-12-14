@@ -41,9 +41,12 @@ TOOLS = [
             '- closing_side (a strand that closes the knot): value "transparent" or "default".\n'
             '- end_style (Stylize End Side, a free end only): side, value {"shape": straight/angled/rounded/'
             'pointed/notched/concave, "tilt": -60..60 degrees, "depth": 0..1, "offset": px (+ extends, - trims), '
-            '"line_width": px or null, "line_color": color or null, "show_line": bool, "both_ends": bool}. Values '
-            'not given go back to the plain end\'s (straight, tilt 0, depth 0.5, offset 0, the stroke\'s line), so '
-            'give every value you want kept; {"shape": "straight"} takes the style off. Not on an end with a circle '
+            '"line_width": px or null, "line_color": color or null, "finish": none/knot, "show_line": bool, '
+            '"both_ends": bool}. "finish": "knot" ties a stopper knot (an overhand knot of the strand\'s own cord, '
+            'about three strand widths across) in the end, past the endpoint; the shape, tilt and side line go to '
+            'the tip of its short tail and offset makes the tail longer or shorter. Values not given go back to '
+            'the plain end\'s (straight, tilt 0, depth 0.5, offset 0, the stroke\'s line, no finish), so give '
+            'every value you want kept; {"shape": "straight"} takes the style off. Not on an end with a circle '
             '(a joint) or the start of an attached strand.\n'
             '- strand_style (Strand Style…, bevel shading of the fill: a lit band and a shaded band along the '
             'inside of the strand, from a light direction, and for a material a texture drawn along the strand; '
@@ -87,7 +90,8 @@ INSTRUCTIONS = """- To change how layers of the person's tab look (colors, width
   right-click menu does. Do not recolor a copy and open a new tab when they asked
   about their tab.
 - Two different "styles": an end style (Stylize End Side) shapes one free end of a
-  strand (angled, rounded, pointed, notched, concave cut, its side line); the strand
+  strand (angled, rounded, pointed, notched, concave cut, its side line, a stopper
+  knot tied in it); the strand
   style (Strand Style…) shades the whole fill like a bevel or a tube. "Make it look
   3D / shiny / rounded / like a cord" means the strand style; "cut / point / round
   the end" means the end style. read_tab shows both, and the project's strand style

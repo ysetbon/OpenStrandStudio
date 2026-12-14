@@ -790,6 +790,24 @@ class Strand:
             self._paint_style_bevel(painter, fill_path)
         finally:
             painter.restore()
+        self._paint_end_knots(painter, geometry)
+
+    def end_has_knot(self, side):
+        """Whether a stopper knot is tied in this end and shows (a free end
+        whose end style has the knot finish, see end_knot.py)."""
+        return self._end_style_active(side) and end_style.has_knot(self.get_end_style(side))
+
+    def _paint_end_knots(self, painter, geometry):
+        """Paint the crossings of the stopper knots tied in the free ends
+        over the body just painted, shaded with the strand's Strand Style."""
+        if not getattr(geometry, 'knots', None):
+            return
+        try:
+            import end_knot
+            from strand_style import effective_style
+            end_knot.paint(painter, self, geometry, effective_style(self))
+        except Exception:
+            pass
 
     def _paint_style_bevel(self, painter, fill_path):
         """Shade the fill just painted with the strand's Strand Style (if

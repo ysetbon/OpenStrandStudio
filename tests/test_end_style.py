@@ -587,7 +587,7 @@ def test_every_language_has_the_dialog_strings():
     keys = ['stylize_end_side', 'stylize_side_start', 'stylize_side_end', 'end_style_header', 'side_start',
             'side_end', 'end_style_preview', 'end_style_live_hint', 'end_shape', 'end_shape_straight',
             'end_shape_angled', 'end_shape_rounded', 'end_shape_pointed', 'end_shape_notched',
-            'end_shape_concave', 'end_tilt', 'end_tilt_hint', 'end_depth', 'end_depth_hint',
+            'end_shape_concave', 'end_stopper_knot', 'end_stopper_knot_hint', 'end_tilt', 'end_tilt_hint', 'end_depth', 'end_depth_hint',
             'ctx_stylize_end_side_desc',
             'end_extend_trim', 'end_extend_trim_hint', 'side_line_section', 'show_side_line',
             'side_line_thickness', 'side_line_color', 'use_stroke_color', 'apply_to_both_free_ends',

@@ -615,11 +615,35 @@ def gemini_request(params, model, thinking_level=None):
     request = {'contents': gemini_contents(params['messages'], MODELS[model].vision), 'generationConfig': config}
     if system:
         request['systemInstruction'] = {'parts': [{'text': system}]}
-    tools = [{'name': t['name'], 'description': t.get('description', ''), 'parameters': t['input_schema']}
-             for t in params.get('tools') or [] if 'input_schema' in t]
+    tools = [gemini_function(t) for t in params.get('tools') or [] if 'input_schema' in t]
     if tools:
         request['tools'] = [{'functionDeclarations': tools}]
     return request
+
+
+def _open_object(schema):
+    """Whether schema holds an object with no properties named (an empty or open-ended one)."""
+    if isinstance(schema, dict):
+        if schema.get('type') == 'object' and not schema.get('properties'):
+            return True
+        return any(_open_object(v) for v in schema.values())
+    if isinstance(schema, list):
+        return any(_open_object(v) for v in schema)
+    return False
+
+
+def gemini_function(tool):
+    """A tool as a Gemini function declaration. Its 'parameters' take only a subset of JSON
+    Schema and refuse an object with no properties (400 "properties: should be non-empty for
+    OBJECT type"), which every Gemini model checks the same way: a tool that takes nothing
+    leaves them out, and one with an open-ended object (app_settings' values, draw_design's
+    cords) goes as full JSON Schema in parametersJsonSchema instead."""
+    schema = tool['input_schema']
+    declaration = {'name': tool['name'], 'description': tool.get('description', '')}
+    if not schema.get('properties'):
+        return declaration
+    declaration['parametersJsonSchema' if _open_object(schema) else 'parameters'] = schema
+    return declaration
 
 
 REFUSED = ('SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SPII', 'RECITATION', 'IMAGE_SAFETY')
@@ -732,6 +756,55 @@ FAMILIES = {'anthropic': ('claude-',), 'openai': ('gpt-',), 'xai': ('grok-',), '
 # gpt-6.1-terra-2026-10-26, qwen3.8-max-0902, gemini-3.8-flash-preview-09-2026, gemini-4-neon-001
 SNAPSHOT = re.compile(r'-(\d{4}-\d{2}-\d{2}|\d{8}|\d{4}|\d{3})$')
 OPUS_FACTOR = 2.5  # an Opus model not in the built-in list: estimated at 2.5 times Sonnet
+
+# Old models: what a provider still lists that is shut down, or only sent on to a newer
+# model. Google's list keeps models it has shut down (gemini-2.5-flash is listed with
+# generateContent and answers 404), so without this a Refresh would offer them. A model of
+# a generation older than its provider's OLDEST, or named in GONE, is never offered; one a
+# request found gone (404/410, see gone()) is kept out too, in the catalog's 'gone'.
+# As the providers announced them by December 2026.
+OLDEST = {
+    'openai': (6, 0),   # gpt-5, gpt-5-mini, -nano, -pro shut down December 11, 2026; gpt-4o, gpt-4.1 January 14, 2027
+    'google': (3, 5),   # gemini-2.5-pro and -flash sent to gemini-3.8-flash and 3.5-flash-lite since December 1, 2026
+    'xai': (4, 3),      # grok-3, grok-4-0709 and grok-4-1-fast-* shut down May 15, 2026
+    'moonshot': (3, 0),  # Kimi K2 and older
+    'qwen': (3, 8),     # qwen3-max and the Qwen3 models before 3.8
+}
+GONE = frozenset((
+    'gemini-3.5-flash', 'gemini-3.7-flash',  # sent to newer Flash models since October 8, 2026
+    'deepseek-chat', 'deepseek-reasoner', 'deepseek-v4-flash',  # old names, sent to deepseek-flash
+))
+VERSION = re.compile(r'(\d+)(?:[.-](\d{1,2})(?!\d))?')
+
+
+def version(model_id):
+    """A model's generation from its id, (major, minor): 'gemini-3.8-flash' (3, 8),
+    'claude-sonnet-5-5' (5, 5), 'kimi-k3.1-pro' (3, 1), 'gpt-6-astra' (6, 0); None without one."""
+    found = VERSION.search(str(model_id or ''))
+    return (int(found.group(1)), int(found.group(2) or 0)) if found else None
+
+
+def old(provider, model_id):
+    """Whether the model is shut down or of a generation its provider has left behind."""
+    model_id = str(model_id or '').lower()
+    if model_id in GONE:
+        return True
+    generation, oldest = version(model_id), OLDEST.get(provider)
+    return bool(generation and oldest and generation < oldest)
+
+
+# What an API answers for a model it no longer serves: 404 or 410, or a 400 saying so.
+GONE_WORDS = ('no longer available', 'no longer supported', 'has been deprecated', 'been shut down', 'retired',
+              'not found for api version', 'not supported for generatecontent', 'does not exist',
+              'model_not_found', 'not_found_error', 'unknown model', 'model not found', 'invalid model')
+
+
+def gone(status, message):
+    """Whether an API error says the model asked for is not served (any more)."""
+    text = str(message or '').lower()
+    if status == 410:
+        return True
+    return 'model' in text and (status == 404 or (status == 400 and any(word in text for word in GONE_WORDS)))
 
 
 def usable(provider, model_id):
@@ -850,11 +923,15 @@ def estimate(provider, model_id):
 
 def use_catalog(catalog):
     """The models offered, from the built-in ones and a Refresh (catalog: {'providers':
-    {provider: {'models': [list_models rows]} or {'error': text}}}). A provider that
-    answered decides: what it no longer lists or retired is hidden, what it newly lists
-    is added. MODELS, PRICES and ALIASES change in place. Returns the hidden ids."""
+    {provider: {'models': [list_models rows]} or {'error': text}}, 'gone': {id: why}}). A
+    provider that answered decides: what it no longer lists or retired is hidden, what it
+    newly lists is added, unless it is old (see old()) or about to retire. A model a request
+    found gone is hidden whatever its provider lists. MODELS, PRICES and ALIASES change in
+    place. Returns the hidden ids."""
     listed = {k: v.get('models') for k, v in ((catalog or {}).get('providers') or {}).items()
               if isinstance(v, dict) and isinstance(v.get('models'), list)}
+    dead = (catalog or {}).get('gone')
+    dead = dead if isinstance(dead, dict) else {}
     offered, hidden = {}, []
     for provider in PROVIDERS:
         rows = {r['id']: r for r in listed.get(provider) or [] if isinstance(r, dict) and r.get('id')}
@@ -863,12 +940,17 @@ def use_catalog(catalog):
             if m.provider != provider:
                 continue
             row = rows.get(m.id)
-            if answered and (row is None or row.get('retired')):
+            if m.id in dead or (answered and (row is None or row.get('retired'))):
                 hidden.append(m.id)
                 continue
             offered[m.id] = replace(m, retiring=(row or {}).get('retiring') or '')
         for model_id, row in rows.items():
-            if model_id in BUILTIN or row.get('retired') or model_id in offered:
+            if model_id in BUILTIN or model_id in offered:
+                continue
+            # Shut down, of an old generation, found gone by a request, or already on its way
+            # out (a shutdown date announced): not a model to start using now.
+            if row.get('retired') or row.get('retiring') or old(provider, model_id) or model_id in dead:
+                hidden.append(model_id)
                 continue
             prices = tuple(row['prices']) if row.get('prices') else estimate(provider, model_id)
             offered[model_id] = Model(model_id, row.get('label') or pretty(model_id), provider, prices,

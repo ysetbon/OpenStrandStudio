@@ -457,6 +457,25 @@ def _anthropic():
     return anthropic
 
 
+def _model_gone(agent_settings, provider, model, status, message):
+    """When the provider says it no longer serves the model (404, 410, or a 400 saying so):
+    keep it out of Settings > Models from now on (the app's settings, when the app is here)
+    and stop with an error that says so and which model the app moved to."""
+    from . import providers
+    if not providers.gone(status, message):
+        return
+    name, moved = getattr(providers.MODELS.get(model), 'label', model), None
+    if agent_settings is not None:
+        try:
+            moved = agent_settings.mark_gone(model, f'{status}: {message}')
+        except Exception:  # noqa: BLE001 - the error below still says what happened
+            moved = None
+    then = (f' OpenStrand Studio now uses {getattr(providers.MODELS.get(moved), "label", moved)} instead.'
+            if moved else ' Pick another model in Settings > Models.')
+    raise ValueError(f'{provider.name} no longer serves {name} ({model}): it answered {status}: {message}.'
+                     f' It is taken off the model list.{then}') from None
+
+
 def cmd_agent(args):
     from . import providers
     try:  # the app's settings, when the app is here: they decide what this command may do
@@ -527,11 +546,13 @@ def cmd_agent(args):
     except anthropic.RateLimitError:
         raise ValueError(f'the {provider.name} API is busy (rate limit): try again in a minute') from None
     except anthropic.APIStatusError as e:
+        _model_gone(agent_settings, provider, model, e.status_code, e.message)
         raise ValueError(f'the {provider.name} API returned {e.status_code}: {e.message}') from None
     except providers.ProviderError as e:
         if e.status_code in (401, 403):
             raise ValueError(f'the {provider.name} API key was refused ({e.message}): check it in '
                              'Settings > Models') from None
+        _model_gone(agent_settings, provider, model, e.status_code, e.message)
         raise ValueError(str(e)) from None
 
     if not result['ok']:

@@ -495,6 +495,15 @@ def test_cli_agent_without_a_key_says_where_to_add_it(tmp_path):
     result = subprocess.run([sys.executable, "-m", "openstrand", "agent", "a heart", "--model", "gpt-9"], cwd=ROOT,
                             env=env, capture_output=True, text=True, timeout=120)
     assert result.returncode == 1 and "unknown model gpt-9" in result.stderr
+    # Started by the app (--json-events), with no saved model list here: a model Refresh
+    # found still runs (it goes on to ask for its key), an old one still does not.
+    env.pop("GEMINI_API_KEY", None)
+    for model, said in (("gemini-3.8-flash", "no Google (Gemini) API key"),
+                        ("gemini-2.5-flash", "unknown model gemini-2.5-flash")):
+        result = subprocess.run([sys.executable, "-m", "openstrand", "agent", "a heart", "--model", model,
+                                 "--json-events", "--out-dir", str(tmp_path / "out")], cwd=ROOT, env=env,
+                                capture_output=True, text=True, timeout=120)
+        assert result.returncode == 1 and said in result.stderr, result.stderr
 
 
 # ------------------------------------------------------------------ app

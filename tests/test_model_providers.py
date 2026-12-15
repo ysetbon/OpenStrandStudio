@@ -799,3 +799,23 @@ def test_a_saved_old_model_moves_to_its_own_provider_not_to_claude(tmp_path, mon
         assert agent_settings.provider_of(agent_settings.load()["model"]) == "openai"
     finally:
         providers.use_catalog({})
+
+
+def test_a_model_refresh_found_runs_even_where_the_saved_list_is_not_read():
+    """The app offered gemini-3.8-flash (Refresh found it), but the agent it started did
+    not read that list ("unknown model gemini-3.8-flash"): a current id of a provider's
+    family is taken as it is, at an estimated price; an old or unknown one never."""
+    try:
+        assert "gemini-3.8-flash" not in providers.MODELS
+        assert providers.adopt("gemini-3.8-flash") == "gemini-3.8-flash"
+        model = providers.MODELS["gemini-3.8-flash"]
+        assert model.provider == "google" and model.label == "Gemini 3.8 Flash" and model.new and model.estimated
+        assert agent.PRICES["gemini-3.8-flash"] == providers.estimate("google", "gemini-3.8-flash")
+        assert providers.provider_of("gemini-3.8-flash").key == "google"
+        assert providers.adopt("gemini-4-neon") == "gemini-4-neon"  # already offered: as it is
+        for refused in ("gemini-2.5-flash", "gemini-3.7-flash", "gpt-5", "gemini-embedding-002", "llama-5", ""):
+            with pytest.raises(ValueError, match="unknown model"):
+                providers.adopt(refused)
+    finally:
+        providers.use_catalog({})
+    assert "gemini-3.8-flash" not in providers.MODELS

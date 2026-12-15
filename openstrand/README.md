@@ -205,7 +205,12 @@ python -m openstrand agent "make the gold ribbons red" --start designs/bracelet.
   available"; never one about a parameter, a file or what the key may use,
   `providers.gone`) leaves the list for good (`gone` in
   the saved catalog, kept by later refreshes) and the saved model moves on;
-  the error says which model the app now uses. A model without a published price
+  the error says which model the app now uses. The agent the app starts reads
+  the same list; if it cannot, it says so in its log and still runs a model the
+  app offered when its id is a current one of a provider's (`providers.adopt`,
+  at an estimated price), so a model Refresh found never fails as "unknown
+  model". Typed at the command line, an id it does not know is still an error.
+  A model without a published price
   (only xAI publishes them) gets the price of its provider's dearest built-in
   model (an Opus 2.5 times Sonnet), tagged "price estimated", so a spending limit
   is never run past. The answer is kept in `claude.json`; the agent uses the

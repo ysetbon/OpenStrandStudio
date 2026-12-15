@@ -149,6 +149,24 @@ def resolve(name):
     return model
 
 
+def adopt(model_id):
+    """Offer a model the built-in list and the saved catalog do not have, by its id alone:
+    one Refresh found, when the catalog could not be read in this process (the app offered
+    it, then the agent it started did not know it). Only an id of a provider's own family
+    ('gemini-3.8-flash': Google) that is not old (see old()); priced as estimate() does, so
+    a spending limit is never run past. Returns the id; raises ValueError as resolve does."""
+    model_id = str(model_id or '').strip()
+    provider = family_of(model_id)
+    if model_id in MODELS:
+        return model_id
+    if not provider or not usable(provider, model_id) or old(provider, model_id):
+        resolve(model_id)  # raises: unknown model, with the ones there are
+    MODELS[model_id] = Model(model_id, pretty(model_id), provider, estimate(provider, model_id), new=True,
+                             estimated=True)
+    PRICES[model_id] = MODELS[model_id].prices
+    return model_id
+
+
 def provider_of(model):
     return PROVIDERS[MODELS[resolve(model)].provider]
 

@@ -1034,6 +1034,21 @@ def estimate(provider, model_id):
     return dearest
 
 
+def excluded(catalog, model_id):
+    """Whether a saved catalog (see use_catalog) rules the model out: found gone by a request,
+    retired or about to retire, or not listed by its provider, which answered. adopt() runs no
+    such model: only one the catalog says nothing against (or none could be read)."""
+    catalog = catalog if isinstance(catalog, dict) else {}
+    dead = catalog.get('gone')
+    if isinstance(dead, dict) and model_id in dead:
+        return True
+    entry = (catalog.get('providers') or {}).get(family_of(model_id) or '')
+    if not isinstance(entry, dict) or not isinstance(entry.get('models'), list):
+        return False  # its provider did not answer: nothing known against it
+    row = next((r for r in entry['models'] if isinstance(r, dict) and r.get('id') == model_id), None)
+    return row is None or bool(row.get('retired') or row.get('retiring'))
+
+
 def use_catalog(catalog):
     """The models offered, from the built-in ones and a Refresh (catalog: {'providers':
     {provider: {'models': [list_models rows]} or {'error': text}}, 'gone': {id: why}}). A

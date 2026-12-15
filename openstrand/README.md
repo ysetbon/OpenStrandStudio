@@ -212,7 +212,9 @@ python -m openstrand agent "make the gold ribbons red" --start designs/bracelet.
   the same list; if it cannot, it says so in its log and still runs a model the
   app offered when its id is a current one of a provider's (`providers.adopt`,
   at an estimated price), so a model Refresh found never fails as "unknown
-  model". Typed at the command line, an id it does not know is still an error.
+  model", unless the list says otherwise (`providers.excluded`: found gone,
+  retiring, or no longer listed by its provider). Typed at the command line, an
+  id it does not know is still an error.
   A model without a published price
   (only xAI publishes them) gets the price of its provider's dearest built-in
   model (an Opus 2.5 times Sonnet), tagged "price estimated", so a spending limit

@@ -511,18 +511,21 @@ def cmd_agent(args):
     providers.check_allowed(None)
     anthropic = _anthropic()
     from . import agent
-    catalog_problem, adopted = None, False
+    catalog_problem, adopted, catalog = None, False, {}
     try:  # the models Settings > Models offers: the built-in ones and what Refresh models found
         if agent_settings is None:
             raise ImportError('the app\'s settings (agent_settings) are not here')
-        providers.use_catalog(agent_settings.catalog())
+        catalog = agent_settings.catalog()
+        providers.use_catalog(catalog)
     except Exception as e:  # noqa: BLE001 - said in the log; the model can still be run (adopt)
         catalog_problem = f'{type(e).__name__}: {e}'
     found = [m.id for m in providers.MODELS.values() if m.new]  # before adopt() adds one
     try:
         model = providers.resolve(args.model)
     except ValueError:
-        if not args.json_events:  # typed by a person: a model it does not know is a mistake
+        # Typed by a person, a model it does not know is a mistake; and a saved list that rules
+        # it out (gone, retiring, no longer listed by its provider) has the last word.
+        if not args.json_events or providers.excluded(catalog, args.model):
             raise
         # Started by the app (--json-events), which offers only what its own list has: a
         # model Refresh found, though that list could not be read here. Run it all the same

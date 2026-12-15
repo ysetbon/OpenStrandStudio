@@ -881,6 +881,20 @@ def test_a_saved_old_model_moves_to_its_own_provider_not_to_claude(tmp_path, mon
         providers.use_catalog({})
 
 
+@pytest.mark.parametrize("catalog, ruled_out", [
+    ({}, False),  # nothing read
+    ({"providers": {"google": {"error": "timed out"}}}, False),  # its provider did not answer
+    ({"providers": {"google": {"models": [{"id": "gemini-3.8-flash"}]}}}, False),
+    ({"providers": {"google": {"models": [{"id": "gemini-3.8-flash", "retiring": "2027-03-01"}]}}}, True),
+    ({"providers": {"google": {"models": [{"id": "gemini-3.8-flash", "retired": True}]}}}, True),
+    ({"providers": {"google": {"models": [{"id": "gemini-4-neon"}]}}}, True),  # Google no longer lists it
+    ({"gone": {"gemini-3.8-flash": "404: model not found"}}, True),
+    ({"providers": {"openai": {"models": []}}}, False),  # another provider's list
+])
+def test_a_saved_list_that_rules_a_model_out_keeps_it_from_being_run_by_its_id(catalog, ruled_out):
+    assert providers.excluded(catalog, "gemini-3.8-flash") is ruled_out
+
+
 def test_the_log_says_a_model_run_by_its_id_was_not_found_by_refresh():
     from openstrand import cli
     saved = dict(providers.MODELS)

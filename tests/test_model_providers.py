@@ -4,6 +4,8 @@ for the providers' APIs (a real HTTP server on this computer, no network)."""
 import contextlib
 import dataclasses
 import json
+import os
+import subprocess
 import sys
 import threading
 import types
@@ -256,6 +258,14 @@ def test_a_compatible_endpoint_that_refuses_thinking_or_pictures_is_asked_again_
     ("budget_tokens must be between 1024 and 32000", None),
     ("image format not supported: image/webp", None),
     ("Invalid image: could not decode", None),
+    # One picture's type the endpoint does not take: the rest (PNGs) are still sent.
+    ("Unsupported image type: image/webp", None),
+    ("Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', "
+     "'message': 'Unsupported image type: image/webp'}}", None),
+    ("webp images are not supported", None),
+    ("unsupported media type", None),
+    ("Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', "
+     "'message': 'The model does not support image input.'}}", "pictures"),
     ("max_tokens: must be at most 8192", None),
 ])
 def test_only_a_feature_the_endpoint_does_not_take_is_left_out(message, what):
@@ -897,24 +907,27 @@ def test_a_saved_list_that_rules_a_model_out_keeps_it_from_being_run_by_its_id(c
     assert providers.excluded(catalog, "gemini-3.8-flash") is ruled_out
 
 
-def test_reading_the_saved_keys_keeps_a_model_run_by_its_id(monkeypatch):
-    """cli.api_key reads the saved keys through agent_settings.load(), which offers the models
-    again from the saved list: the model this run adopted must still be there after."""
-    from openstrand import cli
-    saved = dict(providers.MODELS), dict(providers.PRICES), dict(providers.ALIASES)
-    fake = types.SimpleNamespace(load=lambda: (providers.use_catalog({}), {"keys": {}})[1])
+def test_reading_the_settings_again_keeps_a_model_run_by_its_id(monkeypatch):
+    """cli.api_key (the saved keys) and skills.saved_shelf (the skills switched off) read the
+    settings through agent_settings.load(), which offers the models again from the saved list:
+    the model this run adopted must still be there after either, unless the list now rules
+    it out (a request found it gone)."""
+    from openstrand import cli, skills
+    fake = types.SimpleNamespace(load=lambda: (providers.use_catalog({}), {"keys": {}})[1],
+                                 skills_directory=lambda: "")
     monkeypatch.setitem(sys.modules, "agent_settings", fake)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    try:
-        providers.adopt("gemini-3.8-flash")
-        with contextlib.suppress(Exception):  # no key: that is not what is asked here
-            cli.api_key("google")
-        assert "gemini-3.8-flash" in providers.MODELS and "gemini-3.8-flash" in providers.PRICES
-        assert providers.provider_of("gemini-3.8-flash").key == "google"
-    finally:
-        for now, before in zip((providers.MODELS, providers.PRICES, providers.ALIASES), saved):
-            now.clear()
-            now.update(before)
+    providers.adopt("gemini-3.8-flash")
+    with contextlib.suppress(Exception):  # no key: that is not what is asked here
+        cli.api_key("google")
+    skills.saved_shelf()
+    providers.use_catalog({"providers": {"openai": {"models": []}}})  # another provider's list
+    assert "gemini-3.8-flash" in providers.MODELS and "gemini-3.8-flash" in providers.PRICES
+    assert providers.provider_of("gemini-3.8-flash").key == "google"
+    # Found gone by a request (agent_settings.mark_gone): out, and not back with the next read.
+    assert "gemini-3.8-flash" in providers.use_catalog({"gone": {"gemini-3.8-flash": "404"}})
+    providers.use_catalog({})
+    assert "gemini-3.8-flash" not in providers.MODELS and "gemini-3.8-flash" not in providers.PRICES
 
 
 def test_a_saved_list_that_cannot_be_read_is_told_apart_from_none(tmp_path, monkeypatch):
@@ -978,5 +991,28 @@ def test_a_model_refresh_found_runs_even_where_the_saved_list_is_not_read():
             with pytest.raises(ValueError, match="unknown model"):
                 providers.adopt(refused)
     finally:
+        providers.ADOPTED.clear()
         providers.use_catalog({})
     assert "gemini-3.8-flash" not in providers.MODELS
+
+
+def test_the_app_runs_a_model_refresh_found_with_skills_on(tmp_path, server):
+    """The agent the app starts (--json-events) with a model its own list does not have
+    (gemini-3.8-flash, found by Refresh models): it runs it by its id, and reading the
+    skills switched off (agent_settings.load(), which offers the models again) must not
+    take it away before the first request ("unknown model gemini-3.8-flash")."""
+    answer = gemini_answer([{"text": "A heart, coming up."}])
+    server.answers[:] = [(200, answer)] * 6  # the answer, and any guesses at the next message
+    env = dict(os.environ, APPDATA=str(tmp_path), GEMINI_API_KEY="AIza-test", OPENSTRAND_TEST_API=server.url,
+               QT_QPA_PLATFORM="offscreen", OPENSTRAND_KEYCHAIN="off")
+    if sys.platform.startswith("darwin"):  # settings_directory() reads ~/Library there, not APPDATA
+        env["HOME"] = str(tmp_path)
+    run = subprocess.run([sys.executable, "-m", "openstrand", "agent", "a heart", "--model", "gemini-3.8-flash",
+                          "--json-events", "--log", "--out-dir", str(tmp_path / "out")],
+                         cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)
+    events = [json.loads(line) for line in run.stdout.splitlines() if line.startswith("{")]
+    assert run.returncode == 0 and events and events[-1]["type"] == "done", run.stdout[-3000:] + run.stderr[-3000:]
+    assert "skills: " in run.stderr + run.stdout  # the skills were read: not --no-skills
+    first = next(s for s in server.seen if s["body"] and "tools" in s["body"])
+    assert first["path"].endswith("/models/gemini-3.8-flash:generateContent")
+    assert first["headers"]["x-goog-api-key"] == "AIza-test"

@@ -429,18 +429,12 @@ def api_key(provider='anthropic'):
     from . import providers
     if os.environ.get(providers.PROVIDERS[provider].env, '').strip():
         return providers.api_key(provider)  # the app passes it this way: the saved keys stay unread
-    # load() offers the models again (use_catalog): keep the list this run already has, a
-    # model run by its id (adopt) included.
-    offered = dict(providers.MODELS), dict(providers.PRICES), dict(providers.ALIASES)
+    # load() offers the models again (use_catalog), which keeps a model run by its id (adopt).
     try:
         import agent_settings
         saved = agent_settings.load().get('keys', {})
     except Exception:
         saved = {}
-    finally:
-        for now, before in zip((providers.MODELS, providers.PRICES, providers.ALIASES), offered):
-            now.clear()
-            now.update(before)
     return providers.api_key(provider, saved)
 
 

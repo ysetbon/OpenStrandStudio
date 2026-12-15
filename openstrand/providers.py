@@ -126,6 +126,7 @@ MODELS = dict(BUILTIN)
 DEFAULT_MODEL = 'claude-sonnet-5-5'
 PRICES = {m.id: m.prices for m in MODELS.values()}
 ALIASES = {alias: m.id for m in MODELS.values() for alias in m.aliases}
+ADOPTED = {}  # models this process runs by their id (adopt): use_catalog keeps them offered
 
 # Thinking budget on the Anthropic-compatible endpoints, by the person's effort.
 BUDGETS = {'low': 4000, 'medium': 8000, 'high': 12000, 'xhigh': 16000, 'max': 16000}
@@ -162,8 +163,8 @@ def adopt(model_id):
         return model_id
     if not provider or not usable(provider, model_id) or old(provider, model_id):
         resolve(model_id)  # raises: unknown model, with the ones there are
-    MODELS[model_id] = Model(model_id, pretty(model_id), provider, estimate(provider, model_id), new=True,
-                             estimated=True)
+    MODELS[model_id] = ADOPTED[model_id] = Model(model_id, pretty(model_id), provider,
+                                                 estimate(provider, model_id), new=True, estimated=True)
     PRICES[model_id] = MODELS[model_id].prices
     return model_id
 
@@ -382,7 +383,8 @@ UNSUPPORTED = re.compile(r"not (?:be )?supported|unsupported|does(?: not|n't) (?
                          r"(?:is|are) not (?:allowed|accepted|available|enabled)|cannot (?:accept|process|read|see)|"
                          r"text[- ]only|only (?:supports? |accepts? )?text")
 A_VALUE = re.compile(r"size|large|exceed|dimension|pixel|format|mime|media_type|too many|at most|maximum|"
-                     r"must be|less than|greater than|between|range")
+                     r"must be|less than|greater than|between|range|corrupt|decode|encod|base64|"
+                     r"(?:image|file|content|media)[ _/-]?type|image/|\b(?:png|jpe?g|webp|gif|bmp|heic|tiff?)\b")
 # A refusal about pictures: one that names them, or says the model takes text alone.
 PICTURES = re.compile(r"image|picture|vision|multimodal|modalit|text[- ]only|only (?:supports? |accepts? )?text")
 
@@ -391,7 +393,8 @@ def refused(message, request):
     """What a 400 from a compatible endpoint says it does not take at all, of what the
     request sent: 'thinking' (Kimi K3.1 always thinks and may refuse the setting),
     'pictures' (a text-only model: Alibaba lists Qwen3.8 Max as text only), or None:
-    also for a wrong value of either (an oversized picture, a budget too high)."""
+    also for a wrong value of either (an oversized picture, a picture type it does not take
+    such as image/webp, a budget too high): those are raised, the other pictures still sent."""
     text = str(message or '').lower()
     if not UNSUPPORTED.search(text) or A_VALUE.search(text):
         return None
@@ -1084,6 +1087,17 @@ def use_catalog(catalog):
             offered[model_id] = Model(model_id, row.get('label') or pretty(model_id), provider, prices,
                                       vision=row.get('vision', True) is not False, new=True,
                                       retiring=row.get('retiring') or '', estimated=not row.get('prices'))
+    # A model this process runs by its id stays offered when the settings are read again
+    # (the API keys, the skills switched off: agent_settings.load() calls this), unless the
+    # catalog now rules it out (a request found it gone, say).
+    for model_id, m in list(ADOPTED.items()):
+        if model_id in offered:
+            continue
+        if excluded(catalog, model_id):
+            del ADOPTED[model_id]
+            hidden.append(model_id)
+        else:
+            offered[model_id] = m
     MODELS.clear()
     MODELS.update(offered)
     PRICES.clear()

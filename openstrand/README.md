@@ -186,7 +186,9 @@ python -m openstrand agent "make the gold ribbons red" --start designs/bracelet.
   (`parametersJsonSchema`). An Anthropic-compatible endpoint that refuses the
   thinking setting (Kimi K3.1 always thinks) or pictures (Alibaba lists Qwen3.8
   Max as text only) gets the request again without it, and from then on without
-  it (`CompatClient`): pictures are then said in words.
+  it (`CompatClient`): pictures are then said in words. A refusal of one
+  picture's type or size (`Unsupported image type: image/webp`) is not one of
+  these: it is raised, and no picture is taken out.
 - **Refresh models** (a button in Settings > Models, and on its own once a day,
   silently: 15 seconds after the app starts, then checked hourly; no window or
   note, only the lists change and the terminal log says what changed) asks each
@@ -213,7 +215,9 @@ python -m openstrand agent "make the gold ribbons red" --start designs/bracelet.
   app offered when its id is a current one of a provider's (`providers.adopt`,
   at an estimated price), so a model Refresh found never fails as "unknown
   model", unless the list says otherwise (`providers.excluded`: found gone,
-  retiring, or no longer listed by its provider). Typed at the command line, an
+  retiring, or no longer listed by its provider). It stays offered for the
+  rest of the run when the settings are read again (the keys, the skills
+  switched off), until a request finds it gone. Typed at the command line, an
   id it does not know is still an error.
   A model without a published price
   (only xAI publishes them) gets the price of its provider's dearest built-in

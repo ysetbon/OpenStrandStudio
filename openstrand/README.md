@@ -200,8 +200,10 @@ python -m openstrand agent "make the gold ribbons red" --start designs/bracelet.
   one named in `GONE` (models only sent on to newer ones, such as
   `gemini-3.7-flash` and `deepseek-chat`) or a new one already given a
   shutdown date is never offered. A model a request finds gone (a 404, 410 or
-  400 that names the model and says it is gone; not one about a parameter or
-  what the key may use, `providers.gone`) leaves the list for good (`gone` in
+  400 whose message has the model as the subject of what is gone, such as
+  "models/gemini-2.5-flash is not found" or "The model X is no longer
+  available"; never one about a parameter, a file or what the key may use,
+  `providers.gone`) leaves the list for good (`gone` in
   the saved catalog, kept by later refreshes) and the saved model moves on;
   the error says which model the app now uses. A model without a published price
   (only xAI publishes them) gets the price of its provider's dearest built-in

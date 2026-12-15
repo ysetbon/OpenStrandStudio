@@ -671,10 +671,16 @@ def test_a_model_a_request_found_gone_stays_off_the_list():
     (404, "model: grok-4.8-fast-reasoning", "grok-4.8-fast-reasoning", True),
     (404, "models/gemini-3.8-flash-thinking is not found for API version v1beta", "gemini-3.8-flash-thinking", True),
     (400, "reasoning effort is not supported by grok-4.8-fast-reasoning", "grok-4.8-fast-reasoning", False),
-    (410, "gemini-3.7-flash: Gone", "gemini-3.7-flash", True),
+    (410, "The model gemini-3.7-flash has been retired", "gemini-3.7-flash", True),
+    (410, "gemini-3.7-flash: Gone", "gemini-3.7-flash", False),  # the model is not the subject of what is gone
     (400, "The model gemini-3.7-flash is no longer available. Use gemini-3.8-flash.", "gemini-3.7-flash", True),
     # Not the model itself: a parameter, the request's shape, or what the key may use.
     (400, "This parameter is no longer supported by this model.", "gemini-3.8-flash", False),
+    (400, "max_output_tokens is no longer supported by gpt-6-astra.", "gpt-6-astra", False),
+    (404, "File not found for model gemini-4-neon.", "gemini-4-neon", False),
+    (400, "Image input is no longer supported by model gemini-4-neon.", "gemini-4-neon", False),
+    (404, "models/gemini-4-neon-pro is not found for API version v1beta", "gemini-4-neon", False),  # another model
+    (400, "model gemini-4-neon is temporarily unavailable", "gemini-4-neon", False),
     (400, "max_tokens is no longer supported by gpt-6.1-sol: use max_output_tokens", "gpt-6.1-sol", False),
     (400, "Thinking level MINIMAL is not supported for gemini-3.8-flash", "gemini-3.8-flash", False),
     (400, "* GenerateContentRequest.tools[0].function_declarations[3].parameters.properties: should be non-empty "
@@ -754,7 +760,7 @@ def test_the_agent_says_a_model_is_gone_and_which_one_the_app_moved_to():
     # Not saved (no app settings here, settings unreadable, or saving failed): never said to be taken off.
     for broken in (None, settings({"saved": False, "switched": None})):
         with pytest.raises(ValueError, match="could not be updated: pick another model") as said:
-            cli._model_gone(broken, google, "gemini-4-argon", 410, "gemini-4-argon is gone")
+            cli._model_gone(broken, google, "gemini-4-argon", 410, "The model gemini-4-argon has been retired")
         assert "taken off" not in str(said.value)
 
     def fails(model, why):

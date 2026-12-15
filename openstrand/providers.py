@@ -793,30 +793,37 @@ def old(provider, model_id):
     return bool(generation and oldest and generation < oldest)
 
 
-# What an API answers for a model it no longer serves: 404 or 410, or a 400 saying the model
-# itself is retired. Only an answer that names the model counts, so a parameter the model
-# refuses ("This parameter is no longer supported by this model") or a key without access
-# to it never takes a model off the list for good.
-GONE_WORDS = ('no longer available', 'no longer supported', 'no longer served', 'has been deprecated',
-              'been shut down', 'been retired', 'is retired', 'is deprecated', 'not found for api version',
-              'not supported for generatecontent', 'does not exist', 'not found')
+# What an API answers for a model it no longer serves: a 404, 410 or 400 whose message says
+# that the model itself is gone, with the model as the subject: "models/gemini-2.5-flash is
+# not found for API version v1beta" (Google), "model: claude-opus-4-1" (Anthropic's whole 404
+# message), "The model gemini-3.7-flash is no longer available". Naming the model anywhere
+# else is not enough: "max_output_tokens is no longer supported by gpt-6-astra" is about a
+# parameter, "File not found for model gemini-4-neon" about a file. A key without access
+# to the model, or a parameter or tool it refuses, never takes it off the list for good.
+GONE_AFTER = (r'(?:(?:is|has|have|was|been|now|already|permanently)\s+)*'
+              r'(?:not found|no longer (?:available|supported|served|offered)|deprecated|retired|shut down|'
+              r'discontinued|does not exist|gone\b)')
 NOT_THE_MODEL = ('parameter', 'field', 'argument', 'property', 'properties', 'schema', 'thinking', 'reasoning',
-                 'effort', 'tool', 'function', 'unknown name', 'invalid value', 'max_tokens', 'maxoutputtokens',
-                 'access', 'permission', 'region', 'country', 'tier', 'quota', 'billing', 'plan', 'organization',
-                 'verify', 'verified', 'allowlist', 'whitelist')
+                 'effort', 'tool', 'function', 'unknown name', 'invalid value', 'max_tokens', 'max_output',
+                 'maxoutputtokens', 'file', 'access', 'permission', 'region', 'country', 'tier', 'quota', 'billing',
+                 'plan', 'organization', 'verify', 'verified', 'allowlist', 'whitelist')
 
 
 def gone(status, message, model=''):
     """Whether an API error says the model asked for is not served (any more): a 404, 410 or
-    400 whose message names the model and says it is gone, and is not about a parameter,
-    the request's shape or what the key may use."""
-    text, model = str(message or '').lower(), str(model or '').lower()
+    400 whose message has the model as the subject of "is not found", "is no longer
+    available", "has been retired"... (or is only "model: <id>", Anthropic's 404), and says
+    nothing about a parameter, the request's shape, a file or what the key may use."""
+    text, model = ' '.join(str(message or '').lower().split()), str(model or '').lower().strip()
     if status not in (404, 410, 400) or not model or model not in text:
         return False
     rest = text.replace(model, ' ')  # the words around the model's id: 'grok-4.8-fast-reasoning' is a name
     if any(word in rest for word in NOT_THE_MODEL):
         return False
-    return status in (404, 410) or any(word in rest for word in GONE_WORDS)
+    subject = r'\bmodels?\b[\s:/`\'"]*' + re.escape(model) + r'(?![\w.-])[`\'"]?[\s,:]*'
+    if status == 404 and re.fullmatch(subject + r'[.]?', text):
+        return True  # the whole message is the model's name: Anthropic's not_found_error
+    return re.search(subject + GONE_AFTER, text) is not None
 
 
 def family_of(model_id):

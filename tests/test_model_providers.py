@@ -1,10 +1,12 @@
 """The models of every provider: the requests each client sends (endpoint, key,
 payload) and how their answers come back to the agent, against a local stand-in
 for the providers' APIs (a real HTTP server on this computer, no network)."""
+import contextlib
 import dataclasses
 import json
 import sys
 import threading
+import types
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -893,6 +895,39 @@ def test_a_saved_old_model_moves_to_its_own_provider_not_to_claude(tmp_path, mon
 ])
 def test_a_saved_list_that_rules_a_model_out_keeps_it_from_being_run_by_its_id(catalog, ruled_out):
     assert providers.excluded(catalog, "gemini-3.8-flash") is ruled_out
+
+
+def test_reading_the_saved_keys_keeps_a_model_run_by_its_id(monkeypatch):
+    """cli.api_key reads the saved keys through agent_settings.load(), which offers the models
+    again from the saved list: the model this run adopted must still be there after."""
+    from openstrand import cli
+    saved = dict(providers.MODELS), dict(providers.PRICES), dict(providers.ALIASES)
+    fake = types.SimpleNamespace(load=lambda: (providers.use_catalog({}), {"keys": {}})[1])
+    monkeypatch.setitem(sys.modules, "agent_settings", fake)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    try:
+        providers.adopt("gemini-3.8-flash")
+        with contextlib.suppress(Exception):  # no key: that is not what is asked here
+            cli.api_key("google")
+        assert "gemini-3.8-flash" in providers.MODELS and "gemini-3.8-flash" in providers.PRICES
+        assert providers.provider_of("gemini-3.8-flash").key == "google"
+    finally:
+        for now, before in zip((providers.MODELS, providers.PRICES, providers.ALIASES), saved):
+            now.clear()
+            now.update(before)
+
+
+def test_a_saved_list_that_cannot_be_read_is_told_apart_from_none(tmp_path, monkeypatch):
+    agent_settings = pytest.importorskip("agent_settings")
+    path = tmp_path / "claude.json"
+    monkeypatch.setattr(agent_settings, "settings_path", lambda: str(path))
+    assert agent_settings.read_catalog() == ({}, None)  # nothing saved yet: no problem
+    path.write_text("{not json", encoding="utf-8")
+    found, problem = agent_settings.read_catalog()
+    assert found == {} and problem.split(":")[0] in ("ValueError", "JSONDecodeError")
+    assert agent_settings.catalog() == {}
+    path.write_text(json.dumps({"catalog": {"gone": {"x": "404"}}}), encoding="utf-8")
+    assert agent_settings.read_catalog() == ({"gone": {"x": "404"}}, None)
 
 
 def test_the_log_says_a_model_run_by_its_id_was_not_found_by_refresh():

@@ -504,15 +504,21 @@ def test_cli_agent_without_a_key_says_where_to_add_it(tmp_path):
                                  "--json-events", "--out-dir", str(tmp_path / "out")], cwd=ROOT, env=env,
                                 capture_output=True, text=True, timeout=120)
         assert result.returncode == 1 and said in result.stderr, result.stderr
-    # A saved list that says Google retires it: not run by its id, though the id is a current one.
-    folder = tmp_path / "OpenStrandStudio"
-    folder.mkdir(exist_ok=True)
+    # A saved list that says Google retires it: not run by its id, though the id is a current one
+    # (given with spaces too). The settings folder as agent_settings.settings_directory finds it.
+    if sys.platform.startswith("darwin"):
+        env["HOME"] = str(tmp_path)
+        folder = tmp_path / "Library" / "Application Support" / "OpenStrandStudio"
+    else:
+        folder = tmp_path / "OpenStrandStudio"
+    folder.mkdir(parents=True, exist_ok=True)
     (folder / "claude.json").write_text(json.dumps({"catalog": {"providers": {"google": {"models": [
         {"id": "gemini-3.8-flash", "retiring": "2027-03-01"}]}}}}), encoding="utf-8")
-    result = subprocess.run([sys.executable, "-m", "openstrand", "agent", "a heart", "--model", "gemini-3.8-flash",
-                             "--json-events", "--out-dir", str(tmp_path / "out")], cwd=ROOT, env=env,
-                            capture_output=True, text=True, timeout=120)
-    assert result.returncode == 1 and "unknown model gemini-3.8-flash" in result.stderr, result.stderr
+    for model in ("gemini-3.8-flash", " gemini-3.8-flash "):
+        result = subprocess.run([sys.executable, "-m", "openstrand", "agent", "a heart", "--model", model,
+                                 "--json-events", "--out-dir", str(tmp_path / "out")], cwd=ROOT, env=env,
+                                capture_output=True, text=True, timeout=120)
+        assert result.returncode == 1 and "unknown model gemini-3.8-flash" in result.stderr, result.stderr
 
 
 # ------------------------------------------------------------------ app

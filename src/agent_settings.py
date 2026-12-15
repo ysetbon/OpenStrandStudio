@@ -51,13 +51,22 @@ DEFAULT_MODEL = MODELS[0][0]
 
 def catalog():
     """What the last Refresh models found ({} before the first): see providers.use_catalog."""
+    return read_catalog()[0]
+
+
+def read_catalog():
+    """(catalog, problem): catalog as catalog() gives it ({} when it cannot be read), problem
+    what kept it from being read ('OSError: ...', 'ValueError: ...'), or None: no settings
+    file yet is no problem (nothing was saved)."""
     try:
         with open(settings_path(), 'r', encoding='utf-8') as f:
             data = json.load(f)
-    except (OSError, ValueError):
-        return {}
+    except FileNotFoundError:
+        return {}, None
+    except (OSError, ValueError) as e:
+        return {}, f'{type(e).__name__}: {e}'
     found = data.get('catalog') if isinstance(data, dict) else None
-    return found if isinstance(found, dict) else {}
+    return (found, None) if isinstance(found, dict) else ({}, None)
 
 
 def models(data=None):

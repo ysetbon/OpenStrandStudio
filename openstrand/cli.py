@@ -429,11 +429,18 @@ def api_key(provider='anthropic'):
     from . import providers
     if os.environ.get(providers.PROVIDERS[provider].env, '').strip():
         return providers.api_key(provider)  # the app passes it this way: the saved keys stay unread
+    # load() offers the models again (use_catalog): keep the list this run already has, a
+    # model run by its id (adopt) included.
+    offered = dict(providers.MODELS), dict(providers.PRICES), dict(providers.ALIASES)
     try:
         import agent_settings
         saved = agent_settings.load().get('keys', {})
     except Exception:
         saved = {}
+    finally:
+        for now, before in zip((providers.MODELS, providers.PRICES, providers.ALIASES), offered):
+            now.clear()
+            now.update(before)
     return providers.api_key(provider, saved)
 
 
@@ -515,22 +522,23 @@ def cmd_agent(args):
     try:  # the models Settings > Models offers: the built-in ones and what Refresh models found
         if agent_settings is None:
             raise ImportError('the app\'s settings (agent_settings) are not here')
-        catalog = agent_settings.catalog()
+        catalog, catalog_problem = agent_settings.read_catalog()
         providers.use_catalog(catalog)
     except Exception as e:  # noqa: BLE001 - said in the log; the model can still be run (adopt)
         catalog_problem = f'{type(e).__name__}: {e}'
     found = [m.id for m in providers.MODELS.values() if m.new]  # before adopt() adds one
+    asked = str(args.model or '').strip()
     try:
-        model = providers.resolve(args.model)
+        model = providers.resolve(asked)
     except ValueError:
         # Typed by a person, a model it does not know is a mistake; and a saved list that rules
         # it out (gone, retiring, no longer listed by its provider) has the last word.
-        if not args.json_events or providers.excluded(catalog, args.model):
+        if not args.json_events or providers.excluded(catalog, asked):
             raise
         # Started by the app (--json-events), which offers only what its own list has: a
         # model Refresh found, though that list could not be read here. Run it all the same
         # when its id is one of a provider's, and not an old one.
-        model, adopted = providers.adopt(args.model), True
+        model, adopted = providers.adopt(asked), True
     provider = providers.provider_of(model)
     providers.check_allowed(provider.key)  # Settings > Models may forbid it: then nothing is sent
     client = providers.client_for(model, api_key(provider.key))

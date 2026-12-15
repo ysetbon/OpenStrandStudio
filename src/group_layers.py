@@ -2620,9 +2620,33 @@ class GroupPanel(QWidget):
         return source_set_colors
 
     def duplicate_group(self, group_name):
-        """Duplicate a group with all its strands, creating new unique names."""
-        pass
-        
+        """Duplicate a group with all its strands, creating new unique names.
+
+        One undo step for the whole duplicate, saved once the copy is finished: the
+        group creation inside it and each copied strand would otherwise save steps of
+        their own, the first before the layers were put in their final order and the
+        last from a timer, so one Undo could land on the half-made copy."""
+        managers = []
+        for manager in (getattr(self.canvas, 'undo_redo_manager', None),
+                        getattr(getattr(self.canvas, 'layer_panel', None), 'undo_redo_manager', None)):
+            if manager is not None and all(manager is not m for m, _, _ in managers):
+                managers.append((manager, getattr(manager, '_skip_save', False),
+                                 getattr(manager, '_attach_save_in_progress', False)))
+        groups_before = set(self.groups)
+        for manager, _, _ in managers:
+            manager._skip_save = True
+            manager._attach_save_in_progress = True  # no strand-created save for the copies
+        try:
+            self._duplicate_group(group_name)
+        finally:
+            for manager, skip, attaching in managers:
+                manager._skip_save = skip
+                manager._attach_save_in_progress = attaching
+        made = [name for name in self.groups if name not in groups_before]
+        if made and managers and not managers[0][1]:
+            managers[0][0].save_state(action='group.create', source='panel', targets=made, detail='duplicate')
+
+    def _duplicate_group(self, group_name):
         if group_name not in self.groups:
             pass
             return

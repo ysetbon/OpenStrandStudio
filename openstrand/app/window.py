@@ -4,6 +4,7 @@ window's own code (src/agent_bridge/window.py). After a change the tab is read
 back, so the agent's copy is the tab again."""
 from .. import project
 from ..errors import ToolError
+from .client import AppError
 from .strands import require_read
 from .tabs import read_into_workspace
 
@@ -108,12 +109,23 @@ def app_window(agent, args):
     result = agent.app.call('window', call)
     if 'version' not in result:  # ask mode: the person decides; nothing changed yet
         return f'{op} · waiting for the person', result.get('note') or 'shown to the person'
-    fresh, data = read_into_workspace(agent, tab)
     lines = [f"{result.get('note', 'done')} in the tab."]
     if result.get('undo'):
         lines.append(f"Note: {result['undo']}.")
     lines.append(f"Undo history: at step {result.get('step')} of {result.get('steps')}.")
     lines.append(f"The view now: {view_text(result.get('view'))}.")
+    try:
+        fresh, data = read_into_workspace(agent, tab)
+    except AppError as e:
+        if 'has no design in it' not in str(e):
+            raise
+        # The change left the tab empty (Delete All, the last set deleted, or undo back
+        # before its first strand). There is nothing to read, but the change was made, and
+        # the agent must still be able to undo or redo it: its copy is the empty tab.
+        agent.workspace.store({'strands': [], 'groups': {}}, tab=tab, tab_version=result.get('version'))
+        lines.append(f"The tab is empty now (version {result.get('version')}): redo (or undo) brings its "
+                     'strands back.')
+        return f"App · {result.get('note', op)[:70]}", '\n'.join(lines)
     lines.append(f"The tab is the current design again (version {fresh.get('version')}): {project.summary(data)}")
     return f"App · {result.get('note', op)[:70]}", '\n'.join(lines)
 

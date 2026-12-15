@@ -1245,9 +1245,13 @@ class AttachMode(QObject):
             parent_strand.has_circles[side] = True
             
             # Clear knot freed flag for this side since we're making a new connection
+            side_name = 'start' if side == 0 else 'end'
             if hasattr(parent_strand, 'knot_freed_ends'):
-                side_name = 'start' if side == 0 else 'end'
                 parent_strand.knot_freed_ends.discard(side_name)
+            # ...and the mark a deleted strand left on this end: it would keep the new
+            # joint drawn as a free end once the attachment updates run again.
+            if getattr(parent_strand, '_deletion_freed_ends', None):
+                parent_strand._deletion_freed_ends.discard(side_name)
             
             parent_strand.update_attachable()
             

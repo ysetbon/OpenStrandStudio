@@ -2187,7 +2187,7 @@ class MainWindow(QMainWindow):
                 # Reset shadow button before loading history so it aligns with loaded state
                 self.toggle_shadow_button.setChecked(False)
                 self.canvas.shadow_enabled = False
-                history_loaded = undo_mgr.import_history_payload(file_data)
+                history_loaded = undo_mgr.import_history_payload(file_data, use_saved_shadow=True)
             except Exception as e:
                 pass
                 history_loaded = False

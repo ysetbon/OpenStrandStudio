@@ -22,7 +22,7 @@ from attached_strand import AttachedStrand
 # Provenance of each saved state: which mode / panel / dialog produced it.
 from undo_redo_metadata import (
     ACTIONS, append_journal, build_metadata, describe, read_metadata, short_label,
-    write_metadata,
+    write_metadata, METADATA_KEY,
 )
 
 # StrokeTextButton class incorporated directly into this file
@@ -1045,7 +1045,10 @@ class UndoRedoManager(QObject):
                         prev_closed = prev_strand.get('closed_connections', [False, False])
                         if current_closed != prev_closed:
                             return False
-                    elif hasattr(current_strand, 'closed_connections') != ('closed_connections' in prev_strand):
+                    elif list(getattr(current_strand, 'closed_connections', None) or [False, False]) != \
+                            list(prev_strand.get('closed_connections') or [False, False]):
+                        # A strand drawn by hand has no closed_connections until it is
+                        # saved and loaded; the file always has them, [False, False].
                         return False
                     # --- END ADD ---
                     
@@ -1208,18 +1211,12 @@ class UndoRedoManager(QObject):
                 if current_shadow_overrides != prev_shadow_overrides:
                     return False
 
-                # Compare attached strands count - critical for detecting new attached strands
-                current_attached_count = 0
-                for strand in self.canvas.strands:
-                    if hasattr(strand, 'attached_strands'):
-                        current_attached_count += len(strand.attached_strands)
-
-                prev_attached_count = 0
-                for strand_data in prev_data.get('strands', []):
-                    if 'attached_strands' in strand_data:
-                        prev_attached_count += len(strand_data['attached_strands'])
-
-                if current_attached_count != prev_attached_count:
+                # Everything else the state file holds, as it would be written now: a
+                # change the checks above leave out still counts as a change. (This
+                # replaces a count of attached strands read from a key the state file
+                # never has: on any design with an attached strand nothing was ever
+                # "identical", so the shadow switch and every Save added an empty step.)
+                if not self._same_as_saved(prev_data):
                     return False
 
                 # If we made it here, states are identical based on checked properties
@@ -1230,6 +1227,35 @@ class UndoRedoManager(QObject):
             
         # Default to allowing the save if anything goes wrong
         return False
+
+    # What a state file holds that is not the drawing: no undo step for these alone.
+    # (The shadow switch is excluded from undo/redo; selecting a layer is not an edit.)
+    NOT_AN_EDIT = ('shadow_enabled', 'selected_strand_name', METADATA_KEY, PROJECT_SETTINGS_KEY)
+
+    def _steps_same_drawing(self, step, other):
+        """Whether two saved steps hold the same drawing (apart from NOT_AN_EDIT); True
+        when either cannot be read, so Undo and Redo keep their own checks then."""
+        drawings = []
+        for number in (step, other):
+            try:
+                with open(self._get_state_filename(number), "r", encoding="utf-8") as f:
+                    data = json.load(f)
+            except Exception:
+                return True
+            drawings.append({k: v for k, v in data.items() if k not in self.NOT_AN_EDIT})
+        return drawings[0] == drawings[1]
+
+    def _same_as_saved(self, prev_data):
+        """Whether the canvas, written as a state file now, holds what prev_data holds
+        (apart from NOT_AN_EDIT)."""
+        from save_load_manager import serialize_project_state, SafeJSONEncoder
+        groups = self.canvas.groups if hasattr(self.canvas, 'groups') else {}
+        now = json.loads(json.dumps(serialize_project_state(self.canvas.strands, groups, self.canvas),
+                                    cls=SafeJSONEncoder))
+
+        def drawing(data):
+            return {k: v for k, v in data.items() if k not in self.NOT_AN_EDIT}
+        return drawing(now) == drawing(prev_data)
 
     def _clear_future_states(self):
         """Remove any state files from current_step + 1 to max_step."""
@@ -1902,6 +1928,11 @@ class UndoRedoManager(QObject):
                             # --- END ADD ---
 
                     # If no visual difference found, skip this state and continue undoing
+                    # A field the checks above do not name (the same-state check sees them all)
+                    # still makes this step one of its own: never skip it.
+                    if not has_visual_difference and not self._steps_same_drawing(self.current_step,
+                                                                                  self.current_step + 1):
+                        has_visual_difference = True
                     if not has_visual_difference:
                         # Recursively call undo to get to the next state
                         return self._undo_impl()
@@ -2387,6 +2418,11 @@ class UndoRedoManager(QObject):
                             # --- END ADD ---
 
                     # If no visual difference found, skip this state and continue redoing
+                    # A field the checks above do not name (the same-state check sees them all)
+                    # still makes this step one of its own: never skip it.
+                    if not has_visual_difference and not self._steps_same_drawing(self.current_step,
+                                                                                  self.current_step - 1):
+                        has_visual_difference = True
                     if not has_visual_difference:
                         # Recursively call redo to get to the next state
                         return self._redo_impl() # Return the result of the recursive call
@@ -2500,7 +2536,7 @@ class UndoRedoManager(QObject):
             pass
 
 
-    def _load_state(self, step, respect_shadow_state=True):
+    def _load_state(self, step, respect_shadow_state=True, use_saved_shadow=False):
         """Load the state for the specified step and apply it.
 
         Args:
@@ -2544,6 +2580,8 @@ class UndoRedoManager(QObject):
             loaded_strands, loaded_groups_data, selected_strand_name, locked_layers, lock_mode, shadow_enabled, show_control_points, shadow_overrides = load_strands(filename, self.canvas)
             # --- END MODIFIED ---
 
+            if use_saved_shadow:   # loading a file: its shadows as they were saved
+                current_shadow_enabled = bool(shadow_enabled)
             # Preserve current shadow state - undo/redo should not affect shadow toggle
             self.canvas.shadow_enabled = current_shadow_enabled
 
@@ -3321,8 +3359,15 @@ class UndoRedoManager(QObject):
             # This guarantees that any changes since the last automatic save
             # are included in the exported history.
             if not self._would_be_identical_save():
-                self.save_state(action='system.setting', source='system',
-                                detail='captured before exporting the history')
+                if 0 < self.current_step < self.max_step:
+                    # After an undo: a new step here would drop every step Redo
+                    # brings back (a Save, or switching tabs, would cost the person
+                    # their redo history). The canvas is kept in the step it is at.
+                    if not self._save_state_file(self.current_step, self.metadata_for_step(self.current_step)):
+                        return None  # the step on disk would be stale: no export from it
+                else:
+                    self.save_state(action='system.setting', source='system',
+                                    detail='captured before exporting the history')
 
             history_payload = {
                 "type": "OpenStrandStudioHistory",
@@ -3339,6 +3384,12 @@ class UndoRedoManager(QObject):
                 try:
                     with open(state_file, "r", encoding="utf-8") as f:
                         state_data = json.load(f)
+                    if step == self.current_step and isinstance(state_data, dict):
+                        # The shadow switch records no step (the same-state check leaves it
+                        # out), so the step on show can hold the switch as it was before the
+                        # person flipped it. A loaded file shows its shadows as saved: export
+                        # the switch as it is now, adding no step and dropping no Redo.
+                        state_data["shadow_enabled"] = bool(getattr(self.canvas, 'shadow_enabled', True))
                     history_payload["states"].append({
                         "step": step,
                         "data": state_data
@@ -3365,11 +3416,13 @@ class UndoRedoManager(QObject):
             return False
         return self.import_history_payload(history_payload)
 
-    def import_history_payload(self, history_payload):
+    def import_history_payload(self, history_payload, use_saved_shadow=False):
         """Rebuild the undo/redo stack from an in-memory history payload (the same
         structure import_history reads from disk) and load the current state.
 
         Used by the tabs feature to restore a tab's full history without a file.
+        use_saved_shadow: a file being loaded shows its shadows as they were saved;
+        a tab switch keeps the shadow button as it is.
         """
         try:
             if not isinstance(history_payload, dict) or "states" not in history_payload:
@@ -3406,7 +3459,8 @@ class UndoRedoManager(QObject):
 
             # Load the canvas state corresponding to current_step
             # Use respect_shadow_state=True to honor the saved shadow state from the JSON file
-            load_success = self._load_state(self.current_step, respect_shadow_state=True)
+            load_success = self._load_state(self.current_step, respect_shadow_state=True,
+                                            use_saved_shadow=use_saved_shadow)
             if not load_success:
                 return False
 

@@ -1913,17 +1913,23 @@ class NumberedLayerButton(QPushButton):
             set_number = int(self.text().split('_')[0])
             self.attachable_changed.emit(set_number, attachable)  # Emit the signal
 
-    def set_hidden(self, hidden):
+    def set_hidden(self, hidden, save=True):
         """
         Set the hidden state of the button and update its appearance.
 
         Args:
             hidden (bool): Whether the button should be hidden.
+            save (bool): Save an undo step for the change. False when the button only
+                shows a strand's state (the layer panel rebuilding its buttons, after an
+                undo, a load or a new strand): such a save would land in the middle of an
+                undo and drop the steps Redo would bring back.
         """
         if self.is_hidden != hidden:
             self.is_hidden = hidden
             self.update_style()
             self.update() # Trigger repaint
+            if not save:
+                return
             # --- ADD: Save state after toggling visibility ---
             try:
                 # Find LayerPanel parent
@@ -3733,6 +3739,11 @@ class NumberedLayerButton(QPushButton):
         # Add circles at both connection points
         strand.has_circles[0 if free_end_type == 'start' else 1] = True
         target_strand.has_circles[0 if target_free_end == 'start' else 1] = True
+        # An end freed by Delete Strand is marked so the attachment update keeps it free;
+        # joined now, it is no longer free (as when a strand is attached there).
+        for joined, side in ((strand, free_end_type), (target_strand, target_free_end)):
+            if getattr(joined, '_deletion_freed_ends', None):
+                joined._deletion_freed_ends.discard(side)
         
         
         # Ensure circle stroke color is set (needed for circles to render properly)

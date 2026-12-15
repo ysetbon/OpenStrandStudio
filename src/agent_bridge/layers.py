@@ -26,6 +26,8 @@ ops (args: layers, op, and value / side / scope as each needs):
   close_knot   (the strand's one free end joins the nearest free end of its set)
   paste_from   value {source, properties, anchor}: Copy / Paste Strand Data
 """
+import math
+
 from .base import Action, BridgeError
 
 SIDES = {'start': 0, 'end': 1}
@@ -311,11 +313,49 @@ class LayerActions:
         for key in ('show_line', 'both_ends'):
             if key in value and not isinstance(value[key], bool):
                 raise BridgeError(f'end_style {key}: true or false')
+        if value.get('shape', 'straight') == 'straight' and value.get('tilt'):
+            # The app keeps a straight end square: the tilt would be dropped without a word
+            # (and a styled end turned straight, as values not given go back to plain).
+            raise BridgeError('end_style tilt: a straight end is always square to the strand (a shape not given '
+                              'is straight): give the shape to tilt, "angled" for a slanted cut, or rounded, '
+                              'pointed, notched, concave')
+        self.check_trim(layer, index, value)
         if value.get('both_ends') and (hasattr(layer, 'parent') and type(layer).__name__ == 'AttachedStrand'
                                        or any(getattr(layer, 'has_circles', None) or [])):
             raise BridgeError('end_style both_ends: only for a strand with two free ends')
         if value.get('line_color') is not None:
             qcolor(value['line_color'])
+
+    @staticmethod
+    def check_trim(layer, index, value):
+        """A trim (a negative offset) that, with the other end's, is as long as the strand
+        leaves nothing of it drawn: the strand would vanish from the canvas while still a
+        layer. (A stopper knot's offset moves its tail, not the strand's end.)"""
+        import end_style
+        offset = value.get('offset') or 0
+        if offset >= 0 or value.get('finish') == 'knot':
+            return
+        trim = -float(offset)
+        if value.get('both_ends'):
+            other = trim
+        else:
+            # Only a style the renderer draws counts: one under a circle is dormant.
+            style = end_style.normalize_style(layer.get_end_style(1 - index))
+            active = getattr(layer, '_end_style_active', lambda side: True)(1 - index)
+            other = (max(0.0, -style['offset'])
+                     if active and style is not None and not end_style.has_knot(style) else 0.0)
+        try:
+            length = float(layer.get_path().length())
+        except Exception:
+            return
+        if trim + other >= length:
+            where = ' with the other end\'s trim' if other else ''
+            # The trim this end may have: under half the strand for both ends, else what the other leaves.
+            limit = length / 2 if value.get('both_ends') else max(0.0, length - other)
+            per_end = ' at each end' if value.get('both_ends') else ''
+            raise BridgeError(f'end_style offset {offset:g}: trims {trim + other:g} px{where} of a strand '
+                              f'{length:.1f} px long, so nothing of it would be drawn: trim less than '
+                              f'{math.floor(limit * 10) / 10:g} px{per_end}')
 
     def shadow_values(self, layer, value):
         if not isinstance(value, dict) or 'receiver' not in value:
@@ -587,6 +627,7 @@ class LayerActions:
                                                          'line_color', 'finish')}
         if style.get('line_color') is not None:
             style['line_color'] = qcolor(style['line_color'])
+        was = self.end_looks(layer)
         layer.set_end_style(side, style)
         if show_line is not None:
             setattr(layer, 'start_line_visible' if side == 0 else 'end_line_visible', bool(show_line))
@@ -595,6 +636,10 @@ class LayerActions:
             layer.set_end_style(other, end_style.copy_style(layer.get_end_style(side)))
             visible = layer.start_line_visible if side == 0 else layer.end_line_visible
             setattr(layer, 'start_line_visible' if other == 0 else 'end_line_visible', visible)
+        if self.same_end_looks(was, self.end_looks(layer)):
+            for index, kept in enumerate(was[0]):  # within the tolerance: keep the records as they were
+                layer.set_end_style(index, kept)
+            return None  # already so: no undo step, as the dialog's OK saves none for no change
         layer.update_shape()
         for other in self.canvas.strands:  # the dialog's _refresh_canvas
             if (getattr(other, 'first_selected_strand', None) is layer
@@ -609,6 +654,18 @@ class LayerActions:
         return (f"{args['side']}{' and the other end' if both else ''} of {layer.layer_name} styled "
                 f"{(shown or {}).get('shape', 'straight')}"
                 + (', with a stopper knot' if end_style.has_knot(shown) else ''))
+
+    @staticmethod
+    def end_looks(layer):
+        """Both ends' styles and side lines, to tell whether an end style changed anything."""
+        import end_style
+        return ([end_style.copy_style(layer.get_end_style(side)) for side in (0, 1)],
+                [bool(getattr(layer, 'start_line_visible', True)), bool(getattr(layer, 'end_line_visible', True))])
+
+    @staticmethod
+    def same_end_looks(a, b):
+        import end_style
+        return a[1] == b[1] and all(end_style.styles_equal(x, y) for x, y in zip(a[0], b[0]))
 
     def layer_strand_style(self, layer, args):
         """What the Strand Style dialog's OK does, with the agent's style (the undo step is saved

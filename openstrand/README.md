@@ -199,8 +199,9 @@ python -m openstrand agent "make the gold ribbons red" --start designs/bracelet.
   current generation (`OLDEST`: GPT-6, Gemini 3.5, Grok 4.3, Kimi K3, Qwen3.8),
   one named in `GONE` (models only sent on to newer ones, such as
   `gemini-3.7-flash` and `deepseek-chat`) or a new one already given a
-  shutdown date is never offered. A model a request finds gone (the provider
-  answers 404 or 410, or a 400 saying so) leaves the list for good (`gone` in
+  shutdown date is never offered. A model a request finds gone (a 404, 410 or
+  400 that names the model and says it is gone; not one about a parameter or
+  what the key may use, `providers.gone`) leaves the list for good (`gone` in
   the saved catalog, kept by later refreshes) and the saved model moves on;
   the error says which model the app now uses. A model without a published price
   (only xAI publishes them) gets the price of its provider's dearest built-in

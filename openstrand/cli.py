@@ -458,11 +458,12 @@ def _anthropic():
 
 
 def _model_gone(agent_settings, provider, model, status, message):
-    """When the provider says it no longer serves the model (404, 410, or a 400 saying so):
+    """When the provider says it no longer serves the model (providers.gone: a 404, 410 or 400
+    that names the model and says it is gone, not one about a parameter or the key's access):
     keep it out of Settings > Models from now on (the app's settings, when the app is here)
     and stop with an error that says so and which model the app moved to."""
     from . import providers
-    if not providers.gone(status, message):
+    if not providers.gone(status, message, model):
         return
     name, moved = getattr(providers.MODELS.get(model), 'label', model), None
     if agent_settings is not None:

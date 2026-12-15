@@ -210,12 +210,21 @@ def mark_gone(model, why=''):
     return switched
 
 
-def provider_of_any(model):
-    """The provider of a model, offered now or built in."""
+def provider_of_any(model, data=None):
+    """The provider of a model, offered now or not: built in, listed in the saved catalog
+    (data: claude.json's, when given), else by the look of its id ('gemini-...': Google)."""
     if providers is not None:
         for table in (providers.MODELS, providers.BUILTIN):
             if model in table:
                 return table[model].provider
+        listed = ((data or {}).get('catalog') or {}).get('providers') if isinstance(data, dict) else None
+        for provider, answer in (listed if isinstance(listed, dict) else {}).items():
+            rows = answer.get('models') if isinstance(answer, dict) else None
+            if provider in PROVIDERS and any(isinstance(r, dict) and r.get('id') == model for r in rows or []):
+                return provider
+        found = providers.family_of(model)
+        if found:
+            return found
     return 'anthropic'
 
 
@@ -429,7 +438,11 @@ def load():
     model = data.get('model')
     offered = [m for m, _ in models(data)]
     if model not in offered:
-        model = DEFAULT_MODEL if DEFAULT_MODEL in offered else (offered or [DEFAULT_MODEL])[0]
+        # No longer offered (old, retired, found gone): the first model of its own provider,
+        # else the default. Its provider from the saved catalog too: it has left MODELS.
+        provider = provider_of_any(model, data) if model else None
+        same = [m for m in offered if providers is not None and provider_of(m) == provider]
+        model = same[0] if same else DEFAULT_MODEL if DEFAULT_MODEL in offered else (offered or [DEFAULT_MODEL])[0]
     keys = {str(k): str(v).strip() for k, v in (data.get('api_keys') or {}).items()
             if isinstance(data.get('api_keys'), dict) and str(v or '').strip()}
     if str(data.get('api_key') or '').strip():

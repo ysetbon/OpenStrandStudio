@@ -663,16 +663,25 @@ def test_a_model_a_request_found_gone_stays_off_the_list():
         providers.use_catalog({})
 
 
-@pytest.mark.parametrize("status, message, is_gone", [
-    (404, "models/gemini-2.5-flash is not found for API version v1beta, or is not supported for generateContent.", True),
-    (404, "The model `gpt-5` does not exist or you do not have access to it.", True),
-    (410, "Gone", True),
-    (400, "The model gemini-3.7-flash is no longer available. Use gemini-3.8-flash.", True),
-    (400, "* GenerateContentRequest.generation_config.thinking_config.thinking_level: not supported", False),
-    (400, "properties: should be non-empty for OBJECT type", False),
-    (429, "model is busy", False), (500, "Internal error", False), (404, "page not found", False)])
-def test_an_error_saying_the_model_is_not_served_is_told_apart(status, message, is_gone):
-    assert providers.gone(status, message) is is_gone
+@pytest.mark.parametrize("status, message, model, is_gone", [
+    (404, "models/gemini-2.5-flash is not found for API version v1beta, or is not supported for generateContent. "
+          "Call ListModels to see the list of available models and their supported methods.", "gemini-2.5-flash", True),
+    (404, "model: claude-opus-4-1", "claude-opus-4-1", True),
+    (410, "gemini-3.7-flash: Gone", "gemini-3.7-flash", True),
+    (400, "The model gemini-3.7-flash is no longer available. Use gemini-3.8-flash.", "gemini-3.7-flash", True),
+    # Not the model itself: a parameter, the request's shape, or what the key may use.
+    (400, "This parameter is no longer supported by this model.", "gemini-3.8-flash", False),
+    (400, "max_tokens is no longer supported by gpt-6.1-sol: use max_output_tokens", "gpt-6.1-sol", False),
+    (400, "Thinking level MINIMAL is not supported for gemini-3.8-flash", "gemini-3.8-flash", False),
+    (400, "* GenerateContentRequest.tools[0].function_declarations[3].parameters.properties: should be non-empty "
+          "for OBJECT type (gemini-3.8-flash)", "gemini-3.8-flash", False),
+    (404, "The model `gpt-6-astra` does not exist or you do not have access to it.", "gpt-6-astra", False),
+    (404, "gemini-4-neon is not available in your country", "gemini-4-neon", False),
+    (400, "Your organization must be verified to use the model gpt-6-astra", "gpt-6-astra", False),
+    (404, "page not found", "gemini-4-neon", False), (404, "model not found", "", False),
+    (429, "gemini-4-neon is busy", "gemini-4-neon", False), (500, "Internal error", "gemini-4-neon", False)])
+def test_an_error_saying_the_model_is_not_served_is_told_apart(status, message, model, is_gone):
+    assert providers.gone(status, message, model) is is_gone
 
 
 def test_gemini_gets_tool_parameters_it_accepts():
@@ -728,8 +737,41 @@ def test_the_agent_says_a_model_is_gone_and_which_one_the_app_moved_to():
     google = providers.PROVIDERS["google"]
     with pytest.raises(ValueError, match=r"no longer serves Gemini 4 Argon \(gemini-4-argon\).*now uses Gemini 4 Neon"):
         cli._model_gone(fake, google, "gemini-4-argon", 404, "models/gemini-4-argon is not found for API version v1beta")
+    cli._model_gone(fake, google, "gemini-4-neon", 400, "This parameter is no longer supported by this model.")
     assert marked and marked[0][0] == "gemini-4-argon"
     cli._model_gone(fake, google, "gemini-4-neon", 503, "The model is overloaded")  # not gone: nothing said
     assert len(marked) == 1
     with pytest.raises(ValueError, match="Pick another model in Settings > Models"):
-        cli._model_gone(None, google, "gemini-4-argon", 410, "Gone")
+        cli._model_gone(None, google, "gemini-4-argon", 410, "gemini-4-argon is gone")
+
+
+def test_cost_is_counted_when_the_default_model_has_left_the_list():
+    """Claude Sonnet found gone (or not listed): a request on any other model still prices
+    an unknown model at the built-in default's price, never fails on a missing PRICES entry."""
+    usage = type("Usage", (), {"input_tokens": 1_000_000, "output_tokens": 0, "cache_creation_input_tokens": 0,
+                               "cache_read_input_tokens": 0, "server_tool_use": None})()
+    try:
+        providers.use_catalog({"gone": {"claude-sonnet-5-5": "404"}})
+        assert "claude-sonnet-5-5" not in agent.PRICES
+        assert agent.cost_of("gemini-4-neon", usage) == pytest.approx(3.00)
+        assert agent.cost_of("no-such-model", usage) == pytest.approx(providers.BUILTIN["claude-sonnet-5-5"].prices[0])
+    finally:
+        providers.use_catalog({})
+
+
+def test_a_saved_old_model_moves_to_its_own_provider_not_to_claude(tmp_path, monkeypatch):
+    """An upgrade where the saved model (gemini-2.5-flash, from an earlier Refresh) is now
+    old: the app moves to a Gemini model, not to the default Claude one."""
+    import agent_settings
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    path = Path(agent_settings.settings_path())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"model": "gemini-2.5-flash", "catalog": {"refreshed": "2026-11-01 10:00", "providers": {
+        "google": {"models": [{"id": "gemini-4-neon"}, {"id": "gemini-2.5-flash"}]}}}}), encoding="utf-8")
+    try:
+        assert agent_settings.load()["model"] == "gemini-4-neon"
+        # Not in the saved catalog at all: its provider from the look of its id.
+        path.write_text(json.dumps({"model": "gpt-5-mini"}), encoding="utf-8")
+        assert agent_settings.provider_of(agent_settings.load()["model"]) == "openai"
+    finally:
+        providers.use_catalog({})

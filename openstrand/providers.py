@@ -793,18 +793,35 @@ def old(provider, model_id):
     return bool(generation and oldest and generation < oldest)
 
 
-# What an API answers for a model it no longer serves: 404 or 410, or a 400 saying so.
-GONE_WORDS = ('no longer available', 'no longer supported', 'has been deprecated', 'been shut down', 'retired',
-              'not found for api version', 'not supported for generatecontent', 'does not exist',
-              'model_not_found', 'not_found_error', 'unknown model', 'model not found', 'invalid model')
+# What an API answers for a model it no longer serves: 404 or 410, or a 400 saying the model
+# itself is retired. Only an answer that names the model counts, so a parameter the model
+# refuses ("This parameter is no longer supported by this model") or a key without access
+# to it never takes a model off the list for good.
+GONE_WORDS = ('no longer available', 'no longer supported', 'no longer served', 'has been deprecated',
+              'been shut down', 'been retired', 'is retired', 'is deprecated', 'not found for api version',
+              'not supported for generatecontent', 'does not exist', 'not found')
+NOT_THE_MODEL = ('parameter', 'field', 'argument', 'property', 'properties', 'schema', 'thinking', 'reasoning',
+                 'effort', 'tool', 'function', 'unknown name', 'invalid value', 'max_tokens', 'maxoutputtokens',
+                 'access', 'permission', 'region', 'country', 'tier', 'quota', 'billing', 'plan', 'organization',
+                 'verify', 'verified', 'allowlist', 'whitelist')
 
 
-def gone(status, message):
-    """Whether an API error says the model asked for is not served (any more)."""
-    text = str(message or '').lower()
-    if status == 410:
-        return True
-    return 'model' in text and (status == 404 or (status == 400 and any(word in text for word in GONE_WORDS)))
+def gone(status, message, model=''):
+    """Whether an API error says the model asked for is not served (any more): a 404, 410 or
+    400 whose message names the model and says it is gone, and is not about a parameter,
+    the request's shape or what the key may use."""
+    text, model = str(message or '').lower(), str(model or '').lower()
+    if status not in (404, 410, 400) or not model or model not in text:
+        return False
+    if any(word in text for word in NOT_THE_MODEL):
+        return False
+    return status in (404, 410) or any(word in text for word in GONE_WORDS)
+
+
+def family_of(model_id):
+    """The provider whose model ids look like this one ('gemini-2.5-flash': 'google'), or None."""
+    model_id = str(model_id or '').lower()
+    return next((p for p, prefixes in FAMILIES.items() if model_id.startswith(prefixes)), None)
 
 
 def usable(provider, model_id):

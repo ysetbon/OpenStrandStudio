@@ -24,14 +24,15 @@ from contextlib import contextmanager
 
 from PyQt5.QtCore import (QDate, QEvent, QLocale, QPoint, QPointF, QProcess, QProcessEnvironment, QRect,
                           QRectF, QSize, Qt, QTimer, QUrl, pyqtSignal)
-from PyQt5.QtGui import (QColor, QDesktopServices, QIcon, QImage, QImageReader, QPainter, QPainterPath, QPen, QPixmap,
-                         QRegion, QTextDocument)
+from PyQt5.QtGui import (QColor, QDesktopServices, QFont, QFontMetrics, QIcon, QImage, QImageReader, QPainter,
+                         QPainterPath, QPen, QPixmap, QRegion, QTextDocument, QTextLayout, QTextOption)
 from PyQt5.QtWidgets import (QAction, QActionGroup, QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog,
                              QGridLayout, QHBoxLayout, QLabel, QLayout, QLineEdit, QMenu, QPushButton, QToolButton,
                              QSizePolicy, QSpacerItem, QStyle,
                              QStyleOptionComboBox, QTextBrowser, QTextEdit, QVBoxLayout,
                              QWidget)
 
+import agent_examples
 import agent_settings
 import agent_sharing
 from agent_stitch import Stitch, paint_stitch
@@ -510,7 +511,10 @@ class PromptBox(QTextEdit):
     in Claude Code: Tab (or the right arrow) takes it, typing anything else
     drops it. While the agent works, the agent guesses already: until its
     first guess comes, the empty box shows dots that grow, . .. ... .... .....
-    and start again. The keys are in Settings > Button Guide, not on the box."""
+    and start again. With no guess, the empty box shows an example request,
+    one of 2000 (agent_examples), a new one for each request; Tab takes it too.
+    After the guess or the example, a "Press Tab to accept" badge, as in Codex.
+    The keys are in Settings > Button Guide, not on the box."""
     submitted = pyqtSignal()
     cycle_mode = pyqtSignal()  # Shift+Tab, as in Claude Code
     # A picture pasted or dropped in the box: a browser's "Copy image" (a QImage), or
@@ -536,6 +540,8 @@ class PromptBox(QTextEdit):
         self.document().contentsChanged.connect(self.fit_height)
         self.document().contentsChanged.connect(self.typed)
         self.hint = ''  # what the empty box says: an example request
+        self.examples = None  # gives a new example request: new_example() asks it
+        self.badge = ''  # "Press Tab to accept", after the text Tab takes
         self.suggestion = ''  # the agent's guess at the next message, shown instead
         self.suggestions = []  # all its guesses, likeliest first: Up and Down go through them
         self.waiting = False  # the agent works: dots until its guess comes
@@ -549,6 +555,21 @@ class PromptBox(QTextEdit):
     def set_hint(self, text):
         self.hint = text
         self.show_hint()
+
+    def new_example(self):
+        """Another example request, drawn by self.examples (it is given the one shown now)."""
+        if self.examples is not None:
+            self.set_hint(self.examples(self.hint))
+
+    def set_badge(self, text):
+        self.badge = text
+        self.show_hint()
+
+    def offered(self):
+        """What Tab would put in the box now: the guess, else the example; '' while dots show."""
+        if self.toPlainText():
+            return ''
+        return self.suggestion or ('' if self.waiting else self.hint)
 
     def suggest(self, text):
         """Show text greyed in the box, for Tab to take; '' takes it away. A list: the
@@ -583,17 +604,106 @@ class PromptBox(QTextEdit):
 
     def show_hint(self):
         self.setPlaceholderText(self.suggestion or (self.DOTS[self.dots] if self.waiting else self.hint))
+        if self.isVisible():  # hidden, its sizes are not settled yet: resizeEvent fits it when shown
+            self.fit_height()  # an example on two lines makes the box two lines tall
+        self.viewport().update()
 
     def typed(self):
         if self.suggestion and self.toPlainText():
             self.suggest('')  # the person writes their own: the guess goes
 
     def take_suggestion(self):
-        """Put the suggestion in the box to send or change. False when there is none to take."""
-        if not self.suggestion or self.toPlainText():
+        """Put the suggestion, or else the example, in the box to send or change. False when
+        there is none to take."""
+        text = self.offered()
+        if not text:
             return False
-        self.setText(self.suggestion)  # typed() then drops the suggestion
+        self.setText(text)  # typed() then drops the suggestion
         return True
+
+    # ------------------------------------------------- the "Press Tab to accept" badge
+    BADGE_GAP = 8  # between the end of the grey text and the badge
+    BADGE_PAD = 6  # inside the badge, left and right
+
+    def badge_font(self):
+        font = QFont(self.font())
+        if font.pointSizeF() > 0:
+            font.setPointSizeF(font.pointSizeF() * 0.85)
+        else:
+            font.setPixelSize(max(8, int(font.pixelSize() * 0.85)))
+        return font
+
+    # The grey text is drawn here, not by Qt: Qt draws a placeholder from the left even in
+    # Hebrew. Here it starts at the right edge in Hebrew, and the badge follows its last word.
+    def setPlaceholderText(self, text):
+        self.placeholder = text
+        self.viewport().update()
+
+    def placeholderText(self):
+        return getattr(self, 'placeholder', '')
+
+    def hint_layout(self):
+        """The grey text laid out in the viewport, and where the badge goes:
+        (the QTextLayout, its top-left corner, the number of lines with the badge's, the
+        badge's QRect or None). The text wraps at words; the badge goes after its last
+        line (to its left in Hebrew), or under it when it does not fit there."""
+        text = self.placeholderText()
+        margin = int(self.document().documentMargin())
+        area = self.viewport().rect().adjusted(margin, margin, -margin, -margin)
+        width = max(1, area.width())
+        rtl = self.layoutDirection() == Qt.RightToLeft
+        layout = QTextLayout(text, self.font())
+        option = QTextOption(Qt.AlignRight if rtl else Qt.AlignLeft)
+        option.setWrapMode(QTextOption.WordWrap)
+        option.setTextDirection(self.layoutDirection())
+        layout.setTextOption(option)
+        layout.beginLayout()
+        lines, y, last = 0, 0.0, None
+        while True:
+            line = layout.createLine()
+            if not line.isValid():
+                break
+            line.setLineWidth(width)
+            line.setPosition(QPointF(0, y))
+            y += line.height()
+            lines, last = lines + 1, line
+        layout.endLayout()
+        corner = QPointF(area.topLeft())
+        if not self.badge or not self.offered() or last is None:
+            return layout, corner, lines, None
+        metrics = QFontMetrics(self.badge_font())
+        size = QSize(metrics.horizontalAdvance(self.badge) + 2 * self.BADGE_PAD, metrics.height() + 2)
+        used = int(math.ceil(last.naturalTextWidth())) + self.BADGE_GAP  # the text and the gap after it
+        top = last.y()
+        if used + size.width() > width:  # no room after the text: under it
+            used, top, lines = 0, top + last.height(), lines + 1
+        x = width - used - size.width() if rtl else used
+        line_height = self.fontMetrics().lineSpacing()
+        badge = QRect(QPoint(area.left() + x, area.top() + int(top + (line_height - size.height()) / 2)), size)
+        return layout, corner, lines, badge
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        if self.toPlainText() or not self.placeholderText():
+            return
+        layout, corner, _, rect = self.hint_layout()
+        color = self.palette().placeholderText().color()
+        painter = QPainter(self.viewport())
+        painter.setRenderHint(QPainter.Antialiasing)
+        painter.setLayoutDirection(self.layoutDirection())  # the badge's words in Hebrew order
+        painter.setPen(color)
+        layout.draw(painter, corner)
+        if rect is not None:
+            fill, edge = QColor(color), QColor(color)
+            fill.setAlpha(28)
+            edge.setAlpha(70)
+            painter.setPen(QPen(edge, 1))
+            painter.setBrush(fill)
+            painter.drawRoundedRect(QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5), 4, 4)
+            painter.setPen(color)
+            painter.setFont(self.badge_font())
+            painter.drawText(rect, Qt.AlignCenter, self.badge)
+        painter.end()
 
     # ------------------------------------------------- pictures pasted in the box
     def canInsertFromMimeData(self, source):
@@ -661,6 +771,10 @@ class PromptBox(QTextEdit):
         # Whatever the style puts around the text: frame, border, padding.
         frame = self.height() - self.viewport().height()
         content = doc.size().height()
+        if hasattr(self, 'badge') and not self.toPlainText() and self.placeholderText():
+            # The empty box is as tall as its grey text and badge, so neither is cut off.
+            lines = self.hint_layout()[2]
+            content = max(content, lines * self.line_height() + 2 * doc.documentMargin())
         most = self.MAX_LINES * self.line_height() + 2 * doc.documentMargin()
         height = int(min(max(content, self.line_height() + 2 * doc.documentMargin()), most)) + frame
         self.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded if content > most else Qt.ScrollBarAlwaysOff)
@@ -1627,7 +1741,9 @@ class AgentPanel(QWidget):
         t = lambda key: _tr(language_code, key)
         self.working.format_time = lambda seconds: duration_text(seconds, t)
         # No tooltip with the keys: it covered the box. Settings > Button Guide explains them.
-        self.prompt_edit.set_hint(t('agent_prompt_placeholder'))
+        self.prompt_edit.examples = lambda shown: agent_examples.random_example(language_code, shown)
+        self.prompt_edit.new_example()
+        self.prompt_edit.set_badge(t('agent_tab_accept'))
         self.show_use_canvas()
         self.send_button.setText(t('agent_stop') if self.running() else t('agent_send'))
         self.setLayoutDirection(Qt.RightToLeft if language_code == 'he' else Qt.LeftToRight)
@@ -2500,6 +2616,7 @@ class AgentPanel(QWidget):
         self.add_user((shown or prompt) + (f'  [{names}]' if names else ''), images=self.image_paths)
         if typed:
             self.prompt_edit.clear()
+        self.prompt_edit.new_example()  # the next time the box is empty, another example
         self.set_images([])
         self.status_label.setText(_tr(self.language, 'agent_working'))
         self.working.start(_tr(self.language, 'agent_thinking') + '…')

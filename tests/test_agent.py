@@ -3214,6 +3214,58 @@ def test_tab_takes_the_suggested_message(window, tmp_path):
     assert box.placeholderText() == box.hint
 
 
+def test_the_empty_box_offers_one_of_2000_examples_for_tab(window, tmp_path):
+    from PyQt5.QtCore import Qt
+    from PyQt5.QtTest import QTest
+    import agent_examples
+    from agent_translations import AGENT_TRANSLATIONS
+    for language in agent_examples.PHRASES:
+        pool = agent_examples.examples(language)
+        assert len(pool) == len(set(pool)) == 2000 and all(pool)
+        assert AGENT_TRANSLATIONS[language]['agent_tab_accept']
+    panel = window.agent_panel
+    box = panel.prompt_edit
+    box.clear()
+    box.suggest("")
+    box.set_waiting(False)
+    assert box.hint in agent_examples.examples(panel.language)
+    assert box.placeholderText() == box.hint and box.badge
+    shown = box.hint
+    box.new_example()  # as send() does: the next empty box says something else
+    assert box.hint != shown and box.hint in agent_examples.examples(panel.language)
+    # The badge after the example, inside the box, and the box tall enough for both.
+    badge = box.hint_layout()[3]
+    assert badge is not None and box.viewport().rect().contains(badge)
+    # Hebrew reads right to left: the grey text starts at the right edge, the badge after its end, on its left.
+    box.setLayoutDirection(Qt.RightToLeft)
+    box.set_hint("קשר שלמה בצבעי זהב ואדום")
+    layout, corner, _, rtl_badge = box.hint_layout()
+    line = layout.lineAt(0)
+    text_left = corner.x() + line.naturalTextRect().left()
+    assert abs(corner.x() + line.naturalTextRect().right() - (box.viewport().width() - corner.x())) <= 2
+    assert rtl_badge.right() < text_left
+    box.setLayoutDirection(Qt.LeftToRight)
+    box.new_example()
+    # Tab takes the example.
+    example = box.hint
+    QTest.keyClick(box, Qt.Key_Tab)
+    assert box.text() == example
+    box.clear()
+    # After an answer, the agent's guess has the badge too, and Tab takes the guess, not the example.
+    run_events(panel, [{"type": "text", "text": "Here it is."},
+                       {"type": "done", "ok": True, "error": None, "suggestion": "make it teal",
+                        "project": None, "png": None, "cost": 0.0}], tmp_path)
+    assert box.offered() == "make it teal" and box.hint_layout()[3] is not None
+    QTest.keyClick(box, Qt.Key_Tab)
+    assert box.text() == "make it teal"
+    # No badge while the dots show, and nothing for Tab to take.
+    box.clear()
+    box.set_waiting(True)
+    assert box.offered() == "" and box.hint_layout()[3] is None
+    box.set_waiting(False)
+    panel.entries.clear()
+
+
 def test_model_menus_never_say_new_or_price_estimated(window):
     from agent_panel import model_tags, _tr
     import agent_settings

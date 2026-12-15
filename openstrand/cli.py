@@ -483,6 +483,23 @@ def _model_gone(agent_settings, provider, model, status, message):
                      f'{then}') from None
 
 
+def _model_notes(model, found, catalog_problem, adopted):
+    """The log's lines on where the model came from: the saved list (what Refresh models
+    found, taken before adopt() could add to it), or its id alone (adopted)."""
+    from . import providers
+    if catalog_problem:
+        lines = [f'the saved model list (Refresh models) could not be read: {catalog_problem}']
+    else:
+        lines = [f'models found by Refresh models: {", ".join(found) or "none"}']
+    spec = providers.MODELS[model]
+    if adopted:
+        lines.append(f'{model}: not in the model list here; run by its id '
+                     f'(a {providers.PROVIDERS[spec.provider].name} model), price estimated')
+    elif model in found:
+        lines.append(f'{model}: found by Refresh models, price {"estimated" if spec.estimated else "listed"}')
+    return lines
+
+
 def cmd_agent(args):
     from . import providers
     try:  # the app's settings, when the app is here: they decide what this command may do
@@ -494,13 +511,14 @@ def cmd_agent(args):
     providers.check_allowed(None)
     anthropic = _anthropic()
     from . import agent
-    catalog_problem = None
+    catalog_problem, adopted = None, False
     try:  # the models Settings > Models offers: the built-in ones and what Refresh models found
         if agent_settings is None:
             raise ImportError('the app\'s settings (agent_settings) are not here')
         providers.use_catalog(agent_settings.catalog())
     except Exception as e:  # noqa: BLE001 - said in the log; the model can still be run (adopt)
         catalog_problem = f'{type(e).__name__}: {e}'
+    found = [m.id for m in providers.MODELS.values() if m.new]  # before adopt() adds one
     try:
         model = providers.resolve(args.model)
     except ValueError:
@@ -509,7 +527,7 @@ def cmd_agent(args):
         # Started by the app (--json-events), which offers only what its own list has: a
         # model Refresh found, though that list could not be read here. Run it all the same
         # when its id is one of a provider's, and not an old one.
-        model = providers.adopt(args.model)
+        model, adopted = providers.adopt(args.model), True
     provider = providers.provider_of(model)
     providers.check_allowed(provider.key)  # Settings > Models may forbid it: then nothing is sent
     client = providers.client_for(model, api_key(provider.key))
@@ -531,13 +549,8 @@ def cmd_agent(args):
     log(f'agent starts: model {model}, effort {args.effort}, web {web}, plan {args.plan}, '
         f'app {args.app}, max ${args.max_cost:.2f}, folder {out_dir.resolve()}')
     log(f'python {sys.version.split()[0]} on {sys.platform}, {sys.executable}')
-    if catalog_problem:
-        log(f'the saved model list (Refresh models) could not be read: {catalog_problem}')
-    else:
-        found = [m.id for m in providers.MODELS.values() if m.new]
-        log(f'models found by Refresh models: {", ".join(found) or "none"}')
-    if providers.MODELS[model].new:
-        log(f'{model}: found by Refresh models, price {"estimated" if providers.MODELS[model].estimated else "listed"}')
+    for line in _model_notes(model, found, catalog_problem, adopted):
+        log(line)
     if args.app:  # started by OpenStrand Studio: its tabs are tools, answered on stdin
         began = time.monotonic()
         preload()

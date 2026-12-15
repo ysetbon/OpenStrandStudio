@@ -376,14 +376,28 @@ def _compatible(params, leave_out=()):
     return params
 
 
+# What says a feature is not taken at all, not that a value of it is wrong ("budget_tokens must
+# be less than max_tokens", "image exceeds the maximum allowed size": those are raised).
+UNSUPPORTED = re.compile(r"not (?:be )?supported|unsupported|does(?: not|n't) (?:support|accept|take)|"
+                         r"(?:is|are) not (?:allowed|accepted|available|enabled)|cannot (?:accept|process|read|see)|"
+                         r"text[- ]only|only (?:supports? |accepts? )?text")
+A_VALUE = re.compile(r"size|large|exceed|dimension|pixel|format|mime|media_type|too many|at most|maximum|"
+                     r"must be|less than|greater than|between|range")
+# A refusal about pictures: one that names them, or says the model takes text alone.
+PICTURES = re.compile(r"image|picture|vision|multimodal|modalit|text[- ]only|only (?:supports? |accepts? )?text")
+
+
 def refused(message, request):
-    """What a 400 from a compatible endpoint says it will not take, of what the request
-    sent: 'thinking' (Kimi K3.1 always thinks and may refuse the setting), 'pictures' (a
-    text-only model: Alibaba lists Qwen3.8 Max as text only), or None."""
+    """What a 400 from a compatible endpoint says it does not take at all, of what the
+    request sent: 'thinking' (Kimi K3.1 always thinks and may refuse the setting),
+    'pictures' (a text-only model: Alibaba lists Qwen3.8 Max as text only), or None:
+    also for a wrong value of either (an oversized picture, a budget too high)."""
     text = str(message or '').lower()
+    if not UNSUPPORTED.search(text) or A_VALUE.search(text):
+        return None
     if 'thinking' in request and re.search(r'thinking|budget_tokens', text):
         return 'thinking'
-    if _has_pictures(request.get('messages') or []) and re.search(r'image|picture|vision|multimodal|modalit', text):
+    if _has_pictures(request.get('messages') or []) and PICTURES.search(text):
         return 'pictures'
     return None
 

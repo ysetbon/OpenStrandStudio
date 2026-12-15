@@ -242,6 +242,26 @@ def test_a_compatible_endpoint_that_refuses_thinking_or_pictures_is_asked_again_
     assert client.leave_out == {leave_out} and messages[0]["content"][0] is PICTURE  # the history is not changed
 
 
+@pytest.mark.parametrize("message, what", [
+    ("thinking.budget_tokens is not supported for this model", "thinking"),
+    ("This model does not support thinking", "thinking"),
+    ("The model does not support image input.", "pictures"),
+    ("qwen3.8-max is a text-only model", "pictures"),
+    ("Image input is not supported", "pictures"),
+    # A wrong value, not a feature the endpoint lacks: raised, nothing left out.
+    ("image exceeds the maximum allowed size of 5 MB", None),
+    ("thinking.budget_tokens: must be less than max_tokens", None),
+    ("budget_tokens must be between 1024 and 32000", None),
+    ("image format not supported: image/webp", None),
+    ("Invalid image: could not decode", None),
+    ("max_tokens: must be at most 8192", None),
+])
+def test_only_a_feature_the_endpoint_does_not_take_is_left_out(message, what):
+    request = {"thinking": {"type": "enabled", "budget_tokens": 8000},
+               "messages": [{"role": "user", "content": [PICTURE, {"type": "text", "text": "hi"}]}]}
+    assert providers.refused(message, request) == what
+
+
 def test_a_compatible_endpoint_error_about_something_else_is_not_retried(server):
     anthropic = pytest.importorskip("anthropic")
     server.answers[:] = [(400, {"type": "error", "error": {"type": "invalid_request_error",
@@ -859,6 +879,30 @@ def test_a_saved_old_model_moves_to_its_own_provider_not_to_claude(tmp_path, mon
         assert agent_settings.provider_of(agent_settings.load()["model"]) == "openai"
     finally:
         providers.use_catalog({})
+
+
+def test_the_log_says_a_model_run_by_its_id_was_not_found_by_refresh():
+    from openstrand import cli
+    saved = dict(providers.MODELS)
+    try:
+        providers.adopt("gemini-3.8-flash")
+        # The saved list was read but did not have it: not "found by Refresh models".
+        notes = cli._model_notes("gemini-3.8-flash", [], None, True)
+        assert notes[0] == "models found by Refresh models: none"
+        assert notes[1].startswith("gemini-3.8-flash: not in the model list here; run by its id (a Google (Gemini)")
+        assert "found by Refresh" not in notes[1]
+        notes = cli._model_notes("gemini-3.8-flash", [], "OSError: denied", True)
+        assert notes[0] == "the saved model list (Refresh models) could not be read: OSError: denied"
+        assert "found by Refresh" not in notes[1]
+        # Found by Refresh, and in the list here.
+        notes = cli._model_notes("gemini-3.8-flash", ["gemini-3.8-flash"], None, False)
+        assert notes == ["models found by Refresh models: gemini-3.8-flash",
+                         "gemini-3.8-flash: found by Refresh models, price estimated"]
+        assert cli._model_notes("claude-sonnet-5-5", [], None, False) == ["models found by Refresh models: none"]
+    finally:
+        providers.MODELS.clear()
+        providers.MODELS.update(saved)
+        providers.PRICES.pop("gemini-3.8-flash", None)
 
 
 def test_a_model_refresh_found_runs_even_where_the_saved_list_is_not_read():

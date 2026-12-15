@@ -434,7 +434,9 @@ def _searches(usage):
 
 def cost_of(model, usage):
     """USD for one response's usage, web searches included."""
-    p_in, p_out, p_write, p_read = PRICES.get(model, PRICES[DEFAULT_MODEL])
+    # The built-in default's price when the model is unknown: PRICES only holds what is offered,
+    # and a Refresh (or a request that found it gone) can take the default off the list.
+    p_in, p_out, p_write, p_read = PRICES.get(model) or providers.BUILTIN[DEFAULT_MODEL].prices
     get = lambda name: getattr(usage, name, 0) or 0
     return ((get('input_tokens') * p_in + get('output_tokens') * p_out
              + get('cache_creation_input_tokens') * p_write

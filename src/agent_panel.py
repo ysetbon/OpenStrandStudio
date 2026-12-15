@@ -2783,6 +2783,10 @@ class AgentPanel(QWidget):
         finally:
             self.new_button.setEnabled(True)
             self.activity_changed.emit()  # the agent button stops turning
+            try:  # a model the provider said it no longer serves has left the list (openstrand agent)
+                self.refresh_controls()
+            except Exception:  # noqa: BLE001 - the model menu stays as it was
+                logging.exception('could not refresh the model menu')
 
     def remember_turn(self):
         """Keep this request and the agent's answer for the next one in the session."""

@@ -180,7 +180,10 @@ python -m openstrand agent "make the gold ribbons red" --start designs/bracelet.
   every model. The Responses API and Gemini API clients use Python's own urllib:
   nothing more to install. Gemini runs on Google's own API, not its
   OpenAI-compatible one, so its function calls' thought signatures go back to it
-  exactly as they came.
+  exactly as they came. Its function `parameters` refuse an object with no
+  properties (400 "should be non-empty for OBJECT type"), so a tool that takes
+  nothing sends none and one with an open-ended object goes as full JSON Schema
+  (`parametersJsonSchema`).
 - **Refresh models** (a button in Settings > Models, and on its own once a day,
   silently: 15 seconds after the app starts, then checked hourly; no window or
   note, only the lists change and the terminal log says what changed) asks each
@@ -190,7 +193,19 @@ python -m openstrand agent "make the gold ribbons red" --start designs/bracelet.
   built-in model stays unless the call works). It keeps only chat models (no
   embedding, speech, image or dated snapshot ids). It adds new ones, tagged "new",
   and marks the ones a provider is retiring with their date. Models a provider
-  retired or no longer lists are hidden. A model without a published price
+  retired or no longer lists are hidden, and so are old ones it still lists
+  (`providers.old`): Google's list keeps models it shut down (`gemini-2.5-flash`
+  is listed and answers 404), so a model older than its provider's oldest
+  current generation (`OLDEST`: GPT-6, Gemini 3.5, Grok 4.3, Kimi K3, Qwen3.8),
+  one named in `GONE` (models only sent on to newer ones, such as
+  `gemini-3.7-flash` and `deepseek-chat`) or a new one already given a
+  shutdown date is never offered. A model a request finds gone (a 404, 410 or
+  400 whose message has the model as the subject of what is gone, such as
+  "models/gemini-2.5-flash is not found" or "The model X is no longer
+  available"; never one about a parameter, a file or what the key may use,
+  `providers.gone`) leaves the list for good (`gone` in
+  the saved catalog, kept by later refreshes) and the saved model moves on;
+  the error says which model the app now uses. A model without a published price
   (only xAI publishes them) gets the price of its provider's dearest built-in
   model (an Opus 2.5 times Sonnet), tagged "price estimated", so a spending limit
   is never run past. The answer is kept in `claude.json`; the agent uses the

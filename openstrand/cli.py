@@ -457,6 +457,32 @@ def _anthropic():
     return anthropic
 
 
+def _model_gone(agent_settings, provider, model, status, message):
+    """When the provider says it no longer serves the model (providers.gone: a 404, 410 or 400
+    that names the model and says it is gone, not one about a parameter or the key's access):
+    keep it out of Settings > Models from now on (the app's settings, when the app is here)
+    and stop with an error that says so and which model the app moved to."""
+    from . import providers
+    if not providers.gone(status, message, model):
+        return
+    name, marked = getattr(providers.MODELS.get(model), 'label', model), {}
+    if agent_settings is not None:
+        try:
+            marked = agent_settings.mark_gone(model, f'{status}: {message}') or {}
+        except Exception:  # noqa: BLE001 - the error below says the list could not be updated
+            marked = {}
+    moved = marked.get('switched')
+    if not marked.get('saved'):
+        then = ' The model list could not be updated: pick another model in Settings > Models.'
+    elif moved:
+        then = (f' It is taken off the model list; OpenStrand Studio now uses '
+                f'{getattr(providers.MODELS.get(moved), "label", moved)} instead.')
+    else:
+        then = ' It is taken off the model list: pick another model in Settings > Models.'
+    raise ValueError(f'{provider.name} no longer serves {name} ({model}): it answered {status}: {message}.'
+                     f'{then}') from None
+
+
 def cmd_agent(args):
     from . import providers
     try:  # the app's settings, when the app is here: they decide what this command may do
@@ -527,11 +553,13 @@ def cmd_agent(args):
     except anthropic.RateLimitError:
         raise ValueError(f'the {provider.name} API is busy (rate limit): try again in a minute') from None
     except anthropic.APIStatusError as e:
+        _model_gone(agent_settings, provider, model, e.status_code, e.message)
         raise ValueError(f'the {provider.name} API returned {e.status_code}: {e.message}') from None
     except providers.ProviderError as e:
         if e.status_code in (401, 403):
             raise ValueError(f'the {provider.name} API key was refused ({e.message}): check it in '
                              'Settings > Models') from None
+        _model_gone(agent_settings, provider, model, e.status_code, e.message)
         raise ValueError(str(e)) from None
 
     if not result['ok']:

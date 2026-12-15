@@ -166,12 +166,12 @@ def apply_catalog(found):
     for provider, answer in list(found['providers'].items()):
         if answer.get('error') and isinstance((before.get(provider) or {}).get('models'), list):
             found['providers'][provider] = dict(before[provider], error=answer['error'])
+    gone = (current.get('catalog') or {}).get('gone')
+    if isinstance(gone, dict) and gone:  # a model a request found gone stays out, whatever is listed
+        found['gone'] = dict(gone)
+    provider = provider_of_any(current['model'])  # before it can leave the list
     hidden = providers.use_catalog(found)
-    switched = None
-    if current['model'] not in providers.MODELS:
-        same = [m.id for m in providers.MODELS.values() if m.provider == provider_of_any(current['model'])]
-        switched = (same or list(providers.MODELS) or [DEFAULT_MODEL])[0]
-        current['model'] = switched
+    switched = _move_off(current, provider)
     current['catalog'] = found
     if not current.get(UNREADABLE):  # never over settings that could not be read
         _write(current)
@@ -180,12 +180,53 @@ def apply_catalog(found):
             'retiring': [m.id for m in offered if m.retiring], 'switched': switched}
 
 
-def provider_of_any(model):
-    """The provider of a model, offered now or built in."""
+def _move_off(current, provider=None):
+    """Put current (load's dict) on another model when its own is no longer offered: the
+    first of the same provider (provider: its own, when known), else the first offered.
+    Returns the new model, or None."""
+    if current['model'] in providers.MODELS:
+        return None
+    provider = provider or provider_of_any(current['model'])
+    same = [m.id for m in providers.MODELS.values() if m.provider == provider]
+    current['model'] = (same or list(providers.MODELS) or [DEFAULT_MODEL])[0]
+    return current['model']
+
+
+def mark_gone(model, why=''):
+    """A request found model is not served (any more): keep it out of the list from now on,
+    and move the saved model off it. Returns {'saved': whether claude.json now says so,
+    'switched': the model now saved, or None if unchanged}."""
+    if providers is None or not model:
+        return {'saved': False, 'switched': None}
+    current = load()
+    provider = provider_of_any(current['model'])  # before it leaves the list
+    found = dict(current.get('catalog') or {})
+    found['gone'] = dict(found.get('gone') or {})
+    found['gone'][model] = f"{time.strftime('%Y-%m-%d')}: {why}".strip(': ')[:300]
+    current['catalog'] = found
+    providers.use_catalog(found)
+    switched = _move_off(current, provider)
+    if current.get(UNREADABLE):  # never over settings that could not be read
+        return {'saved': False, 'switched': None}
+    _write(current)
+    return {'saved': True, 'switched': switched}
+
+
+def provider_of_any(model, data=None):
+    """The provider of a model, offered now or not: built in, listed in the saved catalog
+    (data: claude.json's, when given), else by the look of its id ('gemini-...': Google)."""
     if providers is not None:
         for table in (providers.MODELS, providers.BUILTIN):
             if model in table:
                 return table[model].provider
+        listed = ((data or {}).get('catalog') or {}).get('providers') if isinstance(data, dict) else None
+        for provider, answer in (listed if isinstance(listed, dict) else {}).items():
+            rows = answer.get('models') if isinstance(answer, dict) else None
+            if provider in PROVIDERS and any(isinstance(r, dict) and r.get('id') == model for r in rows or []):
+                return provider
+        found = providers.family_of(model)
+        if found:
+            return found
     return 'anthropic'
 
 
@@ -399,7 +440,11 @@ def load():
     model = data.get('model')
     offered = [m for m, _ in models(data)]
     if model not in offered:
-        model = DEFAULT_MODEL if DEFAULT_MODEL in offered else (offered or [DEFAULT_MODEL])[0]
+        # No longer offered (old, retired, found gone): the first model of its own provider,
+        # else the default. Its provider from the saved catalog too: it has left MODELS.
+        provider = provider_of_any(model, data) if model else None
+        same = [m for m in offered if providers is not None and provider_of(m) == provider]
+        model = same[0] if same else DEFAULT_MODEL if DEFAULT_MODEL in offered else (offered or [DEFAULT_MODEL])[0]
     keys = {str(k): str(v).strip() for k, v in (data.get('api_keys') or {}).items()
             if isinstance(data.get('api_keys'), dict) and str(v or '').strip()}
     if str(data.get('api_key') or '').strip():

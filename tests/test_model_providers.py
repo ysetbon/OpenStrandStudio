@@ -928,6 +928,14 @@ def test_a_saved_list_that_cannot_be_read_is_told_apart_from_none(tmp_path, monk
     assert agent_settings.catalog() == {}
     path.write_text(json.dumps({"catalog": {"gone": {"x": "404"}}}), encoding="utf-8")
     assert agent_settings.read_catalog() == ({"gone": {"x": "404"}}, None)
+    path.write_text(json.dumps({"models_on": True}), encoding="utf-8")
+    assert agent_settings.read_catalog() == ({}, None)  # settings, but no Refresh yet
+    for data, what in (({"catalog": ["gemini-3.8-flash"]}, "the saved model list is a list"),
+                       ([1, 2], "the settings are a list")):
+        path.write_text(json.dumps(data), encoding="utf-8")
+        found, problem = agent_settings.read_catalog()
+        assert found == {} and problem.startswith("TypeError: " + what), problem
+        assert agent_settings.catalog() == {}
 
 
 def test_the_log_says_a_model_run_by_its_id_was_not_found_by_refresh():

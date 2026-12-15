@@ -65,8 +65,12 @@ def read_catalog():
         return {}, None
     except (OSError, ValueError) as e:
         return {}, f'{type(e).__name__}: {e}'
-    found = data.get('catalog') if isinstance(data, dict) else None
-    return (found, None) if isinstance(found, dict) else ({}, None)
+    if not isinstance(data, dict):
+        return {}, f'TypeError: the settings are a {type(data).__name__}, not an object'
+    found = data.get('catalog')
+    if found is None or isinstance(found, dict):
+        return found or {}, None  # none saved yet: no problem
+    return {}, f'TypeError: the saved model list is a {type(found).__name__}, not an object'
 
 
 def models(data=None):

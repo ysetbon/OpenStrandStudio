@@ -667,6 +667,10 @@ def test_a_model_a_request_found_gone_stays_off_the_list():
     (404, "models/gemini-2.5-flash is not found for API version v1beta, or is not supported for generateContent. "
           "Call ListModels to see the list of available models and their supported methods.", "gemini-2.5-flash", True),
     (404, "model: claude-opus-4-1", "claude-opus-4-1", True),
+    # A veto word inside the model's own id is its name, not a parameter.
+    (404, "model: grok-4.8-fast-reasoning", "grok-4.8-fast-reasoning", True),
+    (404, "models/gemini-3.8-flash-thinking is not found for API version v1beta", "gemini-3.8-flash-thinking", True),
+    (400, "reasoning effort is not supported by grok-4.8-fast-reasoning", "grok-4.8-fast-reasoning", False),
     (410, "gemini-3.7-flash: Gone", "gemini-3.7-flash", True),
     (400, "The model gemini-3.7-flash is no longer available. Use gemini-3.8-flash.", "gemini-3.7-flash", True),
     # Not the model itself: a parameter, the request's shape, or what the key may use.
@@ -716,7 +720,8 @@ def test_a_model_found_gone_leaves_the_list_and_the_saved_model_moves_on(tmp_pat
         agent_settings.apply_catalog({"refreshed": "2026-12-15 09:00", "providers": {
             "google": {"models": [{"id": "gemini-4-neon"}, {"id": "gemini-3.8-flash", "label": "Gemini 3.8 Flash"}]}}})
         agent_settings.save(model="gemini-3.8-flash")
-        assert agent_settings.mark_gone("gemini-3.8-flash", "404: not found") == "gemini-4-neon"
+        assert agent_settings.mark_gone("gemini-3.8-flash", "404: not found") == \
+            {"saved": True, "switched": "gemini-4-neon"}
         saved = agent_settings.load()
         assert saved["model"] == "gemini-4-neon" and "gemini-3.8-flash" in saved["catalog"]["gone"]
         assert "gemini-3.8-flash" not in dict(agent_settings.models())
@@ -732,17 +737,30 @@ def test_a_model_found_gone_leaves_the_list_and_the_saved_model_moves_on(tmp_pat
 def test_the_agent_says_a_model_is_gone_and_which_one_the_app_moved_to():
     from openstrand import cli
     marked = []
-    fake = type("Settings", (), {"mark_gone": staticmethod(lambda model, why: marked.append((model, why))
-                                                           or "gemini-4-neon")})
+
+    def settings(result):
+        return type("Settings", (), {"mark_gone": staticmethod(lambda model, why: marked.append(model) or result)})
     google = providers.PROVIDERS["google"]
-    with pytest.raises(ValueError, match=r"no longer serves Gemini 4 Argon \(gemini-4-argon\).*now uses Gemini 4 Neon"):
-        cli._model_gone(fake, google, "gemini-4-argon", 404, "models/gemini-4-argon is not found for API version v1beta")
-    cli._model_gone(fake, google, "gemini-4-neon", 400, "This parameter is no longer supported by this model.")
-    assert marked and marked[0][0] == "gemini-4-argon"
-    cli._model_gone(fake, google, "gemini-4-neon", 503, "The model is overloaded")  # not gone: nothing said
-    assert len(marked) == 1
-    with pytest.raises(ValueError, match="Pick another model in Settings > Models"):
-        cli._model_gone(None, google, "gemini-4-argon", 410, "gemini-4-argon is gone")
+    gone = "models/gemini-4-argon is not found for API version v1beta"
+    with pytest.raises(ValueError, match=r"no longer serves Gemini 4 Argon \(gemini-4-argon\).*taken off the model "
+                                         r"list; OpenStrand Studio now uses Gemini 4 Neon"):
+        cli._model_gone(settings({"saved": True, "switched": "gemini-4-neon"}), google, "gemini-4-argon", 404, gone)
+    assert marked == ["gemini-4-argon"]
+    cli._model_gone(settings({}), google, "gemini-4-neon", 503, "The model is overloaded")  # not gone: nothing said
+    cli._model_gone(settings({}), google, "gemini-4-neon", 400, "This parameter is no longer supported by this model.")
+    assert marked == ["gemini-4-argon"]
+    with pytest.raises(ValueError, match="taken off the model list: pick another model"):
+        cli._model_gone(settings({"saved": True, "switched": None}), google, "gemini-4-argon", 404, gone)
+    # Not saved (no app settings here, settings unreadable, or saving failed): never said to be taken off.
+    for broken in (None, settings({"saved": False, "switched": None})):
+        with pytest.raises(ValueError, match="could not be updated: pick another model") as said:
+            cli._model_gone(broken, google, "gemini-4-argon", 410, "gemini-4-argon is gone")
+        assert "taken off" not in str(said.value)
+
+    def fails(model, why):
+        raise OSError("disk full")
+    with pytest.raises(ValueError, match="could not be updated"):
+        cli._model_gone(type("Settings", (), {"mark_gone": staticmethod(fails)}), google, "gemini-4-argon", 404, gone)
 
 
 def test_cost_is_counted_when_the_default_model_has_left_the_list():

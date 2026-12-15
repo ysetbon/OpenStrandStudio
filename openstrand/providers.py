@@ -813,9 +813,10 @@ def gone(status, message, model=''):
     text, model = str(message or '').lower(), str(model or '').lower()
     if status not in (404, 410, 400) or not model or model not in text:
         return False
-    if any(word in text for word in NOT_THE_MODEL):
+    rest = text.replace(model, ' ')  # the words around the model's id: 'grok-4.8-fast-reasoning' is a name
+    if any(word in rest for word in NOT_THE_MODEL):
         return False
-    return status in (404, 410) or any(word in text for word in GONE_WORDS)
+    return status in (404, 410) or any(word in rest for word in GONE_WORDS)
 
 
 def family_of(model_id):

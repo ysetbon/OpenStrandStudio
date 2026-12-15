@@ -465,16 +465,22 @@ def _model_gone(agent_settings, provider, model, status, message):
     from . import providers
     if not providers.gone(status, message, model):
         return
-    name, moved = getattr(providers.MODELS.get(model), 'label', model), None
+    name, marked = getattr(providers.MODELS.get(model), 'label', model), {}
     if agent_settings is not None:
         try:
-            moved = agent_settings.mark_gone(model, f'{status}: {message}')
-        except Exception:  # noqa: BLE001 - the error below still says what happened
-            moved = None
-    then = (f' OpenStrand Studio now uses {getattr(providers.MODELS.get(moved), "label", moved)} instead.'
-            if moved else ' Pick another model in Settings > Models.')
+            marked = agent_settings.mark_gone(model, f'{status}: {message}') or {}
+        except Exception:  # noqa: BLE001 - the error below says the list could not be updated
+            marked = {}
+    moved = marked.get('switched')
+    if not marked.get('saved'):
+        then = ' The model list could not be updated: pick another model in Settings > Models.'
+    elif moved:
+        then = (f' It is taken off the model list; OpenStrand Studio now uses '
+                f'{getattr(providers.MODELS.get(moved), "label", moved)} instead.')
+    else:
+        then = ' It is taken off the model list: pick another model in Settings > Models.'
     raise ValueError(f'{provider.name} no longer serves {name} ({model}): it answered {status}: {message}.'
-                     f' It is taken off the model list.{then}') from None
+                     f'{then}') from None
 
 
 def cmd_agent(args):

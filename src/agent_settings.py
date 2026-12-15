@@ -194,9 +194,10 @@ def _move_off(current, provider=None):
 
 def mark_gone(model, why=''):
     """A request found model is not served (any more): keep it out of the list from now on,
-    and move the saved model off it. Returns the model now saved, or None if unchanged."""
+    and move the saved model off it. Returns {'saved': whether claude.json now says so,
+    'switched': the model now saved, or None if unchanged}."""
     if providers is None or not model:
-        return None
+        return {'saved': False, 'switched': None}
     current = load()
     provider = provider_of_any(current['model'])  # before it leaves the list
     found = dict(current.get('catalog') or {})
@@ -205,9 +206,10 @@ def mark_gone(model, why=''):
     current['catalog'] = found
     providers.use_catalog(found)
     switched = _move_off(current, provider)
-    if not current.get(UNREADABLE):  # never over settings that could not be read
-        _write(current)
-    return switched
+    if current.get(UNREADABLE):  # never over settings that could not be read
+        return {'saved': False, 'switched': None}
+    _write(current)
+    return {'saved': True, 'switched': switched}
 
 
 def provider_of_any(model, data=None):

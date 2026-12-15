@@ -199,6 +199,66 @@ def test_kimi_deepseek_and_qwen_use_their_anthropic_compatible_endpoints(model, 
     assert runner.web is False
 
 
+def compat_answer(model):
+    return (200, {"id": "msg_1", "type": "message", "role": "assistant", "model": model, "stop_reason": "end_turn",
+                  "stop_sequence": None, "content": [{"type": "text", "text": "done"}],
+                  "usage": {"input_tokens": 10, "output_tokens": 3}})
+
+
+PICTURE = {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "iVBOR"}}
+
+
+@pytest.mark.parametrize("model, refusal, leave_out", [
+    # Kimi K3.1 always thinks: a thinking setting may be refused.
+    ("kimi-k3.1-pro", "thinking.budget_tokens is not supported for this model", "thinking"),
+    # Alibaba lists Qwen3.8 Max as text only: a picture may be refused.
+    ("qwen3.8-max", "The model does not support image input.", "pictures"),
+])
+def test_a_compatible_endpoint_that_refuses_thinking_or_pictures_is_asked_again_without(model, refusal, leave_out,
+                                                                                        server):
+    anthropic = pytest.importorskip("anthropic")
+    server.answers[:] = [(400, {"type": "error", "error": {"type": "invalid_request_error", "message": refusal}}),
+                         compat_answer(model), compat_answer(model)]
+    client = providers.CompatClient(providers.compatible_sdk(anthropic, "sk-test-key", server.url + "/anthropic"))
+    messages = [{"role": "user", "content": [PICTURE, {"type": "text", "text": "make this knot"}]},
+                {"role": "assistant", "content": [{"type": "tool_use", "id": "t1", "name": "render", "input": {}}]},
+                {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t1",
+                                              "content": [PICTURE, {"type": "text", "text": "rendered"}]}]}]
+    params = dict(model=model, max_tokens=20000, messages=messages, output_config={"effort": "high"},
+                  thinking={"type": "adaptive", "display": "summarized"})
+    assert client.messages.create(**params).content[0].text == "done"
+    first, second = (s["body"] for s in server.seen)
+    assert first["thinking"]["type"] == "enabled" and first["messages"][0]["content"][0]["type"] == "image"
+    if leave_out == "thinking":
+        assert "thinking" not in second and second["messages"] == first["messages"]
+    else:
+        assert second["thinking"] == first["thinking"]
+        assert second["messages"][0]["content"][0] == {"type": "text", "text": providers.NO_PICTURE}
+        assert second["messages"][2]["content"][0]["content"][0] == {"type": "text", "text": providers.NO_PICTURE}
+        assert second["messages"][1] == first["messages"][1]  # the model's own turn: as it was
+    # Remembered: the next request is sent without it at once.
+    client.messages.create(**params)
+    assert len(server.seen) == 3 and server.seen[2]["body"] == second
+    assert client.leave_out == {leave_out} and messages[0]["content"][0] is PICTURE  # the history is not changed
+
+
+def test_a_compatible_endpoint_error_about_something_else_is_not_retried(server):
+    anthropic = pytest.importorskip("anthropic")
+    server.answers[:] = [(400, {"type": "error", "error": {"type": "invalid_request_error",
+                                                           "message": "max_tokens: must be at most 8192"}})]
+    client = providers.CompatClient(providers.compatible_sdk(anthropic, "sk-test-key", server.url + "/anthropic"))
+    with pytest.raises(anthropic.BadRequestError):
+        client.messages.create(model="deepseek-flash", max_tokens=20000, thinking={"type": "adaptive"},
+                               messages=[{"role": "user", "content": [PICTURE]}])
+    assert len(server.seen) == 1 and client.leave_out == set()
+    # A refusal of pictures when none were sent: not something to leave out either.
+    server.answers[:] = [(400, {"type": "error", "error": {"type": "invalid_request_error",
+                                                           "message": "image input is not supported"}})]
+    with pytest.raises(anthropic.BadRequestError):
+        client.messages.create(model="deepseek-flash", max_tokens=20000, messages=[{"role": "user", "content": "hi"}])
+    assert len(server.seen) == 2 and client.leave_out == set()
+
+
 def test_agent_still_uses_anthropic_itself():
     anthropic = pytest.importorskip("anthropic")
     client = providers.client_for("claude-sonnet-5-5", "sk-ant-test")

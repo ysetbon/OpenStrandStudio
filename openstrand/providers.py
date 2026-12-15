@@ -8,7 +8,8 @@ same for every model:
 - Moonshot (Kimi), DeepSeek and Alibaba Cloud (Qwen): their Anthropic-compatible
   endpoints, the ones they run for Claude Code: the same SDK with their base URL;
   CompatClient leaves out what only Anthropic has (effort, adaptive thinking,
-  Anthropic's server-side web tools).
+  Anthropic's server-side web tools), and what an endpoint refuses (a thinking
+  setting, pictures) from then on.
 - OpenAI (GPT) and xAI (Grok): the OpenAI Responses API (GPT-6 models call tools
   only there), through ResponsesClient, which speaks it over plain HTTPS (Python's
   urllib) and turns its answer into the same shape.
@@ -329,14 +330,44 @@ def open_url(request, host, timeout):
 
 
 # ------------------------------------------------- Anthropic-compatible endpoints
-def _compatible(params):
+NO_PICTURE = '[a picture: this model cannot see images]'
+
+
+def _without_pictures(messages):
+    """The messages with every picture in the person's turns (tool results included) said in words."""
+    def strip(content):
+        if not isinstance(content, list):
+            return content
+        out = []
+        for block in content:
+            if isinstance(block, dict) and block.get('type') == 'image':
+                out.append({'type': 'text', 'text': NO_PICTURE})
+            elif isinstance(block, dict) and block.get('type') == 'tool_result':
+                out.append(dict(block, content=strip(block.get('content'))))
+            else:
+                out.append(block)
+        return out
+    return [dict(m, content=strip(m.get('content'))) if isinstance(m, dict) and m.get('role') == 'user' else m
+            for m in messages]
+
+
+def _has_pictures(messages):
+    return _without_pictures(messages) != list(messages)
+
+
+def _compatible(params, leave_out=()):
     """The request as the compatible endpoints take it: no effort setting or adaptive
-    thinking (thinking with a budget instead), no Anthropic server tools."""
+    thinking (thinking with a budget instead), no Anthropic server tools; and without
+    what this endpoint refused before (leave_out: 'thinking', 'pictures')."""
     params = dict(params)
     effort = (params.pop('output_config', None) or {}).get('effort', 'high')
-    if params.get('thinking'):
+    if params.get('thinking') and 'thinking' not in leave_out:
         budget = BUDGETS.get(effort, 12000)
         params['thinking'] = {'type': 'enabled', 'budget_tokens': min(budget, int(params.get('max_tokens', 20000)) - 1000)}
+    else:
+        params.pop('thinking', None)
+    if 'pictures' in leave_out:
+        params['messages'] = _without_pictures(params.get('messages') or [])
     params['tools'] = [t for t in params.get('tools') or [] if 'input_schema' in t]
     if not params['tools']:
         params.pop('tools')
@@ -345,13 +376,38 @@ def _compatible(params):
     return params
 
 
+def refused(message, request):
+    """What a 400 from a compatible endpoint says it will not take, of what the request
+    sent: 'thinking' (Kimi K3.1 always thinks and may refuse the setting), 'pictures' (a
+    text-only model: Alibaba lists Qwen3.8 Max as text only), or None."""
+    text = str(message or '').lower()
+    if 'thinking' in request and re.search(r'thinking|budget_tokens', text):
+        return 'thinking'
+    if _has_pictures(request.get('messages') or []) and re.search(r'image|picture|vision|multimodal|modalit', text):
+        return 'pictures'
+    return None
+
+
 class CompatClient:
-    """anthropic.Anthropic on a provider's Anthropic-compatible endpoint."""
+    """anthropic.Anthropic on a provider's Anthropic-compatible endpoint. What the endpoint
+    refuses (a thinking setting, pictures) is left out from then on, and the request sent again."""
 
     def __init__(self, client):
         self._client = client
-        self.messages = SimpleNamespace(create=lambda **params: client.messages.create(**_compatible(params)))
+        self.leave_out = set()
+        self.messages = SimpleNamespace(create=self.create)
         self.beta = SimpleNamespace(messages=self.messages)
+
+    def create(self, **params):
+        while True:
+            request = _compatible(params, self.leave_out)
+            try:
+                return self._client.messages.create(**request)
+            except Exception as e:
+                what = refused(str(e), request) if getattr(e, 'status_code', None) == 400 else None
+                if not what or what in self.leave_out:
+                    raise
+                self.leave_out.add(what)
 
 
 # ------------------------------------------------------------ the Responses API

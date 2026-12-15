@@ -183,7 +183,10 @@ python -m openstrand agent "make the gold ribbons red" --start designs/bracelet.
   exactly as they came. Its function `parameters` refuse an object with no
   properties (400 "should be non-empty for OBJECT type"), so a tool that takes
   nothing sends none and one with an open-ended object goes as full JSON Schema
-  (`parametersJsonSchema`).
+  (`parametersJsonSchema`). An Anthropic-compatible endpoint that refuses the
+  thinking setting (Kimi K3.1 always thinks) or pictures (Alibaba lists Qwen3.8
+  Max as text only) gets the request again without it, and from then on without
+  it (`CompatClient`): pictures are then said in words.
 - **Refresh models** (a button in Settings > Models, and on its own once a day,
   silently: 15 seconds after the app starts, then checked hourly; no window or
   note, only the lists change and the terminal log says what changed) asks each

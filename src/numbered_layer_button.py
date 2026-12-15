@@ -3739,6 +3739,11 @@ class NumberedLayerButton(QPushButton):
         # Add circles at both connection points
         strand.has_circles[0 if free_end_type == 'start' else 1] = True
         target_strand.has_circles[0 if target_free_end == 'start' else 1] = True
+        # An end freed by Delete Strand is marked so the attachment update keeps it free;
+        # joined now, it is no longer free (as when a strand is attached there).
+        for joined, side in ((strand, free_end_type), (target_strand, target_free_end)):
+            if getattr(joined, '_deletion_freed_ends', None):
+                joined._deletion_freed_ends.discard(side)
         
         
         # Ensure circle stroke color is set (needed for circles to render properly)

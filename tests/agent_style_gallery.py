@@ -440,8 +440,9 @@ read_tab still listed the strand. Such a trim is now refused with how much is le
 <li><b>A Save right after the shadow switch kept the old switch.</b> The switch records no undo step, so a Save
 just after it found the tab unchanged and wrote the switch as the last step had it: the file opened with the
 shadows the person had just turned off (or on). Save now writes the switch as it is, without adding a step.</li>
-<li><b>A strand attached where one was deleted drew its joint as a free end.</b> Delete Strand marks the freed
-end so it stays free; attaching a new strand there now takes the mark off.</li>
+<li><b>A strand attached where one was deleted drew its joint as a free end, and Close Knot there did nothing.</b>
+Delete Strand marks the freed end so it stays free; attaching a new strand there, or closing the knot with it, now
+takes the mark off.</li>
 <li><b>On a design with an attached strand, steps that changed nothing piled up.</b> The app's same-state check
 counted attached strands under a key the saved state never has, so nothing was ever "the same": the shadow switch,
 every Save and even hiding a layer (two steps) added an undo step that changed nothing, and once a group's angles

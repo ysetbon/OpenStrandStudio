@@ -484,6 +484,8 @@ def test_the_mouse_over_the_assistant_is_an_arrow_whatever_the_canvas_mode(windo
 
 def test_cli_agent_without_a_key_says_where_to_add_it(tmp_path):
     env = dict(os.environ, APPDATA=str(tmp_path))
+    if sys.platform.startswith("darwin"):  # settings_directory() reads ~/Library there, not APPDATA
+        env["HOME"] = str(tmp_path)
     env.pop("ANTHROPIC_API_KEY", None)
     result = subprocess.run([sys.executable, "-m", "openstrand", "agent", "a heart"], cwd=ROOT, env=env,
                             capture_output=True, text=True, timeout=120)
@@ -507,7 +509,6 @@ def test_cli_agent_without_a_key_says_where_to_add_it(tmp_path):
     # A saved list that says Google retires it: not run by its id, though the id is a current one
     # (given with spaces too). The settings folder as agent_settings.settings_directory finds it.
     if sys.platform.startswith("darwin"):
-        env["HOME"] = str(tmp_path)
         folder = tmp_path / "Library" / "Application Support" / "OpenStrandStudio"
     else:
         folder = tmp_path / "OpenStrandStudio"

@@ -8,7 +8,8 @@ same for every model:
 - Moonshot (Kimi), DeepSeek and Alibaba Cloud (Qwen): their Anthropic-compatible
   endpoints, the ones they run for Claude Code: the same SDK with their base URL;
   CompatClient leaves out what only Anthropic has (effort, adaptive thinking,
-  Anthropic's server-side web tools).
+  Anthropic's server-side web tools), and what an endpoint refuses (a thinking
+  setting, pictures) from then on.
 - OpenAI (GPT) and xAI (Grok): the OpenAI Responses API (GPT-6 models call tools
   only there), through ResponsesClient, which speaks it over plain HTTPS (Python's
   urllib) and turns its answer into the same shape.
@@ -125,6 +126,7 @@ MODELS = dict(BUILTIN)
 DEFAULT_MODEL = 'claude-sonnet-5-5'
 PRICES = {m.id: m.prices for m in MODELS.values()}
 ALIASES = {alias: m.id for m in MODELS.values() for alias in m.aliases}
+ADOPTED = {}  # models this process runs by their id (adopt): use_catalog keeps them offered
 
 # Thinking budget on the Anthropic-compatible endpoints, by the person's effort.
 BUDGETS = {'low': 4000, 'medium': 8000, 'high': 12000, 'xhigh': 16000, 'max': 16000}
@@ -147,6 +149,24 @@ def resolve(name):
         known = ', '.join(sorted(set(MODELS) | set(ALIASES)))
         raise ValueError(f'unknown model {name}: use one of {known}')
     return model
+
+
+def adopt(model_id):
+    """Offer a model the built-in list and the saved catalog do not have, by its id alone:
+    one Refresh found, when the catalog could not be read in this process (the app offered
+    it, then the agent it started did not know it). Only an id of a provider's own family
+    ('gemini-3.8-flash': Google) that is not old (see old()); priced as estimate() does, so
+    a spending limit is never run past. Returns the id; raises ValueError as resolve does."""
+    model_id = str(model_id or '').strip()
+    provider = family_of(model_id)
+    if model_id in MODELS:
+        return model_id
+    if not provider or not usable(provider, model_id) or old(provider, model_id):
+        resolve(model_id)  # raises: unknown model, with the ones there are
+    MODELS[model_id] = ADOPTED[model_id] = Model(model_id, pretty(model_id), provider,
+                                                 estimate(provider, model_id), new=True, estimated=True)
+    PRICES[model_id] = MODELS[model_id].prices
+    return model_id
 
 
 def provider_of(model):
@@ -311,14 +331,44 @@ def open_url(request, host, timeout):
 
 
 # ------------------------------------------------- Anthropic-compatible endpoints
-def _compatible(params):
+NO_PICTURE = '[a picture: this model cannot see images]'
+
+
+def _without_pictures(messages):
+    """The messages with every picture in the person's turns (tool results included) said in words."""
+    def strip(content):
+        if not isinstance(content, list):
+            return content
+        out = []
+        for block in content:
+            if isinstance(block, dict) and block.get('type') == 'image':
+                out.append({'type': 'text', 'text': NO_PICTURE})
+            elif isinstance(block, dict) and block.get('type') == 'tool_result':
+                out.append(dict(block, content=strip(block.get('content'))))
+            else:
+                out.append(block)
+        return out
+    return [dict(m, content=strip(m.get('content'))) if isinstance(m, dict) and m.get('role') == 'user' else m
+            for m in messages]
+
+
+def _has_pictures(messages):
+    return _without_pictures(messages) != list(messages)
+
+
+def _compatible(params, leave_out=()):
     """The request as the compatible endpoints take it: no effort setting or adaptive
-    thinking (thinking with a budget instead), no Anthropic server tools."""
+    thinking (thinking with a budget instead), no Anthropic server tools; and without
+    what this endpoint refused before (leave_out: 'thinking', 'pictures')."""
     params = dict(params)
     effort = (params.pop('output_config', None) or {}).get('effort', 'high')
-    if params.get('thinking'):
+    if params.get('thinking') and 'thinking' not in leave_out:
         budget = BUDGETS.get(effort, 12000)
         params['thinking'] = {'type': 'enabled', 'budget_tokens': min(budget, int(params.get('max_tokens', 20000)) - 1000)}
+    else:
+        params.pop('thinking', None)
+    if 'pictures' in leave_out:
+        params['messages'] = _without_pictures(params.get('messages') or [])
     params['tools'] = [t for t in params.get('tools') or [] if 'input_schema' in t]
     if not params['tools']:
         params.pop('tools')
@@ -327,13 +377,54 @@ def _compatible(params):
     return params
 
 
+# What says a feature is not taken at all, not that a value of it is wrong ("budget_tokens must
+# be less than max_tokens", "image exceeds the maximum allowed size": those are raised).
+UNSUPPORTED = re.compile(r"not (?:be )?supported|unsupported|does(?: not|n't) (?:support|accept|take)|"
+                         r"(?:is|are) not (?:allowed|accepted|available|enabled)|cannot (?:accept|process|read|see)|"
+                         r"text[- ]only|only (?:supports? |accepts? )?text")
+A_VALUE = re.compile(r"size|large|exceed|dimension|pixel|format|mime|media_type|too many|at most|maximum|"
+                     r"must be|less than|greater than|between|range|corrupt|decode|encod|base64|"
+                     r"(?:image|file|content|media)[ _/-]?type|image/|\b(?:png|jpe?g|webp|gif|bmp|heic|tiff?)\b")
+# A refusal about pictures: one that names them, or says the model takes text alone.
+PICTURES = re.compile(r"image|picture|vision|multimodal|modalit|text[- ]only|only (?:supports? |accepts? )?text")
+
+
+def refused(message, request):
+    """What a 400 from a compatible endpoint says it does not take at all, of what the
+    request sent: 'thinking' (Kimi K3.1 always thinks and may refuse the setting),
+    'pictures' (a text-only model: Alibaba lists Qwen3.8 Max as text only), or None:
+    also for a wrong value of either (an oversized picture, a picture type it does not take
+    such as image/webp, a budget too high): those are raised, the other pictures still sent."""
+    text = str(message or '').lower()
+    if not UNSUPPORTED.search(text) or A_VALUE.search(text):
+        return None
+    if 'thinking' in request and re.search(r'thinking|budget_tokens', text):
+        return 'thinking'
+    if _has_pictures(request.get('messages') or []) and PICTURES.search(text):
+        return 'pictures'
+    return None
+
+
 class CompatClient:
-    """anthropic.Anthropic on a provider's Anthropic-compatible endpoint."""
+    """anthropic.Anthropic on a provider's Anthropic-compatible endpoint. What the endpoint
+    refuses (a thinking setting, pictures) is left out from then on, and the request sent again."""
 
     def __init__(self, client):
         self._client = client
-        self.messages = SimpleNamespace(create=lambda **params: client.messages.create(**_compatible(params)))
+        self.leave_out = set()
+        self.messages = SimpleNamespace(create=self.create)
         self.beta = SimpleNamespace(messages=self.messages)
+
+    def create(self, **params):
+        while True:
+            request = _compatible(params, self.leave_out)
+            try:
+                return self._client.messages.create(**request)
+            except Exception as e:
+                what = refused(str(e), request) if getattr(e, 'status_code', None) == 400 else None
+                if not what or what in self.leave_out:
+                    raise
+                self.leave_out.add(what)
 
 
 # ------------------------------------------------------------ the Responses API
@@ -946,6 +1037,21 @@ def estimate(provider, model_id):
     return dearest
 
 
+def excluded(catalog, model_id):
+    """Whether a saved catalog (see use_catalog) rules the model out: found gone by a request,
+    retired or about to retire, or not listed by its provider, which answered. adopt() runs no
+    such model: only one the catalog says nothing against (or none could be read)."""
+    catalog = catalog if isinstance(catalog, dict) else {}
+    dead = catalog.get('gone')
+    if isinstance(dead, dict) and model_id in dead:
+        return True
+    entry = (catalog.get('providers') or {}).get(family_of(model_id) or '')
+    if not isinstance(entry, dict) or not isinstance(entry.get('models'), list):
+        return False  # its provider did not answer: nothing known against it
+    row = next((r for r in entry['models'] if isinstance(r, dict) and r.get('id') == model_id), None)
+    return row is None or bool(row.get('retired') or row.get('retiring'))
+
+
 def use_catalog(catalog):
     """The models offered, from the built-in ones and a Refresh (catalog: {'providers':
     {provider: {'models': [list_models rows]} or {'error': text}}, 'gone': {id: why}}). A
@@ -981,6 +1087,17 @@ def use_catalog(catalog):
             offered[model_id] = Model(model_id, row.get('label') or pretty(model_id), provider, prices,
                                       vision=row.get('vision', True) is not False, new=True,
                                       retiring=row.get('retiring') or '', estimated=not row.get('prices'))
+    # A model this process runs by its id stays offered when the settings are read again
+    # (the API keys, the skills switched off: agent_settings.load() calls this), unless the
+    # catalog now rules it out (a request found it gone, say).
+    for model_id, m in list(ADOPTED.items()):
+        if model_id in offered:
+            continue
+        if excluded(catalog, model_id):
+            del ADOPTED[model_id]
+            hidden.append(model_id)
+        else:
+            offered[model_id] = m
     MODELS.clear()
     MODELS.update(offered)
     PRICES.clear()

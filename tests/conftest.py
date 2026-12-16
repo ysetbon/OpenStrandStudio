@@ -16,6 +16,17 @@ _spare = []  # a folder of the tests' own, for a test on macOS that sets no APPD
 
 
 @pytest.fixture(autouse=True)
+def no_model_run_by_its_id_left_over():
+    """A model a test ran by its id (providers.adopt) stays offered for the rest of the
+    process, as it must in the agent: not into the next test."""
+    yield
+    providers = sys.modules.get("openstrand.providers")
+    if providers is not None and getattr(providers, "ADOPTED", None):
+        providers.ADOPTED.clear()
+        providers.use_catalog({})
+
+
+@pytest.fixture(autouse=True)
 def agent_settings_never_the_real_ones(monkeypatch):
     """On macOS the app keeps claude.json in ~/Library whatever APPDATA says, so the tests,
     which give each run an APPDATA folder of its own, would read and write the person's real

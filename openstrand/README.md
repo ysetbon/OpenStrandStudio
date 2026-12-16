@@ -183,7 +183,12 @@ python -m openstrand agent "make the gold ribbons red" --start designs/bracelet.
   exactly as they came. Its function `parameters` refuse an object with no
   properties (400 "should be non-empty for OBJECT type"), so a tool that takes
   nothing sends none and one with an open-ended object goes as full JSON Schema
-  (`parametersJsonSchema`).
+  (`parametersJsonSchema`). An Anthropic-compatible endpoint that refuses the
+  thinking setting (Kimi K3.1 always thinks) or pictures (Alibaba lists Qwen3.8
+  Max as text only) gets the request again without it, and from then on without
+  it (`CompatClient`): pictures are then said in words. A refusal of one
+  picture's type or size (`Unsupported image type: image/webp`) is not one of
+  these: it is raised, and no picture is taken out.
 - **Refresh models** (a button in Settings > Models, and on its own once a day,
   silently: 15 seconds after the app starts, then checked hourly; no window or
   note, only the lists change and the terminal log says what changed) asks each
@@ -205,7 +210,16 @@ python -m openstrand agent "make the gold ribbons red" --start designs/bracelet.
   available"; never one about a parameter, a file or what the key may use,
   `providers.gone`) leaves the list for good (`gone` in
   the saved catalog, kept by later refreshes) and the saved model moves on;
-  the error says which model the app now uses. A model without a published price
+  the error says which model the app now uses. The agent the app starts reads
+  the same list; if it cannot, it says so in its log and still runs a model the
+  app offered when its id is a current one of a provider's (`providers.adopt`,
+  at an estimated price), so a model Refresh found never fails as "unknown
+  model", unless the list says otherwise (`providers.excluded`: found gone,
+  retiring, or no longer listed by its provider). It stays offered for the
+  rest of the run when the settings are read again (the keys, the skills
+  switched off), until a request finds it gone. Typed at the command line, an
+  id it does not know is still an error.
+  A model without a published price
   (only xAI publishes them) gets the price of its provider's dearest built-in
   model (an Opus 2.5 times Sonnet), tagged "price estimated", so a spending limit
   is never run past. The answer is kept in `claude.json`; the agent uses the

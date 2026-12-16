@@ -1,10 +1,14 @@
 """The models of every provider: the requests each client sends (endpoint, key,
 payload) and how their answers come back to the agent, against a local stand-in
 for the providers' APIs (a real HTTP server on this computer, no network)."""
+import contextlib
 import dataclasses
 import json
+import os
+import subprocess
 import sys
 import threading
+import types
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -197,6 +201,94 @@ def test_kimi_deepseek_and_qwen_use_their_anthropic_compatible_endpoints(model, 
     assert body["thinking"] == {"type": "enabled", "budget_tokens": 8000}
     assert body["tools"] and all("input_schema" in t for t in body["tools"])  # no Anthropic server tools
     assert runner.web is False
+
+
+def compat_answer(model):
+    return (200, {"id": "msg_1", "type": "message", "role": "assistant", "model": model, "stop_reason": "end_turn",
+                  "stop_sequence": None, "content": [{"type": "text", "text": "done"}],
+                  "usage": {"input_tokens": 10, "output_tokens": 3}})
+
+
+PICTURE = {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "iVBOR"}}
+
+
+@pytest.mark.parametrize("model, refusal, leave_out", [
+    # Kimi K3.1 always thinks: a thinking setting may be refused.
+    ("kimi-k3.1-pro", "thinking.budget_tokens is not supported for this model", "thinking"),
+    # Alibaba lists Qwen3.8 Max as text only: a picture may be refused.
+    ("qwen3.8-max", "The model does not support image input.", "pictures"),
+])
+def test_a_compatible_endpoint_that_refuses_thinking_or_pictures_is_asked_again_without(model, refusal, leave_out,
+                                                                                        server):
+    anthropic = pytest.importorskip("anthropic")
+    server.answers[:] = [(400, {"type": "error", "error": {"type": "invalid_request_error", "message": refusal}}),
+                         compat_answer(model), compat_answer(model)]
+    client = providers.CompatClient(providers.compatible_sdk(anthropic, "sk-test-key", server.url + "/anthropic"))
+    messages = [{"role": "user", "content": [PICTURE, {"type": "text", "text": "make this knot"}]},
+                {"role": "assistant", "content": [{"type": "tool_use", "id": "t1", "name": "render", "input": {}}]},
+                {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t1",
+                                              "content": [PICTURE, {"type": "text", "text": "rendered"}]}]}]
+    params = dict(model=model, max_tokens=20000, messages=messages, output_config={"effort": "high"},
+                  thinking={"type": "adaptive", "display": "summarized"})
+    assert client.messages.create(**params).content[0].text == "done"
+    first, second = (s["body"] for s in server.seen)
+    assert first["thinking"]["type"] == "enabled" and first["messages"][0]["content"][0]["type"] == "image"
+    if leave_out == "thinking":
+        assert "thinking" not in second and second["messages"] == first["messages"]
+    else:
+        assert second["thinking"] == first["thinking"]
+        assert second["messages"][0]["content"][0] == {"type": "text", "text": providers.NO_PICTURE}
+        assert second["messages"][2]["content"][0]["content"][0] == {"type": "text", "text": providers.NO_PICTURE}
+        assert second["messages"][1] == first["messages"][1]  # the model's own turn: as it was
+    # Remembered: the next request is sent without it at once.
+    client.messages.create(**params)
+    assert len(server.seen) == 3 and server.seen[2]["body"] == second
+    assert client.leave_out == {leave_out} and messages[0]["content"][0] is PICTURE  # the history is not changed
+
+
+@pytest.mark.parametrize("message, what", [
+    ("thinking.budget_tokens is not supported for this model", "thinking"),
+    ("This model does not support thinking", "thinking"),
+    ("The model does not support image input.", "pictures"),
+    ("qwen3.8-max is a text-only model", "pictures"),
+    ("Image input is not supported", "pictures"),
+    # A wrong value, not a feature the endpoint lacks: raised, nothing left out.
+    ("image exceeds the maximum allowed size of 5 MB", None),
+    ("thinking.budget_tokens: must be less than max_tokens", None),
+    ("budget_tokens must be between 1024 and 32000", None),
+    ("image format not supported: image/webp", None),
+    ("Invalid image: could not decode", None),
+    # One picture's type the endpoint does not take: the rest (PNGs) are still sent.
+    ("Unsupported image type: image/webp", None),
+    ("Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', "
+     "'message': 'Unsupported image type: image/webp'}}", None),
+    ("webp images are not supported", None),
+    ("unsupported media type", None),
+    ("Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', "
+     "'message': 'The model does not support image input.'}}", "pictures"),
+    ("max_tokens: must be at most 8192", None),
+])
+def test_only_a_feature_the_endpoint_does_not_take_is_left_out(message, what):
+    request = {"thinking": {"type": "enabled", "budget_tokens": 8000},
+               "messages": [{"role": "user", "content": [PICTURE, {"type": "text", "text": "hi"}]}]}
+    assert providers.refused(message, request) == what
+
+
+def test_a_compatible_endpoint_error_about_something_else_is_not_retried(server):
+    anthropic = pytest.importorskip("anthropic")
+    server.answers[:] = [(400, {"type": "error", "error": {"type": "invalid_request_error",
+                                                           "message": "max_tokens: must be at most 8192"}})]
+    client = providers.CompatClient(providers.compatible_sdk(anthropic, "sk-test-key", server.url + "/anthropic"))
+    with pytest.raises(anthropic.BadRequestError):
+        client.messages.create(model="deepseek-flash", max_tokens=20000, thinking={"type": "adaptive"},
+                               messages=[{"role": "user", "content": [PICTURE]}])
+    assert len(server.seen) == 1 and client.leave_out == set()
+    # A refusal of pictures when none were sent: not something to leave out either.
+    server.answers[:] = [(400, {"type": "error", "error": {"type": "invalid_request_error",
+                                                           "message": "image input is not supported"}})]
+    with pytest.raises(anthropic.BadRequestError):
+        client.messages.create(model="deepseek-flash", max_tokens=20000, messages=[{"role": "user", "content": "hi"}])
+    assert len(server.seen) == 2 and client.leave_out == set()
 
 
 def test_agent_still_uses_anthropic_itself():
@@ -799,3 +891,128 @@ def test_a_saved_old_model_moves_to_its_own_provider_not_to_claude(tmp_path, mon
         assert agent_settings.provider_of(agent_settings.load()["model"]) == "openai"
     finally:
         providers.use_catalog({})
+
+
+@pytest.mark.parametrize("catalog, ruled_out", [
+    ({}, False),  # nothing read
+    ({"providers": {"google": {"error": "timed out"}}}, False),  # its provider did not answer
+    ({"providers": {"google": {"models": [{"id": "gemini-3.8-flash"}]}}}, False),
+    ({"providers": {"google": {"models": [{"id": "gemini-3.8-flash", "retiring": "2027-03-01"}]}}}, True),
+    ({"providers": {"google": {"models": [{"id": "gemini-3.8-flash", "retired": True}]}}}, True),
+    ({"providers": {"google": {"models": [{"id": "gemini-4-neon"}]}}}, True),  # Google no longer lists it
+    ({"gone": {"gemini-3.8-flash": "404: model not found"}}, True),
+    ({"providers": {"openai": {"models": []}}}, False),  # another provider's list
+])
+def test_a_saved_list_that_rules_a_model_out_keeps_it_from_being_run_by_its_id(catalog, ruled_out):
+    assert providers.excluded(catalog, "gemini-3.8-flash") is ruled_out
+
+
+def test_reading_the_settings_again_keeps_a_model_run_by_its_id(monkeypatch):
+    """cli.api_key (the saved keys) and skills.saved_shelf (the skills switched off) read the
+    settings through agent_settings.load(), which offers the models again from the saved list:
+    the model this run adopted must still be there after either, unless the list now rules
+    it out (a request found it gone)."""
+    from openstrand import cli, skills
+    fake = types.SimpleNamespace(load=lambda: (providers.use_catalog({}), {"keys": {}})[1],
+                                 skills_directory=lambda: "")
+    monkeypatch.setitem(sys.modules, "agent_settings", fake)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    providers.adopt("gemini-3.8-flash")
+    with contextlib.suppress(Exception):  # no key: that is not what is asked here
+        cli.api_key("google")
+    skills.saved_shelf()
+    providers.use_catalog({"providers": {"openai": {"models": []}}})  # another provider's list
+    assert "gemini-3.8-flash" in providers.MODELS and "gemini-3.8-flash" in providers.PRICES
+    assert providers.provider_of("gemini-3.8-flash").key == "google"
+    # Found gone by a request (agent_settings.mark_gone): out, and not back with the next read.
+    assert "gemini-3.8-flash" in providers.use_catalog({"gone": {"gemini-3.8-flash": "404"}})
+    providers.use_catalog({})
+    assert "gemini-3.8-flash" not in providers.MODELS and "gemini-3.8-flash" not in providers.PRICES
+
+
+def test_a_saved_list_that_cannot_be_read_is_told_apart_from_none(tmp_path, monkeypatch):
+    agent_settings = pytest.importorskip("agent_settings")
+    path = tmp_path / "claude.json"
+    monkeypatch.setattr(agent_settings, "settings_path", lambda: str(path))
+    assert agent_settings.read_catalog() == ({}, None)  # nothing saved yet: no problem
+    path.write_text("{not json", encoding="utf-8")
+    found, problem = agent_settings.read_catalog()
+    assert found == {} and problem.split(":")[0] in ("ValueError", "JSONDecodeError")
+    assert agent_settings.catalog() == {}
+    path.write_text(json.dumps({"catalog": {"gone": {"x": "404"}}}), encoding="utf-8")
+    assert agent_settings.read_catalog() == ({"gone": {"x": "404"}}, None)
+    path.write_text(json.dumps({"models_on": True}), encoding="utf-8")
+    assert agent_settings.read_catalog() == ({}, None)  # settings, but no Refresh yet
+    for data, what in (({"catalog": ["gemini-3.8-flash"]}, "the saved model list is a list"),
+                       ([1, 2], "the settings are a list")):
+        path.write_text(json.dumps(data), encoding="utf-8")
+        found, problem = agent_settings.read_catalog()
+        assert found == {} and problem.startswith("TypeError: " + what), problem
+        assert agent_settings.catalog() == {}
+
+
+def test_the_log_says_a_model_run_by_its_id_was_not_found_by_refresh():
+    from openstrand import cli
+    saved = dict(providers.MODELS)
+    try:
+        providers.adopt("gemini-3.8-flash")
+        # The saved list was read but did not have it: not "found by Refresh models".
+        notes = cli._model_notes("gemini-3.8-flash", [], None, True)
+        assert notes[0] == "models found by Refresh models: none"
+        assert notes[1].startswith("gemini-3.8-flash: not in the model list here; run by its id (a Google (Gemini)")
+        assert "found by Refresh" not in notes[1]
+        notes = cli._model_notes("gemini-3.8-flash", [], "OSError: denied", True)
+        assert notes[0] == "the saved model list (Refresh models) could not be read: OSError: denied"
+        assert "found by Refresh" not in notes[1]
+        # Found by Refresh, and in the list here.
+        notes = cli._model_notes("gemini-3.8-flash", ["gemini-3.8-flash"], None, False)
+        assert notes == ["models found by Refresh models: gemini-3.8-flash",
+                         "gemini-3.8-flash: found by Refresh models, price estimated"]
+        assert cli._model_notes("claude-sonnet-5-5", [], None, False) == ["models found by Refresh models: none"]
+    finally:
+        providers.MODELS.clear()
+        providers.MODELS.update(saved)
+        providers.PRICES.pop("gemini-3.8-flash", None)
+
+
+def test_a_model_refresh_found_runs_even_where_the_saved_list_is_not_read():
+    """The app offered gemini-3.8-flash (Refresh found it), but the agent it started did
+    not read that list ("unknown model gemini-3.8-flash"): a current id of a provider's
+    family is taken as it is, at an estimated price; an old or unknown one never."""
+    try:
+        assert "gemini-3.8-flash" not in providers.MODELS
+        assert providers.adopt("gemini-3.8-flash") == "gemini-3.8-flash"
+        model = providers.MODELS["gemini-3.8-flash"]
+        assert model.provider == "google" and model.label == "Gemini 3.8 Flash" and model.new and model.estimated
+        assert agent.PRICES["gemini-3.8-flash"] == providers.estimate("google", "gemini-3.8-flash")
+        assert providers.provider_of("gemini-3.8-flash").key == "google"
+        assert providers.adopt("gemini-4-neon") == "gemini-4-neon"  # already offered: as it is
+        for refused in ("gemini-2.5-flash", "gemini-3.7-flash", "gpt-5", "gemini-embedding-002", "llama-5", ""):
+            with pytest.raises(ValueError, match="unknown model"):
+                providers.adopt(refused)
+    finally:
+        providers.ADOPTED.clear()
+        providers.use_catalog({})
+    assert "gemini-3.8-flash" not in providers.MODELS
+
+
+def test_the_app_runs_a_model_refresh_found_with_skills_on(tmp_path, server):
+    """The agent the app starts (--json-events) with a model its own list does not have
+    (gemini-3.8-flash, found by Refresh models): it runs it by its id, and reading the
+    skills switched off (agent_settings.load(), which offers the models again) must not
+    take it away before the first request ("unknown model gemini-3.8-flash")."""
+    answer = gemini_answer([{"text": "A heart, coming up."}])
+    server.answers[:] = [(200, answer)] * 6  # the answer, and any guesses at the next message
+    env = dict(os.environ, APPDATA=str(tmp_path), GEMINI_API_KEY="AIza-test", OPENSTRAND_TEST_API=server.url,
+               QT_QPA_PLATFORM="offscreen", OPENSTRAND_KEYCHAIN="off")
+    if sys.platform.startswith("darwin"):  # settings_directory() reads ~/Library there, not APPDATA
+        env["HOME"] = str(tmp_path)
+    run = subprocess.run([sys.executable, "-m", "openstrand", "agent", "a heart", "--model", "gemini-3.8-flash",
+                          "--json-events", "--log", "--out-dir", str(tmp_path / "out")],
+                         cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)
+    events = [json.loads(line) for line in run.stdout.splitlines() if line.startswith("{")]
+    assert run.returncode == 0 and events and events[-1]["type"] == "done", run.stdout[-3000:] + run.stderr[-3000:]
+    assert "skills: " in run.stderr + run.stdout  # the skills were read: not --no-skills
+    first = next(s for s in server.seen if s["body"] and "tools" in s["body"])
+    assert first["path"].endswith("/models/gemini-3.8-flash:generateContent")
+    assert first["headers"]["x-goog-api-key"] == "AIza-test"

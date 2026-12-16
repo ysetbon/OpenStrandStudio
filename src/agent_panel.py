@@ -565,9 +565,15 @@ class PromptBox(QTextEdit):
         self.badge = text
         self.show_hint()
 
+    def composing(self):
+        """Japanese or Chinese being typed with an input method and not committed yet: the
+        box's text is still empty, but the grey text must give way, as Qt's own placeholder does."""
+        layout = self.textCursor().block().layout()
+        return bool(layout is not None and layout.preeditAreaText())
+
     def offered(self):
         """What Tab would put in the box now: the guess, else the example; '' while dots show."""
-        if self.toPlainText():
+        if self.toPlainText() or self.composing():
             return ''
         return self.suggestion or ('' if self.waiting else self.hint)
 
@@ -687,7 +693,7 @@ class PromptBox(QTextEdit):
 
     def paintEvent(self, event):
         super().paintEvent(event)
-        if self.toPlainText() or not self.placeholderText():
+        if self.toPlainText() or self.composing() or not self.placeholderText():
             return
         layout, corner, _, rect = self.hint_layout()
         color = self.palette().placeholderText().color()

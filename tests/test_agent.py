@@ -3290,6 +3290,38 @@ def test_the_dots_leave_a_typed_draft_where_it_was_scrolled(window):
     box.clear()
 
 
+def test_the_grey_text_gives_way_to_input_method_typing(window):
+    # Typing Japanese or Chinese with an input method: until it is committed the box's text is
+    # empty, but the example and its badge must not be drawn over the characters being composed.
+    from PyQt5.QtGui import QInputMethodEvent
+    from PyQt5.QtWidgets import QApplication
+    panel = window.agent_panel
+    panel.set_open(True)
+    box = panel.prompt_edit
+    box.clear()
+    box.suggest("")
+    box.set_waiting(False)
+    box.setFocus()
+
+    def compose(text):
+        QApplication.sendEvent(box, QInputMethodEvent(text, []))
+        QApplication.processEvents()
+        return box.viewport().grab().toImage()
+
+    with_hint = compose("にほん")
+    hint = box.hint
+    box.set_hint("")  # the same box with no grey text at all
+    without_hint = compose("にほん")
+    assert box.text() == "" and with_hint == without_hint  # nothing drawn over the composed characters
+    box.set_hint(hint)
+    compose("にほん")
+    assert box.composing() and box.offered() == ""  # and Tab has nothing to take
+    box.set_hint(hint)
+    compose("")  # composition ended without committing: the example is back, for Tab
+    assert not box.composing() and box.offered() == hint
+    box.clear()
+
+
 def test_model_menus_never_say_new_or_price_estimated(window):
     from agent_panel import model_tags, _tr
     import agent_settings

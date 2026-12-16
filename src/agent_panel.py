@@ -604,8 +604,11 @@ class PromptBox(QTextEdit):
 
     def show_hint(self):
         self.setPlaceholderText(self.suggestion or (self.DOTS[self.dots] if self.waiting else self.hint))
-        if self.isVisible():  # hidden, its sizes are not settled yet: resizeEvent fits it when shown
-            self.fit_height()  # an example on two lines makes the box two lines tall
+        # An example on two lines makes the empty box two lines tall. Only the empty box: with a
+        # draft typed, fit_height() would scroll it back to the cursor at each step of the dots.
+        # Hidden, its sizes are not settled yet: resizeEvent fits it when shown.
+        if self.isVisible() and not self.toPlainText():
+            self.fit_height()
         self.viewport().update()
 
     def typed(self):

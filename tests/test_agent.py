@@ -3266,6 +3266,30 @@ def test_the_empty_box_offers_one_of_2000_examples_for_tab(window, tmp_path):
     panel.entries.clear()
 
 
+def test_the_dots_leave_a_typed_draft_where_it_was_scrolled(window):
+    # While the agent works, the dots change every 300 ms; with a long draft in the box they
+    # must not fit the box again, which scrolls the draft back to its cursor.
+    from PyQt5.QtWidgets import QApplication
+    panel = window.agent_panel
+    panel.set_open(True)
+    QApplication.processEvents()
+    box = panel.prompt_edit
+    assert box.isVisible()
+    box.suggest("")
+    box.setText("\n".join(f"line {i}" for i in range(40)))  # the cursor at the end
+    QApplication.processEvents()
+    bar = box.verticalScrollBar()
+    assert bar.maximum() > 0
+    bar.setValue(0)  # read from the top, the cursor still at the end
+    box.set_waiting(True)
+    for _ in range(3):
+        box.next_dots()
+    assert bar.value() == 0
+    box.set_waiting(False)
+    assert bar.value() == 0
+    box.clear()
+
+
 def test_model_menus_never_say_new_or_price_estimated(window):
     from agent_panel import model_tags, _tr
     import agent_settings

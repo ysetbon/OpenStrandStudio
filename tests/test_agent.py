@@ -430,7 +430,7 @@ def test_refresh_models_is_a_button_that_shows_what_the_providers_said(tmp_path,
         assert page.refresh_list.isVisibleTo(page) and page.count_buttons["new"].isChecked()
         assert page.count_buttons["new"].text() == "1 new ▴"
         assert page.refresh_list.title.text() == "New: now in the Model list"
-        assert page.refresh_found["new"] == [("xAI (Grok)", ["Grok 4.8"])]
+        assert page.refresh_found["new"] == [("xAI (Grok)", [("Grok 4.8", "")])]
         assert refresh_tags(page) == [("modelTag", "Grok 4.8")]
         page.refresh_list.close_button.click()
         assert not page.refresh_list.isVisibleTo(page) and not page.count_buttons["new"].isChecked()
@@ -468,7 +468,7 @@ def test_refresh_lists_what_is_no_longer_offered_struck_through(tmp_path, monkey
         assert page.count_buttons["hidden"].text() == "2 no longer offered ▾"
         assert page.refresh_status.isHidden()  # no provider failed, the model did not move: no line
         page.count_buttons["hidden"].click()
-        assert page.refresh_found["hidden"] == [("Google (Gemini)", ["Gemini 4 Hydrogen", "Gemini 2.5 Flash"])]
+        assert page.refresh_found["hidden"] == [("Google (Gemini)", [("Gemini 4 Hydrogen", ""), ("Gemini 2.5 Flash", "")])]
         tags = refresh_tags(page)
         assert tags == [("modelTagGone", "Gemini 4 Hydrogen"), ("modelTagGone", "Gemini 2.5 Flash")]
         assert all(label.font().strikeOut() for label in page.refresh_list.inner.findChildren(type(page.refresh_when))
@@ -492,6 +492,31 @@ def test_refresh_lists_what_is_no_longer_offered_struck_through(tmp_path, monkey
         page.refreshed.disconnect()
         page.refresh_models()
         assert page.refresh_counts.isHidden() and page.refresh_list.isHidden()
+    finally:
+        providers.use_catalog({})
+        agent_settings.save(model=agent_settings.DEFAULT_MODEL)
+
+
+def test_refresh_lists_retiring_models_with_their_date_in_the_language_shown(tmp_path, monkeypatch):
+    from PyQt5.QtWidgets import QApplication
+    app = QApplication.instance() or QApplication([])  # noqa: F841 (kept alive for the page)
+    import agent_settings
+    from agent_panel import AgentSettingsPage
+    from openstrand import providers
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    page = AgentSettingsPage("en")
+    # OpenAI announces GPT-6.1 Sol's shutdown: it stays in the list until then.
+    found = {"refreshed": "2026-12-17 13:16", "providers": {"openai": {"models": [
+        {"id": "gpt-6.1-terra"}, {"id": "gpt-6.1-sol", "retiring": "2027-01-14"}, {"id": "gpt-6-astra"}]}}}
+    try:
+        page.show_refresh(found, None)
+        assert page.refresh_found["retiring"] == [("OpenAI (GPT)", [("GPT-6.1 Sol", "2027-01-14")])]
+        page.count_buttons["retiring"].click()
+        assert refresh_tags(page) == [("modelTag", "GPT-6.1 Sol · retiring 2027-01-14")]
+        # Another language words the open list again: the date's tag too, not only its title.
+        page.retranslate("fr")
+        assert page.count_buttons["retiring"].text() == "1 bientôt retirés ▴"
+        assert refresh_tags(page) == [("modelTag", "GPT-6.1 Sol · retiré le 2027-01-14")]
     finally:
         providers.use_catalog({})
         agent_settings.save(model=agent_settings.DEFAULT_MODEL)

@@ -157,11 +157,13 @@ def model_tags(model, t):
     info = agent_settings.model_info(model)
     if info is None:
         return ''
-    tags = []
-    if info.retiring:
-        tags.append(t('models_tag_retiring_soon') if info.retiring == 'soon'
-                    else t('models_tag_retiring').format(date=info.retiring))
+    tags = [retiring_tag(info.retiring, t)] if info.retiring else []
     return ' · '.join(tags)
+
+
+def retiring_tag(retiring, t):
+    """'retiring 2026-12-01' (or 'retiring soon') in the language t gives."""
+    return t('models_tag_retiring_soon') if retiring == 'soon' else t('models_tag_retiring').format(date=retiring)
 
 
 def menu_style(theme):
@@ -3392,16 +3394,16 @@ def refresh_name(model_id, found):
     return p.pretty(model_id)
 
 
-def refresh_groups(ids, found, t, kind):
-    """[(provider name, [model names])] for a Refresh's new, retiring or hidden ids: the
-    providers in the order the key list has them, each one's models as Refresh found them.
-    A retiring model carries when it retires ('GPT-4o · retiring 2027-01-14')."""
+def refresh_groups(ids, found):
+    """[(provider name, [(model name, when it retires or '')])] for a Refresh's new, retiring
+    or hidden ids: the providers in the order the key list has them, each one's models as
+    Refresh found them. Nothing in it is in a language: the list words it when it shows it."""
+    p = agent_settings.providers
     by_provider = {}
     for model_id in ids:
-        name = refresh_name(model_id, found)
-        if kind == 'retiring':
-            name = ' · '.join(part for part in (name, model_tags(model_id, t)) if part)
-        by_provider.setdefault(agent_settings.provider_of_any(model_id) or '', []).append(name)
+        info = p.MODELS.get(model_id) if p is not None else None
+        entry = (refresh_name(model_id, found), getattr(info, 'retiring', '') or '')
+        by_provider.setdefault(agent_settings.provider_of_any(model_id) or '', []).append(entry)
     order = list(agent_settings.PROVIDERS) + sorted(set(by_provider) - set(agent_settings.PROVIDERS))
     groups = []
     for provider in order:
@@ -3409,6 +3411,14 @@ def refresh_groups(ids, found, t, kind):
             spec = agent_settings.PROVIDERS.get(provider)
             groups.append((spec.name if spec else provider, by_provider[provider]))
     return groups
+
+
+def refresh_words(groups, t, kind):
+    """refresh_groups' groups as the list shows them, in the language t gives: a retiring
+    model with when it retires ('GPT-4o · retiring 2027-01-14')."""
+    return [(provider, [' · '.join((name, retiring_tag(retiring, t))) if kind == 'retiring' and retiring else name
+                        for name, retiring in entries])
+            for provider, entries in groups]
 
 
 class RefreshList(QFrame):
@@ -3461,7 +3471,7 @@ class RefreshList(QFrame):
         box.addWidget(self.why)
 
     def show_groups(self, title, groups, gone=False, why=''):
-        """Fill the list: groups as refresh_groups makes them; gone draws the names struck
+        """Fill the list: groups as refresh_words makes them; gone draws the names struck
         through (models taken out of the list); why is a line under them, or none."""
         self.title.setText(title)
         while self.grid.count():
@@ -4085,7 +4095,7 @@ class AgentSettingsPage(QWidget):
             return
         result = agent_settings.apply_catalog(found)
         self.refresh_found = {'date': found.get('refreshed', ''),
-                              **{kind: refresh_groups(result[kind], found, t, kind) for kind in REFRESH_KINDS}}
+                              **{kind: refresh_groups(result[kind], found) for kind in REFRESH_KINDS}}
         self.show_counts()
         lines = []
         for provider, answer in found['providers'].items():
@@ -4133,7 +4143,8 @@ class AgentSettingsPage(QWidget):
         if kind:
             self.refresh_list.close_button.setToolTip(t('models_list_close'))
             self.refresh_list.close_button.setAccessibleName(t('models_list_close'))
-            self.refresh_list.show_groups(t(f'models_list_{kind}'), found[kind], gone=kind == 'hidden',
+            self.refresh_list.show_groups(t(f'models_list_{kind}'), refresh_words(found[kind], t, kind),
+                                          gone=kind == 'hidden',
                                           why=t('models_hidden_why') if kind == 'hidden' else '')
         self.refresh_list.setVisible(bool(kind))
 

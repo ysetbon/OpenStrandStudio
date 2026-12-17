@@ -211,3 +211,19 @@ def test_the_list_is_read_again_after_a_moment_held(settings, monkeypatch):
     monkeypatch.setattr(agent_settings.time, "sleep", lambda s: None)
     catalog, problem = agent_settings.read_catalog()
     assert refused and problem is None and catalog == FLASH_LIST
+
+
+def test_a_pinned_model_keeps_the_prices_last_listed_when_a_later_read_fails():
+    """Refresh lists the model the agent runs at new prices; a read after that fails: the
+    model stays, at the new prices, not those it had when it was pinned."""
+    try:
+        APP.use_catalog(FLASH_LIST)
+        APP.pin("gemini-3.8-flash")
+        repriced = {"providers": {"google": {"models": [{"id": "gemini-3.8-flash", "prices": [1, 2, 1, 0.1]}]}}}
+        APP.use_catalog(repriced)
+        assert APP.PRICES["gemini-3.8-flash"] == (1, 2, 1, 0.1)
+        APP.use_catalog({})  # the next read failed
+        assert APP.PRICES["gemini-3.8-flash"] == (1, 2, 1, 0.1)
+    finally:
+        APP.ADOPTED.clear()
+        APP.use_catalog({})

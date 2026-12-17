@@ -1102,6 +1102,7 @@ def use_catalog(catalog):
     # catalog now rules it out (a request found it gone, say).
     for model_id, m in list(ADOPTED.items()):
         if model_id in offered:
+            ADOPTED[model_id] = offered[model_id]  # as listed now: a later failed read keeps these prices
             continue
         if excluded(catalog, model_id):
             del ADOPTED[model_id]

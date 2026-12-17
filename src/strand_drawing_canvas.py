@@ -3,6 +3,7 @@ from PyQt5.QtCore import Qt, QPointF, QRectF, QPoint, QRect, QSize, pyqtSignal, 
 from PyQt5.QtGui import QPainter, QColor, QBrush, QPen, QPainterPath, QFont, QFontMetrics, QImage, QPolygonF, QPalette, QPainterPathStroker, QTransform, QRegion
 from render_utils import RenderUtils
 import sound_manager
+import kept_shadows
 from attach_mode import AttachMode
 from move_mode import MoveMode
 from mask_mode import MaskMode  # Add this import
@@ -1955,6 +1956,9 @@ class StrandDrawingCanvas(QWidget):
             painter = QPainter(self)
             RenderUtils.setup_painter(painter, enable_high_quality=True)
         
+        # The shadow shapes of the last paint, while the strands are the same
+        kept_shadow_state = kept_shadows.begin_paint(painter, self) if self._shadows_can_be_kept() else None
+
         # Apply zoom and pan transformation
         painter.save()
         try:
@@ -2924,7 +2928,9 @@ class StrandDrawingCanvas(QWidget):
             delattr(self, '_logged_strands_list')
         if hasattr(self, '_logged_parent_force_highlight'):
             delattr(self, '_logged_parent_force_highlight')
-        
+
+        kept_shadows.end_paint(self, kept_shadow_state)
+
         # If using supersampling, now draw the high-res buffer to the widget
         self._pan_settling = False
         if self.use_supersampling:
@@ -2992,6 +2998,16 @@ class StrandDrawingCanvas(QWidget):
     PAN_CACHE_MARGIN = 0.5  # How far past each edge the picture is drawn, as a share of the canvas
     PAN_CACHE_MAX_BYTES = 200 * 1024 * 1024  # The most memory the wider picture may take
     PAN_SETTLE_MS = 200  # How long after a drag the picture is drawn again, if the drag used up its margin
+
+    def _shadows_can_be_kept(self):
+        """Whether this paint may reuse, and leave behind, shadow shapes
+        (kept_shadows). Not while a strand is being dragged, turned or
+        bent: the shapes change with every paint then."""
+        if not getattr(self, 'shadow_enabled', True):
+            return False
+        mode = getattr(self, 'current_mode', None)
+        return not (getattr(mode, 'is_moving', False) or getattr(mode, 'is_rotating', False)
+                    or getattr(self, 'is_angle_adjusting', False))
 
     def _pan_cache_possible(self):
         """Whether the picture can be drawn wider than the canvas and moved.

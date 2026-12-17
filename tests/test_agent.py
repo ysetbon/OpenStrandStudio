@@ -417,8 +417,23 @@ def test_refresh_models_is_a_button_that_shows_what_the_providers_said(tmp_path,
                 break
             time.sleep(0.02)
         assert page.refresh_button.isEnabled()
-        status = page.refresh_status.text()
-        assert "1 new, 0 retiring, 0 no longer offered" in status and "OpenAI (GPT): Incorrect API key" in status
+        # "Refreshed <date>:" and a button for each count; one of none cannot be opened.
+        assert page.refresh_counts.isVisibleTo(page) and page.refresh_when.text() == "Refreshed 2026-11-07 10:00:"
+        assert {kind: button.text() for kind, button in page.count_buttons.items()} == {
+            "new": "1 new ▾", "retiring": "0 retiring", "hidden": "0 no longer offered"}
+        assert page.count_buttons["new"].isEnabled() and not page.count_buttons["hidden"].isEnabled()
+        assert page.refresh_status.text() == "OpenAI (GPT): Incorrect API key provided"
+        # The count opens the models behind it under the counts, by provider; closed, the
+        # page is as before.
+        assert not page.refresh_list.isVisibleTo(page)
+        page.count_buttons["new"].click()
+        assert page.refresh_list.isVisibleTo(page) and page.count_buttons["new"].isChecked()
+        assert page.count_buttons["new"].text() == "1 new ▴"
+        assert page.refresh_list.title.text() == "New: now in the Model list"
+        assert page.refresh_found["new"] == [("xAI (Grok)", ["Grok 4.8"])]
+        assert refresh_tags(page) == [("modelTag", "Grok 4.8")]
+        page.refresh_list.close_button.click()
+        assert not page.refresh_list.isVisibleTo(page) and not page.count_buttons["new"].isChecked()
         labels = [page.model_combo.itemText(i) for i in range(page.model_combo.count())]
         assert any(label.startswith("Grok 4.8") for label in labels)
         # A model Refresh finds is named plainly: never "new" or "price estimated".
@@ -426,6 +441,60 @@ def test_refresh_models_is_a_button_that_shows_what_the_providers_said(tmp_path,
         assert agent_settings.load()["catalog"]["refreshed"] == "2026-11-07 10:00"
     finally:
         providers.use_catalog({})
+
+
+def refresh_tags(page):
+    """The (kind, name) of each model tag in the open Refresh list, in order."""
+    from PyQt5.QtWidgets import QLabel
+    return [(label.objectName(), label.text()) for label in page.refresh_list.inner.findChildren(QLabel)
+            if label.objectName() in ("modelTag", "modelTagGone")]
+
+
+def test_refresh_lists_what_is_no_longer_offered_struck_through(tmp_path, monkeypatch):
+    from PyQt5.QtWidgets import QApplication
+    app = QApplication.instance() or QApplication([])  # noqa: F841 (kept alive for the page)
+    import agent_settings
+    from agent_panel import AgentSettingsPage
+    from openstrand import providers
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    page = AgentSettingsPage("en")
+    # Google still lists Gemini 2.5 Flash, which is shut down, no longer Gemini 4 Hydrogen,
+    # and newly Gemini 4 Helium.
+    found = {"refreshed": "2026-12-17 13:16", "providers": {"google": {"models": [
+        {"id": "gemini-4-neon"}, {"id": "gemini-4-carbon"}, {"id": "gemini-4-argon"}, {"id": "gemini-2.5-flash"},
+        {"id": "gemini-4-helium"}]}}}
+    try:
+        page.show_refresh(found, None)
+        assert page.count_buttons["hidden"].text() == "2 no longer offered ▾"
+        assert page.refresh_status.isHidden()  # no provider failed, the model did not move: no line
+        page.count_buttons["hidden"].click()
+        assert page.refresh_found["hidden"] == [("Google (Gemini)", ["Gemini 4 Hydrogen", "Gemini 2.5 Flash"])]
+        tags = refresh_tags(page)
+        assert tags == [("modelTagGone", "Gemini 4 Hydrogen"), ("modelTagGone", "Gemini 2.5 Flash")]
+        assert all(label.font().strikeOut() for label in page.refresh_list.inner.findChildren(type(page.refresh_when))
+                   if label.objectName() == "modelTagGone")
+        assert page.refresh_list.why.text().startswith("The provider no longer lists them")
+        # One list at a time: another count's button closes this one.
+        page.count_buttons["new"].click()
+        assert not page.count_buttons["hidden"].isChecked() and page.count_buttons["new"].isChecked()
+        assert refresh_tags(page) == [("modelTag", "Gemini 4 Helium")] and page.refresh_list.why.isHidden()
+        assert page.count_buttons["retiring"].text() == "0 retiring"  # nothing behind it: no list
+        page.open_refresh_list("retiring")
+        assert page.refresh_list.isHidden() and not any(b.isChecked() for b in page.count_buttons.values())
+        page.open_refresh_list("hidden")
+        # A new language names the counts in it, the list left open.
+        page.language = "fr"
+        page.show_counts()
+        assert page.refresh_when.text() == "Actualisé le 2026-12-17 13:16 :"
+        assert page.count_buttons["hidden"].text() == "2 plus proposés ▴" and page.refresh_list.isVisibleTo(page)
+        # A new Refresh starts without the counts until its answer.
+        monkeypatch.setattr(agent_settings, "fetch_catalog", lambda: found)
+        page.refreshed.disconnect()
+        page.refresh_models()
+        assert page.refresh_counts.isHidden() and page.refresh_list.isHidden()
+    finally:
+        providers.use_catalog({})
+        agent_settings.save(model=agent_settings.DEFAULT_MODEL)
 
 
 def test_models_refresh_on_their_own_once_a_day_without_a_word(window, tmp_path, monkeypatch):

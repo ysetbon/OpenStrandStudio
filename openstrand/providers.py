@@ -126,7 +126,7 @@ MODELS = dict(BUILTIN)
 DEFAULT_MODEL = 'claude-sonnet-5-5'
 PRICES = {m.id: m.prices for m in MODELS.values()}
 ALIASES = {alias: m.id for m in MODELS.values() for alias in m.aliases}
-ADOPTED = {}  # models this process runs by their id (adopt): use_catalog keeps them offered
+ADOPTED = {}  # models this process runs (adopt, pin): use_catalog keeps them offered
 
 # Thinking budget on the Anthropic-compatible endpoints, by the person's effort.
 BUDGETS = {'low': 4000, 'medium': 8000, 'high': 12000, 'xhigh': 16000, 'max': 16000}
@@ -166,6 +166,16 @@ def adopt(model_id):
     MODELS[model_id] = ADOPTED[model_id] = Model(model_id, pretty(model_id), provider,
                                                  estimate(provider, model_id), new=True, estimated=True)
     PRICES[model_id] = MODELS[model_id].prices
+    return model_id
+
+
+def pin(model_id):
+    """Keep the model this process runs offered until it ends: a later read of the settings
+    (the skills switched off, an API key) that cannot read the saved list, held for a moment
+    while the app writes the spending, must not take it away mid-run ("unknown model
+    gemini-3.8-flash" after four steps). Only a list that rules it out (see excluded) does."""
+    model_id = resolve(model_id)
+    ADOPTED.setdefault(model_id, MODELS[model_id])
     return model_id
 
 

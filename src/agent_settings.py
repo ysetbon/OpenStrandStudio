@@ -58,13 +58,25 @@ def read_catalog():
     """(catalog, problem): catalog as catalog() gives it ({} when it cannot be read), problem
     what kept it from being read ('OSError: ...', 'ValueError: ...'), or None: no settings
     file yet is no problem (nothing was saved)."""
-    try:
-        with open(settings_path(), 'r', encoding='utf-8') as f:
-            data = json.load(f)
-    except FileNotFoundError:
-        return {}, None
-    except (OSError, ValueError) as e:
-        return {}, f'{type(e).__name__}: {e}'
+    problem = None
+    for attempt in range(READ_TRIES):  # held, or half written, for a moment: as _read does
+        try:
+            with open(settings_path(), 'r', encoding='utf-8') as f:
+                data = json.load(f)
+            break
+        except FileNotFoundError:
+            return {}, None
+        except (OSError, ValueError) as e:
+            problem = f'{type(e).__name__}: {e}'
+        if attempt < READ_TRIES - 1:
+            time.sleep(0.03 * (attempt + 1))
+    else:
+        return {}, problem
+    return _catalog_of(data)
+
+
+def _catalog_of(data):
+    """(catalog, problem) from what claude.json holds, as read_catalog gives them."""
     if not isinstance(data, dict):
         return {}, f'TypeError: the settings are a {type(data).__name__}, not an object'
     found = data.get('catalog')
@@ -80,7 +92,9 @@ def models(data=None):
     when not given)."""
     if providers is None:
         return list(MODELS)
-    providers.use_catalog(catalog())
+    # The list in what was read already (load() reads the file once): a second read could
+    # find the file held while the app writes it, and take every model Refresh found away.
+    providers.use_catalog(_catalog_of(data)[0] if isinstance(data, dict) and 'catalog' in data else catalog())
     china = (_read() if data is None else data).get('allow_china') is True
     return [(m.id, m.label) for m in providers.MODELS.values() if china or not based_in_china(m.provider)]
 

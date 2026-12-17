@@ -86,6 +86,15 @@ def _grown(path: QPainterPath, radius: float) -> QPainterPath:
     return QPainterPath(path).united(stroker.createStroke(path).simplified())
 
 
+# Whether shapes worked out once are painted again without working them out
+# (kept_shadows; False works everything out on every pass, as it always did).
+try:
+    import kept_shadows as _kept_shadows
+except ImportError:
+    from src import kept_shadows as _kept_shadows
+_KEEP_SHAPES = _kept_shadows.MODE != 'off'
+
+
 def _frame_cache(painter):
     """Scratch space for one paint of the canvas: mask geometry and shadow
     paths that every strand's pass would otherwise compute again. It lives on
@@ -273,7 +282,16 @@ def draw_mask_lift_shadow(painter, mask_strand, shadow_color=None, num_steps=3, 
 def _mask_lift_clip(mask_strand, max_blur_radius, cache):
     """Where draw_mask_lift_shadow may paint: the part of the second strand
     that shows when the mask is drawn (only near the mask when part of it is
-    erased)."""
+    erased); once per paint."""
+    if not _KEEP_SHAPES:
+        return _compute_mask_lift_clip(mask_strand, max_blur_radius, cache)
+    key = ('lift_clip', id(mask_strand), float(max_blur_radius))
+    if key not in cache:
+        cache[key] = _compute_mask_lift_clip(mask_strand, max_blur_radius, cache)
+    return cache[key]
+
+
+def _compute_mask_lift_clip(mask_strand, max_blur_radius, cache):
     canvas = mask_strand.canvas
     second = mask_strand.second_selected_strand
     if _piece_of(mask_strand, cache).isEmpty():
@@ -2054,8 +2072,13 @@ def draw_strand_shadow(painter, strand, shadow_color=None, num_steps=3, max_blur
     if cache is None or painter is not None:
         cache = _frame_cache(painter)
     collected_key = ('collected', id(strand), num_steps, float(max_blur_radius), color_to_use.rgba())
-    if collect_only and collected_key in cache:
-        return cache[collected_key]
+    if collected_key in cache and (collect_only or _KEEP_SHAPES):
+        # Worked out already: by a mask earlier in this paint, or by an
+        # earlier paint of the same scene (see kept_shadows).
+        collected = cache[collected_key]
+        if not collect_only and collected is not None:
+            _paint_own_shadow(painter, collected, num_steps, max_blur_radius)
+        return collected if collect_only else None
     
     # Reduced high-frequency logging for performance during moves
     # logging.info(f"Drawing shadow for strand {strand.layer_name} with color {color_to_use.name()} alpha={color_to_use.alpha()}")
@@ -2092,6 +2115,8 @@ def draw_strand_shadow(painter, strand, shadow_color=None, num_steps=3, max_blur
     # the second strand instead of here, underneath it.
     lift_shadow_paths = []
     combined_shadow_path = QPainterPath()
+    core_path = None  # the solid core painted by this pass, once there is one
+    bare = False  # worked out without a layer order (the fallback below)
     has_shadow_content = False
     all_shadow_paths = []
     clip_path = QPainterPath()  # Will collect the union of underlying strand areas to clip the faded shadow
@@ -2182,18 +2207,9 @@ def draw_strand_shadow(painter, strand, shadow_color=None, num_steps=3, max_blur
             combined_shadow_path.setFillRule(Qt.WindingFill)
             
             # Draw shadow (uncommented to actually render the solid shadow core)
+            core_path = combined_shadow_path
             if not collect_only:
-                painter.save()
-                try:
-                    painter.setPen(Qt.NoPen)
-                    painter.setBrush(QBrush(color_to_use))
-
-                    # IMPORTANT: Use SourceOver composition mode to prevent shadow darkening
-                    painter.setCompositionMode(QPainter.CompositionMode_SourceOver)
-                    # Uncommented to fix the missing shadow rendering
-                    painter.drawPath(combined_shadow_path)
-                finally:
-                    painter.restore()
+                _paint_shadow_core(painter, core_path, color_to_use)
             
             # Initialize shadow_paths and all_shadow_paths
             combined_stroke_path = QPainterPath()
@@ -2210,6 +2226,7 @@ def draw_strand_shadow(painter, strand, shadow_color=None, num_steps=3, max_blur
         pass
         # Still use a unified approach even in fallback case
         if not shadow_path.isEmpty():
+            bare = True
             painter.setPen(Qt.NoPen)
             painter.setBrush(QBrush(color_to_use))
             #painter.drawPath(shadow_path)
@@ -2554,90 +2571,130 @@ def draw_strand_shadow(painter, strand, shadow_color=None, num_steps=3, max_blur
                                 'fill_path': fill_path, 'color': QColor(color_to_use),
                                 'clip': QPainterPath(clip_path),
                                 'outlines': list(zip(stroke_receivers, individual_stroke_paths)),
-                                'circles': circle_shadow_path}
+                                'circles': circle_shadow_path,
+                                # What this pass itself paints (_paint_own_shadow).
+                                'core': core_path, 'bare': bare}
         if collect_only:
             return cache[collected_key]
-        if clip_path.isEmpty():
-            # Only a mask partner receives this strand's shadow; the mask paints it.
-            return
-
-        # Reduced high-frequency logging for performance during moves
-        # logging.info(f"Drawing faded shadow for strand {strand.layer_name}")
-        # Draw the combined path with a faded edge effect
-        base_color = color_to_use
-        base_alpha = base_color.alpha()
-        core_color = QColor(base_color)
-
-        # Prepare painter with clipping so the shadow cannot appear where no underlying strand exists
-        painter.save()
-        try:
-            painter.setRenderHint(QPainter.Antialiasing, True)
-            painter.setBrush(Qt.NoBrush)  # We are stroking, not filling
-
-            # --- Add Logging --- 
-            current_comp_mode = painter.compositionMode()
-            # logging.info(f"DrawMaskShadow - Before Clip/Stroke: total_shadow_path empty={total_shadow_path.isEmpty()}, bounds={total_shadow_path.boundingRect()}")
-            # logging.info(f"DrawMaskShadow - Before Clip/Stroke: clip_path empty={clip_path.isEmpty()}, bounds={clip_path.boundingRect()}")
-            # logging.info(f"DrawMaskShadow - Before Clip/Stroke: Painter composition mode={current_comp_mode}")
-            # --- End Logging ---
-
-            # --- Explicitly set composition mode before stroking --- 
-            painter.setCompositionMode(QPainter.CompositionMode_SourceOver)  # Ensure correct blending
-
-            # Apply clipping – use the collected clip_path, or fallback to the shadow path itself
-            if not clip_path.isEmpty():
-                painter.setClipPath(clip_path)
-
-            # Check if path is valid before attempting to stroke
-            if not total_shadow_path.isEmpty():
-                # ------------------------------------------------------------------
-                # NEW: Paint a solid fill for the shadow core so the centre area is
-                #      not left transparent.  This guarantees the interior of the
-                #      shadow uses the same colour/opacity before we add the blurred
-                #      outline.
-                # ------------------------------------------------------------------
-            
-   
-                # --- Wrap stroking in try...except ---
-                try:
-                    for i in range(num_steps):
-                        # Alpha fades from base_alpha down towards zero
-                        # Distribute alpha across steps for smoother look
-                        # Adjusted alpha calculation slightly for potentially better distribution
-                        progress = (float(num_steps - i) / num_steps)
-                        current_alpha = base_alpha * progress * (1.0 / num_steps) * 2.0 # Exponential decay, adjust multiplier
-
-                        # Width increases
-                        current_width = max_blur_radius * (float(i + 1) / num_steps)
-
-                        pen_color = QColor(base_color.red(), base_color.green(), base_color.blue(), max(0, min(255, int(current_alpha))))
-                        pen = QPen(pen_color)
-                        pen.setWidthF(current_width)
-                        pen.setCapStyle(Qt.FlatCap)  # Keep ends squared off
-                        pen.setJoinStyle(Qt.RoundJoin)
-
-                        painter.setPen(pen)
-                        painter.strokePath(total_shadow_path, pen)  # <-- actual drawing: main shadow strokes for normal strands
-                except Exception as stroke_error:
-                    # logging.error(f"DrawMaskShadow - Error during shadow stroking loop: {stroke_error}")
-                    pass
-                # --- End try...except ---
-
-                # logging.info(f"Drew faded shadow stroke path with {num_steps} steps for strand {strand.layer_name} bounds {total_shadow_path.boundingRect()}")
-            else:
-                 # logging.warning(f"Total shadow path became empty unexpectedly for strand {strand.layer_name}, cannot draw faded shadow.")
-                 pass
-
-        finally:
-            painter.restore() # Restore painter state (render hints, brush, composition mode)
+        _paint_shadow_edge(painter, total_shadow_path, clip_path, color_to_use, num_steps, max_blur_radius)
 
     else:
+        # No shadow at all. Remembered like one, so that a mask asking for
+        # it, or a later paint of the same scene, does not work it out again.
+        cache[collected_key] = None
         # ADDED: Create a fallback shadow path when no paths are found
         # logging.warning(f"No shadow paths for strand {getattr(strand, 'layer_name', 'unknown')}, creating fallback")
         # Create a simple shadow based on the strand's own path
         fallback_path = get_proper_masked_strand_path(strand)
         if not fallback_path.isEmpty():
-            all_shadow_paths = [fallback_path]    
+            all_shadow_paths = [fallback_path]
+
+
+def _paint_shadow_core(painter, core_path, color):
+    """The solid middle of a strand's own shadow."""
+    painter.save()
+    try:
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(QBrush(color))
+
+        # IMPORTANT: Use SourceOver composition mode to prevent shadow darkening
+        painter.setCompositionMode(QPainter.CompositionMode_SourceOver)
+        # Uncommented to fix the missing shadow rendering
+        painter.drawPath(core_path)
+    finally:
+        painter.restore()
+
+
+def _paint_own_shadow(painter, collected, num_steps, max_blur_radius):
+    """Paint what a strand's own pass paints, from shapes it worked out
+    before (draw_strand_shadow keeps them under its 'collected' key): the
+    solid core, then the soft edge."""
+    color = collected['color']
+    if collected.get('core') is not None:
+        _paint_shadow_core(painter, collected['core'], color)
+    if collected.get('bare'):
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(QBrush(color))
+    _paint_shadow_edge(painter, collected['stroke_path'], collected['clip'], color, num_steps, max_blur_radius)
+
+
+def _paint_shadow_edge(painter, total_shadow_path, clip_path, color_to_use, num_steps, max_blur_radius):
+    """The soft edge of a strand's own shadow, clipped to the strands it
+    falls on."""
+    if clip_path.isEmpty():
+        # Only a mask partner receives this strand's shadow; the mask paints it.
+        return
+
+    # Reduced high-frequency logging for performance during moves
+    # logging.info(f"Drawing faded shadow for strand {strand.layer_name}")
+    # Draw the combined path with a faded edge effect
+    base_color = color_to_use
+    base_alpha = base_color.alpha()
+    core_color = QColor(base_color)
+
+    # Prepare painter with clipping so the shadow cannot appear where no underlying strand exists
+    painter.save()
+    try:
+        painter.setRenderHint(QPainter.Antialiasing, True)
+        painter.setBrush(Qt.NoBrush)  # We are stroking, not filling
+
+        # --- Add Logging --- 
+        current_comp_mode = painter.compositionMode()
+        # logging.info(f"DrawMaskShadow - Before Clip/Stroke: total_shadow_path empty={total_shadow_path.isEmpty()}, bounds={total_shadow_path.boundingRect()}")
+        # logging.info(f"DrawMaskShadow - Before Clip/Stroke: clip_path empty={clip_path.isEmpty()}, bounds={clip_path.boundingRect()}")
+        # logging.info(f"DrawMaskShadow - Before Clip/Stroke: Painter composition mode={current_comp_mode}")
+        # --- End Logging ---
+
+        # --- Explicitly set composition mode before stroking --- 
+        painter.setCompositionMode(QPainter.CompositionMode_SourceOver)  # Ensure correct blending
+
+        # Apply clipping – use the collected clip_path, or fallback to the shadow path itself
+        if not clip_path.isEmpty():
+            painter.setClipPath(clip_path)
+
+        # Check if path is valid before attempting to stroke
+        if not total_shadow_path.isEmpty():
+            # ------------------------------------------------------------------
+            # NEW: Paint a solid fill for the shadow core so the centre area is
+            #      not left transparent.  This guarantees the interior of the
+            #      shadow uses the same colour/opacity before we add the blurred
+            #      outline.
+            # ------------------------------------------------------------------
+        
+   
+            # --- Wrap stroking in try...except ---
+            try:
+                for i in range(num_steps):
+                    # Alpha fades from base_alpha down towards zero
+                    # Distribute alpha across steps for smoother look
+                    # Adjusted alpha calculation slightly for potentially better distribution
+                    progress = (float(num_steps - i) / num_steps)
+                    current_alpha = base_alpha * progress * (1.0 / num_steps) * 2.0 # Exponential decay, adjust multiplier
+
+                    # Width increases
+                    current_width = max_blur_radius * (float(i + 1) / num_steps)
+
+                    pen_color = QColor(base_color.red(), base_color.green(), base_color.blue(), max(0, min(255, int(current_alpha))))
+                    pen = QPen(pen_color)
+                    pen.setWidthF(current_width)
+                    pen.setCapStyle(Qt.FlatCap)  # Keep ends squared off
+                    pen.setJoinStyle(Qt.RoundJoin)
+
+                    painter.setPen(pen)
+                    painter.strokePath(total_shadow_path, pen)  # <-- actual drawing: main shadow strokes for normal strands
+            except Exception as stroke_error:
+                # logging.error(f"DrawMaskShadow - Error during shadow stroking loop: {stroke_error}")
+                pass
+            # --- End try...except ---
+
+            # logging.info(f"Drew faded shadow stroke path with {num_steps} steps for strand {strand.layer_name} bounds {total_shadow_path.boundingRect()}")
+        else:
+             # logging.warning(f"Total shadow path became empty unexpectedly for strand {strand.layer_name}, cannot draw faded shadow.")
+             pass
+
+    finally:
+        painter.restore() # Restore painter state (render hints, brush, composition mode)
+
 
 def get_proper_masked_strand_path(strand):
     """

@@ -18,6 +18,7 @@ This document summarizes each Python file under `src/` (excluding `build_env` an
 - `src/documentation/simple_convert.py`: Minimal Markdown-to-HTML converter for the manual.
 - `src/group_layers.py`: Group layer management UI, including grouping widgets and layer selection/move dialogs.
 - `src/import cProfile.py`: Stub script for running the app under `cProfile` and saving profiler output.
+- `src/kept_shadows.py`: Keeps the shadow shapes of the canvas's last paint and reuses them while no strand, setting or layer order has changed.
 - `src/layer_panel.py`: Layer panel UI for add/delete/visibility/lock/color, plus integration with undo/redo.
 - `src/layer_state_manager.py`: Tracks layer order, connections, masked layers, colors, and positions; supports save/load and movement caching.
 - `src/main.py`: Entry point and startup wiring (see entry point flow above).

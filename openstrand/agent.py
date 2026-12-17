@@ -959,8 +959,10 @@ class Agent:
         self.quiet = quiet or contextlib.nullcontext
         self.model = model
         self.label = providers.MODELS[model].label
+        # Its provider, once: a failed request's log line must never look the model up again.
+        self.provider = providers.provider_of(model)
         # Web search and fetch are Anthropic's server tools: Claude only.
-        self.web = web and providers.provider_of(model).api == 'anthropic'
+        self.web = web and self.provider.api == 'anthropic'
         self.effort = effort
         self.plan = plan  # plan mode: research and plan, build nothing
         self.app = app  # an AppClient when the app started the agent: its tabs become tools
@@ -1066,7 +1068,7 @@ class Agent:
                                                         '(an organization setting in the Anthropic Console); '
                                                         'continuing without it.'})
                 return self.call(messages)
-            self.log(f'the {providers.provider_of(self.model).name} API failed: {type(e).__name__}: {short(e)}')
+            self.log(f'the {self.provider.name} API failed: {type(e).__name__}: {short(e)}')
             raise
 
     def count(self, response):
@@ -1179,7 +1181,7 @@ class Agent:
             if brought:
                 prompt += '\n\nSkills read for this request:\n\n' + brought
         content = reference_images(self.model, images) + [{'type': 'text', 'text': prompt}]
-        if len(content) > 1 and providers.provider_of(self.model).api == 'anthropic':
+        if len(content) > 1 and self.provider.api == 'anthropic':
             # The pictures go back with every round: cached after the first, a tenth of the price.
             content[-1]['cache_control'] = {'type': 'ephemeral'}
         messages = [{'role': 'user', 'content': content}]

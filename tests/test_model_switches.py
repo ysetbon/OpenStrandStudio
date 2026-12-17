@@ -158,3 +158,72 @@ def test_settings_that_cannot_be_read_keep_ai_models_off_and_are_never_written_o
     agent_settings.save(models_on=True)
     assert agent_settings.refusal("anthropic") is None and agent_settings.agent_on()
     assert json.load(open(path, encoding="utf-8"))["models_on"] is True
+
+
+FLASH_LIST = {"providers": {"google": {"models": [{"id": m} for m in (
+    "gemini-4-neon", "gemini-4-carbon", "gemini-4-argon", "gemini-4-hydrogen", "gemini-3.8-flash")]}}}
+
+
+def test_the_model_an_agent_runs_stays_when_a_later_read_of_the_list_fails(settings, monkeypatch):
+    """gemini-3.8-flash, found by Refresh models, stopped after four steps with "unknown model
+    gemini-3.8-flash": reading the skills switched off read claude.json again while the app
+    was writing it (Windows holds it for a moment), found no list, and every model Refresh
+    found went with it. The model the agent runs (pin) stays; a list read once is not read again."""
+    settings.parent.mkdir(parents=True, exist_ok=True)
+    settings.write_text(json.dumps({"model": "gemini-3.8-flash", "catalog": FLASH_LIST}), encoding="utf-8")
+    catalog, problem = agent_settings.read_catalog()
+    assert problem is None
+    APP.use_catalog(catalog)
+    assert APP.pin("gemini-3.8-flash") == "gemini-3.8-flash"
+    real_open = open
+
+    def held(path, *a, **k):  # the app is replacing claude.json: every open is refused
+        if str(path) == str(settings):
+            raise PermissionError(13, "The process cannot access the file", str(path))
+        return real_open(path, *a, **k)
+    monkeypatch.setattr("builtins.open", held)
+    monkeypatch.setattr(agent_settings.time, "sleep", lambda s: None)
+    assert agent_settings.read_catalog()[0] == {}  # tried again, and still held
+    agent_settings.load()  # what skills.py does mid-run
+    assert APP.provider_of("gemini-3.8-flash").key == "google"
+    assert "gemini-3.5-flash-lite" not in APP.MODELS  # only the model it runs, not a guess
+
+
+def test_a_list_read_once_is_not_read_again(settings, monkeypatch):
+    settings.parent.mkdir(parents=True, exist_ok=True)
+    settings.write_text(json.dumps({"catalog": FLASH_LIST}), encoding="utf-8")
+    data = agent_settings._read()
+    monkeypatch.setattr(agent_settings, "read_catalog", lambda: pytest.fail("claude.json read a second time"))
+    assert "gemini-3.8-flash" in [m for m, _ in agent_settings.models(data)]
+
+
+def test_the_list_is_read_again_after_a_moment_held(settings, monkeypatch):
+    settings.parent.mkdir(parents=True, exist_ok=True)
+    settings.write_text(json.dumps({"catalog": FLASH_LIST}), encoding="utf-8")
+    real_open, refused = open, []
+
+    def held_once(path, *a, **k):
+        if str(path) == str(settings) and not refused:
+            refused.append(path)
+            raise PermissionError(13, "The process cannot access the file", str(path))
+        return real_open(path, *a, **k)
+    monkeypatch.setattr("builtins.open", held_once)
+    monkeypatch.setattr(agent_settings.time, "sleep", lambda s: None)
+    catalog, problem = agent_settings.read_catalog()
+    assert refused and problem is None and catalog == FLASH_LIST
+
+
+def test_a_pinned_model_keeps_the_prices_last_listed_when_a_later_read_fails():
+    """Refresh lists the model the agent runs at new prices; a read after that fails: the
+    model stays, at the new prices, not those it had when it was pinned."""
+    try:
+        APP.use_catalog(FLASH_LIST)
+        APP.pin("gemini-3.8-flash")
+        repriced = {"providers": {"google": {"models": [{"id": "gemini-3.8-flash", "prices": [1, 2, 1, 0.1]}]}}}
+        APP.use_catalog(repriced)
+        assert APP.PRICES["gemini-3.8-flash"] == (1, 2, 1, 0.1)
+        APP.use_catalog({})  # the next read failed
+        assert APP.PRICES["gemini-3.8-flash"] == (1, 2, 1, 0.1)
+    finally:
+        APP.ADOPTED.clear()
+        APP.use_catalog({})

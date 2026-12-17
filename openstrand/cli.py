@@ -533,6 +533,7 @@ def cmd_agent(args):
         # model Refresh found, though that list could not be read here. Run it all the same
         # when its id is one of a provider's, and not an old one.
         model, adopted = providers.adopt(asked), True
+    providers.pin(model)  # offered until this run ends, whatever later reads of the settings find
     provider = providers.provider_of(model)
     providers.check_allowed(provider.key)  # Settings > Models may forbid it: then nothing is sent
     client = providers.client_for(model, api_key(provider.key))

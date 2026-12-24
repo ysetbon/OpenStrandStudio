@@ -22,10 +22,11 @@ appended to the file named by OPENSTRAND_KEPT_SHADOWS_LOG when that is set.
 """
 import os
 import sys
+from enum import Enum
 
 from PyQt5.QtCore import (QByteArray, QDataStream, QIODevice, QLineF, QObject, QPoint, QPointF, QRect, QRectF,
                           QSize, QSizeF)
-from PyQt5.QtGui import QColor, QPainterPath, QTransform
+from PyQt5.QtGui import QColor, QPainterPath, QPaintDevice, QTransform
 
 MODE = os.environ.get('OPENSTRAND_KEPT_SHADOWS', 'on').strip().lower()
 if MODE not in ('on', 'off', 'check'):
@@ -57,13 +58,19 @@ VIEW_ONLY = frozenset((
 # The same for a strand: whether it is selected.
 STRAND_VIEW_ONLY = frozenset(('_is_selected',))
 
-# Notes shader_utils leaves on a mask for itself. Each one is checked against
-# what it was made from before it is used (_zone_of), so its being there or
-# not never changes a shape.
-STRAND_NOTES = frozenset(('_mask_zone_memo',))
+# Notes the drawing code leaves on a strand for itself while it paints, whose
+# being there or not never changes a shape:
+#   _mask_zone_memo      a mask's zone, checked against what it was made from
+#                        before it is used (shader_utils._zone_of)
+#   _strand_style_cache  the bands and pattern of a strand's style, by its path
+#                        and style (strand_style._cache); no shadow reads it
+# The paint that shows an edit fills them again: read as part of the scene,
+# they would make that paint keep nothing.
+STRAND_NOTES = frozenset(('_mask_zone_memo', '_strand_style_cache'))
 _STRAND_SKIPPED = STRAND_VIEW_ONLY | STRAND_NOTES
 
-# How deep lists and dicts are read by value. Deeper, they count by identity.
+# How deep lists and dicts are read by value. One nested deeper is not read,
+# and counts as changed every time (_unread).
 DEPTH = 6
 
 
@@ -91,10 +98,25 @@ _BY_VALUE = {
 }
 
 
+def _unread(value):
+    """Whether *value* is data that can change in place without the mark
+    seeing it: a list or dict nested too deep, a pen, a polygon, a bytearray.
+    Not so an object the mark follows or only names (a strand, a widget, a
+    mode, a function), nor one of Qt's or Python's constants, nor a picture:
+    no shape is worked out from pixels, and a move leaves one on the canvas
+    (background_cache)."""
+    if isinstance(value, (list, tuple, dict, set, frozenset)):
+        return True
+    if isinstance(value, (QObject, QPaintDevice, type, int, float, str, bytes, Enum)) or callable(value):
+        return False
+    return type(value).__module__.partition('.')[0] in ('PyQt5', 'builtins', 'collections', 'array')
+
+
 def _mark(value, refs, depth=DEPTH):
     """*value* by value where it is plain data, by identity otherwise. An
     object marked by identity is added to *refs*, which the mark's owner
-    keeps: while it lives no other object can take its id."""
+    keeps: while it lives no other object can take its id. Data that can be
+    read neither way (_unread) gets a mark that equals no other."""
     kind = type(value)
     if kind in _PLAIN:
         return value
@@ -109,6 +131,8 @@ def _mark(value, refs, depth=DEPTH):
                               for key, item in value.items()]))
         if isinstance(value, (set, frozenset)):
             return (10, frozenset([_mark(item, refs, depth - 1) for item in value]))
+    if _unread(value):
+        return object()
     refs.append(value)
     return (0, id(value))
 

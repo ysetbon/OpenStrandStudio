@@ -31,6 +31,7 @@ import random
 import sys
 import tempfile
 import weakref
+from collections import deque
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -44,13 +45,15 @@ os.chdir(SRC_DIR)  # the app loads icons relative to src
 
 import pytest
 from PyQt5.QtCore import QEvent, QPoint, QPointF, QRectF, Qt, QTimer
-from PyQt5.QtGui import QColor, QMouseEvent, QPainterPath, QWheelEvent
+from PyQt5.QtGui import QColor, QImage, QMouseEvent, QPainterPath, QPen, QPixmap, QPolygonF, QWheelEvent
 from PyQt5.QtWidgets import QApplication, QWidget
 
+import end_style
 import kept_shadows
 import shader_utils
 from main_window import MainWindow
 from masked_strand import MaskedStrand
+from render_utils import RenderUtils
 from save_load_manager import apply_loaded_strands, load_strands_from_data
 
 APP = QApplication.instance() or QApplication([])
@@ -986,7 +989,7 @@ def test_view_only_names_are_few_and_known(window):
         'current_mode', 'current_mode_name', 'show_grid', 'show_control_points',
         '_kept_shadows', 'kept_shadow_mismatches', 'kept_shadow_uses', '_painting_in_progress'}
     assert kept_shadows.STRAND_VIEW_ONLY == {'_is_selected'}
-    assert kept_shadows.STRAND_NOTES == {'_mask_zone_memo'}
+    assert kept_shadows.STRAND_NOTES == {'_mask_zone_memo', '_strand_style_cache'}
 
 
 # ----------------------------------------------------------------------------
@@ -1023,8 +1026,72 @@ def test_the_mark_holds_on_to_what_it_names_by_identity():
     refs = []
     thing = Thing()
     assert kept_shadows._mark(thing, refs) == (0, id(thing)) and refs == [thing]
-    assert kept_shadows._mark({'deep': [[[[[[[1]]]]]]]}, refs) is not None  # deeper than it reads: by identity
-    assert len(refs) == 2
+    # So are functions, widgets, Qt's constants and pictures: no shape is read from them.
+    for item in (len, QApplication.instance(), Qt.DashLine, QPixmap(4, 4), QImage(4, 4, QImage.Format_RGB32)):
+        assert kept_shadows._mark(item, refs) == kept_shadows._mark(item, refs)
+
+
+def _styles_on(canvas):
+    canvas.strand_style_enabled = True
+
+
+def _ends_styled(canvas):
+    for strand in plain_strands(canvas):
+        for side in (0, 1):
+            strand.set_end_style(side, dict(end_style.default_style(), shape='rounded'))
+    assert sum(len(strand.styled_end_sides()) for strand in plain_strands(canvas)) > 3
+
+
+@pytest.mark.parametrize("prepare", [None, _styles_on, _ends_styled], ids=["plain", "strand styles", "styled ends"])
+def test_the_paint_that_shows_an_edit_leaves_its_shapes(window, prepare):
+    """One paint works the shapes out after an edit, not the one after it
+    too: what a paint notes on a strand for its style is not a change."""
+    canvas = load(window, WOVEN)
+    if prepare is not None:
+        prepare(canvas)
+        canvas.update()
+    settled(canvas)
+    for strand in plain_strands(canvas)[:3]:
+        strand.control_point1 = strand.control_point1 + QPointF(9, 5)
+        strand.update_shape()
+        canvas.update()
+        before = WORKED_OUT[0]
+        picture(canvas)
+        assert WORKED_OUT[0] > before
+        canvas.zoom_factor *= 1.01
+        check(canvas, "the paint after %s changed" % strand.layer_name, reused=True)
+
+
+def test_what_the_mark_cannot_read_counts_as_changed(window):
+    """Data that could change in place without the mark seeing it equals
+    nothing, not even itself: it costs the reuse, never an old shadow."""
+    deep = {'deep': [[[[[[[1]]]]]]]}
+    for item in (deep, QPen(Qt.red), QPolygonF([QPointF(1, 2)]), bytearray(b'ab'), deque([1])):
+        assert kept_shadows._mark(item, []) != kept_shadows._mark(item, []), item
+
+    canvas = load(window, TWISTED)
+    strand = plain_strands(canvas)[2]
+    strand.some_new_property = deep
+    try:
+        canvas.repaint()
+        canvas.repaint()
+        check(canvas, "held by a strand", reused=False)
+    finally:
+        del strand.some_new_property
+    settled(canvas)
+    check(canvas, "and gone again", reused=True)
+
+
+def test_shapes_are_reused_after_a_move_left_its_picture_behind(window):
+    """Moving a strand leaves a QPixmap on the canvas (background_cache)."""
+    canvas = load(window, TWISTED)
+    before = canvas.__dict__.get('background_cache')
+    canvas.background_cache = RenderUtils.create_widget_cache_pixmap(canvas)
+    try:
+        settled(canvas)
+        check(canvas, "with a move's picture on the canvas", reused=True)
+    finally:
+        canvas.background_cache = before
 
 
 # ----------------------------------------------------------------------------

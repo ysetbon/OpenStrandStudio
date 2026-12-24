@@ -27,8 +27,8 @@ from PyQt5.QtCore import (QDate, QEvent, QLocale, QPoint, QPointF, QProcess, QPr
 from PyQt5.QtGui import (QColor, QDesktopServices, QFont, QFontMetrics, QIcon, QImage, QImageReader, QPainter,
                          QPainterPath, QPen, QPixmap, QRegion, QTextDocument, QTextLayout, QTextOption)
 from PyQt5.QtWidgets import (QAction, QActionGroup, QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog,
-                             QGridLayout, QHBoxLayout, QLabel, QLayout, QLineEdit, QMenu, QPushButton, QToolButton,
-                             QSizePolicy, QSpacerItem, QStyle,
+                             QFrame, QGridLayout, QHBoxLayout, QLabel, QLayout, QLineEdit, QMenu, QPushButton,
+                             QScrollArea, QToolButton, QSizePolicy, QSpacerItem, QStyle,
                              QStyleOptionComboBox, QTextBrowser, QTextEdit, QVBoxLayout,
                              QWidget)
 
@@ -157,11 +157,13 @@ def model_tags(model, t):
     info = agent_settings.model_info(model)
     if info is None:
         return ''
-    tags = []
-    if info.retiring:
-        tags.append(t('models_tag_retiring_soon') if info.retiring == 'soon'
-                    else t('models_tag_retiring').format(date=info.retiring))
+    tags = [retiring_tag(info.retiring, t)] if info.retiring else []
     return ' · '.join(tags)
+
+
+def retiring_tag(retiring, t):
+    """'retiring 2026-12-01' (or 'retiring soon') in the language t gives."""
+    return t('models_tag_retiring_soon') if retiring == 'soon' else t('models_tag_retiring').format(date=retiring)
 
 
 def menu_style(theme):
@@ -3370,6 +3372,144 @@ def skill_shelf():
 SKILL_TEMPLATE = getattr(_openstrand_skills(), 'TEMPLATE', '')
 
 
+REFRESH_KINDS = ('new', 'retiring', 'hidden')  # the counts a Refresh shows, each a button
+REFRESH_LIST_HEIGHT = 190  # the open list's most height: past it, it scrolls
+
+
+def refresh_name(model_id, found):
+    """A model's name for the lists Refresh shows: its own while offered or built in, else
+    the label its provider listed it under (found: what the providers said), else one made
+    from its id."""
+    p = agent_settings.providers
+    if p is None:
+        return model_id
+    for table in (p.MODELS, p.BUILTIN):
+        if model_id in table:
+            return table[model_id].label
+    for answer in ((found or {}).get('providers') or {}).values():
+        rows = answer.get('models') if isinstance(answer, dict) else None
+        for row in rows if isinstance(rows, list) else []:
+            if isinstance(row, dict) and row.get('id') == model_id and row.get('label'):
+                return str(row['label'])
+    return p.pretty(model_id)
+
+
+def refresh_groups(ids, found):
+    """[(provider name, [(model name, when it retires or '')])] for a Refresh's new, retiring
+    or hidden ids: the providers in the order the key list has them, each one's models as
+    Refresh found them. Nothing in it is in a language: the list words it when it shows it."""
+    p = agent_settings.providers
+    by_provider = {}
+    for model_id in ids:
+        info = p.MODELS.get(model_id) if p is not None else None
+        entry = (refresh_name(model_id, found), getattr(info, 'retiring', '') or '')
+        by_provider.setdefault(agent_settings.provider_of_any(model_id) or '', []).append(entry)
+    order = list(agent_settings.PROVIDERS) + sorted(set(by_provider) - set(agent_settings.PROVIDERS))
+    groups = []
+    for provider in order:
+        if provider in by_provider:
+            spec = agent_settings.PROVIDERS.get(provider)
+            groups.append((spec.name if spec else provider, by_provider[provider]))
+    return groups
+
+
+def refresh_words(groups, t, kind):
+    """refresh_groups' groups as the list shows them, in the language t gives: a retiring
+    model with when it retires ('GPT-4o · retiring 2027-01-14')."""
+    return [(provider, [' · '.join((name, retiring_tag(retiring, t))) if kind == 'retiring' and retiring else name
+                        for name, retiring in entries])
+            for provider, entries in groups]
+
+
+class RefreshList(QFrame):
+    """The models behind one of Refresh's counts, under the counts: a title with a close
+    button, then a line for each provider, its models as tags that wrap. As tall as its
+    lines up to REFRESH_LIST_HEIGHT, then it scrolls."""
+
+    closed = pyqtSignal()
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName('refreshList')
+        box = QVBoxLayout(self)
+        box.setContentsMargins(0, 0, 0, 0)
+        box.setSpacing(0)
+        head = QHBoxLayout()
+        head.setContentsMargins(10, 4, 4, 4)
+        self.title = QLabel(self)
+        self.title.setStyleSheet('color: gray;')
+        self.title.setWordWrap(True)
+        head.addWidget(self.title, 1)
+        self.close_button = QToolButton(self)
+        self.close_button.setObjectName('refreshListClose')
+        self.close_button.setText('✕')
+        self.close_button.setAutoRaise(True)
+        self.close_button.clicked.connect(self.closed.emit)
+        head.addWidget(self.close_button)
+        box.addLayout(head)
+        self.rule = QFrame(self)
+        self.rule.setObjectName('refreshListRule')
+        self.rule.setFixedHeight(1)
+        box.addWidget(self.rule)
+        self.scroll = QScrollArea(self)
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QFrame.NoFrame)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.inner = QWidget()
+        self.inner.setObjectName('refreshListInner')
+        self.grid = QGridLayout(self.inner)
+        self.grid.setContentsMargins(10, 8, 10, 8)
+        self.grid.setHorizontalSpacing(12)
+        self.grid.setVerticalSpacing(6)
+        self.grid.setColumnStretch(1, 1)
+        self.scroll.setWidget(self.inner)
+        box.addWidget(self.scroll)
+        self.why = QLabel(self)
+        self.why.setWordWrap(True)
+        self.why.setStyleSheet('color: gray;')
+        self.why.setContentsMargins(10, 0, 10, 8)
+        box.addWidget(self.why)
+
+    def show_groups(self, title, groups, gone=False, why=''):
+        """Fill the list: groups as refresh_words makes them; gone draws the names struck
+        through (models taken out of the list); why is a line under them, or none."""
+        self.title.setText(title)
+        while self.grid.count():
+            widget = self.grid.takeAt(0).widget()
+            if widget is not None:  # out of the list now, deleted once Qt is done with it
+                widget.setParent(None)
+                widget.deleteLater()
+        for row, (provider, names) in enumerate(groups):
+            label = QLabel(provider, self.inner)
+            label.setStyleSheet('color: gray;')
+            self.grid.addWidget(label, row, 0, Qt.AlignTop)
+            tags = QWidget(self.inner)
+            flow = FlowLayout(tags, spacing=5)
+            for name in names:
+                tag = QLabel(name, tags)
+                tag.setObjectName('modelTagGone' if gone else 'modelTag')
+                if gone:
+                    font = tag.font()
+                    font.setStrikeOut(True)
+                    tag.setFont(font)
+                flow.addWidget(tag)
+            self.grid.addWidget(tags, row, 1)
+        self.why.setText(why)
+        self.why.setVisible(bool(why))
+        QTimer.singleShot(0, self.fit)
+
+    def fit(self):
+        """As tall as the lines are at this width, up to REFRESH_LIST_HEIGHT."""
+        width = self.scroll.viewport().width() or self.width()
+        layout = self.inner.layout()
+        tall = layout.heightForWidth(width) if layout.hasHeightForWidth() else layout.sizeHint().height()
+        self.scroll.setFixedHeight(max(1, min(tall, REFRESH_LIST_HEIGHT)))
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.fit()
+
+
 class AgentSettingsPage(QWidget):
     """Settings > Models: the switch that turns the agent on or off, each provider's API
     key, the model, web search, the spending limit and what the agent has cost."""
@@ -3461,7 +3601,34 @@ class AgentSettingsPage(QWidget):
         model_row.addWidget(self.refresh_button)
         model_row.addStretch(1)
         layout.addLayout(model_row)
-        self.refresh_status = QLabel(self)
+        # What a Refresh found: "Refreshed <date>:" and a button for each count (new, retiring,
+        # no longer offered). A button opens its models under the row, by provider; the page
+        # is no taller than before until one is opened.
+        self.refresh_counts = QWidget(self)
+        counts_row = QHBoxLayout(self.refresh_counts)
+        counts_row.setContentsMargins(0, 0, 0, 0)
+        counts_row.setSpacing(6)
+        self.refresh_when = QLabel(self.refresh_counts)
+        self.refresh_when.setStyleSheet('color: gray;')
+        counts_row.addWidget(self.refresh_when)
+        self.count_buttons = {}
+        for kind in REFRESH_KINDS:
+            button = QPushButton(self.refresh_counts)
+            button.setObjectName('modelsCount')
+            button.setCheckable(True)
+            button.toggled.connect(lambda on, kind=kind: self.open_refresh_list(kind if on else None))
+            counts_row.addWidget(button)
+            self.count_buttons[kind] = button
+        counts_row.addStretch(1)
+        self.refresh_counts.hide()
+        layout.addWidget(self.refresh_counts)
+        self.refresh_list = RefreshList(self)
+        self.refresh_list.closed.connect(lambda: self.open_refresh_list(None))
+        self.refresh_list.hide()
+        layout.addWidget(self.refresh_list)
+        self.refresh_found = None  # {'date', 'new', 'retiring', 'hidden': [(provider, [names])]}
+        self.refresh_open = None  # the kind whose list is open
+        self.refresh_status = QLabel(self)  # what Refresh is doing, a provider's error, the model it moved to
         self.refresh_status.setWordWrap(True)
         self.refresh_status.setStyleSheet('color: gray;')
         layout.addWidget(self.refresh_status)
@@ -3600,9 +3767,11 @@ class AgentSettingsPage(QWidget):
         saved = agent_settings.load()
         self.fill_models(saved)
         self.refresh_button.setText(t('models_refresh'))
-        if not self.refreshing:
+        if self.refresh_found:
+            self.show_counts()  # in the new language; the status under them stays as it was
+        elif not self.refreshing:
             refreshed = (saved.get('catalog') or {}).get('refreshed')
-            self.refresh_status.setText(t('models_last_refresh').format(date=refreshed) if refreshed
+            self.set_refresh_status(t('models_last_refresh').format(date=refreshed) if refreshed
                                         else t('models_never_refreshed'))
         self.effort_label.setText(t('agent_effort_label'))
         self.effort_hint.setText(t('agent_effort_hint'))
@@ -3641,6 +3810,21 @@ class AgentSettingsPage(QWidget):
                 border: 1px solid {c['border']}; border-radius: 4px; padding: 5px 6px; font-size: 13px; }}
             #agentSettings QLineEdit:focus {{ border: 1px solid {ACCENT}; }}
             #agentSettings QPushButton {{ padding: 5px 14px; height: 18px; min-width: 0px; }}
+            #agentSettings QPushButton#modelsCount {{ padding: 2px 9px; height: 18px; font-size: 13px; }}
+            #agentSettings QPushButton#modelsCount:checked {{ background-color: {c['hover']};
+                border: 1px solid {c['muted']}; }}
+            #agentSettings QPushButton#modelsCount:disabled {{ color: {c['muted']}; }}
+            #agentSettings QFrame#refreshList {{ background-color: {c['log']}; border: 1px solid {c['border']};
+                border-radius: 4px; }}
+            #agentSettings QFrame#refreshList QWidget {{ background-color: {c['log']}; }}
+            #agentSettings QFrame#refreshList QFrame#refreshListRule {{ background-color: {c['border']}; }}
+            #agentSettings QFrame#refreshList QToolButton#refreshListClose {{ color: {c['muted']}; border: none;
+                border-radius: 4px; padding: 2px 6px; }}
+            #agentSettings QFrame#refreshList QToolButton#refreshListClose:hover {{ background-color: {c['hover']}; }}
+            #agentSettings QFrame#refreshList QLabel#modelTag {{ background-color: {c['button']}; color: {c['fg']};
+                border: 1px solid {c['border']}; border-radius: 4px; padding: 1px 7px; font-size: 13px; }}
+            #agentSettings QFrame#refreshList QLabel#modelTagGone {{ color: {c['muted']};
+                border: 1px solid {c['border']}; border-radius: 4px; padding: 1px 7px; font-size: 13px; }}
         """)
         # The drop-downs exactly like Settings > General's Theme: its own style sheet.
         theme_combo = getattr(self.window(), 'theme_combobox', None)
@@ -3888,7 +4072,9 @@ class AgentSettingsPage(QWidget):
         offers now. The asking runs off the main thread; show_refresh takes the answer."""
         self.refreshing = True
         self.refresh_button.setEnabled(False)
-        self.refresh_status.setText(_tr(self.language, 'models_refreshing'))
+        self.refresh_found = None
+        self.show_counts()
+        self.set_refresh_status(_tr(self.language, 'models_refreshing'))
 
         def ask():
             try:
@@ -3902,14 +4088,16 @@ class AgentSettingsPage(QWidget):
         self.refreshing = False
         self.refresh_button.setEnabled(agent_settings.load()['models_on'])
         if error or not found:
-            self.refresh_status.setText(error or '')
+            self.set_refresh_status(error or '')
             return
         if not found.get('providers'):
-            self.refresh_status.setText(t('models_refresh_none'))
+            self.set_refresh_status(t('models_refresh_none'))
             return
         result = agent_settings.apply_catalog(found)
-        lines = [t('models_refreshed').format(date=found.get('refreshed', ''), new=len(result['new']),
-                                              retiring=len(result['retiring']), hidden=len(result['hidden']))]
+        self.refresh_found = {'date': found.get('refreshed', ''),
+                              **{kind: refresh_groups(result[kind], found) for kind in REFRESH_KINDS}}
+        self.show_counts()
+        lines = []
         for provider, answer in found['providers'].items():
             if answer.get('error'):
                 spec = agent_settings.PROVIDERS.get(provider)
@@ -3917,10 +4105,48 @@ class AgentSettingsPage(QWidget):
         if result['switched']:
             lines.append(t('models_switched').format(model=dict(agent_settings.models()).get(result['switched'],
                                                                                               result['switched'])))
-        self.refresh_status.setText('\n'.join(lines))
+        self.set_refresh_status('\n'.join(lines))
         self.fill_models()
         self.show_provider(agent_settings.provider_of(agent_settings.load()['model']))
         self.settings_changed.emit()  # the status line's model menu follows
+
+    def set_refresh_status(self, text):
+        """The line under the counts: shown only when it says something."""
+        self.refresh_status.setText(text)
+        self.refresh_status.setVisible(bool(text))
+
+    def show_counts(self):
+        """The last Refresh's counts, a button each (none before a Refresh, or while one
+        asks); a count of none cannot be opened. An open list stays open."""
+        found = self.refresh_found
+        self.refresh_counts.setVisible(bool(found))
+        if found:
+            self.refresh_when.setText(_tr(self.language, 'models_refreshed_at').format(date=found['date']))
+        self.open_refresh_list(self.refresh_open)
+
+    def open_refresh_list(self, kind):
+        """Open the models behind one count (kind: 'new', 'retiring' or 'hidden') under the
+        counts, or close the list (None). One list at a time: its button stays pressed."""
+        t = lambda k: _tr(self.language, k)
+        found = self.refresh_found
+        if not (kind and found and found.get(kind)):
+            kind = None
+        self.refresh_open = kind
+        for each, button in self.count_buttons.items():
+            count = sum(len(names) for _, names in found[each]) if found else 0
+            arrow = '' if not count else ' ▴' if each == kind else ' ▾'
+            button.blockSignals(True)
+            button.setChecked(each == kind)
+            button.setEnabled(count > 0)
+            button.setText(t(f'models_count_{each}').format(n=count) + arrow)
+            button.blockSignals(False)
+        if kind:
+            self.refresh_list.close_button.setToolTip(t('models_list_close'))
+            self.refresh_list.close_button.setAccessibleName(t('models_list_close'))
+            self.refresh_list.show_groups(t(f'models_list_{kind}'), refresh_words(found[kind], t, kind),
+                                          gone=kind == 'hidden',
+                                          why=t('models_hidden_why') if kind == 'hidden' else '')
+        self.refresh_list.setVisible(bool(kind))
 
     def save_model(self, index):
         model = self.model_combo.itemData(index)

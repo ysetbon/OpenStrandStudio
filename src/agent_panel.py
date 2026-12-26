@@ -1798,10 +1798,10 @@ class AgentPanel(QWidget):
         self.image_row.setVisible(bool(self.image_paths))
         self.show_attach()
 
-    def show_attach(self):
+    def show_attach(self, saved=None):
         """The Image button's words: 'Image', or 'Image 3/10' while images are attached, with
         how many the chosen model takes as its tooltip."""
-        model = agent_settings.load()['model']
+        model = (saved or agent_settings.load())['model']
         count = f' {len(self.image_paths)}/{image_limit(model)}' if self.image_paths else ''
         self.attach_button.setText(_tr(self.language, 'agent_attach') + count)
         self.attach_button.setToolTip(self.images_note(model))
@@ -2424,15 +2424,17 @@ class AgentPanel(QWidget):
         if saved.get(agent_settings.UNREADABLE):  # not what is saved: keep what is shown
             return
         if (saved['model'], saved['effort']) != getattr(self, 'shown_choice', None):
-            self.refresh_controls()
+            self.refresh_controls(saved)
 
-    def refresh_controls(self):
-        """The status line from the saved settings: mode, model, effort, session."""
+    def refresh_controls(self, saved=None):
+        """The status line from the saved settings: mode, model, effort, session. saved: load's
+        answer, when just read. All of it comes from one read: a second could find the file held
+        for a moment, and take the agent for off (which stops a request) on another model."""
         if not hasattr(self, 'mode_button'):
             return
         t = lambda key: _tr(self.language, key)
         c = self.colors
-        saved = agent_settings.load()
+        saved = saved or agent_settings.load()
         if not saved['models_on'] and self.running():
             terminal_log('the agent was turned off in Settings > Models: ending it')
             self.send_or_stop()  # stops it, as Stop does: nothing more goes to the model
@@ -2451,7 +2453,7 @@ class AgentPanel(QWidget):
             f' border: 1px solid rgba({tint.red()}, {tint.green()}, {tint.blue()}, 110); border-radius: 6px;'
             f' padding: 2px 8px; font-weight: bold; font-size: 12px; }}'
             f'QToolButton:hover {{ background-color: rgba({tint.red()}, {tint.green()}, {tint.blue()}, 70); }}')
-        offered = agent_settings.models()
+        offered = agent_settings.models(saved)
         names = dict(offered)
         # The company drop-down lists the providers (and whether each key is still missing,
         # Settings > Models); the model drop-down lists the chosen company's models.
@@ -2494,8 +2496,8 @@ class AgentPanel(QWidget):
             self.effort_menu.addAction(action)
         self.effort_button.setText(t(f'agent_effort_{saved["effort"]}'))
         self.shown_choice = (saved['model'], saved['effort'])
-        self.show_attach()  # the model's number of images may have changed
-        self.show_session()
+        self.show_attach(saved)  # the model's number of images may have changed
+        self.show_session(saved)
 
     def auto_refresh_models(self):
         """The daily Refresh models, in the background and without a word: only when a
@@ -2530,8 +2532,8 @@ class AgentPanel(QWidget):
     def session_left(self):
         return agent_settings.load()['session_limit'] - self.session_spent
 
-    def show_session(self):
-        limit = agent_settings.load()['session_limit']
+    def show_session(self, saved=None):
+        limit = (saved or agent_settings.load())['session_limit']
         spent = self.session_spent + self.run_cost
         self.session_label.setText(_tr(self.language, 'agent_session').format(spent=money(spent),
                                                                                   limit=money(limit)))

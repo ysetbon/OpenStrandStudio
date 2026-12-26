@@ -691,6 +691,17 @@ def test_the_panel_shows_the_model_another_copy_of_the_app_saved(window, monkeyp
         Path(agent_settings.settings_path()).write_text("{", encoding="utf-8")
         panel.follow_saved()
         assert panel.model_button.text() == "Grok 4.7"
+        # Nor when they can be read once and not again: the whole line comes from one read.
+        agent_settings.save(model="claude-haiku-5-5", effort="low", session_limit=20)
+        read, reads = agent_settings._read, []
+
+        def held_after_one_read():
+            reads.append(1)
+            return read() if len(reads) == 1 else {"models_on": False, agent_settings.UNREADABLE: True}
+        monkeypatch.setattr(agent_settings, "_read", held_after_one_read)
+        panel.follow_saved()
+        assert panel.model_button.text() == "Claude Haiku 5.5" and "20" in panel.session_label.text()
+        assert panel.shown_choice == ("claude-haiku-5-5", "low") and len(reads) == 1
     finally:
         monkeypatch.undo()
         panel.hide()

@@ -1728,6 +1728,7 @@ class AgentPanel(QWidget):
 
     def showEvent(self, event):
         super().showEvent(event)
+        self.follow_saved()
         self.watch_layout()  # the canvas is in its column by now
         self.fit_working()
         self.place()
@@ -1743,6 +1744,8 @@ class AgentPanel(QWidget):
             result = super().event(event)
             self.place()
             return result
+        if event.type() == QEvent.WindowActivate:  # back from another copy of the app, say
+            self.follow_saved()
         return super().event(event)
 
     def retranslate(self, language_code):
@@ -2414,6 +2417,15 @@ class AgentPanel(QWidget):
             agent_settings.save(mode=mode)  # plan mode is never kept
         self.refresh_controls()
 
+    def follow_saved(self):
+        """Show the model and effort saved now, when another copy of the app changed them: a
+        request always runs on the saved ones, so the status line must not name others."""
+        saved = agent_settings.load()
+        if saved.get(agent_settings.UNREADABLE):  # not what is saved: keep what is shown
+            return
+        if (saved['model'], saved['effort']) != getattr(self, 'shown_choice', None):
+            self.refresh_controls()
+
     def refresh_controls(self):
         """The status line from the saved settings: mode, model, effort, session."""
         if not hasattr(self, 'mode_button'):
@@ -2481,6 +2493,7 @@ class AgentPanel(QWidget):
             group.addAction(action)
             self.effort_menu.addAction(action)
         self.effort_button.setText(t(f'agent_effort_{saved["effort"]}'))
+        self.shown_choice = (saved['model'], saved['effort'])
         self.show_attach()  # the model's number of images may have changed
         self.show_session()
 
@@ -3742,6 +3755,10 @@ class AgentSettingsPage(QWidget):
         self.storage.setStyleSheet('color: gray;')
         layout.addWidget(self.storage)
         layout.addStretch()
+        self.wheel_scrolls = (self.provider_combo, self.model_combo, self.effort_combo,
+                              self.limit_spin, self.session_spin)
+        for widget in self.wheel_scrolls:
+            widget.installEventFilter(self)
         self.retranslate(language_code)
         self.apply_theme()
 
@@ -3870,6 +3887,14 @@ class AgentSettingsPage(QWidget):
         self.show_choices()  # the status line may have changed the model or effort
         self.show_share()  # the panel's card may have changed it
         self.show_switches()
+
+    def eventFilter(self, obj, event):
+        """The wheel over a drop-down or an amount scrolls the page: Qt would change its value,
+        and each change is saved at once (scrolling past Model put another model in its place)."""
+        if event.type() == QEvent.Wheel and obj in self.wheel_scrolls:
+            event.ignore()  # on to the page's scroll area
+            return True
+        return super().eventFilter(obj, event)
 
     def show_choices(self):
         """Model, effort and the session limit as saved."""

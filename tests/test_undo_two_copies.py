@@ -21,6 +21,7 @@ for folder in (ROOT / "tests", ROOT / "src"):
         sys.path.insert(0, str(folder))
 
 from test_undo_redo_metadata import make_manager
+from undo_redo_manager import UndoRedoManager
 
 COPY = """
 import json, sys
@@ -66,8 +67,10 @@ def test_copies_that_start_in_the_same_second_keep_their_own_steps(tmp_path):
             copy.stdout.close()
 
 
-def test_an_id_still_reads_as_the_time_the_session_began(tmp_path):
+def test_an_id_still_reads_as_the_time_the_session_began(tmp_path, monkeypatch):
     """The History page shows the id as a date, and sorts by it."""
+    # The seconds taken by the tests before this one, in the same process, are not its own.
+    monkeypatch.setattr(UndoRedoManager, "_issued_session_ids", set())
     began = datetime.now().replace(microsecond=0)
     manager, _canvas = make_manager(tmp_path)
     ids = [manager.session_id] + [manager.use_session() for _ in range(3)]

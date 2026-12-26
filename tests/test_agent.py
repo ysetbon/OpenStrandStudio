@@ -643,6 +643,71 @@ def window(tmp_path_factory):
         os.environ["APPDATA"] = old_appdata
 
 
+def test_the_wheel_over_the_models_page_scrolls_it_and_changes_no_setting(window, monkeypatch, tmp_path):
+    """Scrolling the page with the mouse over Model put another model in its place, and saved it."""
+    from PyQt5.QtCore import QPoint, QPointF, Qt
+    from PyQt5.QtGui import QWheelEvent
+    from PyQt5.QtWidgets import QApplication
+    import agent_settings
+    from agent_panel import AgentSettingsPage
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    agent_settings.save(model="claude-haiku-5-5", effort="low", max_cost=3, session_limit=20)
+    page = AgentSettingsPage("en")
+    page.show()
+    QApplication.processEvents()
+    before = Path(agent_settings.settings_path()).read_bytes()
+    for widget in (page.provider_combo, page.model_combo, page.effort_combo, page.limit_spin, page.session_spin):
+        middle = widget.rect().center()
+        wheel = QWheelEvent(QPointF(middle), QPointF(widget.mapToGlobal(middle)), QPoint(), QPoint(0, -120),
+                            Qt.NoButton, Qt.NoModifier, Qt.NoScrollPhase, False)
+        QApplication.sendEvent(widget, wheel)
+        assert not wheel.isAccepted()  # so Qt hands a real one on to the scroll area (not one sent here)
+    assert Path(agent_settings.settings_path()).read_bytes() == before
+    assert page.model_combo.currentData() == "claude-haiku-5-5" and page.provider() == "anthropic"
+    page.model_combo.setCurrentIndex(page.model_combo.findData("grok-4.7"))  # picking still works
+    assert agent_settings.load()["model"] == "grok-4.7"
+    page.close()
+
+
+def test_the_panel_shows_the_model_another_copy_of_the_app_saved(window, monkeypatch, tmp_path):
+    """Its status line named the model it had read before, while requests ran on the saved one."""
+    from PyQt5.QtCore import QEvent
+    from PyQt5.QtWidgets import QApplication
+    import agent_settings
+    panel = window.agent_panel
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    try:
+        panel.hide()
+        agent_settings.save(model="gemini-4-neon", effort="low")
+        panel.refresh_controls()
+        agent_settings.save(model="claude-sonnet-5-5", effort="max")  # the other copy
+        assert panel.model_button.text() == "Gemini 4 Neon"
+        panel.show()  # opened again
+        assert panel.model_button.text() == "Claude Sonnet 5.5" and "ax" in panel.effort_button.text()
+        agent_settings.save(model="grok-4.7")
+        QApplication.sendEvent(window, QEvent(QEvent.WindowActivate))  # open all along: back to this window
+        assert panel.model_button.text() == "Grok 4.7"
+        # Settings that cannot be read just now change nothing shown.
+        Path(agent_settings.settings_path()).write_text("{", encoding="utf-8")
+        panel.follow_saved()
+        assert panel.model_button.text() == "Grok 4.7"
+        # Nor when they can be read once and not again: the whole line comes from one read.
+        agent_settings.save(model="claude-haiku-5-5", effort="low", session_limit=20)
+        read, reads = agent_settings._read, []
+
+        def held_after_one_read():
+            reads.append(1)
+            return read() if len(reads) == 1 else {"models_on": False, agent_settings.UNREADABLE: True}
+        monkeypatch.setattr(agent_settings, "_read", held_after_one_read)
+        panel.follow_saved()
+        assert panel.model_button.text() == "Claude Haiku 5.5" and "20" in panel.session_label.text()
+        assert panel.shown_choice == ("claude-haiku-5-5", "low") and len(reads) == 1
+    finally:
+        monkeypatch.undo()
+        panel.hide()
+        panel.refresh_controls()
+
+
 def unfolded(panel):
     """The transcript's text with every step group and thought opened."""
     for entry in panel.entries:

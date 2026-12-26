@@ -1728,6 +1728,7 @@ class AgentPanel(QWidget):
 
     def showEvent(self, event):
         super().showEvent(event)
+        self.follow_saved()
         self.watch_layout()  # the canvas is in its column by now
         self.fit_working()
         self.place()
@@ -1743,6 +1744,8 @@ class AgentPanel(QWidget):
             result = super().event(event)
             self.place()
             return result
+        if event.type() == QEvent.WindowActivate:  # back from another copy of the app, say
+            self.follow_saved()
         return super().event(event)
 
     def retranslate(self, language_code):
@@ -1795,10 +1798,10 @@ class AgentPanel(QWidget):
         self.image_row.setVisible(bool(self.image_paths))
         self.show_attach()
 
-    def show_attach(self):
+    def show_attach(self, saved=None):
         """The Image button's words: 'Image', or 'Image 3/10' while images are attached, with
         how many the chosen model takes as its tooltip."""
-        model = agent_settings.load()['model']
+        model = (saved or agent_settings.load())['model']
         count = f' {len(self.image_paths)}/{image_limit(model)}' if self.image_paths else ''
         self.attach_button.setText(_tr(self.language, 'agent_attach') + count)
         self.attach_button.setToolTip(self.images_note(model))
@@ -2414,13 +2417,24 @@ class AgentPanel(QWidget):
             agent_settings.save(mode=mode)  # plan mode is never kept
         self.refresh_controls()
 
-    def refresh_controls(self):
-        """The status line from the saved settings: mode, model, effort, session."""
+    def follow_saved(self):
+        """Show the model and effort saved now, when another copy of the app changed them: a
+        request always runs on the saved ones, so the status line must not name others."""
+        saved = agent_settings.load()
+        if saved.get(agent_settings.UNREADABLE):  # not what is saved: keep what is shown
+            return
+        if (saved['model'], saved['effort']) != getattr(self, 'shown_choice', None):
+            self.refresh_controls(saved)
+
+    def refresh_controls(self, saved=None):
+        """The status line from the saved settings: mode, model, effort, session. saved: load's
+        answer, when just read. All of it comes from one read: a second could find the file held
+        for a moment, and take the agent for off (which stops a request) on another model."""
         if not hasattr(self, 'mode_button'):
             return
         t = lambda key: _tr(self.language, key)
         c = self.colors
-        saved = agent_settings.load()
+        saved = saved or agent_settings.load()
         if not saved['models_on'] and self.running():
             terminal_log('the agent was turned off in Settings > Models: ending it')
             self.send_or_stop()  # stops it, as Stop does: nothing more goes to the model
@@ -2439,7 +2453,7 @@ class AgentPanel(QWidget):
             f' border: 1px solid rgba({tint.red()}, {tint.green()}, {tint.blue()}, 110); border-radius: 6px;'
             f' padding: 2px 8px; font-weight: bold; font-size: 12px; }}'
             f'QToolButton:hover {{ background-color: rgba({tint.red()}, {tint.green()}, {tint.blue()}, 70); }}')
-        offered = agent_settings.models()
+        offered = agent_settings.models(saved)
         names = dict(offered)
         # The company drop-down lists the providers (and whether each key is still missing,
         # Settings > Models); the model drop-down lists the chosen company's models.
@@ -2481,8 +2495,9 @@ class AgentPanel(QWidget):
             group.addAction(action)
             self.effort_menu.addAction(action)
         self.effort_button.setText(t(f'agent_effort_{saved["effort"]}'))
-        self.show_attach()  # the model's number of images may have changed
-        self.show_session()
+        self.shown_choice = (saved['model'], saved['effort'])
+        self.show_attach(saved)  # the model's number of images may have changed
+        self.show_session(saved)
 
     def auto_refresh_models(self):
         """The daily Refresh models, in the background and without a word: only when a
@@ -2517,8 +2532,8 @@ class AgentPanel(QWidget):
     def session_left(self):
         return agent_settings.load()['session_limit'] - self.session_spent
 
-    def show_session(self):
-        limit = agent_settings.load()['session_limit']
+    def show_session(self, saved=None):
+        limit = (saved or agent_settings.load())['session_limit']
         spent = self.session_spent + self.run_cost
         self.session_label.setText(_tr(self.language, 'agent_session').format(spent=money(spent),
                                                                                   limit=money(limit)))
@@ -3742,6 +3757,10 @@ class AgentSettingsPage(QWidget):
         self.storage.setStyleSheet('color: gray;')
         layout.addWidget(self.storage)
         layout.addStretch()
+        self.wheel_scrolls = (self.provider_combo, self.model_combo, self.effort_combo,
+                              self.limit_spin, self.session_spin)
+        for widget in self.wheel_scrolls:
+            widget.installEventFilter(self)
         self.retranslate(language_code)
         self.apply_theme()
 
@@ -3870,6 +3889,14 @@ class AgentSettingsPage(QWidget):
         self.show_choices()  # the status line may have changed the model or effort
         self.show_share()  # the panel's card may have changed it
         self.show_switches()
+
+    def eventFilter(self, obj, event):
+        """The wheel over a drop-down or an amount scrolls the page: Qt would change its value,
+        and each change is saved at once (scrolling past Model put another model in its place)."""
+        if event.type() == QEvent.Wheel and obj in self.wheel_scrolls:
+            event.ignore()  # on to the page's scroll area
+            return True
+        return super().eventFilter(obj, event)
 
     def show_choices(self):
         """Model, effort and the session limit as saved."""

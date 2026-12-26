@@ -140,7 +140,9 @@ What it feeds:
 - The undo/redo button tooltips, which name the action they would reverse or replay.
 - The **Recorded actions** list on the Settings → History page: this session's
   activity (edits, undos and redos), or a past session's saved steps.
-- A readable log next to the state files (`<session id>_history.log`).
+- A readable log next to the state files (`<session id>_history.log`). It is made, empty,
+  the moment the session gets its id: that is how two copies of the app that start
+  in the same second know the id is taken, and never write each other's files.
 - `undo_redo_manager.get_history_entries()` / `get_session_journal()` for anything else.
 
 When adding a new property toggle (the walkthrough above), pass an `action` in

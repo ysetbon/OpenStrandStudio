@@ -1,8 +1,9 @@
 from PyQt5.QtWidgets import QWidget
-from PyQt5.QtCore import Qt, QPointF, QRectF, QPoint, pyqtSignal, QTimer
+from PyQt5.QtCore import Qt, QPointF, QRectF, QPoint, QRect, QSize, pyqtSignal, QTimer
 from PyQt5.QtGui import QPainter, QColor, QBrush, QPen, QPainterPath, QFont, QFontMetrics, QImage, QPolygonF, QPalette, QPainterPathStroker, QTransform, QRegion
 from render_utils import RenderUtils
 import sound_manager
+import kept_shadows
 from attach_mode import AttachMode
 from move_mode import MoveMode
 from mask_mode import MaskMode  # Add this import
@@ -217,6 +218,15 @@ class StrandDrawingCanvas(QWidget):
         self.right_button_panning = False  # Whether right-click drag panning is active (any mode)
         self.view_mode_panning = False  # Whether left-click drag panning is active in View mode
         self._pre_right_pan_cursor = None  # Cursor captured before right-click pan starts, restored on release
+        # Pan cache: while the canvas is dragged, the picture already drawn is moved
+        # instead of being drawn again (see _show_pan_cache)
+        self._pan_cache = None  # What render_buffer holds when it was drawn wider than the canvas
+        self._pan_drag_moved = False  # The drag in progress has moved the canvas
+        self._pan_settling = False  # The redraw that follows a drag is due
+        self._picture_changes = 0  # Counts the redraws asked for by anything but a pan
+        self._pan_settle_timer = QTimer(self)
+        self._pan_settle_timer.setSingleShot(True)
+        self._pan_settle_timer.timeout.connect(self._settle_after_pan)
 
         # Canvas boundary tracking (based on zoom history)
         self.min_zoom_achieved = 1.0  # Tracks the minimum zoom level achieved
@@ -1740,6 +1750,9 @@ class StrandDrawingCanvas(QWidget):
         self.pan_start_offset = None
         self.setCursor(Qt.OpenHandCursor if self.pan_mode else Qt.ArrowCursor)
         self.update()
+        # With the hand picked up a drag is next: this paint draws the wider
+        # picture a drag moves, so the first drag has it already
+        self._pan_settling = self.pan_mode
         pass
 
     def exit_pan_mode(self):
@@ -1897,10 +1910,22 @@ class StrandDrawingCanvas(QWidget):
                 return
 
         # Proceed with full painting when not suppressed
+        pan_margin_x = pan_margin_y = 0
+        picture_changes = self._picture_changes
         if self.use_supersampling:
+            # A drag of the canvas only moves the picture already drawn
+            if self._show_pan_cache():
+                return
+            self._pan_cache = None
+            # While the canvas is dragged the picture is drawn wider than the
+            # canvas, so the drag can bring in what lay beyond its edges
+            pan_margin_x, pan_margin_y = self._pan_margin()
             # Create high-resolution buffer for 4x pixel density
             widget_size = self.size()
             buffer_size = widget_size * self.supersampling_factor
+            if pan_margin_x or pan_margin_y:
+                buffer_size = QSize(widget_size.width() + 2 * pan_margin_x,
+                                    widget_size.height() + 2 * pan_margin_y) * int(self.supersampling_factor)
             pass
             
             if (self.render_buffer is None or 
@@ -1923,11 +1948,17 @@ class StrandDrawingCanvas(QWidget):
                 painter.device().setDevicePixelRatio(self.supersampling_factor)
             
             RenderUtils.setup_painter(painter, enable_high_quality=True)
+            if pan_margin_x or pan_margin_y:
+                # The canvas itself starts past the margin
+                painter.translate(pan_margin_x, pan_margin_y)
         else:
             # Standard painting directly to widget
             painter = QPainter(self)
             RenderUtils.setup_painter(painter, enable_high_quality=True)
         
+        # The shadow shapes of the last paint, while the strands are the same
+        kept_shadow_state = kept_shadows.begin_paint(painter, self) if self._shadows_can_be_kept() else None
+
         # Apply zoom and pan transformation
         painter.save()
         try:
@@ -2897,34 +2928,192 @@ class StrandDrawingCanvas(QWidget):
             delattr(self, '_logged_strands_list')
         if hasattr(self, '_logged_parent_force_highlight'):
             delattr(self, '_logged_parent_force_highlight')
-        
+
+        kept_shadows.end_paint(self, kept_shadow_state)
+
         # If using supersampling, now draw the high-res buffer to the widget
+        self._pan_settling = False
         if self.use_supersampling:
-            if self.render_buffer is None or self.render_buffer.isNull():
-                return
-            if not self.isVisible() or self.width() <= 0 or self.height() <= 0:
-                return
-            # Check native window exists without calling winId() (which
-            # forces creation and can trigger recursive paintEvent).
-            if not self.testAttribute(Qt.WA_WState_Created):
-                return
-            try:
-                # Guard: after a modal dialog.exec_(), the top-level window's
-                # native handle may be temporarily invalid. Check before painting.
-                tlw = self.window()
-                if tlw is not None:
-                    wh = tlw.windowHandle()
-                    if wh is not None and not wh.isExposed():
-                        return
-                widget_painter = QPainter(self)
-                if not widget_painter.isActive():
+            if (pan_margin_x or pan_margin_y) and picture_changes == self._picture_changes:
+                # What the buffer holds, for the paints that only move it (see _show_pan_cache)
+                self._pan_cache = {
+                    'origin': (self.pan_offset_x, self.pan_offset_y),
+                    'margin': (pan_margin_x, pan_margin_y),
+                    'zoom': self.zoom_factor,
+                    'size': (self.width(), self.height()),
+                    'factor': int(self.supersampling_factor),
+                }
+            self._blit_render_buffer((pan_margin_x, pan_margin_y) if pan_margin_x or pan_margin_y else None)
+
+    def _blit_render_buffer(self, start=None):
+        """Draw the high-res buffer to the widget. When the buffer was drawn
+        wider than the canvas for a pan, *start* says where in it the canvas
+        starts: (left, top) in canvas pixels."""
+        if self.render_buffer is None or self.render_buffer.isNull():
+            return
+        if not self.isVisible() or self.width() <= 0 or self.height() <= 0:
+            return
+        # Check native window exists without calling winId() (which
+        # forces creation and can trigger recursive paintEvent).
+        if not self.testAttribute(Qt.WA_WState_Created):
+            return
+        try:
+            # Guard: after a modal dialog.exec_(), the top-level window's
+            # native handle may be temporarily invalid. Check before painting.
+            tlw = self.window()
+            if tlw is not None:
+                wh = tlw.windowHandle()
+                if wh is not None and not wh.isExposed():
                     return
-                RenderUtils.setup_painter(widget_painter, enable_high_quality=True)
-                widget_painter.setRenderHint(QPainter.SmoothPixmapTransform, True)
-                widget_painter.drawImage(self.rect(), self.render_buffer, self.render_buffer.rect())
-                widget_painter.end()
-            except Exception:
-                pass
+            widget_painter = QPainter(self)
+            if not widget_painter.isActive():
+                return
+            RenderUtils.setup_painter(widget_painter, enable_high_quality=True)
+            widget_painter.setRenderHint(QPainter.SmoothPixmapTransform, True)
+            source = self.render_buffer.rect()
+            if start is not None:
+                factor = int(self.supersampling_factor)
+                source = QRect(start[0] * factor, start[1] * factor, self.width() * factor, self.height() * factor)
+            widget_painter.drawImage(self.rect(), self.render_buffer, source)
+            widget_painter.end()
+        except Exception:
+            pass
+
+    # ------------------------------------------------------------------
+    # Pan cache
+    #
+    # Dragging the canvas changes nothing but where the picture sits, yet a
+    # full paint works every strand and every shadow out again. So the first
+    # paint of a drag draws the picture wider than the canvas (_pan_margin),
+    # and the paints that follow only move it (_show_pan_cache). Anything that
+    # asks for a redraw (update, repaint) ends that, and so does a drag past
+    # the margin: the next paint is a full one. The picture is kept for the
+    # next drag, and drawn again after a drag that left little of its margin
+    # (_settle_after_pan).
+    # ------------------------------------------------------------------
+    _pan_cache = None
+    _pan_drag_moved = False
+    _pan_settling = False
+    _picture_changes = 0
+    PAN_CACHE_MARGIN = 0.5  # How far past each edge the picture is drawn, as a share of the canvas
+    PAN_CACHE_MAX_BYTES = 200 * 1024 * 1024  # The most memory the wider picture may take
+    PAN_SETTLE_MS = 200  # How long after a drag the picture is drawn again, if the drag used up its margin
+
+    def _shadows_can_be_kept(self):
+        """Whether this paint may reuse, and leave behind, shadow shapes
+        (kept_shadows). Not while a strand is being dragged, turned or
+        bent: the shapes change with every paint then."""
+        if not getattr(self, 'shadow_enabled', True):
+            return False
+        mode = getattr(self, 'current_mode', None)
+        return not (getattr(mode, 'is_moving', False) or getattr(mode, 'is_rotating', False)
+                    or getattr(self, 'is_angle_adjusting', False))
+
+    def _pan_cache_possible(self):
+        """Whether the picture can be drawn wider than the canvas and moved.
+        Not while a strand is moved or rotated (those paints lay their own
+        canvas-sized layers), nor at a supersampling that is not a whole
+        number (a move would not land on whole pixels)."""
+        if not self.use_supersampling:
+            return False
+        factor = self.supersampling_factor
+        if factor < 1 or float(factor) != int(factor):
+            return False
+        mode = getattr(self, 'current_mode', None)
+        if getattr(mode, 'is_moving', False) or getattr(mode, 'is_rotating', False):
+            return False
+        if getattr(self, 'is_angle_adjusting', False):
+            return False
+        return True
+
+    def _pan_margin(self):
+        """How far past the canvas the picture is drawn on each side, in canvas
+        pixels: (0, 0) unless the canvas is being dragged, or was just now."""
+        dragging = self._pan_drag_moved and self.pan_start_pos is not None
+        if not (dragging or self._pan_settling) or not self._pan_cache_possible():
+            return 0, 0
+        width, height = self.width(), self.height()
+        if width <= 0 or height <= 0:
+            return 0, 0
+        factor = int(self.supersampling_factor)
+        share = self.PAN_CACHE_MARGIN
+        # Less of a margin on a large canvas, where the wider picture would take too much memory
+        canvas_bytes = width * height * factor * factor * 4
+        most = (math.sqrt(self.PAN_CACHE_MAX_BYTES / canvas_bytes) - 1) / 2
+        share = min(share, most)
+        if share <= 0:
+            return 0, 0
+        return int(width * share), int(height * share)
+
+    def _show_pan_cache(self):
+        """Paint the canvas by moving the picture already drawn. False when a
+        full paint is needed: there is no such picture, something has asked
+        for a redraw since, the zoom or the canvas size changed, the canvas
+        was dragged past the picture's margin or by part of a pixel."""
+        cache = self._pan_cache
+        if cache is None:
+            return False
+        if self.pan_start_pos is None and not self._pan_settle_timer.isActive():
+            # Only a drag, and the moment after it, are painted this way
+            return False
+        buffer = self.render_buffer
+        if buffer is None or buffer.isNull() or not self._pan_cache_possible():
+            return False
+        factor = cache['factor']
+        margin_x, margin_y = cache['margin']
+        width, height = cache['size']
+        if (factor != int(self.supersampling_factor) or cache['zoom'] != self.zoom_factor
+                or (width, height) != (self.width(), self.height())
+                or buffer.width() != (width + 2 * margin_x) * factor
+                or buffer.height() != (height + 2 * margin_y) * factor):
+            return False
+        moved_x = self.pan_offset_x - cache['origin'][0]
+        moved_y = self.pan_offset_y - cache['origin'][1]
+        whole_x, whole_y = int(round(moved_x)), int(round(moved_y))
+        if abs(moved_x - whole_x) > 1e-6 or abs(moved_y - whole_y) > 1e-6:
+            return False
+        if abs(whole_x) > margin_x or abs(whole_y) > margin_y:
+            return False
+        self._blit_render_buffer((margin_x - whole_x, margin_y - whole_y))
+        return True
+
+    def _pan_moved(self):
+        """A drag moved the canvas: paint it, without asking for the redraw
+        that update() stands for (nothing but the offset has changed)."""
+        self._pan_drag_moved = True
+        self._pan_settle_timer.stop()
+        QWidget.update(self)
+
+    def _pan_released(self):
+        """A drag of the canvas ended: the picture stays as it was moved. For
+        a moment a paint still only moves it (the last move's paint may come
+        after the button is let go); then see _settle_after_pan."""
+        moved, self._pan_drag_moved = self._pan_drag_moved, False
+        if moved and self._pan_cache is not None:
+            self._pan_settle_timer.start(self.PAN_SETTLE_MS)
+
+    def _settle_after_pan(self):
+        """A moment after a drag: draw the picture again around where the
+        drag left the canvas, if the drag used up more than half of its margin
+        on a side, so the next drag has room. Otherwise the picture stays as
+        it is, ready for the next drag: a full paint can take seconds on a
+        large design, and the picture on the canvas is right as it is."""
+        cache = self._pan_cache
+        if cache is None or self.pan_start_pos is not None:
+            return
+        margin_x, margin_y = cache['margin']
+        if (abs(self.pan_offset_x - cache['origin'][0]) * 2 <= margin_x
+                and abs(self.pan_offset_y - cache['origin'][1]) * 2 <= margin_y):
+            return
+        self._pan_cache = None
+        self._pan_settling = True
+        QWidget.update(self)
+
+    def _picture_changed(self):
+        """Something asked for a redraw: the picture drawn for a pan is no
+        longer the canvas's."""
+        self._picture_changes += 1
+        self._pan_cache = None
 
     def _draw_overlays(self, painter):
         """Draw overlay elements like attach mode circles."""
@@ -4455,7 +4644,7 @@ class StrandDrawingCanvas(QWidget):
 
             self.pan_offset_x = new_offset_x
             self.pan_offset_y = new_offset_y
-            self.update()
+            self._pan_moved()
             event.accept()
             return
         
@@ -4537,7 +4726,7 @@ class StrandDrawingCanvas(QWidget):
 
             self.pan_offset_x = new_offset_x
             self.pan_offset_y = new_offset_y
-            self.update()
+            self._pan_moved()
             event.accept()
             return
 
@@ -4546,7 +4735,7 @@ class StrandDrawingCanvas(QWidget):
             delta = event.pos() - self.pan_start_pos
             self.pan_offset_x = self.pan_start_offset.x() + delta.x()
             self.pan_offset_y = self.pan_start_offset.y() + delta.y()
-            self.update()
+            self._pan_moved()
             event.accept()
             return
 
@@ -4555,7 +4744,7 @@ class StrandDrawingCanvas(QWidget):
             delta = event.pos() - self.pan_start_pos
             self.pan_offset_x = self.pan_start_offset.x() + delta.x()
             self.pan_offset_y = self.pan_start_offset.y() + delta.y()
-            self.update()
+            self._pan_moved()
             event.accept()
             return
 
@@ -4595,6 +4784,7 @@ class StrandDrawingCanvas(QWidget):
         if event.button() == Qt.MiddleButton:
             self.pan_start_pos = None
             self.pan_start_offset = None
+            self._pan_released()
             self.setCursor(Qt.CrossCursor if self.mask_edit_mode else Qt.ArrowCursor)
             event.accept()
             return
@@ -4647,6 +4837,7 @@ class StrandDrawingCanvas(QWidget):
         if self.pan_mode and event.button() == Qt.LeftButton:
             self.pan_start_pos = None
             self.pan_start_offset = None
+            self._pan_released()
             self.setCursor(Qt.OpenHandCursor)
             event.accept()
             return
@@ -4662,6 +4853,7 @@ class StrandDrawingCanvas(QWidget):
             self.view_mode_panning = False
             self.pan_start_pos = None
             self.pan_start_offset = None
+            self._pan_released()
             self.setCursor(Qt.OpenHandCursor)
             self._update_pan_button_icon(False)
             event.accept()
@@ -4672,6 +4864,7 @@ class StrandDrawingCanvas(QWidget):
             self.right_button_panning = False
             self.pan_start_pos = None
             self.pan_start_offset = None
+            self._pan_released()
             if self._pre_right_pan_cursor is not None:
                 self.setCursor(self._pre_right_pan_cursor)
                 self._pre_right_pan_cursor = None
@@ -6968,6 +7161,7 @@ class StrandDrawingCanvas(QWidget):
                 abs(point1.y() - point2.y()) <= tolerance)
 
     def update(self):
+        self._picture_changed()
         if getattr(self, "_painting_in_progress", False):
             # Never mutate attachment state from inside an active paint. Just queue
             # a normal async redraw and let the current frame finish first.
@@ -6994,6 +7188,7 @@ class StrandDrawingCanvas(QWidget):
             super().update()
 
     def repaint(self, *args):
+        self._picture_changed()
         if getattr(self, "_painting_in_progress", False):
             # Fall back to an async update when a paint is already active so we
             # do not recurse into paintEvent.

@@ -407,14 +407,33 @@ class UndoRedoManager(QObject):
         one's files and the History page would keep only one of them. A taken
         id moves on a second, so the ids still read as times and sort in the
         order the sessions began.
+
+        Another copy of the app shares the folder and may ask in the same
+        second, so an id is also claimed on disk (_claim_session_id).
         """
         moment = datetime.now()
         while True:
             session_id = moment.strftime("%Y%m%d%H%M%S")
-            if session_id not in UndoRedoManager._issued_session_ids and not self._session_files(session_id):
+            if (session_id not in UndoRedoManager._issued_session_ids and not self._session_files(session_id)
+                    and self._claim_session_id(session_id)):
                 UndoRedoManager._issued_session_ids.add(session_id)
                 return session_id
             moment += timedelta(seconds=1)
+
+    def _claim_session_id(self, session_id):
+        """Whether *session_id* is this manager's: False when its log already
+        exists, because another copy of the app, or an earlier run, has it.
+
+        The session's log is made here, empty, in the one step that only one
+        process can win ("x": create, or fail if it is there). Where no file
+        can be made at all, nobody can write states either: the id is given."""
+        try:
+            with open(self._journal_path_of(session_id), "x", encoding="utf-8"):
+                return True
+        except FileExistsError:
+            return False
+        except OSError:
+            return True
 
     def _session_files(self, session_id):
         """The state files of one session on disk, as (step, path), by step."""
@@ -471,7 +490,11 @@ class UndoRedoManager(QObject):
         session's id mid-run, and a path frozen at construction would keep
         appending this session's lines to the old session's log.
         """
-        return os.path.join(self.temp_dir, f"{self.session_id}_history.log")
+        return self._journal_path_of(self.session_id)
+
+    def _journal_path_of(self, session_id):
+        """The log of one session (see journal_path)."""
+        return os.path.join(self.temp_dir, f"{session_id}_history.log")
 
     def _get_state_filename(self, step):
         """Generate a filename for the specified step."""

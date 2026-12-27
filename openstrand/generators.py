@@ -46,6 +46,34 @@ def _serialize(scene):
     return serialize_project_state(scene.strands, scene.groups, canvas)
 
 
+def _ring_room(leads, bights, inner):
+    """The widest cord (its outline included) for which no two crossings of the ring touch.
+
+    The ring is r = mean + swing * cos(phase); the cord crosses itself wherever the phase is a
+    multiple of pi / leads that is not one of pi. The two parts meet there at the same angle on
+    either side of the rim's direction, so their overlap reaches (1 + |cos a|) / (2 sin a) cord
+    widths along each of them, a being the angle between them.
+    """
+    mean, swing = (TURKS_OUTER + inner) / 2, (TURKS_OUTER - inner) / 2
+
+    def radius(phase):
+        return mean + swing * math.cos(phase)
+
+    def slope(phase):
+        return -swing * bights / leads * math.sin(phase)
+
+    def reach(j):
+        angle = 2 * abs(math.atan2(slope(j * math.pi / leads), radius(j * math.pi / leads)))
+        return (1 + abs(math.cos(angle))) / (2 * math.sin(angle))
+
+    def along(a, b, parts=24):
+        step = (b - a) * math.pi / leads / parts
+        middles = [a * math.pi / leads + (k + 0.5) * step for k in range(parts)]
+        return sum(math.hypot(radius(p), slope(p)) for p in middles) * step * leads / bights
+    passes = [j for j in range(1, 2 * leads + 2) if j % leads]
+    return min(along(a, b) / (reach(a) + reach(b)) for a, b in zip(passes, passes[1:]))
+
+
 def turks_head(leads, bights, color, width=None, inner=None):
     """A Turk's head ring knot woven over and under: leads turns, bights loops on the rim."""
     if not (2 <= leads <= 7 and 2 <= bights <= 13):
@@ -64,19 +92,46 @@ def turks_head(leads, bights, color, width=None, inner=None):
         data, _, _ = sample(name)
         edit.recolor(data, {1: color})
         return data, [], name
-    if inner is None:
-        inner = sample_inner or max(50, min(220, round(TURKS_OUTER * (1 - 2.1 / bights))))
-    if width is None:
-        width = sample_width or max(14, min(30, round(36 - 2.8 * bights)))
-    if not 0 < inner < TURKS_OUTER - width:
-        raise ValueError(f'--inner must be between 1 and {TURKS_OUTER - width - 1}')
+    if inner is not None and width is not None:
+        shapes = [(inner, width)]
+    elif sample_inner:
+        shapes = [(inner or sample_inner, width or sample_width)]
+    else:
+        # As thick as the ring has room for. When that still comes out crowded, thinner or
+        # with a wider hole: the fitted curve strays a little from the ring it is fitted to.
+        radii = [inner] if inner is not None else range(40, 241, 5)
+        room, tightest = max((_ring_room(leads, bights, r), r) for r in radii if 0 < r < TURKS_OUTER)
+        shapes = []
+        for wider, share, most in ((0, 1.0, 30), (20, 0.9, 24), (40, 0.8, 20), (0, 0.6, 14), (30, 0.6, 12)):
+            r = inner if inner is not None else tightest + wider
+            w = width or max(10, min(most, round(_ring_room(leads, bights, r) * share - 8)))
+            if (r, w) not in shapes:
+                shapes.append((r, w))
+    for inner, width in shapes:
+        if not 0 < inner < TURKS_OUTER - width:
+            raise ValueError(f'--inner must be between 1 and {TURKS_OUTER - width - 1:g}')
     application()
     import generate_creative_samples as g
     from generate_knot_samples import turks_head as ring
-    scene = g.Scene(f'turks_head_{leads}x{bights}')
-    scene.cord(ring(leads, bights, inner, TURKS_OUTER), color, "Turk's head", width, closed=True)
-    scene.interlace(g.woven())
-    return _serialize(scene), scene.warnings, None
+    from . import masks
+    best, fewest = None, None
+    for k, (inner, width) in enumerate(shapes):
+        scene = g.Scene(f'turks_head_{leads}x{bights}')
+        scene.cord(ring(leads, bights, inner, TURKS_OUTER), color, "Turk's head", width, closed=True)
+        try:
+            scene.interlace(g.woven())
+        except AssertionError:  # the fitter found no way through at this size: the next one
+            if best is None and k == len(shapes) - 1:
+                raise ValueError(f'the fitter cannot build {leads} leads and {bights} bights this way: '
+                                 'try another width or inner radius') from None
+            continue
+        data = _serialize(scene)
+        crowded = len(scene.warnings) + len(masks.check(data)['problems'])
+        if best is None or crowded < fewest:
+            best, fewest = (data, scene.warnings, None), crowded
+        if not crowded:
+            break
+    return best
 
 
 def heart(color, width=26):

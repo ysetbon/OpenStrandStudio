@@ -1,0 +1,27 @@
+{
+ "name": "trinity knot",
+ "cords": [
+  {
+   "label": "Triquetra",
+   "color": "jade",
+   "width": 30,
+   "closed": true,
+   "x": "600 + 110*(sin(t) + 2*sin(2*t))",
+   "y": "420 + 110*(cos(t) - 2*cos(2*t))",
+   "t0": 0,
+   "t1": "2*pi"
+  },
+  {
+   "label": "Ring",
+   "color": "gold",
+   "width": 26,
+   "closed": true,
+   "shape": "circle",
+   "radius": 255,
+   "center": [
+    600,
+    420
+   ]
+  }
+ ]
+}

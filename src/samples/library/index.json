@@ -30,6 +30,10 @@
    "title": "Knot table"
   },
   {
+   "key": "celtic",
+   "title": "Celtic & symbols"
+  },
+  {
    "key": "links",
    "title": "Links"
   },
@@ -955,6 +959,396 @@
    "file": "designs/l_prime_knot_7_7.json.gz",
    "steps": [],
    "thumb": "thumbs/l_prime_knot_7_7.png"
+  },
+  {
+   "id": "l_stockinette_stitch",
+   "shelf": "yarn",
+   "title": "Stockinette stitch",
+   "also": [
+    "stockinette",
+    "stocking stitch",
+    "stocking knit",
+    "jersey stitch",
+    "jersey knit",
+    "knit fabric",
+    "knitted fabric",
+    "knit side"
+   ],
+   "about": "Knitted fabric seen from the right side: knit one row and purl the next, so every stitch is a knit stitch on this side and shows as a V.",
+   "file": "designs/l_stockinette_stitch.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_stockinette_stitch.png"
+  },
+  {
+   "id": "l_reverse_stockinette_stitch",
+   "shelf": "yarn",
+   "title": "Reverse stockinette stitch",
+   "also": [
+    "purl fabric",
+    "purl side",
+    "purl stitch fabric",
+    "reverse stocking stitch",
+    "purl bumps",
+    "back of stockinette"
+   ],
+   "about": "The purl side of knitted fabric: every stitch is a purl stitch, and the yarn between and over the stitches shows as rows of bumps.",
+   "file": "designs/l_reverse_stockinette_stitch.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_reverse_stockinette_stitch.png"
+  },
+  {
+   "id": "l_garter_stitch",
+   "shelf": "yarn",
+   "title": "Garter stitch",
+   "also": [
+    "garter",
+    "garter fabric",
+    "knit every row"
+   ],
+   "about": "Knit every row: seen from one side, rows of knit stitches and rows of purl stitches take turns and make ridges.",
+   "file": "designs/l_garter_stitch.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_garter_stitch.png"
+  },
+  {
+   "id": "l_rib_1x1",
+   "shelf": "yarn",
+   "title": "1x1 rib",
+   "also": [
+    "rib stitch",
+    "ribbing",
+    "single rib",
+    "one by one rib",
+    "knit one purl one",
+    "k1 p1 rib",
+    "1x1 ribbing"
+   ],
+   "about": "Knit one, purl one, with knits over knits and purls over purls: columns of knit and purl stitches, a stretchy fabric for cuffs and hems.",
+   "file": "designs/l_rib_1x1.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_rib_1x1.png"
+  },
+  {
+   "id": "l_seed_stitch",
+   "shelf": "yarn",
+   "title": "Seed stitch",
+   "also": [
+    "seed",
+    "British moss stitch",
+    "moss stitch",
+    "knit one purl one alternating"
+   ],
+   "about": "Knit one, purl one, and in the next row the other way round: every knit stitch has purl stitches on all sides.",
+   "file": "designs/l_seed_stitch.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_seed_stitch.png"
+  },
+  {
+   "id": "l_trinity_knot",
+   "shelf": "celtic",
+   "title": "Trinity knot",
+   "also": [
+    "Celtic trinity knot",
+    "Celtic triquetra",
+    "Irish trinity knot",
+    "triquetra with a ring",
+    "trefoil and ring",
+    "Celtic knot"
+   ],
+   "about": "The triquetra, a loop with three corners, with a ring woven through them: two closed cords, nine crossings, over and under in turn.",
+   "file": "designs/l_trinity_knot.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_trinity_knot.png"
+  },
+  {
+   "id": "l_celtic_plait_2x3",
+   "shelf": "celtic",
+   "title": "Celtic plait 2x3",
+   "also": [
+    "2 by 3 Celtic knot",
+    "Celtic panel 2x3",
+    "basic Celtic knot",
+    "small Celtic panel"
+   ],
+   "about": "A Celtic plaited panel, 2 squares high and 3 wide: one closed cord with 7 crossings, over and under in turn, turning back at the edges.",
+   "file": "designs/l_celtic_plait_2x3.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_celtic_plait_2x3.png"
+  },
+  {
+   "id": "l_celtic_plait_3x4",
+   "shelf": "celtic",
+   "title": "Celtic plait 3x4",
+   "also": [
+    "3 by 4 Celtic knot",
+    "Celtic panel 3x4",
+    "Celtic mat",
+    "Celtic weave"
+   ],
+   "about": "A Celtic plaited panel, 3 squares high and 4 wide: one closed cord with 17 crossings, over and under in turn, turning back at the edges.",
+   "file": "designs/l_celtic_plait_3x4.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_celtic_plait_3x4.png"
+  },
+  {
+   "id": "l_celtic_plait_3x5",
+   "shelf": "celtic",
+   "title": "Celtic plait 3x5",
+   "also": [
+    "3 by 5 Celtic knot",
+    "Celtic panel 3x5",
+    "Celtic border",
+    "Celtic braid panel",
+    "Celtic knotwork"
+   ],
+   "about": "A Celtic plaited panel, 3 squares high and 5 wide: one closed cord with 22 crossings, over and under in turn, turning back at the edges.",
+   "file": "designs/l_celtic_plait_3x5.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_celtic_plait_3x5.png"
+  },
+  {
+   "id": "l_infinity_symbol",
+   "shelf": "celtic",
+   "title": "Infinity symbol",
+   "also": [
+    "infinity",
+    "infinity sign",
+    "lemniscate",
+    "figure eight symbol",
+    "sideways eight"
+   ],
+   "about": "The infinity sign: one closed cord that crosses itself once.",
+   "file": "designs/l_infinity_symbol.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_infinity_symbol.png"
+  },
+  {
+   "id": "l_link_hopf",
+   "shelf": "links",
+   "title": "Hopf link",
+   "also": [
+    "two linked rings",
+    "two rings",
+    "linked rings",
+    "wedding rings",
+    "interlocked rings"
+   ],
+   "about": "Two rings linked once: the simplest link.",
+   "file": "designs/l_link_hopf.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_link_hopf.png"
+  },
+  {
+   "id": "l_link_solomon",
+   "shelf": "links",
+   "title": "Solomon's knot",
+   "also": [
+    "Solomon knot",
+    "Solomon's link",
+    "double link",
+    "two rings linked twice"
+   ],
+   "about": "Two closed loops linked twice, with four crossings, over and under in turn.",
+   "file": "designs/l_link_solomon.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_link_solomon.png"
+  },
+  {
+   "id": "l_link_borromean",
+   "shelf": "links",
+   "title": "Borromean rings",
+   "also": [
+    "Borromean",
+    "three rings",
+    "three linked rings",
+    "three interlocked rings"
+   ],
+   "about": "Three rings held together though no two of them are linked: take any one away and the other two come apart.",
+   "file": "designs/l_link_borromean.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_link_borromean.png"
+  },
+  {
+   "id": "l_link_five_ring_chain",
+   "shelf": "links",
+   "title": "Chain of five rings",
+   "also": [
+    "five rings",
+    "five ring chain",
+    "chain of rings",
+    "chain links",
+    "open chain"
+   ],
+   "about": "Five rings in a row, each linked with the next.",
+   "file": "designs/l_link_five_ring_chain.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_link_five_ring_chain.png"
+  },
+  {
+   "id": "l_link_six_ring_necklace",
+   "shelf": "links",
+   "title": "Necklace of six rings",
+   "also": [
+    "six rings",
+    "six link necklace",
+    "ring necklace",
+    "closed chain",
+    "chain necklace"
+   ],
+   "about": "Six rings linked in a closed circle.",
+   "file": "designs/l_link_six_ring_necklace.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_link_six_ring_necklace.png"
+  },
+  {
+   "id": "l_link_interlaced_triangles",
+   "shelf": "links",
+   "title": "Interlaced triangles",
+   "also": [
+    "Star of David",
+    "Magen David",
+    "hexagram",
+    "six-pointed star",
+    "two triangles",
+    "woven star"
+   ],
+   "about": "Two triangles woven through each other into a six-pointed star, over and under in turn.",
+   "file": "designs/l_link_interlaced_triangles.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_link_interlaced_triangles.png"
+  },
+  {
+   "id": "l_carrick_mat",
+   "shelf": "turks",
+   "title": "Carrick mat",
+   "also": [
+    "3x4 Turk's head",
+    "3 lead 4 bight Turk's head",
+    "3 leads 4 bights",
+    "mat",
+    "coaster",
+    "sailor mat",
+    "rope mat 3x4"
+   ],
+   "about": "A flat mat of one cord: the Turk's head of 3 leads and 4 bights, 8 crossings.",
+   "file": "designs/l_carrick_mat.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_carrick_mat.png"
+  },
+  {
+   "id": "l_woggle",
+   "shelf": "turks",
+   "title": "Turk's head 3x5",
+   "also": [
+    "3x5 Turk's head",
+    "3 lead 5 bight Turk's head",
+    "3 leads 5 bights",
+    "scout woggle",
+    "neckerchief ring",
+    "neckerchief slide"
+   ],
+   "about": "The Turk's head of 3 leads and 5 bights, 10 crossings: the ring scouts wear on a neckerchief.",
+   "file": "designs/l_woggle.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_woggle.png"
+  },
+  {
+   "id": "l_turks_head_ring_4x3",
+   "shelf": "turks",
+   "title": "Turk's head 4x3",
+   "also": [
+    "4x3 Turk's head",
+    "4 lead 3 bight Turk's head",
+    "4 leads 3 bights"
+   ],
+   "about": "The Turk's head of 4 leads and 3 bights, 9 crossings.",
+   "file": "designs/l_turks_head_ring_4x3.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_turks_head_ring_4x3.png"
+  },
+  {
+   "id": "l_turks_head_ring_4x5",
+   "shelf": "turks",
+   "title": "Turk's head 4x5",
+   "also": [
+    "4x5 Turk's head",
+    "4 lead 5 bight Turk's head",
+    "4 leads 5 bights"
+   ],
+   "about": "The Turk's head of 4 leads and 5 bights, 15 crossings.",
+   "file": "designs/l_turks_head_ring_4x5.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_turks_head_ring_4x5.png"
+  },
+  {
+   "id": "l_turks_head_ring_3x7",
+   "shelf": "turks",
+   "title": "Turk's head 3x7",
+   "also": [
+    "3x7 Turk's head",
+    "3 lead 7 bight Turk's head",
+    "3 leads 7 bights"
+   ],
+   "about": "The Turk's head of 3 leads and 7 bights, 14 crossings.",
+   "file": "designs/l_turks_head_ring_3x7.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_turks_head_ring_3x7.png"
+  },
+  {
+   "id": "l_turks_head_ring_3x8",
+   "shelf": "turks",
+   "title": "Turk's head 3x8",
+   "also": [
+    "3x8 Turk's head",
+    "3 lead 8 bight Turk's head",
+    "3 leads 8 bights"
+   ],
+   "about": "The Turk's head of 3 leads and 8 bights, 16 crossings.",
+   "file": "designs/l_turks_head_ring_3x8.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_turks_head_ring_3x8.png"
+  },
+  {
+   "id": "l_turks_head_ring_4x7",
+   "shelf": "turks",
+   "title": "Turk's head 4x7",
+   "also": [
+    "4x7 Turk's head",
+    "4 lead 7 bight Turk's head",
+    "4 leads 7 bights"
+   ],
+   "about": "The Turk's head of 4 leads and 7 bights, 21 crossings.",
+   "file": "designs/l_turks_head_ring_4x7.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_turks_head_ring_4x7.png"
+  },
+  {
+   "id": "l_turks_head_ring_5x4",
+   "shelf": "turks",
+   "title": "Turk's head 5x4",
+   "also": [
+    "5x4 Turk's head",
+    "5 lead 4 bight Turk's head",
+    "5 leads 4 bights"
+   ],
+   "about": "The Turk's head of 5 leads and 4 bights, 16 crossings.",
+   "file": "designs/l_turks_head_ring_5x4.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_turks_head_ring_5x4.png"
+  },
+  {
+   "id": "l_turks_head_ring_5x7",
+   "shelf": "turks",
+   "title": "Turk's head 5x7",
+   "also": [
+    "5x7 Turk's head",
+    "5 lead 7 bight Turk's head",
+    "5 leads 7 bights"
+   ],
+   "about": "The Turk's head of 5 leads and 7 bights, 28 crossings.",
+   "file": "designs/l_turks_head_ring_5x7.json.gz",
+   "steps": [],
+   "thumb": "thumbs/l_turks_head_ring_5x7.png"
   },
   {
    "id": "l_box_stitch_start",
@@ -2740,7 +3134,9 @@
     "clove hitch",
     "DHH",
     "horizontal double half hitch",
-    "double half hitch knot"
+    "double half hitch knot",
+    "friendship bracelet knot",
+    "forward knot"
    ],
    "about": "Two half hitches side by side on a holding cord, both turned the same way: the knot that draws lines and shapes in macrame, and the sailor's clove hitch.",
    "file": "steps/l_double_half_hitch/5.json.gz",
@@ -3798,106 +4194,6 @@
     }
    ],
    "thumb": "thumbs/l_macrame_square_knot.png"
-  },
-  {
-   "id": "k_borromean_rings",
-   "shelf": "links",
-   "title": "Borromean rings",
-   "also": [],
-   "about": "Closed rings linked together, drawn over and under.",
-   "file": "designs/k_borromean_rings.json.gz",
-   "steps": [],
-   "thumb": "thumbs/k_borromean_rings.png"
-  },
-  {
-   "id": "k_five_ring_chain",
-   "shelf": "links",
-   "title": "Five ring chain",
-   "also": [],
-   "about": "Closed rings linked together, drawn over and under.",
-   "file": "designs/k_five_ring_chain.json.gz",
-   "steps": [],
-   "thumb": "thumbs/k_five_ring_chain.png"
-  },
-  {
-   "id": "k_hopf_link",
-   "shelf": "links",
-   "title": "Hopf link",
-   "also": [],
-   "about": "Closed rings linked together, drawn over and under.",
-   "file": "designs/k_hopf_link.json.gz",
-   "steps": [],
-   "thumb": "thumbs/k_hopf_link.png"
-  },
-  {
-   "id": "k_interlaced_triangles",
-   "shelf": "links",
-   "title": "Interlaced triangles",
-   "also": [],
-   "about": "Closed rings linked together, drawn over and under.",
-   "file": "designs/k_interlaced_triangles.json.gz",
-   "steps": [],
-   "thumb": "thumbs/k_interlaced_triangles.png"
-  },
-  {
-   "id": "k_six_link_necklace",
-   "shelf": "links",
-   "title": "Six link necklace",
-   "also": [],
-   "about": "Closed rings linked together, drawn over and under.",
-   "file": "designs/k_six_link_necklace.json.gz",
-   "steps": [],
-   "thumb": "thumbs/k_six_link_necklace.png"
-  },
-  {
-   "id": "k_solomons_knot",
-   "shelf": "links",
-   "title": "Solomon's knot",
-   "also": [],
-   "about": "Closed rings linked together, drawn over and under.",
-   "file": "designs/k_solomons_knot.json.gz",
-   "steps": [],
-   "thumb": "thumbs/k_solomons_knot.png"
-  },
-  {
-   "id": "k_carrick_mat_3x4",
-   "shelf": "turks",
-   "title": "Carrick mat 3×4",
-   "also": [],
-   "about": "A Turk's head: one cord woven round and round into a closed band or mat.",
-   "file": "designs/k_carrick_mat_3x4.json.gz",
-   "steps": [],
-   "thumb": "thumbs/k_carrick_mat_3x4.png"
-  },
-  {
-   "id": "k_turks_head_3x5",
-   "shelf": "turks",
-   "title": "Turk's head 3×5",
-   "also": [],
-   "about": "A Turk's head: one cord woven round and round into a closed band or mat.",
-   "file": "designs/k_turks_head_3x5.json.gz",
-   "steps": [],
-   "thumb": "thumbs/k_turks_head_3x5.png"
-  },
-  {
-   "id": "k_turks_head_4x3",
-   "shelf": "turks",
-   "title": "Turk's head 4×3",
-   "also": [],
-   "about": "A Turk's head: one cord woven round and round into a closed band or mat.",
-   "file": "designs/k_turks_head_4x3.json.gz",
-   "steps": [],
-   "thumb": "thumbs/k_turks_head_4x3.png"
-  },
-  {
-   "id": "k_turks_head_4x5",
-   "shelf": "turks",
-   "title": "Turk's head 4×5",
-   "also": [],
-   "about": "A Turk's head: one cord woven round and round into a closed band or mat.",
-   "file": "designs/k_turks_head_4x5.json.gz",
-   "steps": [],
-   "thumb": "thumbs/k_turks_head_4x5.png"
   }
  ],
  "mxn": {

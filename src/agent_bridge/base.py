@@ -39,6 +39,7 @@ class Action:
     check  method(args, session): refuses a bad request before the person is asked
     card   method(args, session) -> (kind, tab title, what): the Allow/Deny card
     ask    method(args, session) -> result: what ask mode does instead of a card
+    always method(args, session) -> bool: this call waits for the card in every mode
     """
     run: str
     change: bool = False
@@ -47,6 +48,7 @@ class Action:
     check: str = None
     card: str = None
     ask: str = None
+    always: str = None
 
 
 class BridgeBase:

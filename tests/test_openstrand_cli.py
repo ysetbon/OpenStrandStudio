@@ -100,6 +100,38 @@ def test_errors_say_what_to_do_and_exit_with_1():
     assert code == 1 and "no sample named" in err
 
 
+def test_broken_files_give_one_line_and_no_traceback(tmp_path):
+    broken = tmp_path / "broken.json"
+    broken.write_text('{"strands": [{"type": "Strand", "layer_name": "1_1"}]}', encoding="utf-8")
+    for command in ("info", "render", "validate", "make-steps"):
+        code, _, err = run(command, str(broken))
+        assert code == 1 and "strand 1 is not one the app saves (it has no set_number" in err, command
+        assert "Traceback" not in err
+    code, _, err = run("draw", str(tmp_path))
+    assert code == 1 and err.startswith("error: ") and "Traceback" not in err
+
+
+def test_make_steps_writes_each_step_and_a_picture_of_all(tmp_path, capsys):
+    design = ROOT / "knot_samples/knots/json/trefoil_3_1.json"
+    assert main(["make-steps", str(design), "--count", "3", "--out-dir", str(tmp_path)]) == 0
+    assert {"step_1.json", "step_2.json", "step_3.json", "steps.png"} <= {p.name for p in tmp_path.iterdir()}
+    assert not (tmp_path / "step_4.json").exists()
+    counts = [len(project.read(tmp_path / f"step_{n}.json")["strands"]) for n in (1, 2, 3)]
+    assert counts == sorted(counts) and counts[-1] == len(project.read(design)["strands"])
+    assert "Step 3 of 3" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("leads, bights", [(3, 7), (3, 8), (5, 7), (7, 4), (6, 7)])
+def test_a_turks_head_of_any_size_comes_out_clean(leads, bights):
+    """Fitted sizes had a cord too thick for the ring: 5x7 touched itself in 7 places, 3x8 in
+    masks, and 3x7 stops the fitter at the thickest cord, so a thinner one is tried."""
+    from openstrand import check, generators, identify, invariants, masks
+    data, warnings, _ = generators.turks_head(leads, bights, colors.NAMES["teal"])
+    assert warnings == [] and check.problems(data) == [] and masks.check(data)["problems"] == []
+    pattern = invariants.pattern(identify.code(data), 0)
+    assert len(pattern) == 2 * bights * (leads - 1) and "OO" not in pattern and "UU" not in pattern
+
+
 def test_render_draws_the_project_with_the_real_canvas(tmp_path):
     out = tmp_path / "hopf.png"
     code, stdout, err = run("render", str(ROOT / "knot_samples/links/json/hopf_link.json"), "--out", str(out))

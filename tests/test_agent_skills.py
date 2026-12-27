@@ -77,7 +77,8 @@ def test_without_skills_a_request_still_carries_every_guide_whole():
     places = [agent.INSTRUCTIONS.index(mark) for mark in marks]
     assert places == sorted(places)
     whole = system_of()
-    assert whole.startswith(agent.INSTRUCTIONS)
+    # (this runner has no web tools: the one step that names them says so instead)
+    assert whole.startswith(agent.INSTRUCTIONS.replace(agent.RESEARCH, agent.NO_WEB))
     assert agent.DRAWING.read_text(encoding="utf-8") in whole and "load_skill" not in whole
     assert "Skills:" not in whole
 

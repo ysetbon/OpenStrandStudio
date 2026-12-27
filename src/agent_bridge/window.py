@@ -70,7 +70,7 @@ class WindowActions:
         'window': Action(run='window_edit', change=True, tab=True, edits=True, check='check_window_edit',
                          card='window_card'),
         'window_file': Action(run='window_file', change=True, tab=True, check='check_window_file',
-                              card='window_card'),
+                              card='window_card', always='replaces_a_file'),
     }
 
     # ---------------------------------------------------------- lookups
@@ -143,6 +143,7 @@ class WindowActions:
         op = args.get('op')
         names = ', '.join(map(str, args.get('layers') or []))
         steps = args.get('steps') or 1
+        over = ', replacing the file there now' if op in FILE_OPS and self.replaces_a_file(args, session) else ''
         what = {
             'undo': f'undo {steps} step{"s" if steps != 1 else ""}',
             'redo': f'redo {steps} step{"s" if steps != 1 else ""}',
@@ -155,8 +156,8 @@ class WindowActions:
             'lock': (f'turn lock mode on and lock {names or "no layers"}' if args.get('value')
                      else 'leave lock mode'),
             'reset_history': 'clear the undo history, keeping only the tab as it is now',
-            'save': f'save the tab to {self.save_path(args, session)}',
-            'save_image': f'save the view as an image to {self.image_path(args)}',
+            'save': f'save the tab to {self.save_path(args, session)}{over}',
+            'save_image': f'save the view as an image to {self.image_path(args)}{over}',
         }.get(op, str(op))
         return 'window', self.tabs.title_for(session), what
 
@@ -251,12 +252,25 @@ class WindowActions:
             path += '.png'  # as save_canvas_as_image adds it
         return os.path.normpath(path) if path else ''
 
+    def file_target(self, args, session):
+        """(the path a file op writes, whether it is the tab's own file)."""
+        if args.get('op') != 'save':
+            return self.image_path(args), False
+        path, own = self.save_path(args, session), getattr(session, 'file_path', None)
+        return path, bool(own) and os.path.normcase(os.path.abspath(own)) == os.path.normcase(path)
+
+    def replaces_a_file(self, args, session):
+        """Whether a file op writes over a file that is not the tab's own: no undo brings that
+        file back, so the person is asked in every mode."""
+        path, own = self.file_target(args, session)
+        return bool(path) and os.path.exists(path) and not own
+
     def check_window_file(self, args, session):
         op = args.get('op')
         if op not in FILE_OPS:
             raise BridgeError(f'op is one of {", ".join(FILE_OPS)}')
         self.require_showing(session)
-        path = self.save_path(args, session) if op == 'save' else self.image_path(args)
+        path, _ = self.file_target(args, session)
         if not path:
             raise BridgeError(f'{op}: path, a full path' + (' ending in .json (the tab has no file of its own yet)'
                                                             if op == 'save' else ' ending in .png'))
@@ -267,9 +281,7 @@ class WindowActions:
         folder = os.path.dirname(path)
         if not os.path.isdir(folder):
             raise BridgeError(f'there is no folder {folder}')
-        own = (op == 'save' and getattr(session, 'file_path', None)
-               and os.path.normcase(os.path.abspath(session.file_path)) == os.path.normcase(path))
-        if os.path.exists(path) and not own and not args.get('overwrite'):
+        if self.replaces_a_file(args, session) and not args.get('overwrite'):
             raise BridgeError(f'{path} exists: give overwrite true to replace it, or another name')
 
     # -------------------------------------------------------------- run

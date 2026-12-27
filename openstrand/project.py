@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 HISTORY_TYPE = 'OpenStrandStudioHistory'
+NEEDED = ('type', 'layer_name', 'set_number', 'start', 'end', 'color')  # of every strand; a mask: the first two
 
 
 def read(path):
@@ -25,6 +26,11 @@ def read(path):
         data = next((s for s in states if s.get('step') == current), states[-1])['data']
     if not isinstance(data, dict) or not isinstance(data.get('strands'), list):
         raise ValueError(f'{path}: not an OpenStrand Studio project (it has no strands)')
+    for k, strand in enumerate(data['strands'], start=1):
+        needed = NEEDED if not isinstance(strand, dict) or strand.get('type') != 'MaskedStrand' else NEEDED[:2]
+        missing = [key for key in needed if not isinstance(strand, dict) or key not in strand]
+        if missing:
+            raise ValueError(f'{path}: strand {k} is not one the app saves (it has no {", ".join(missing)})')
     return data
 
 

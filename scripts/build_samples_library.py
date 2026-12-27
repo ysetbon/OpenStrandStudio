@@ -49,11 +49,13 @@ SHELVES = [
     ('boondoggle', 'Boondoggle'),
     ('yarn', 'Knitting & crochet'),
     ('theory', 'Knot table'),
+    ('celtic', 'Celtic & symbols'),
     ('links', 'Links'),
     ('turks', "Turk's heads"),
 ]
 SHELF_OF_CRAFT = {'chinese knotting': 'chinese', 'macrame': 'macrame', 'knots': 'knots',
-                  'boondoggle': 'boondoggle', 'knitting': 'yarn', 'crochet': 'yarn', 'knot theory': 'theory'}
+                  'boondoggle': 'boondoggle', 'knitting': 'yarn', 'crochet': 'yarn', 'knot theory': 'theory',
+                  'celtic': 'celtic', 'symbols': 'celtic', 'links': 'links', "turk's heads": 'turks'}
 
 
 def ident(text):
@@ -130,7 +132,7 @@ def build(args):
     for entry in library.entries():
         kind, value = next(iter(entry['build'].items()))
         if kind == 'make':
-            continue  # the MxN family is the builder, below
+            continue  # a family (the MxN builder is below), not one design
         item_id = 'l_' + ident(entry['name'])
         if kind == 'steps':
             steps = library.steps_of(entry)
@@ -160,8 +162,11 @@ def build(args):
                           file=design_file, steps=step_files, thumb=f'thumbs/{item_id}.png'))
         print(entry['craft'], '·', entry['title'], f'({len(step_files)} steps)' if step_files else '')
 
+    listed = {e['build'].get('sample') for e in library.entries()}  # published files the library has already
     for folder, shelf in (('links', 'links'), ('turks_heads', 'turks')):
         for path in sorted((ROOT / 'knot_samples' / folder / 'json').glob('*.json')):
+            if path.stem in listed:
+                continue
             item_id = 'k_' + ident(path.stem)
             write_json(project.read(path), OUT / 'designs' / f'{item_id}.json.gz')
             thumbnail(ROOT / 'knot_samples' / folder / 'images' / f'{path.stem}.png', OUT / 'thumbs' / f'{item_id}.png')

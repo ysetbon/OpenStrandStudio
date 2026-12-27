@@ -110,6 +110,17 @@ square knot, which the tests check. The same script makes two knots Wikipedia de
 the granny bow (the wrap taken the other way round, so every crossing of the second half is turned
 over and its core is a granny knot) and the slipped reef knot or half bow (one loop only).
 
+## From the old books
+
+Nine knots were drawn from Paul N. Hasluck, *Knotting and Splicing Ropes and Cordage* (1907), and
+A. Hyatt Verrill, *Knots, Splices and Rope Work* (1917): the crown and wall knots, the slippery hitch,
+the topsail halyard bend, the crabber's eye, the fisherman's eye, the artillery loop, the pitcher
+knot and the jury mast knot. Both books are out of copyright and online at Project Gutenberg
+(gutenberg.org/ebooks/70874 and /13510). Each knot is drawn again here from the book's description,
+with steps in our own words; no text or picture of a book is in this repository. What is not one flat
+knot (splices, whippings, lashings) is in the agent's `rope-work` skill. A book is used this way only
+when it is out of copyright: its author dead more than 70 years, and published before 1930.
+
 ## The fabrics, the Celtic panels and the rings
 
 The knitted fabrics (stockinette, its reverse, garter, 1x1 rib, seed stitch), the Celtic plaits,

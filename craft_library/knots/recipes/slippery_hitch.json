@@ -1,0 +1,20 @@
+{
+  "name": "slippery_hitch",
+  "craft": "knots",
+  "title": "Slippery hitch",
+  "also": ["slipped half hitch", "slippery ring knot", "quick release half hitch"],
+  "about": "Holds a line to a ring, a rail or a pin and lets go at one pull of the end: a half hitch with a bight tucked in place of the end. Shown loose, from the front.",
+  "kind": "hitch",
+  "width": 22,
+  "cords": [
+    {"label": "Rail", "color": "gold", "smooth": false, "points": [[240, 190], [1000, 190]]},
+    {"label": "Rope", "color": "teal", "points": [[600, 800], [600, 660], [600, 560], [600, 460], [600, 380], [600, 300], [600, 190], [610, 130], [645, 95], [690, 85], [735, 95], [765, 130], [775, 190], [775, 290], [775, 370], [765, 450], [730, 505], [670, 535], [600, 545], [520, 535], [460, 500], [445, 450], [465, 405], [520, 385], [600, 380], [690, 378], [775, 375], [880, 375], [950, 365], [985, 335], [950, 303], [880, 293], [775, 290], [690, 290], [600, 290], [480, 290], [380, 290], [270, 290]]}
+  ],
+  "patterns": ["OU", "UOOUOUUOUOOU"],
+  "steps": [
+    {"shown": ["all", {"after": 6}], "arrow": 1, "caption": "Lead the end up behind the rail and bring it down in front."},
+    {"shown": ["all", {"after": 8}], "arrow": 1, "caption": "Take the end across in front of the standing part, below the rail."},
+    {"shown": ["all", {"after": 10}], "arrow": 1, "caption": "Turn back to the right: behind the standing part, and out over the part that comes down from the rail."},
+    {"shown": ["all", "all"], "caption": "Bring the end back the same way, over that part and behind the standing part, so a doubled bight sits in the hitch. Pull the standing part tight: it holds, and one pull on the end lets it all go."}
+  ]
+}

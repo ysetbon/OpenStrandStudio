@@ -6,12 +6,14 @@ scripts/build_samples_library.py makes from it (see test_samples_library_page.py
 the app itself never reads craft_library/.
 """
 import ast
+import json
 import os
 import re
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -186,6 +188,19 @@ def test_every_recipe_ties_step_by_step(name):
         assert found["key"] == name or invariants.compare(bends.reference(name), bends.reference(found["key"]))
 
 
+@pytest.mark.parametrize("name", ["pitcher_knot", "jury_mast_knot", "artillery_loop", "slippery_hitch"])
+def test_a_knot_tied_without_the_ends_pulls_out_to_a_plain_cord(name):
+    """These are made of bights alone: whatever the drawing, the cord itself must not be knotted."""
+    spec = json.loads((library.FOLDER / "knots" / "recipes" / f"{name}.json").read_text(encoding="utf-8"))
+    cord = recipes._layout(spec["cords"], spec["patterns"], name)[-1]
+    assert invariants.alexander(np.array([p[:3] for p in cord], dtype=float)) == (1,)
+
+
+def test_a_wall_knot_is_a_crown_knot_turned_over():
+    crown, wall = RECIPES["crown_knot"], RECIPES["wall_knot"]
+    assert [p.translate(str.maketrans("OU", "UO")) for p in crown["patterns"]] == list(wall["patterns"])
+
+
 def test_a_recipe_that_does_not_pass_its_reference_is_refused():
     spec = {"name": "wrong", "craft": "macrame", "title": "Wrong", "about": "Two cords that cross once.",
             "cords": [{"label": "A", "color": "teal", "points": [[100, 100], [500, 500]]},
@@ -271,6 +286,17 @@ def test_a_step_can_stop_after_a_number_of_crossings():
     ("purl fabric", "reverse_stockinette_stitch"),
     ("ribbing", "rib_1x1"),
     ("琵琶结", "pipa_knot"),                        # a name in its own script
+    ("builder's knot", "double_half_hitch"),       # the names of the old rope books
+    ("openhand knot", "overhand_bend"),
+    ("double figure-eight knot", "figure_eight_bend"),
+    ("monkey chain", "crochet_chain_stitch"),
+    ("tom fool's knot", "pitcher_knot"),
+    ("handcuff knot", "pitcher_knot"),
+    ("true lover's knot", "jury_mast_knot"),
+    ("artilleryman's knot", "artillery_loop"),
+    ("wall knot", "wall_knot"),
+    ("crown knot", "crown_knot"),
+    ("fisherman's bend", "anchor_hitch"),          # and not the fisherman's eye
 ])
 def test_search_finds_a_design_by_the_names_people_use(asked, name):
     assert library.search(asked)[0]["name"] == name
@@ -283,10 +309,16 @@ def test_a_name_with_other_spaces_is_still_that_name(asked, name):
     assert "bowline" not in [e["name"] for e in library.search("bow")]
 
 
-def test_every_knot_the_agent_can_tie_is_found_by_each_of_its_names():
-    lost = [other for key, title, *_ in bends.library() for other in (key.replace("_", " "), title)
-            if not library.search(other)]
-    assert lost == []
+def test_every_knot_the_agent_can_tie_is_found_by_its_names():
+    """By its title: that knot first. By its other names: that knot or one of the same name."""
+    named = lambda text: "".join(w for w in library.words(text) if w not in ("knot", "s"))
+    for source in (bends, tying):
+        for key, title, *_ in source.library():
+            found = library.search(title)
+            assert found and named(found[0]["title"]) == named(title), title
+            entry = found[0]
+            for other in (key.replace("_", " "), *source.LIBRARY[key]["aliases"]):
+                assert entry in library.search(other), f"{other}: not {title}"
 
 
 def test_a_design_name_the_pattern_script_does_not_know_is_an_error(capsys):
@@ -310,17 +342,18 @@ def test_search_by_craft_lists_that_craft():
     assert library.search("knitting swatch") == [] and library.search("4x3 bracelet") == []
 
 
-@pytest.mark.parametrize("asked", ["monkey's fist", "double crochet", "?", "\u05e7\u05e9\u05e8 \u05de\u05e8\u05d5\u05d1\u05e2"])
+@pytest.mark.parametrize("asked", ["monkey's fist", "midshipman's hitch", "double crochet", "?", "\u05e7\u05e9\u05e8 \u05de\u05e8\u05d5\u05d1\u05e2"])
 def test_a_request_the_library_does_not_have_finds_nothing(asked):
     """Not all of it (a name in Hebrew was no words at all, so every entry came back), and
-    not something else under that name."""
+    not something else under that name (a midshipman's hitch is not a taut-line hitch)."""
     assert library.search(asked) == []
 
 
 def test_what_shares_a_word_is_offered_as_that_and_not_as_a_match(tmp_path):
     assert [(word, e["name"]) for word, e in library.near("double crochet")] == [
         ("crochet", "crochet_chain_stitch"), ("crochet", "slip_knot")]
-    assert library.near("monkey's fist") == []
+    assert library.near("palomar knot") == []
+    assert [e["name"] for _, e in library.near("monkey's fist")] == ["crochet_chain_stitch"]     # a monkey chain
     summary, text = agent.Workspace(tmp_path).run("search_samples", {"text": "double crochet"})
     assert "0 samples" in summary and "nothing matches" in text
     assert text.index("Not what was asked") < text.index("crochet_chain_stitch")

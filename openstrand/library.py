@@ -56,9 +56,9 @@ def _knots():
     for key, title, _, _, aliases, about in tying.library():
         out.append(dict(name=title.lower(), craft='knots', title=title, also=list(aliases), about=about,
                         build={'tie': key}))
-    for key, title, kind, _, _, aliases, about in bends.library():
+    for key, title, kind, _, _, _, about in bends.library():  # its names there are only the first few
         craft = 'macrame' if 'filler' in kind else 'knots'
-        also = [a for a in ([bends.LIBRARY[key].get('also')] + list(aliases)) if a]
+        also = [a for a in (bends.LIBRARY[key].get('also'), *bends.LIBRARY[key]['aliases']) if a]
         out.append(dict(name=title.lower(), craft=craft, title=title, also=list(dict.fromkeys(also)),
                         about=about, build={'tie': key}))
     return out

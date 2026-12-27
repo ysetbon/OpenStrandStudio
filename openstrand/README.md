@@ -264,7 +264,8 @@ reads, so one shelf serves both) and in the person's own folder:
   part), `step-tutorials` (the rules for step-by-step pictures, and `drawing.md`'s "Steps
   drawn one by one"), `knots` and `mask-repair`. `agent.INSTRUCTIONS` is still the whole
   text, put together from these files. Always offered: they cannot be switched off.
-- **Crafts**: `macrame`, `crochet`, `knitting`, `chinese-knotting`, `boondoggle`: the
+- **Crafts**: `macrame`, `crochet`, `knitting`, `chinese-knotting`, `boondoggle`, `rope-work`
+  (splices, whippings and the old names of knots, from rope books out of copyright): the
   craft's words, how its pieces are built from cords, and its traps.
 - **Jobs**: `read-a-photo`, `fix-my-tab` (only inside the app), `palette`, `knot-table`.
 - **The person's own**: one `.md` file each in the `skills` folder of the OpenStrand

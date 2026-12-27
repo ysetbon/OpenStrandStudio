@@ -33,6 +33,18 @@ Words:
   right or to the left.
 - Gathering knot (wrapping knot): one cord wound round a bundle to bind it.
 
+Older words (Therese de Dillmont, "Encyclopedia of Needlework", 1886, out of copyright):
+- Flat double knot: square knot. Collecting knot: a square knot round more than two fillers.
+  Waved knots: half knot spiral. Single chain: alternating half hitches. Bar: a row of double
+  half hitches.
+- Picot: a square knot, a gap on the fillers, another square knot, then the second pushed up
+  against the first, so the working cords stand out as two small loops.
+- Bead knot: a short row of square knots; the fillers are turned up in front over it and
+  brought through to the back between the cords above it; a square knot under it holds the ball.
+- Slanting bar: the outside cord is laid across the others as the holding cord, and each of them
+  is hitched on it twice. For the next bar the cord that is now outside is laid across. Two
+  bars that lean together and are joined by a square knot make a leaf or a diamond.
+
 What is not ready-made:
 - A pattern is knots placed on a row of hanging cords. Plan it row by row from the top:
   which cords each knot takes. Say the plan in a sentence before you draw.

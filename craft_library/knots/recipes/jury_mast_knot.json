@@ -1,0 +1,21 @@
+{
+  "name": "jury_mast_knot",
+  "craft": "knots",
+  "title": "Jury mast knot",
+  "also": ["double pitcher knot", "true lover's knot", "true lovers' knot", "true lovers knot", "jury knot", "masthead knot", "three loop pitcher knot"],
+  "about": "Three loops round an open middle, and a fourth when the two ends are joined: set over the head of a makeshift mast, the loops take the stays; round a jug they are its handles. Made by hand from three rings of the cord, each half under the one before: the inner sides of the outer two are woven out through the others and the middle ring is pulled up. Shown loose and flat.",
+  "kind": "loop",
+  "width": 22,
+  "cords": [
+    {"label": "Cord", "color": "teal", "points": [[420, 860], [440, 760], [480, 690], [530, 625], [600, 555], [690, 505], [780, 485], [880, 475], [1010, 480], [1110, 470], [1150, 400], [1110, 335], [1010, 330], [880, 345], [780, 340], [690, 320], [600, 285], [530, 262], [440, 262], [350, 262], [305, 295], [300, 360], [300, 420], [300, 490], [310, 580], [360, 665], [460, 725], [600, 712], [700, 650], [765, 570], [780, 485], [780, 410], [780, 340], [780, 250], [765, 160], [710, 60], [600, 10], [490, 60], [435, 160], [420, 262], [420, 340], [420, 410], [420, 485], [435, 570], [500, 650], [600, 712], [740, 725], [840, 665], [890, 580], [900, 490], [900, 420], [900, 360], [895, 295], [850, 262], [760, 262], [670, 262], [600, 285], [510, 320], [420, 340], [320, 345], [190, 330], [90, 335], [50, 400], [90, 470], [190, 480], [320, 475], [420, 485], [510, 505], [600, 555], [670, 625], [720, 690], [760, 760], [780, 860]]}
+  ],
+  "patterns": ["OOOOUUOOOUUUOOUUOUOOUUOOOUUUOOUUUU"],
+  "steps": [
+    {"shown": [{"after": 9}], "arrow": 0, "caption": "Lay a long loop out to the right and bring the cord back across the middle to the left."},
+    {"shown": [{"after": 13}], "arrow": 0, "caption": "Turn it down on the left and along the bottom: the first ring. It passes under the start of the cord."},
+    {"shown": [{"after": 17}], "arrow": 0, "caption": "Bring it up under both sides of the long loop and on into the tall loop at the top."},
+    {"shown": [{"after": 24}], "arrow": 0, "caption": "Come down on the left under the top of the first ring, go along the bottom to the right under the start and under the ring, and up over the right-hand loop."},
+    {"shown": [{"after": 29}], "arrow": 0, "caption": "Turn to the left at the top, over the rest of that loop: under the tall loop, under the cord across the middle, under the tall loop again, and out over the side of the first ring."},
+    {"shown": ["all"], "caption": "Bring the end back over the side of the first ring and under everything after it. Pull the three loops even; join the ends for the fourth."}
+  ]
+}

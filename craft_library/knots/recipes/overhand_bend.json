@@ -2,7 +2,7 @@
   "name": "overhand_bend",
   "craft": "knots",
   "title": "Overhand bend",
-  "also": ["offset overhand bend", "flat overhand bend", "offset water knot", "thumb knot bend", "European death knot", "EDK"],
+  "also": ["offset overhand bend", "flat overhand bend", "offset water knot", "thumb knot bend", "European death knot", "EDK", "openhand knot", "open-hand knot"],
   "about": "The quickest way to join two cords: hold the two ends together, pointing the same way, and tie one overhand knot in both at once. Both standing parts leave one side of the knot and both ends the other. Shown loose and flat.",
   "kind": "bend",
   "width": 22,

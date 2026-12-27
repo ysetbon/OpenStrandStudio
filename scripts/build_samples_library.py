@@ -158,7 +158,7 @@ def build(args):
             render(design, picture)
         thumbnail(picture, OUT / 'thumbs' / f'{item_id}.png')
         items.append(dict(id=item_id, shelf=SHELF_OF_CRAFT[entry['craft']], title=entry['title'],
-                          also=list(entry.get('also', []))[:8], about=first_sentence(entry.get('about')),
+                          also=list(entry.get('also', [])), about=first_sentence(entry.get('about')),
                           file=design_file, steps=step_files, thumb=f'thumbs/{item_id}.png'))
         print(entry['craft'], '·', entry['title'], f'({len(step_files)} steps)' if step_files else '')
 

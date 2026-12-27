@@ -45,6 +45,16 @@ def test_the_library_holds_every_design_of_the_craft_library():
     assert wanted <= have, "run scripts/build_samples_library.py: missing %s" % sorted(wanted - have)[:5]
 
 
+def test_the_library_keeps_every_other_name_of_a_design():
+    """The page searches these names: it kept only eight, so "knotted bar" found nothing."""
+    from openstrand import library
+    also = {item["id"]: item["also"] for item in ITEMS}
+    for e in library.entries():
+        if "make" not in e["build"]:
+            item_id = "l_" + "".join(c if c.isalnum() else "_" for c in e["name"].lower()).strip("_")
+            assert also[item_id] == list(e.get("also", [])), "run scripts/build_samples_library.py"
+
+
 def test_the_app_samples_are_the_first_shelf():
     from settings_dialog import SettingsDialog
     starters = [item for item in ITEMS if item["shelf"] == "starters"]

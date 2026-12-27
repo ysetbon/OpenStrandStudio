@@ -1,0 +1,20 @@
+{
+  "name": "crown_knot",
+  "craft": "knots",
+  "title": "Crown knot",
+  "also": ["single crown", "crowning", "three strand crown knot", "rope crown"],
+  "about": "Ends a rope of three strands: each strand is folded over the end of the one before and tucked down through the bight of the next, so all three ends point back down the rope. The start of the back splice and, on top of a wall knot, of the manrope knot. Seen from above, looking down at the end of the rope, drawn loose; the rope itself is behind the middle.",
+  "kind": "decorative",
+  "width": 22,
+  "cords": [
+    {"label": "Strand A", "color": "teal", "points": [[600, 355], [600, 290], [600, 220], [600, 165], [570, 117], [471, 109], [368, 191], [343, 317], [390, 430], [444, 490], [487, 550], [510, 623], [523, 710], [520, 812]]},
+    {"label": "Strand B", "color": "gold", "points": [[561, 422], [505, 455], [444, 490], [396, 518], [369, 568], [413, 657], [535, 705], [656, 664], [731, 567], [756, 490], [787, 423], [838, 367], [908, 312], [997, 263]]},
+    {"label": "Strand C", "color": "red", "points": [[639, 422], [695, 455], [756, 490], [804, 518], [860, 516], [916, 433], [897, 304], [801, 219], [679, 203], [600, 220], [527, 227], [452, 211], [370, 178], [283, 124]]}
+  ],
+  "patterns": ["UOOU", "UOOU", "UOOU"],
+  "steps": [
+    {"shown": ["all", {"after": 0}, {"after": 0}], "arrow": 0, "caption": "Unlay the end of the rope and spread the three strands. Fold strand A over to the left, across the middle, and leave a bight in it."},
+    {"shown": ["all", "all", {"after": 0}], "arrow": 1, "caption": "Fold strand B the same way round, down over the end of A: A's end now lies inside the bight of B."},
+    {"shown": ["all", "all", "all"], "caption": "Fold strand C over the end of B, then tuck its end down through the bight of A: over A where it rises from the rope, and under its fold. Pull the three ends down evenly."}
+  ]
+}

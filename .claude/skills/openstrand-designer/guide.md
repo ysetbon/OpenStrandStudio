@@ -89,14 +89,17 @@ that one. Search before you draw anything.
   step by step. Other stitches: say so, then draw them.
 - **Knots**: every knot `tie` makes, by all its names, with steps: stopper
   knots, bends, loops, hitches, fishing knots, and the shoelace bow, the
-  granny bow and the half bow.
+  granny bow and the half bow. From the old rope books: crown and wall knots
+  (rope ends), slippery hitch, topsail halyard bend, artillery loop, crabber's
+  and fisherman's eyes, pitcher knot, jury mast knot, and the old names of the
+  others ("builder's knot", "Flemish knot").
 - **Turk's heads**, **links** (Hopf link, Solomon's knot, Borromean rings, ring
   chains, the Star of David), **Celtic** (trinity knot, plaited panels) and
   **symbols** (heart, infinity).
 - **Knot theory**: the knot table from 3_1 to 7_7.
 - Not in the library (say so, then draw with a pattern and check): Albright
   knot, Palomar knot, angler's loop, farmer's loop, button knot, plafond
-  knot, ocean plait mat.
+  knot, ocean plait mat, manrope and diamond knots, splices.
 
 ## Knots by name (`tie`)
 

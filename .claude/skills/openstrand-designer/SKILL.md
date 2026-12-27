@@ -158,6 +158,7 @@ is `make mxn`, `check_masks` and `edit_mask` are `masks` and `edit-mask`,
 | a knitting stitch or fabric | `skills/knitting.md` |
 | a Chinese or decorative knot | `skills/chinese-knotting.md` |
 | boondoggle, scoubidou, a lanyard stitch | `skills/boondoggle.md` |
+| a splice, a whipping, a lashing, a sailor's knot or an old name for a knot | `skills/rope-work.md` |
 | a reference picture to build from | `skills/read-a-photo.md` |
 | mostly colors: a palette, a recolor | `skills/palette.md` |
 | a knot by its number (6_1, 8_19), a torus or prime knot | `skills/knot-table.md` |

@@ -425,7 +425,12 @@
     "ch",
     "crochet chain",
     "foundation chain",
-    "chain stitch crochet"
+    "chain stitch crochet",
+    "monkey chain",
+    "chain knot",
+    "chain sinnet",
+    "single plait",
+    "chain shortening"
    ],
    "about": "The first stitch of crochet: from a slip knot on the hook, the yarn is taken over the hook and pulled through the loop again and again, and each pull-through adds one loop to a chain that the next rows are worked into.",
    "file": "steps/l_crochet_chain_stitch/4.json.gz",
@@ -572,7 +577,12 @@
     "bow knot",
     "bowknot",
     "bow",
-    "tie shoes"
+    "tie shoes",
+    "tying shoelaces",
+    "standard shoelace knot",
+    "double slipped reef knot",
+    "double slipped square knot",
+    "ribbon bow"
    ],
    "about": "The standard shoelace knot, or bow knot: a half knot, then one lace folded into a loop and the other taken round it and pushed through as a second loop, which makes a square knot with both ends slipped.",
    "file": "steps/l_shoelace_bow/12.json.gz",
@@ -972,7 +982,8 @@
     "jersey knit",
     "knit fabric",
     "knitted fabric",
-    "knit side"
+    "knit side",
+    "V stitch"
    ],
    "about": "Knitted fabric seen from the right side: knit one row and purl the next, so every stitch is a knit stitch on this side and shows as a V.",
    "file": "designs/l_stockinette_stitch.json.gz",
@@ -1648,7 +1659,8 @@
     "ten thousand character knot",
     "agemaki knot",
     "dragonfly knot",
-    "sailor's cross"
+    "sailor's cross",
+    "sailor's shamrock knot"
    ],
    "about": "One cord folded in the middle and tied as two interlocking overhand knots: pulled tight, a small square body with an ear at the top from the fold, an ear on each side and the two ends hanging below.",
    "file": "steps/l_sauvastika_knot/5.json.gz",
@@ -1901,6 +1913,41 @@
    "thumb": "thumbs/l_anchor_hitch.png"
   },
   {
+   "id": "l_artillery_loop",
+   "shelf": "knots",
+   "title": "Artillery loop",
+   "also": [
+    "artilleryman's knot",
+    "artillery knot",
+    "man harness knot",
+    "manharness knot",
+    "manharness hitch",
+    "harness loop",
+    "harness hitch"
+   ],
+   "about": "A loop in the middle of a rope, tied without the ends, to put an arm and shoulder through for hauling: gun crews tied one for every man.",
+   "file": "steps/l_artillery_loop/4.json.gz",
+   "steps": [
+    {
+     "file": "steps/l_artillery_loop/1.json.gz",
+     "caption": "Lay the rope down the middle, then turn it up to the left at the bottom."
+    },
+    {
+     "file": "steps/l_artillery_loop/2.json.gz",
+     "caption": "Lay a big loop out to the right: under the middle part and out, and back under it again."
+    },
+    {
+     "file": "steps/l_artillery_loop/3.json.gz",
+     "caption": "Bring the rope up and over the middle part at the top, down on the right under both sides of the loop, and to the left over the middle part again."
+    },
+    {
+     "file": "steps/l_artillery_loop/4.json.gz",
+     "caption": "Lead it out under the bottom left corner. By hand: lay the rope as a ring over itself, reach in from the right under the middle part, and pull the left side of the ring through; that is the loop."
+    }
+   ],
+   "thumb": "thumbs/l_artillery_loop.png"
+  },
+  {
    "id": "l_ashley_bend",
    "shelf": "knots",
    "title": "Ashley bend",
@@ -2099,6 +2146,67 @@
    "thumb": "thumbs/l_constrictor_knot.png"
   },
   {
+   "id": "l_crabbers_eye_knot",
+   "shelf": "knots",
+   "title": "Crabber's eye knot",
+   "also": [
+    "crabber's knot",
+    "crabber's eye",
+    "crabbers knot",
+    "crossed running knot",
+    "running knot with crossed ends"
+   ],
+   "about": "An eye in the end of a line that can be drawn to size and then locked: the end wraps the standing part, crosses it again inside the eye and tucks through its own wrap.",
+   "file": "steps/l_crabbers_eye_knot/4.json.gz",
+   "steps": [
+    {
+     "file": "steps/l_crabbers_eye_knot/1.json.gz",
+     "caption": "Bring the end back to form the eye, and take it under the standing part."
+    },
+    {
+     "file": "steps/l_crabbers_eye_knot/2.json.gz",
+     "caption": "Turn it back over the standing part, further from the eye."
+    },
+    {
+     "file": "steps/l_crabbers_eye_knot/3.json.gz",
+     "caption": "Bring the end up into the eye from behind, and take it over the standing part again."
+    },
+    {
+     "file": "steps/l_crabbers_eye_knot/4.json.gz",
+     "caption": "Tuck it through its own wrap: under the first part of the wrap and over the second. Draw the eye to size, then haul on the end to lock it."
+    }
+   ],
+   "thumb": "thumbs/l_crabbers_eye_knot.png"
+  },
+  {
+   "id": "l_crown_knot",
+   "shelf": "knots",
+   "title": "Crown knot",
+   "also": [
+    "single crown",
+    "crowning",
+    "three strand crown knot",
+    "rope crown"
+   ],
+   "about": "Ends a rope of three strands: each strand is folded over the end of the one before and tucked down through the bight of the next, so all three ends point back down the rope.",
+   "file": "steps/l_crown_knot/3.json.gz",
+   "steps": [
+    {
+     "file": "steps/l_crown_knot/1.json.gz",
+     "caption": "Unlay the end of the rope and spread the three strands. Fold strand A over to the left, across the middle, and leave a bight in it."
+    },
+    {
+     "file": "steps/l_crown_knot/2.json.gz",
+     "caption": "Fold strand B the same way round, down over the end of A: A's end now lies inside the bight of B."
+    },
+    {
+     "file": "steps/l_crown_knot/3.json.gz",
+     "caption": "Fold strand C over the end of B, then tuck its end down through the bight of A: over A where it rises from the rope, and under its fold. Pull the three ends down evenly."
+    }
+   ],
+   "thumb": "thumbs/l_crown_knot.png"
+  },
+  {
    "id": "l_double_bowline",
    "shelf": "knots",
    "title": "Double bowline",
@@ -2207,7 +2315,8 @@
     "Flemish bend",
     "figure eight bend",
     "rewoven figure-eight bend",
-    "figure-of-eight bend"
+    "figure-of-eight bend",
+    "double figure-eight knot"
    ],
    "about": "Joins two ropes: a figure-eight knot in one, retraced by the other from the opposite end, so the two lie side by side through the whole knot and each is a figure-eight knot on its own.",
    "file": "steps/l_figure_eight_bend/4.json.gz",
@@ -2265,6 +2374,36 @@
     }
    ],
    "thumb": "thumbs/l_figure_eight_loop.png"
+  },
+  {
+   "id": "l_fishermans_eye_knot",
+   "shelf": "knots",
+   "title": "Fisherman's eye knot",
+   "also": [
+    "fisherman's loop",
+    "fishermans eye",
+    "angler's eye knot",
+    "englishman's loop",
+    "english loop",
+    "true lover's loop"
+   ],
+   "about": "A fixed eye in the end of a line, made of two overhand knots that slide together and lock: one in the standing part round the end, one in the end round the standing part.",
+   "file": "steps/l_fishermans_eye_knot/3.json.gz",
+   "steps": [
+    {
+     "file": "steps/l_fishermans_eye_knot/1.json.gz",
+     "caption": "Tie an overhand knot in the line, well back from the end, and leave it open."
+    },
+    {
+     "file": "steps/l_fishermans_eye_knot/2.json.gz",
+     "caption": "Turn the end back to form the eye, and pass it through the open knot, beside the line."
+    },
+    {
+     "file": "steps/l_fishermans_eye_knot/3.json.gz",
+     "caption": "Tie the end in an overhand knot round the standing part. Close each knot, then pull on the eye: the two slide together and lock."
+    }
+   ],
+   "thumb": "thumbs/l_fishermans_eye_knot.png"
   },
   {
    "id": "l_highwaymans_hitch",
@@ -2366,6 +2505,49 @@
    "thumb": "thumbs/l_improved_clinch_knot.png"
   },
   {
+   "id": "l_jury_mast_knot",
+   "shelf": "knots",
+   "title": "Jury mast knot",
+   "also": [
+    "double pitcher knot",
+    "true lover's knot",
+    "true lovers' knot",
+    "true lovers knot",
+    "jury knot",
+    "masthead knot",
+    "three loop pitcher knot"
+   ],
+   "about": "Three loops round an open middle, and a fourth when the two ends are joined: set over the head of a makeshift mast, the loops take the stays; round a jug they are its handles.",
+   "file": "steps/l_jury_mast_knot/6.json.gz",
+   "steps": [
+    {
+     "file": "steps/l_jury_mast_knot/1.json.gz",
+     "caption": "Lay a long loop out to the right and bring the cord back across the middle to the left."
+    },
+    {
+     "file": "steps/l_jury_mast_knot/2.json.gz",
+     "caption": "Turn it down on the left and along the bottom: the first ring. It passes under the start of the cord."
+    },
+    {
+     "file": "steps/l_jury_mast_knot/3.json.gz",
+     "caption": "Bring it up under both sides of the long loop and on into the tall loop at the top."
+    },
+    {
+     "file": "steps/l_jury_mast_knot/4.json.gz",
+     "caption": "Come down on the left under the top of the first ring, go along the bottom to the right under the start and under the ring, and up over the right-hand loop."
+    },
+    {
+     "file": "steps/l_jury_mast_knot/5.json.gz",
+     "caption": "Turn to the left at the top, over the rest of that loop: under the tall loop, under the cord across the middle, under the tall loop again, and out over the side of the first ring."
+    },
+    {
+     "file": "steps/l_jury_mast_knot/6.json.gz",
+     "caption": "Bring the end back over the side of the first ring and under everything after it. Pull the three loops even; join the ends for the fourth."
+    }
+   ],
+   "thumb": "thumbs/l_jury_mast_knot.png"
+  },
+  {
    "id": "l_klemheist_knot",
    "shelf": "knots",
    "title": "Klemheist knot",
@@ -2412,7 +2594,8 @@
    "also": [
     "marlingspike hitch",
     "marline spike hitch",
-    "ABOK #2030"
+    "ABOK #2030",
+    "boat knot"
    ],
    "about": "Holds a spike, a rod or a handle in a line so the line can be hauled tight with it, as in serving and seizing: a loop of the line laid over the line itself, and the spike passed over, under and over through it.",
    "file": "steps/l_marlinespike_hitch/4.json.gz",
@@ -2473,7 +2656,9 @@
     "offset water knot",
     "thumb knot bend",
     "European death knot",
-    "EDK"
+    "EDK",
+    "openhand knot",
+    "open-hand knot"
    ],
    "about": "The quickest way to join two cords: hold the two ends together, pointing the same way, and tie one overhand knot in both at once.",
    "file": "steps/l_overhand_bend/3.json.gz",
@@ -2524,6 +2709,45 @@
     }
    ],
    "thumb": "thumbs/l_overhand_loop.png"
+  },
+  {
+   "id": "l_pitcher_knot",
+   "shelf": "knots",
+   "title": "Pitcher knot",
+   "also": [
+    "single pitcher knot",
+    "tom fool's knot",
+    "tom fool knot",
+    "tomfool knot",
+    "handcuff knot",
+    "hobble knot",
+    "conjurer's knot"
+   ],
+   "about": "Two loops that draw to any size from one small middle knot: slipped over the neck of a jug whose handle has broken, the loops make two new handles.",
+   "file": "steps/l_pitcher_knot/5.json.gz",
+   "steps": [
+    {
+     "file": "steps/l_pitcher_knot/1.json.gz",
+     "caption": "Lay a long loop out to the right and bring the cord back to the middle."
+    },
+    {
+     "file": "steps/l_pitcher_knot/2.json.gz",
+     "caption": "Turn the cord down on the left and back to the right along the bottom, over its own start: the first ring."
+    },
+    {
+     "file": "steps/l_pitcher_knot/3.json.gz",
+     "caption": "Bring it up on the right, under both sides of the long loop, and round to the left over it: the second ring, half over the first."
+    },
+    {
+     "file": "steps/l_pitcher_knot/4.json.gz",
+     "caption": "Lay the second long loop out to the left, under the side of the first ring both going out and coming back."
+    },
+    {
+     "file": "steps/l_pitcher_knot/5.json.gz",
+     "caption": "Bring the end back over the first loop and out over the bottom. Pull the two long loops to size, then draw the middle tight."
+    }
+   ],
+   "thumb": "thumbs/l_pitcher_knot.png"
   },
   {
    "id": "l_portuguese_bowline",
@@ -2730,6 +2954,37 @@
    "thumb": "thumbs/l_sheepshank.png"
   },
   {
+   "id": "l_slippery_hitch",
+   "shelf": "knots",
+   "title": "Slippery hitch",
+   "also": [
+    "slipped half hitch",
+    "slippery ring knot",
+    "quick release half hitch"
+   ],
+   "about": "Holds a line to a ring, a rail or a pin and lets go at one pull of the end: a half hitch with a bight tucked in place of the end.",
+   "file": "steps/l_slippery_hitch/4.json.gz",
+   "steps": [
+    {
+     "file": "steps/l_slippery_hitch/1.json.gz",
+     "caption": "Lead the end up behind the rail and bring it down in front."
+    },
+    {
+     "file": "steps/l_slippery_hitch/2.json.gz",
+     "caption": "Take the end across in front of the standing part, below the rail."
+    },
+    {
+     "file": "steps/l_slippery_hitch/3.json.gz",
+     "caption": "Turn back to the right: behind the standing part, and out over the part that comes down from the rail."
+    },
+    {
+     "file": "steps/l_slippery_hitch/4.json.gz",
+     "caption": "Bring the end back the same way, over that part and behind the standing part, so a doubled bight sits in the hitch. Pull the standing part tight: it holds, and one pull on the end lets it all go."
+    }
+   ],
+   "thumb": "thumbs/l_slippery_hitch.png"
+  },
+  {
    "id": "l_surgeons_knot",
    "shelf": "knots",
    "title": "Surgeon's knot",
@@ -2864,6 +3119,38 @@
    "thumb": "thumbs/l_timber_hitch.png"
   },
   {
+   "id": "l_topsail_halyard_bend",
+   "shelf": "knots",
+   "title": "Topsail halyard bend",
+   "also": [
+    "topsail halliard bend",
+    "gaff topsail halyard bend",
+    "gaff topsail halliard bend",
+    "studding sail halyard bend"
+   ],
+   "about": "Bends a line to a spar so that it lies flat and grips harder as it is hauled: three turns round the spar, the end back round the standing part, under all the turns, then over two and under the last.",
+   "file": "steps/l_topsail_halyard_bend/4.json.gz",
+   "steps": [
+    {
+     "file": "steps/l_topsail_halyard_bend/1.json.gz",
+     "caption": "Take three turns round the spar from left to right: down behind it and up in front, each turn beside the last."
+    },
+    {
+     "file": "steps/l_topsail_halyard_bend/2.json.gz",
+     "caption": "Bring the end back to the left, across in front of the standing part and round behind it."
+    },
+    {
+     "file": "steps/l_topsail_halyard_bend/3.json.gz",
+     "caption": "Lead it to the right between the spar and the turns: under the front of all three."
+    },
+    {
+     "file": "steps/l_topsail_halyard_bend/4.json.gz",
+     "caption": "Turn back to the left over the spar and along it: over the front of two turns, and under the last. Push the turns together and haul tight."
+    }
+   ],
+   "thumb": "thumbs/l_topsail_halyard_bend.png"
+  },
+  {
    "id": "l_trilene_knot",
    "shelf": "knots",
    "title": "Trilene knot",
@@ -2960,6 +3247,34 @@
    "thumb": "thumbs/l_uni_knot.png"
   },
   {
+   "id": "l_wall_knot",
+   "shelf": "knots",
+   "title": "Wall knot",
+   "also": [
+    "single wall",
+    "walling",
+    "wale knot",
+    "three strand wall knot"
+   ],
+   "about": "Ends a rope of three strands in a knob: each strand passes under the end of the one before and comes up through the bight of the next, so all three ends point up, away from the rope.",
+   "file": "steps/l_wall_knot/3.json.gz",
+   "steps": [
+    {
+     "file": "steps/l_wall_knot/1.json.gz",
+     "caption": "Unlay the end of the rope and spread the three strands. Lead strand A round to the left, low against the rope, and leave a bight in it."
+    },
+    {
+     "file": "steps/l_wall_knot/2.json.gz",
+     "caption": "Lead strand B the same way round, under the end of A: A's end now comes up through the bight of B."
+    },
+    {
+     "file": "steps/l_wall_knot/3.json.gz",
+     "caption": "Lead strand C under the end of B, then bring its end up through the bight of A: under A where it rises from the rope, and over its fold. Pull the three ends up evenly."
+    }
+   ],
+   "thumb": "thumbs/l_wall_knot.png"
+  },
+  {
    "id": "l_water_knot",
    "shelf": "knots",
    "title": "Water knot",
@@ -3030,7 +3345,8 @@
     "alternating half hitches",
     "alternating half hitch sennit",
     "chain of alternating half hitches",
-    "zigzag braid"
+    "zigzag braid",
+    "single chain"
    ],
    "about": "Two cords, each in turn tied in a half hitch round the other: the left round the right, then the right round the left, and so on, which makes a zigzag chain.",
    "file": "steps/l_alternating_half_hitch_chain/5.json.gz",
@@ -3136,7 +3452,10 @@
     "horizontal double half hitch",
     "double half hitch knot",
     "friendship bracelet knot",
-    "forward knot"
+    "forward knot",
+    "builder's knot",
+    "builder's hitch",
+    "knotted bar"
    ],
    "about": "Two half hitches side by side on a holding cord, both turned the same way: the knot that draws lines and shapes in macrame, and the sailor's clove hitch.",
    "file": "steps/l_double_half_hitch/5.json.gz",
@@ -4033,7 +4352,10 @@
     "weaver's knot",
     "becket bend",
     "weaver's bend",
-    "common bend"
+    "common bend",
+    "flag bend",
+    "simple bend",
+    "weaver knot"
    ],
    "about": "Joins two cords, also of different thickness or stiffness: the thicker one makes the bight.",
    "file": "steps/l_sheet_bend/4.json.gz",
@@ -4095,7 +4417,11 @@
     "magic knot",
     "English knot",
     "Englishman's knot",
-    "angler's knot"
+    "angler's knot",
+    "waterman's knot",
+    "halibut knot",
+    "angler knot",
+    "waterman knot"
    ],
    "about": "Joins two cords or yarns: the end of each is tied in an overhand knot round the other cord, and the two knots slide together and lock.",
    "file": "steps/l_fisherman_s_knot/5.json.gz",
@@ -4167,7 +4493,10 @@
     "cobra knot",
     "Solomon bar",
     "Portuguese sinnet",
-    "macrame flat knot"
+    "macrame flat knot",
+    "cobra stitch",
+    "square knot macrame",
+    "macrame knot"
    ],
    "about": "The basic macrame knot: two working cords tied round two filler cords, in two halves, the second the mirror image of the first.",
    "file": "steps/l_macrame_square_knot/5.json.gz",

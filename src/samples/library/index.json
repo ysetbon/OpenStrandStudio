@@ -429,7 +429,8 @@
     "monkey chain",
     "chain knot",
     "chain sinnet",
-    "single plait"
+    "single plait",
+    "chain shortening"
    ],
    "about": "The first stitch of crochet: from a slip knot on the hook, the yarn is taken over the hook and pulled through the loop again and again, and each pull-through adds one loop to a chain that the next rows are worked into.",
    "file": "steps/l_crochet_chain_stitch/4.json.gz",
@@ -576,7 +577,12 @@
     "bow knot",
     "bowknot",
     "bow",
-    "tie shoes"
+    "tie shoes",
+    "tying shoelaces",
+    "standard shoelace knot",
+    "double slipped reef knot",
+    "double slipped square knot",
+    "ribbon bow"
    ],
    "about": "The standard shoelace knot, or bow knot: a half knot, then one lace folded into a loop and the other taken round it and pushed through as a second loop, which makes a square knot with both ends slipped.",
    "file": "steps/l_shoelace_bow/12.json.gz",
@@ -976,7 +982,8 @@
     "jersey knit",
     "knit fabric",
     "knitted fabric",
-    "knit side"
+    "knit side",
+    "V stitch"
    ],
    "about": "Knitted fabric seen from the right side: knit one row and purl the next, so every stitch is a knit stitch on this side and shows as a V.",
    "file": "designs/l_stockinette_stitch.json.gz",
@@ -3018,8 +3025,7 @@
     "tent-line hitch",
     "adjustable hitch",
     "rigger's hitch",
-    "ABOK #1856",
-    "midshipman's hitch"
+    "ABOK #1856"
    ],
    "about": "An adjustable loop for a tent guy line: the rope goes round the stake and its end is tied back on its own standing part with two turns side by side inside the loop, then a half hitch outside them.",
    "file": "steps/l_taut_line_hitch/5.json.gz",
@@ -3448,7 +3454,8 @@
     "friendship bracelet knot",
     "forward knot",
     "builder's knot",
-    "builder's hitch"
+    "builder's hitch",
+    "knotted bar"
    ],
    "about": "Two half hitches side by side on a holding cord, both turned the same way: the knot that draws lines and shapes in macrame, and the sailor's clove hitch.",
    "file": "steps/l_double_half_hitch/5.json.gz",

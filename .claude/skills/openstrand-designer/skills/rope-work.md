@@ -20,6 +20,8 @@ An old name, and the knot to ask for:
 - Builder's knot or hitch, gunner's knot in Verrill: clove hitch. Gunner's knot in Hasluck:
   a Carrick bend through two rings.
 - Fisherman's bend: anchor hitch, never the fisherman's knot. Magnus hitch: rolling hitch.
+- Midshipman's hitch: a rolling hitch on the rope's own standing part, more secure than the
+  taut-line hitch and not the same knot. It is not in the library: say so.
 - Boat knot: marlinespike hitch with a pin in it. Running knot: noose.
 - Monkey chain, chain knot, single plait: the crochet chain, pulled up by hand to shorten a
   rope. Twist knot: a three-strand braid made in one doubled rope.

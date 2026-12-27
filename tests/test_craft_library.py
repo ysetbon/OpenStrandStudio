@@ -289,7 +289,6 @@ def test_a_step_can_stop_after_a_number_of_crossings():
     ("builder's knot", "double_half_hitch"),       # the names of the old rope books
     ("openhand knot", "overhand_bend"),
     ("double figure-eight knot", "figure_eight_bend"),
-    ("midshipman's hitch", "taut_line_hitch"),
     ("monkey chain", "crochet_chain_stitch"),
     ("tom fool's knot", "pitcher_knot"),
     ("handcuff knot", "pitcher_knot"),
@@ -343,10 +342,10 @@ def test_search_by_craft_lists_that_craft():
     assert library.search("knitting swatch") == [] and library.search("4x3 bracelet") == []
 
 
-@pytest.mark.parametrize("asked", ["monkey's fist", "double crochet", "?", "\u05e7\u05e9\u05e8 \u05de\u05e8\u05d5\u05d1\u05e2"])
+@pytest.mark.parametrize("asked", ["monkey's fist", "midshipman's hitch", "double crochet", "?", "\u05e7\u05e9\u05e8 \u05de\u05e8\u05d5\u05d1\u05e2"])
 def test_a_request_the_library_does_not_have_finds_nothing(asked):
     """Not all of it (a name in Hebrew was no words at all, so every entry came back), and
-    not something else under that name."""
+    not something else under that name (a midshipman's hitch is not a taut-line hitch)."""
     assert library.search(asked) == []
 
 

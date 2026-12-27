@@ -1249,6 +1249,8 @@ class AgentPanel(QWidget):
         self.history = []
         self.shown_prompt = ''
         self.run_design = None
+        self.design_taken = False  # this request's design was opened before the request ended
+        self.to_open = None  # the path of a design to open in a new tab (open_taken)
         self.session_spent = 0.0  # since the app opened; held to the session limit
         self.mode = agent_settings.load()['mode']  # 'ask', 'auto', or 'plan' (never saved)
         self.last_mode = self.mode
@@ -2634,6 +2636,7 @@ class AgentPanel(QWidget):
         self.process.errorOccurred.connect(self.failed_to_start)
         self.done_event, self.stdout_buffer, self.stderr_text = None, b'', ''
         self.stopping = False
+        self.design_taken = False
         # What this request has cost so far; the total keeps counting from
         # everything earlier requests cost, saved in claude.json.
         self.run_cost, self.total_before = 0.0, agent_settings.load()['spent']
@@ -2835,6 +2838,15 @@ class AgentPanel(QWidget):
             self.show_session()
         elif kind == 'app_call':
             self.app_call(event)
+        elif kind == 'design':
+            # The answer is given and its design is ready: opened now, while the agent still
+            # guesses the next message. 'done' follows, and does not open it again.
+            if not self.stopping:
+                self.close_group()
+                self.design_taken = self.take_design(event)
+                # Not from here: opening a tab lets Qt handle other events, and the end of the
+                # process among them would find the lines read with this one not handled yet.
+                QTimer.singleShot(0, self.open_taken)
         elif kind == 'done':
             self.done_event = event
 
@@ -3042,8 +3054,12 @@ class AgentPanel(QWidget):
         self.prompt_edit.setFocus()
 
     def _finish(self):
-        self.run_files = (None, None)  # set below when this request made a design
         self.read_events(flush=True)
+        taken, self.design_taken = self.design_taken, False  # opened already, at its 'design' event
+        if taken:
+            self.open_taken()  # the process ended first
+        else:
+            self.run_files = (None, None)  # set below when this request made a design
         self.read_errors()
         if self.bridge is not None:
             self.bridge.forget()
@@ -3085,24 +3101,40 @@ class AgentPanel(QWidget):
             if project and os.path.exists(project):  # still what this request made: shared as such
                 png = event.get('png')
                 self.run_files = (project, png if png and os.path.exists(png) else None)
-            project = None  # the agent opened its tabs itself, through the bridge
-        if project and os.path.exists(project):
-            named = os.path.join(self.out_dir, design_name(self.prompt) + '.json')
-            shutil.copyfile(project, named)
-            self.run_design = os.path.basename(named)
-            png = event.get('png')
-            picture = None
-            if png and os.path.exists(png):
-                picture = named[:-5] + '.png'
-                shutil.copyfile(png, picture)
-            self.run_files = (named, picture)
-            self.design_waiting = not self.is_open()
-            if self.run_mode == 'ask':  # wait for "Open in new tab"
-                self.add_entry({'kind': 'design', 'path': named, 'png': picture, 'opened': False,
-                                'name': os.path.basename(named)})
-            else:
-                self.add_note(_tr(self.language, 'agent_opened').format(name=os.path.basename(named)))
-                self.design_ready.emit(named)
+            return  # the agent opened its tabs itself, through the bridge
+        if not taken:
+            self.take_design(event)
+            self.open_taken()
+
+    def open_taken(self):
+        """Open the design take_design() kept, once."""
+        path, self.to_open = self.to_open, None
+        if path:
+            self.design_ready.emit(path)
+
+    def take_design(self, event):
+        """Keep the design of a 'design' or 'done' event under the request's name, for open_taken()
+        (in ask mode: a card to open it). True when there was one."""
+        project = event.get('project')
+        if not project or not os.path.exists(project):
+            return False
+        named = os.path.join(self.out_dir, design_name(self.prompt) + '.json')
+        shutil.copyfile(project, named)
+        self.run_design = os.path.basename(named)
+        png = event.get('png')
+        picture = None
+        if png and os.path.exists(png):
+            picture = named[:-5] + '.png'
+            shutil.copyfile(png, picture)
+        self.run_files = (named, picture)
+        self.design_waiting = not self.is_open()
+        if self.run_mode == 'ask':  # wait for "Open in new tab"
+            self.add_entry({'kind': 'design', 'path': named, 'png': picture, 'opened': False,
+                            'name': os.path.basename(named)})
+        else:
+            self.add_note(_tr(self.language, 'agent_opened').format(name=os.path.basename(named)))
+            self.to_open = named
+        return True
 
 
 LOGO_ORANGE, LOGO_BLUE = QColor('#FF5500'), QColor('#1525FF')  # the logo's two cords

@@ -170,7 +170,7 @@ def how(entry, cli=False):
         return (f'make turks_head --leads {value["leads"]} --bights {value["bights"]}' if cli
                 else f'make_turks_head leads={value["leads"]}, bights={value["bights"]}')
     if kind == 'tie':
-        return f'tie "{value}"' if cli else f'tie_knot name="{value}" (with its tying steps)'
+        return f'tie "{value}"' if cli else f'tie_knot knot="{value}" (with its tying steps)'
     return f'make {value} with the size asked for' if cli else f'make_{value} with the size asked for'
 
 

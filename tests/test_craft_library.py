@@ -259,7 +259,24 @@ def test_a_match_ends_with_the_call_that_makes_it():
     assert library.line(BY_NAME["box_stitch"], cli=True).endswith("get it: make mxn --m 1 --n 1")
     assert library.line(BY_NAME["chinese_cloverleaf"]).endswith('get it: load_sample name="chinese_cloverleaf"')
     assert library.line(library.find("mystic knot")).endswith('load_sample name="pan_chang_knot" (with its 5 steps)')
-    assert library.line(BY_NAME["magic_knot"]).endswith('tie_knot name="fisherman\'s knot" (with its tying steps)')
+    assert library.line(BY_NAME["magic_knot"]).endswith('tie_knot knot="fisherman\'s knot" (with its tying steps)')
+
+
+def test_every_call_the_library_names_fits_its_tool():
+    """The agent makes the call as written: the tool exists, and takes each argument it names."""
+    import re
+    from openstrand import agent
+    tools = {t["name"]: t["input_schema"] for t in agent.TOOLS}
+    for entry in library.entries():
+        call = library.how(entry)
+        name, _, rest = call.partition(" ")
+        assert name in tools, call
+        given = set(re.findall(r"(\w+)=", re.sub(r'"[^"]*"', '""', rest)))
+        assert given <= set(tools[name]["properties"]), call
+        if "with the size asked for" not in call:
+            assert set(tools[name].get("required", [])) <= given, call
+        if name == "tie_knot":
+            assert "knot" in given, call
 
 
 def test_make_sample_takes_any_name_of_an_entry():

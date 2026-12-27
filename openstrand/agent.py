@@ -943,6 +943,17 @@ Tools that ran so far:
 {tools}"""
 
 
+# Told to the model near the end of what one request may take (Agent.limits_near).
+ROUNDS_NEAR = 3
+COST_NEAR = 0.75
+WRAP_UP = ('Finish the design you have, check it, and answer: a finished simpler design is better '
+           'than one stopped in the middle.')
+LAST_ROUND = ('Note from the app: this is the last answer for this request. Call no more tools: say what '
+              'the design is now, and what is not done.')
+CUT_SHORT = ('Note from the app: your last answer ran out of room and was not used. Think less this time, '
+             'and do the work in smaller steps: one shorter tool call at a time.')
+
+
 class Agent:
     """Runs one request: the loop of model calls and tool calls."""
 
@@ -990,6 +1001,9 @@ class Agent:
         self.before = ''  # the session's last turn, for the early guess
         self.asked = ''  # the request as the person wrote it, for that guess
         self.ran = []  # 'name: summary' of each tool, for that guess
+        self.said = []  # what the model has said in this request: fail() ends with it
+        self.warned = set()  # which limits the model was told are near
+        self.cut_short = False  # an answer ran out of room, and was asked for again
         self.on_event = on_event or (lambda event: None)
         self.max_rounds = max_rounds
         self.max_cost = max_cost
@@ -1053,6 +1067,10 @@ class Agent:
         params = dict(model=self.model, max_tokens=20000, system=self.system(), tools=self.tools(),
                       messages=messages, thinking={'type': 'adaptive', 'display': 'summarized'},
                       output_config={'effort': self.effort})
+        if self.provider.api == 'anthropic':
+            # Every round sends the whole conversation back: what the round before sent is read
+            # from the cache, a tenth of the price or less, not paid for in full again.
+            params['cache_control'] = {'type': 'ephemeral'}
         try:
             if self.model == MODELS['sonnet']:
                 return self.client.beta.messages.create(betas=[FALLBACK_BETA], fallbacks='default', **params)
@@ -1185,7 +1203,7 @@ class Agent:
             # The pictures go back with every round: cached after the first, a tenth of the price.
             content[-1]['cache_control'] = {'type': 'ephemeral'}
         messages = [{'role': 'user', 'content': content}]
-        said = []
+        said = self.said = []
         try:
             for round_ in range(1, self.max_rounds + 1):
                 self.log(f'round {round_}: asking {self.model} (effort {self.effort}, {len(messages)} messages)')
@@ -1202,6 +1220,13 @@ class Agent:
                          f'{getattr(usage, "cache_read_input_tokens", 0) or 0} cached / '
                          f'{getattr(usage, "output_tokens", 0) or 0} out tokens, request so far ${self.cost:.3f}; '
                          f'{", ".join(parts) or "empty"}')
+                if response.stop_reason == 'max_tokens' and not self.cut_short and messages[-1]['role'] == 'user':
+                    # Its thinking took the room, or one call was too long. Asked once more,
+                    # without the half answer: a tool call cut in the middle cannot go back.
+                    self.cut_short = True
+                    self.log(f'round {round_}: the answer ran out of room, asking once more')
+                    messages[-1]['content'].append({'type': 'text', 'text': CUT_SHORT})
+                    continue
                 # Append the whole turn, thinking blocks included: the API
                 # needs them back unchanged.
                 messages.append({'role': 'assistant', 'content': response.content})
@@ -1222,13 +1247,31 @@ class Agent:
                 if any(b.type == 'text' and b.text.strip() for b in response.content):
                     self.guess_early(said)  # it said what it is doing: guess again with that
                 results = [self.tool(block) for block in response.content if block.type == 'tool_use']
-                messages.append({'role': 'user', 'content': results})
                 if self.cost > self.max_cost:
                     return self.finish(said, error=f'Stopped at the ${self.max_cost:.2f} limit for one request.')
+                near = self.limits_near(self.max_rounds - round_)
+                if near:
+                    self.log(f'told the model: {near}')
+                    results.append({'type': 'text', 'text': near})
+                messages.append({'role': 'user', 'content': results})
             return self.finish(said, error=f'Stopped after {self.max_rounds} rounds without finishing.')
         finally:
             with self.quiet():
                 self.workspace.close()
+
+    def limits_near(self, left):
+        """What to tell the model when this request nears a limit ('' when it does not): it can
+        then finish what it has, rather than be stopped in the middle. left: the rounds left.
+        Each limit is said once, and the last round always."""
+        if left == 1:
+            return LAST_ROUND
+        if left <= ROUNDS_NEAR and 'rounds' not in self.warned:
+            self.warned.add('rounds')
+            return f'Note from the app: {left} more answers are left for this request. {WRAP_UP}'
+        if self.cost >= COST_NEAR * self.max_cost and 'cost' not in self.warned:
+            self.warned.add('cost')
+            return f'Note from the app: most of the money for this request is spent. {WRAP_UP}'
+        return ''
 
     def tool(self, block):
         args = block.input if isinstance(block.input, dict) else {}
@@ -1389,20 +1432,36 @@ class Agent:
             self.log('suggested next messages: ' + ' | '.join(found))
         return found
 
+    def picture(self):
+        """The path of the current design's picture, or None when it was not rendered as it is now."""
+        ws = self.workspace
+        return str(ws.png_path) if ws.rendered_version == ws.version and ws.data is not None else None
+
+    def fail(self, error):
+        """End a request that the API's error stopped, when it had already made a design: the
+        'done' event, with the error and that design. None when there is nothing to hand over."""
+        if self.closed or self.plan or self.workspace.data is None or self.workspace.theirs:
+            return None
+        return self.finish(self.said, error=error)
+
     def finish(self, said, error=None):
         with self.lock:
             self.over = True  # an early guess still on its way is not sent now
+        ws = self.workspace
+        made = error is None and not self.plan and not self.opened_tabs and ws.data is not None and ws.tab is None
+        if made and self.suggest:
+            # The design is ready now: the app opens it, and does not wait for the guesses below.
+            self.on_event({'type': 'design', 'project': str(ws.project_path), 'png': self.picture()})
+        suggestions = self.next_messages(said) if error is None else []
         for thread in self.early_threads:
             # Its cost goes in this request's total. Done long before, as a rule: a guess is short.
             thread.join(timeout=20)
         self.log(f'request ends: {error or "answered"} (cost ${self.cost:.3f}, {self.searches} web searches)')
-        suggestions = self.next_messages(said) if error is None else []
-        ws = self.workspace
         event = {'type': 'done', 'ok': error is None, 'error': error,
                  'suggestion': suggestions[0] if suggestions else '', 'suggestions': suggestions,
                  'text': said[-1] if said else '',
                  'project': str(ws.project_path) if ws.data is not None else None,
-                 'png': str(ws.png_path) if ws.rendered_version == ws.version and ws.data is not None else None,
+                 'png': self.picture(),
                  'cost': round(self.cost, 4), 'model': self.model, 'searches': self.searches,
                  'plan': self.plan, 'opened_tabs': self.opened_tabs, 'skills': list(self.read_skills),
                  **self.usage,

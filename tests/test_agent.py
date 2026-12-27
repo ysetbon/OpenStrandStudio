@@ -414,7 +414,7 @@ def test_agent_draws_its_own_design_and_reports_thinking_and_searches(tmp_path):
     report = client.calls[1][1]["messages"][-1]["content"][0]["content"]
     assert "2 crossings in all" in report and "render" in report
     assert set(project.describe(project.read(result["project"]))["groups"]) == {"Left", "Right"}
-    assert result["cost"] == pytest.approx(3 * (1000 * 2 + 200 * 10) / 1e6 + 2 * agent.WEB_SEARCH_PRICE)
+    assert result["cost"] == pytest.approx(3 * (1000 * 2 + 200 * 10) / 1e6 + 2 * agent.search_price(agent.DEFAULT_MODEL))
 
 
 def test_a_drawing_problem_goes_back_to_agent(tmp_path):

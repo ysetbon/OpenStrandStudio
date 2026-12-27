@@ -32,7 +32,6 @@ EFFORTS = ('low', 'medium', 'high', 'xhigh', 'max')
 # USD per million tokens: input, output, cache write (5 min), cache read.
 # Haiku 5.5's prices are for prompts up to 100K tokens, which these stay under.
 PRICES = providers.PRICES
-WEB_SEARCH_PRICE = 0.01  # USD per search ($10 per 1,000)
 
 # Server-side fallback re-runs a declined request on another model. The models that have it;
 # Haiku has none.
@@ -47,9 +46,23 @@ WEB_BASIC = [{'type': 'web_search_20250305', 'name': 'web_search', 'max_uses': 6
              {'type': 'web_fetch_20250910', 'name': 'web_fetch', 'max_uses': 6}]
 
 
+# The provider's endpoint for the agent has no search of its own: this tool asks its other one.
+ASK_WEB = {'name': 'web_search', 'description': 'Search the web and get a report of what the pages say, with their '
+           'addresses. One question at a time, with the names of the thing and what you need to know about it.',
+           'input_schema': {'type': 'object', 'properties': {'query': {'type': 'string'}}, 'required': ['query']}}
+MAX_ASKED = 6  # searches of that kind in one request
+# What an API says when it does not take its web tool (for this model, this key, or beside our own tools).
+NO_SUCH_WEB = re.compile(r'web[ _-]?(?:search|fetch)|google[ _]?search|url[ _]?context|built-?in tool|'
+                         r'server[ _-]?side[ _-]?tool|server tool', re.IGNORECASE)
+
+
 def web_tools(model):
-    """The web tools of a Claude model, by its family and version, so one that Refresh models
-    found has them too."""
+    """The web tools of a model: its provider's own. A Claude model's go by its family and version,
+    so one that Refresh models found has them too."""
+    known = providers.MODELS.get(model)
+    way = providers.PROVIDERS[known.provider].web if known else 'claude'
+    if way != 'claude':
+        return [ASK_WEB] if way == 'ask' else [providers.WEB_SEARCH]
     found = re.match(r'claude-(\w+)-(\d+)(?:-(\d{1,2}))?(?!\d)', model)
     if not found or found[1] == 'haiku':
         return WEB_BASIC
@@ -115,8 +128,13 @@ INSTRUCTIONS = HEAD + ''.join(skills.guide_body(name) + '\n\n' for name in GUIDE
 # With skills the drawing guide is no longer under the instructions: say where it is.
 DRAWING_BELOW = ('using the drawing guide below', 'using the drawing guide (the skill "drawing")')
 assert DRAWING_BELOW[0] in HEAD
-# Without web tools (another provider's model, or --no-web) the prompt does not name them.
+# Without web tools (--no-web, or an API that refused them) the prompt does not name them.
 RESEARCH = HEAD[HEAD.index('   - Research: when you'):HEAD.index('   - Plan the structure in')]
+# Only Claude's page reader has a name of its own; some models search but open no page.
+WEB_NAMES = 'search the web (web_search) and read a good page\n     (web_fetch): its'
+assert WEB_NAMES in RESEARCH
+WEB_READS = 'search the web and read a good page: its'
+WEB_ONLY = 'search the web (web_search): its'
 NO_WEB = """   - You cannot search the web or open pages here. When you do not know
      exactly how the thing is tied or woven, reason it out from first
      principles: what the name suggests, how similar knots and stitches are
@@ -463,6 +481,11 @@ def _searches(usage):
     return (getattr(server, 'web_search_requests', 0) or 0) if server is not None else 0
 
 
+def search_price(model):
+    known = providers.MODELS.get(model) or providers.BUILTIN.get(model)
+    return providers.PROVIDERS[known.provider if known else 'anthropic'].search_price
+
+
 def cost_of(model, usage):
     """USD for one response's usage, web searches included."""
     # The built-in default's price when the model is unknown: PRICES only holds what is offered,
@@ -472,7 +495,7 @@ def cost_of(model, usage):
     return ((get('input_tokens') * p_in + get('output_tokens') * p_out
              + get('cache_creation_input_tokens') * p_write
              + get('cache_read_input_tokens') * p_read) / 1_000_000
-            + _searches(usage) * WEB_SEARCH_PRICE)
+            + _searches(usage) * search_price(model))
 
 
 class Workspace:
@@ -1010,8 +1033,10 @@ class Agent:
         self.label = providers.MODELS[model].label
         # Its provider, once: a failed request's log line must never look the model up again.
         self.provider = providers.provider_of(model)
-        # Web search and fetch are Anthropic's server tools: Claude only.
-        self.web = web and self.provider.api == 'anthropic'
+        # The provider's own web search (web_tools), until its API refuses it.
+        self.searcher = getattr(client, 'searcher', None)  # a providers.WebSearcher, for ASK_WEB
+        self.web = bool(web) and (self.provider.web != 'ask' or self.searcher is not None)
+        self.asked_web = 0
         self.effort = effort
         self.plan = plan  # plan mode: research and plan, build nothing
         self.app = app  # an AppClient when the app started the agent: its tabs become tools
@@ -1056,6 +1081,8 @@ class Agent:
         if not self.web:
             text = text.replace(RESEARCH, NO_WEB).replace('(samples, the web, the current design)',
                                                           '(samples, the current design)')
+        elif self.provider.web != 'claude':
+            text = text.replace(WEB_NAMES, WEB_READS if self.provider.reads_pages else WEB_ONLY)
         return [{'type': 'text', 'text': text, 'cache_control': {'type': 'ephemeral'}}]
 
     def system_text(self, app):
@@ -1121,15 +1148,15 @@ class Agent:
                 return self.client.beta.messages.create(betas=[FALLBACK_BETA], fallbacks='default', **params)
             return self.client.messages.create(**params)
         except Exception as e:
-            # An organization can switch the web tools off for its API keys:
-            # carry on without them rather than fail the request.
-            text = str(e)
-            if self.web and getattr(e, 'status_code', None) == 400 and ('web_search' in text or 'web_fetch' in text):
+            # An organization can switch the web tools off for its API keys, and a model may not
+            # take them: carry on without them rather than fail the request.
+            if (self.web and self.provider.web != 'ask' and getattr(e, 'status_code', None) in (400, 403, 422)
+                    and NO_SUCH_WEB.search(str(e))):
                 self.web = False
-                self.log('web tools refused for this API key: continuing without them')
-                self.on_event({'type': 'note', 'text': 'Web search is not available for this API key '
-                                                        '(an organization setting in the Anthropic Console); '
-                                                        'continuing without it.'})
+                self.log(f'web tools refused: continuing without them ({short(e)})')
+                why = ('for this API key (an organization setting in the Anthropic Console)'
+                       if self.provider.key == 'anthropic' else f'with {self.label} and this API key')
+                self.on_event({'type': 'note', 'text': f'Web search is not available {why}; continuing without it.'})
                 return self.call(messages)
             self.log(f'the {self.provider.name} API failed: {type(e).__name__}: {short(e)}')
             raise
@@ -1163,25 +1190,25 @@ class Agent:
 
     def pictures_from_links(self, prompt, images):
         """Download the pictures the request links to (a browser's "Copy image address"),
-        so the model sees them as reference images: only Claude has web tools, and even they
-        read pages, not pictures. Returns (images with the downloaded ones after the attached
+        so the model sees them as reference images: the web tools read pages, not pictures. Returns (images with the downloaded ones after the attached
         ones, words to add to the request saying which picture came from which link).
 
         Each link shows in the panel as a Reading step. A link that is no picture (a web page)
-        is left to web_fetch when the model has it; otherwise the model and the person are
+        is left to the model when it can open pages; otherwise the model and the person are
         told it could not be read, so the model does not pretend to have seen it."""
         images = list(images)
         found = links.find_links(prompt)
         if not found:
             return images, ''
         limit = providers.image_limit(self.model)
+        reads_pages = self.web and self.provider.reads_pages
         lines = []
         for number, url in enumerate(found, 1):
             if len(images) >= limit:
                 why = (f'{self.label} cannot see pictures' if not limit
                        else f'{self.label} takes up to {limit} reference images and they are all used')
                 self.log(f'link {url}: not downloaded, {why}')
-                if not self.web:
+                if not reads_pages:
                     lines.append(f'- {url}: not opened ({why}), and you cannot open web pages. '
                                  'Work from my words, and say so if you need the picture.')
                     self.on_event({'type': 'note', 'text': f'The link was not opened: {why}. '
@@ -1195,7 +1222,7 @@ class Agent:
                 self.log(f'link {url}: no picture ({e}) after {time.monotonic() - began:.1f}s')
                 self.on_event({'type': 'search_result', 'name': 'web_fetch', 'ok': False, 'error': str(e),
                                'results': None, 'pages': []})
-                if not self.web:
+                if not reads_pages:
                     lines.append(f'- {url}: could not be used ({e}). You cannot open web pages: '
                                  'work from my words, and tell me to attach the picture with the Image '
                                  'button if you need it.')
@@ -1318,8 +1345,39 @@ class Agent:
             return f'Note from the app: most of the money for this request is spent. {WRAP_UP}'
         return ''
 
+    def ask_web(self, block, args):
+        """The web_search tool of a provider whose endpoint has no search (ASK_WEB): shown as any
+        other search. One that fails is said to the model, which works on without it."""
+        query = ' '.join(str(args.get('query') or '').split())[:500]
+        self.on_event({'type': 'search', 'name': 'web_search', 'query': query})
+        began, answer, why = time.monotonic(), None, None
+        if not query:
+            why = 'give the query'
+        elif self.asked_web >= MAX_ASKED:
+            why = f'{MAX_ASKED} searches were made for this request, the most there are: work with what you know'
+        else:
+            self.asked_web += 1
+            try:
+                answer = self.searcher.search(query)
+                self.count(answer)
+            except providers.ProviderError as e:
+                why = f'the search failed ({short(e)}): work with what you know, and say what you are not sure of'
+        self.log(f'web search {short(query)!r}: {why or "answered"} after {time.monotonic() - began:.1f}s')
+        found = [p for b in (answer.content if answer else []) if b.type.endswith('_tool_result')
+                 for p in pages_of(b.content)][:PAGES]
+        text = '\n\n'.join(b.text for b in answer.content if b.type == 'text') if answer else ''
+        if answer and not text:
+            why = 'the search found nothing to report'
+        self.on_event({'type': 'search_result', 'name': 'web_search', 'ok': why is None, 'error': why,
+                       'results': len(found) if answer else None, 'pages': found})
+        self.ran.append(f'web_search: {query[:80]}' + (' failed' if why else ''))
+        result = {'type': 'tool_result', 'tool_use_id': block.id, 'content': why or text}
+        return dict(result, is_error=True) if why else result
+
     def tool(self, block):
         args = block.input if isinstance(block.input, dict) else {}
+        if block.name == ASK_WEB['name'] and self.web and self.provider.web == 'ask':
+            return self.ask_web(block, args)
         self.on_event({'type': 'tool_start', 'name': block.name, 'input': args})
         from .progress import Progress
         name = block.name

@@ -3828,7 +3828,7 @@ class AgentSettingsPage(QWidget):
         self.effort_hint.setText(t('agent_effort_hint'))
         self.session_limit_label.setText(t('agent_session_limit_label'))
         self.web_check.setText(t('agent_web_label'))
-        self.web_hint.setText(t('agent_web_hint') + ' ' + t('models_web_claude_only'))
+        self.web_hint.setText(t('agent_web_hint') + ' ' + t('models_web_own'))
         self.limit_label.setText(t('agent_limit_label'))
         self.web_check.blockSignals(True)
         self.web_check.setChecked(saved['web'])

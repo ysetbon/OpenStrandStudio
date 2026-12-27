@@ -229,8 +229,14 @@ python -m openstrand agent "make the gold ribbons red" --start designs/bracelet.
   same list (`providers.use_catalog`). A provider that fails keeps what it
   offered last time. If the saved model is no longer offered, it moves to that
   provider's first model (the button's status says so).
-- Web search and fetch (Claude models only: they are Anthropic's server
-  tools) are on (`--no-web` turns them off); each search costs about $0.01.
+- Web search is on for every model (`--no-web` turns it off). Each uses its own
+  provider's search with the same key: Claude's web search and fetch, the
+  `web_search` tool of OpenAI, xAI and DeepSeek, Google Search and URL context on
+  Gemini. Kimi's and Qwen's endpoints for the agent have none, so there `web_search`
+  asks the provider's Responses API, sending only the question. A search costs up
+  to about $0.014 (DeepSeek's is free) beside the tokens of what it found. Kimi,
+  DeepSeek and Qwen search but do not open an address you give. An API that
+  refuses the tool is asked again without it, and the panel says so.
   The model thinks at `--effort high` by default (a thinking budget on the
   Anthropic-compatible endpoints, reasoning effort on the Responses API, a
   thinking level on the Gemini API: low, medium or high, where xhigh and max are high).

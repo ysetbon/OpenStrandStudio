@@ -141,21 +141,32 @@ def test_a_turks_head_with_a_hole_or_cord_that_does_not_fit_says_so():
         generators.turks_head(3, 7, colors.NAMES["teal"], width=300)
 
 
-def test_a_wider_hole_that_does_not_fit_does_not_stop_the_ones_that_do(monkeypatch):
-    """2x13 with a cord 40 px wide tries a hole of 210 first; 250 leaves it no ring."""
+def test_a_size_the_fitter_cannot_build_leads_to_the_next(monkeypatch):
+    """2x13 with a cord 40 px wide tries holes of 210 and wider, and 250 leaves it no ring: that one
+    is left out, not the design. Only when no size is left does it say it cannot be built."""
     from openstrand import generators
     from openstrand.generators import application
     application()
+    import generate_creative_samples
     import generate_knot_samples
     tried = []
-    ring = generate_knot_samples.turks_head
+    ring, fit = generate_knot_samples.turks_head, generate_creative_samples.Scene.interlace
     monkeypatch.setattr(generate_knot_samples, "turks_head",
                         lambda leads, bights, inner, outer: tried.append(inner) or ring(leads, bights, inner, outer))
-    try:
+
+    def fails(times):
+        def interlace(scene, *args):
+            assert len(tried) > times, "no way through"
+            return fit(scene, *args)
+        tried.clear()
+        monkeypatch.setattr(generate_creative_samples.Scene, "interlace", interlace)
+    fails(1)
+    data, _, _ = generators.turks_head(3, 7, colors.NAMES["teal"], width=40)
+    assert data["strands"] and len(tried) == 2
+    fails(99)
+    with pytest.raises(ValueError, match="the fitter cannot build"):
         generators.turks_head(2, 13, colors.NAMES["teal"], width=40)
-    except ValueError as e:
-        assert "the fitter cannot build" in str(e)
-    assert tried and all(r < generators.TURKS_OUTER - 40 for r in tried)
+    assert len(tried) > 1 and all(r < generators.TURKS_OUTER - 40 for r in tried)
 
 
 def test_render_draws_the_project_with_the_real_canvas(tmp_path):

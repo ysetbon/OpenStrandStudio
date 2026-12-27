@@ -498,6 +498,12 @@ def cost_of(model, usage):
             + _searches(usage) * search_price(model))
 
 
+def waiting(content):
+    """Whether a tool of the provider's own (a search) was called and has not answered yet."""
+    answered = {getattr(b, 'tool_use_id', None) for b in content if b.type.endswith('_tool_result')}
+    return any(b.type == 'server_tool_use' and b.id not in answered for b in content)
+
+
 class Workspace:
     """The design being built, saved to out_dir after every change."""
 
@@ -1036,6 +1042,7 @@ class Agent:
         # The provider's own web search (web_tools), until its API refuses it.
         self.searcher = getattr(client, 'searcher', None)  # a providers.WebSearcher, for ASK_WEB
         self.web = bool(web) and (self.provider.web != 'ask' or self.searcher is not None)
+        self.container = None  # where Claude's web tools filter what they found: sent back every round
         self.asked_web = 0
         self.effort = effort
         self.plan = plan  # plan mode: research and plan, build nothing
@@ -1143,6 +1150,8 @@ class Agent:
             # Every round sends the whole conversation back: what the round before sent is read
             # from the cache, a tenth of the price or less, not paid for in full again.
             params['cache_control'] = {'type': 'ephemeral'}
+        if self.container:
+            params['container'] = self.container
         try:
             if FALLBACKS.match(self.model):
                 return self.client.beta.messages.create(betas=[FALLBACK_BETA], fallbacks='default', **params)
@@ -1176,7 +1185,8 @@ class Agent:
         kind = block.type
         if kind == 'thinking' and (getattr(block, 'thinking', '') or '').strip():
             self.on_event({'type': 'thinking', 'text': block.thinking.strip()})
-        elif kind == 'server_tool_use':
+        elif kind == 'server_tool_use' and block.name in ('web_search', 'web_fetch'):
+            # Not the code Claude runs to filter what a search found: that is no step of its own.
             args = block.input if isinstance(block.input, dict) else {}
             self.on_event({'type': 'search', 'name': block.name,
                            'query': args.get('query') or args.get('url') or ''})
@@ -1285,6 +1295,7 @@ class Agent:
                 with self.log.waiting(f"{self.label}'s answer (round {round_})"):
                     response = self.call(messages)
                 self.count(response)
+                self.container = getattr(getattr(response, 'container', None), 'id', None) or self.container
                 usage = response.usage
                 parts = [b.type if b.type != 'tool_use' else f'tool_use:{b.name}' for b in response.content]
                 self.log(f'round {round_}: answered in {time.monotonic() - asked:.1f}s, stop {response.stop_reason}, '
@@ -1321,7 +1332,8 @@ class Agent:
                 results = [self.tool(block) for block in response.content if block.type == 'tool_use']
                 if self.cost > self.max_cost:
                     return self.finish(said, error=f'Stopped at the ${self.max_cost:.2f} limit for one request.')
-                near = self.limits_near(self.max_rounds - round_)
+                # A search still running on the provider's side takes tool results and nothing else.
+                near = '' if waiting(response.content) else self.limits_near(self.max_rounds - round_)
                 if near:
                     self.log(f'told the model: {near}')
                     results.append({'type': 'text', 'text': near})

@@ -300,6 +300,7 @@ def test_the_guides_slip_knot_is_one_and_not_an_overhand_knot():
             s["type"] == "MaskedStrand" and set(steps.mask_parts(s["layer_name"], sorted(yarn))) <= yarn)])
     assert len(yarn_only["strands"]) > len(yarn)  # the yarn's own masks come with it
     assert "would slip free" in identify.summary(yarn_only)
+    assert "says nothing against the drawing" in identify.summary(yarn_only)   # a loop can be right and read so
     assert "cord 1: " in identify.summary(made[-1]["data"]) and \
         "not knotted on its own" in identify.summary(made[-1]["data"]).splitlines()[0]
     last = made[-1]["data"]

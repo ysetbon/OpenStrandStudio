@@ -417,6 +417,37 @@ def test_agent_draws_its_own_design_and_reports_thinking_and_searches(tmp_path):
     assert result["cost"] == pytest.approx(3 * (1000 * 2 + 200 * 10) / 1e6 + 2 * agent.search_price(agent.DEFAULT_MODEL))
 
 
+def test_the_code_that_filters_a_search_is_not_shown_and_its_container_is_kept(tmp_path):
+    """Claude's newer web tools run code on what they found: blocks of their own, and a container
+    the API wants back in every later request."""
+    first = SimpleNamespace(stop_reason="tool_use", usage=usage(), container=SimpleNamespace(id="container_1"), content=[
+        SimpleNamespace(type="server_tool_use", id="srv1", name="bash_code_execution", input={"command": "search"}),
+        SimpleNamespace(type="server_tool_use", id="srv2", name="web_search", input={"query": "palomar knot"}),
+        SimpleNamespace(type="web_search_tool_result", tool_use_id="srv2", content=[]),
+        SimpleNamespace(type="bash_code_execution_tool_result", tool_use_id="srv1", content=SimpleNamespace()),
+        tool("t1", "search_samples", text="palomar")])
+    client = ScriptedClient([first, reply(tool("t2", "search_samples", text="hopf")),
+                             reply(text("Done."), stop="end_turn")])
+    events = []
+    agent.Agent(client, tmp_path, model="claude-sonnet-5-5", on_event=events.append).run("a palomar knot")
+    assert [(e["name"], e["query"]) for e in events if e["type"] == "search"] == [("web_search", "palomar knot")]
+    assert len([e for e in events if e["type"] == "search_result"]) == 1
+    assert [params.get("container") for _, params in client.calls[:3]] == [None, "container_1", "container_1"]
+
+
+@pytest.mark.parametrize("unfinished", [True, False])
+def test_nothing_but_tool_results_goes_back_while_a_search_is_unfinished(tmp_path, unfinished):
+    """The API refuses the app's own note then; it goes with the next results instead."""
+    blocks = [SimpleNamespace(type="server_tool_use", id="srv1", name="web_search", input={"query": "x"})]
+    if not unfinished:
+        blocks.append(SimpleNamespace(type="web_search_tool_result", tool_use_id="srv1", content=[]))
+    client = ScriptedClient([reply(*blocks, tool("t1", "search_samples", text="hopf")),
+                             reply(text("Done."), stop="end_turn")])
+    agent.Agent(client, tmp_path, model="claude-sonnet-5-5", max_rounds=2).run("x")
+    sent = client.calls[1][1]["messages"][-1]["content"]
+    assert [b["type"] for b in sent] == (["tool_result"] if unfinished else ["tool_result", "text"])
+
+
 def test_a_drawing_problem_goes_back_to_agent(tmp_path):
     client = ScriptedClient([
         reply(tool("t1", "draw_design", cords=[{"shape": "circle", "center": [600, 400], "radius": 100}])),

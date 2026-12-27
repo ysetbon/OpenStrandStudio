@@ -508,6 +508,18 @@ def test_a_search_that_fails_does_not_end_the_request_and_qwen_tries_its_second_
     assert "the most there are" in runner.tool(block)["content"]
 
 
+def test_no_search_is_paid_for_once_the_money_limit_is_passed(server, tmp_path):
+    searcher = providers.WebSearcher(dataclasses.replace(local("qwen", server), search_urls=(server.url,)), "k",
+                                     "qwen3.8-max")
+    runner = agent.Agent(type("Client", (), {"searcher": searcher})(), tmp_path, model="qwen3.8-max", max_cost=0.5)
+    block = type("Block", (), {"id": "t", "name": "web_search", "input": {"query": "x"}})()
+    server.answers[:] = [(200, answered([{"type": "message", "content": [{"type": "output_text", "text": "yes"}]}]))]
+    assert runner.tool(block)["content"] == "yes"
+    runner.cost = 0.51  # the answer that asked for the next one took it past the limit
+    result = runner.tool(block)
+    assert result["is_error"] and "$0.50 limit" in result["content"] and len(server.seen) == 1
+
+
 @pytest.mark.parametrize("model", ["gemini-4-neon", "gemini-4-carbon", "gemini-4-argon", "gemini-4-hydrogen"])
 def test_gemini_4_runs_the_agent_loop_on_the_gemini_api(model, tmp_path, server):
     server.answers[:] = [

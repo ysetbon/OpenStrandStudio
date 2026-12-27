@@ -1372,6 +1372,8 @@ class Agent:
             why = 'give the query'
         elif self.asked_web >= MAX_ASKED:
             why = f'{MAX_ASKED} searches were made for this request, the most there are: work with what you know'
+        elif self.cost > self.max_cost:  # each search is a paid request of its own
+            why = f'not searched: the ${self.max_cost:.2f} limit for one request is reached'
         else:
             self.asked_web += 1
             try:

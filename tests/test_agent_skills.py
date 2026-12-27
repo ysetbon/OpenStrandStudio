@@ -24,7 +24,7 @@ from openstrand import agent, skills  # noqa: E402
 from test_agent import ScriptedClient, reply, text, tool  # noqa: E402
 
 GUIDES = {"drawing", "knots", "mask-repair", "step-tutorials"}
-CRAFTS = {"boondoggle", "chinese-knotting", "crochet", "knitting", "macrame"}
+CRAFTS = {"boondoggle", "chinese-knotting", "crochet", "knitting", "macrame", "rope-work"}
 JOBS = {"fix-my-tab", "knot-table", "palette", "read-a-photo"}
 
 TWO_CORDS = {"name": "cross", "cords": [{"points": [[300, 300], [600, 400], [900, 500]], "color": "teal"},
@@ -303,9 +303,9 @@ def test_settings_page_switches_skills_and_opens_the_folder(tmp_path, monkeypatc
     try:
         names = [a.data() for a in page.skills_menu.actions()]
         assert names == sorted(CRAFTS) + sorted(JOBS)               # the guides are not there to switch
-        assert page.skills_button.text() == "9 / 9" and page.skills_label.text() == "Skills"
+        assert page.skills_button.text() == "10 / 10" and page.skills_label.text() == "Skills"
         page.skills_menu.actions()[names.index("knitting")].setChecked(False)
-        assert agent_settings.load()["skills_off"] == ["knitting"] and page.skills_button.text() == "8 / 9"
+        assert agent_settings.load()["skills_off"] == ["knitting"] and page.skills_button.text() == "9 / 10"
         page.retranslate("fr")                                      # the list is read again: still off, in place
         assert [a.data() for a in page.skills_menu.actions()] == names
         assert not page.skills_menu.actions()[names.index("knitting")].isChecked()

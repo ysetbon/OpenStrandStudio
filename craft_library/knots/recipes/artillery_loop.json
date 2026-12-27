@@ -1,0 +1,19 @@
+{
+  "name": "artillery_loop",
+  "craft": "knots",
+  "title": "Artillery loop",
+  "also": ["artilleryman's knot", "artillery knot", "man harness knot", "manharness knot", "manharness hitch", "harness loop", "harness hitch"],
+  "about": "A loop in the middle of a rope, tied without the ends, to put an arm and shoulder through for hauling: gun crews tied one for every man. Keep a pull on the loop while it closes, or it slips. Shown loose and flat.",
+  "kind": "loop",
+  "width": 22,
+  "cords": [
+    {"label": "Rope", "color": "teal", "points": [[600, 20], [600, 110], [600, 190], [600, 270], [600, 350], [600, 410], [600, 470], [600, 560], [598, 640], [575, 705], [520, 735], [455, 715], [415, 655], [405, 580], [430, 510], [490, 475], [600, 470], [700, 468], [800, 468], [920, 490], [1030, 500], [1085, 420], [1030, 330], [920, 325], [800, 345], [700, 350], [600, 350], [500, 345], [430, 310], [410, 250], [445, 200], [520, 185], [600, 182], [690, 190], [765, 240], [795, 290], [803, 350], [805, 410], [802, 470], [770, 560], [700, 610], [600, 625], [500, 630], [410, 645], [330, 680], [290, 740], [285, 820]]}
+  ],
+  "patterns": ["UOOUOUOOUOUUOU"],
+  "steps": [
+    {"shown": [{"after": 5}], "arrow": 0, "caption": "Lay the rope down the middle, then turn it up to the left at the bottom."},
+    {"shown": [{"after": 9}], "arrow": 0, "caption": "Lay a big loop out to the right: under the middle part and out, and back under it again."},
+    {"shown": [{"after": 13}], "arrow": 0, "caption": "Bring the rope up and over the middle part at the top, down on the right under both sides of the loop, and to the left over the middle part again."},
+    {"shown": ["all"], "caption": "Lead it out under the bottom left corner. By hand: lay the rope as a ring over itself, reach in from the right under the middle part, and pull the left side of the ring through; that is the loop."}
+  ]
+}

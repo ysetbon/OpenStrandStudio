@@ -1,0 +1,20 @@
+{
+  "name": "wall_knot",
+  "craft": "knots",
+  "title": "Wall knot",
+  "also": ["single wall", "walling", "wale knot", "three strand wall knot"],
+  "about": "Ends a rope of three strands in a knob: each strand passes under the end of the one before and comes up through the bight of the next, so all three ends point up, away from the rope. It is the crown knot turned upside down. Seen from above, looking down at the end of the rope, drawn loose.",
+  "kind": "decorative",
+  "width": 22,
+  "cords": [
+    {"label": "Strand A", "color": "teal", "points": [[600, 355], [600, 290], [600, 220], [600, 165], [570, 117], [471, 109], [368, 191], [343, 317], [390, 430], [444, 490], [487, 550], [510, 623], [523, 710], [520, 812]]},
+    {"label": "Strand B", "color": "gold", "points": [[561, 422], [505, 455], [444, 490], [396, 518], [369, 568], [413, 657], [535, 705], [656, 664], [731, 567], [756, 490], [787, 423], [838, 367], [908, 312], [997, 263]]},
+    {"label": "Strand C", "color": "red", "points": [[639, 422], [695, 455], [756, 490], [804, 518], [860, 516], [916, 433], [897, 304], [801, 219], [679, 203], [600, 220], [527, 227], [452, 211], [370, 178], [283, 124]]}
+  ],
+  "patterns": ["OUUO", "OUUO", "OUUO"],
+  "steps": [
+    {"shown": ["all", {"after": 0}, {"after": 0}], "arrow": 0, "caption": "Unlay the end of the rope and spread the three strands. Lead strand A round to the left, low against the rope, and leave a bight in it."},
+    {"shown": ["all", "all", {"after": 0}], "arrow": 1, "caption": "Lead strand B the same way round, under the end of A: A's end now comes up through the bight of B."},
+    {"shown": ["all", "all", "all"], "caption": "Lead strand C under the end of B, then bring its end up through the bight of A: under A where it rises from the rope, and over its fold. Pull the three ends up evenly."}
+  ]
+}

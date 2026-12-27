@@ -108,7 +108,7 @@
       "name": "crochet_chain_stitch",
       "craft": "crochet",
       "title": "Chain stitch",
-      "also": ["ch", "crochet chain", "foundation chain", "chain stitch crochet"],
+      "also": ["ch", "crochet chain", "foundation chain", "chain stitch crochet", "monkey chain", "chain knot", "chain sinnet", "single plait", "chain shortening"],
       "about": "The first stitch of crochet: from a slip knot on the hook, the yarn is taken over the hook and pulled through the loop again and again, and each pull-through adds one loop to a chain that the next rows are worked into.",
       "build": {"steps": [
         {"file": "craft_library/crochet/steps/crochet_chain_stitch/step_1.json",

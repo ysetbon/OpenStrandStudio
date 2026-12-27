@@ -1,0 +1,18 @@
+{
+  "name": "fishermans_eye_knot",
+  "craft": "knots",
+  "title": "Fisherman's eye knot",
+  "also": ["fisherman's loop", "fishermans eye", "angler's eye knot", "englishman's loop", "english loop", "true lover's loop"],
+  "about": "A fixed eye in the end of a line, made of two overhand knots that slide together and lock: one in the standing part round the end, one in the end round the standing part. The pull is shared by both knots, so it is kind to fine line. It is a fisherman's knot tied in one cord. Shown loose, before the two knots are drawn together.",
+  "kind": "loop",
+  "width": 22,
+  "cords": [
+    {"label": "Line", "color": "teal", "points": [[110, 480], [220, 480], [260, 480], [377, 480], [433, 480], [550, 480], [590, 480], [615, 480], [662, 473], [695, 433], [708, 395], [718, 366], [733, 345], [747, 333], [755, 323], [760, 311], [764, 295], [772, 272], [790, 249], [819, 230], [855, 224], [892, 233], [923, 257], [939, 293], [938, 332], [921, 366], [894, 389], [863, 399], [836, 399], [815, 394], [801, 390], [789, 390], [775, 394], [754, 399], [727, 399], [696, 389], [669, 366], [652, 332], [651, 293], [667, 257], [698, 233], [735, 224], [771, 230], [800, 249], [818, 272], [826, 295], [830, 311], [835, 323], [843, 333], [857, 345], [872, 366], [882, 394], [895, 433], [928, 473], [975, 480], [1045, 480], [1130, 500], [1210, 535], [1320, 530], [1390, 470], [1405, 400], [1390, 330], [1320, 270], [1210, 265], [1130, 300], [980, 320], [940, 320], [823, 320], [767, 320], [650, 320], [610, 320], [585, 320], [538, 327], [505, 367], [492, 405], [482, 434], [467, 455], [453, 467], [445, 477], [440, 489], [436, 505], [428, 528], [410, 551], [381, 570], [345, 576], [308, 567], [277, 543], [261, 507], [262, 468], [279, 434], [306, 411], [337, 401], [364, 401], [385, 406], [399, 410], [411, 410], [425, 406], [446, 401], [473, 401], [504, 411], [531, 434], [548, 468], [549, 507], [533, 543], [502, 567], [465, 576], [429, 570], [400, 551], [382, 528], [374, 505], [370, 489], [365, 477], [357, 467], [343, 455], [328, 434], [318, 406], [305, 367], [272, 327], [225, 320], [155, 320]]}
+  ],
+  "patterns": ["OOUUOOUUOUOOUUOOUUOOUUOUOOUU"],
+  "steps": [
+    {"shown": [{"after": 14}], "arrow": 0, "caption": "Tie an overhand knot in the line, well back from the end, and leave it open."},
+    {"shown": [{"after": 18}], "arrow": 0, "caption": "Turn the end back to form the eye, and pass it through the open knot, beside the line."},
+    {"shown": ["all"], "caption": "Tie the end in an overhand knot round the standing part. Close each knot, then pull on the eye: the two slide together and lock."}
+  ]
+}

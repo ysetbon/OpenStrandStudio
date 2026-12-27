@@ -1,0 +1,19 @@
+{
+  "name": "crabbers_eye_knot",
+  "craft": "knots",
+  "title": "Crabber's eye knot",
+  "also": ["crabber's knot", "crabber's eye", "crabbers knot", "crossed running knot", "running knot with crossed ends"],
+  "about": "An eye in the end of a line that can be drawn to size and then locked: the end wraps the standing part, crosses it again inside the eye and tucks through its own wrap. It slides like a noose until the end's side of the eye is hauled, which makes it jam. Shown loose and flat.",
+  "kind": "loop",
+  "width": 22,
+  "cords": [
+    {"label": "Rope", "color": "teal", "points": [[560, 820], [560, 720], [560, 620], [560, 530], [560, 430], [560, 330], [545, 250], [520, 170], [540, 95], [620, 50], [710, 50], [785, 95], [810, 180], [800, 280], [770, 370], [730, 455], [660, 505], [560, 525], [470, 528], [390, 525], [320, 535], [285, 575], [300, 618], [370, 640], [470, 640], [560, 638], [640, 625], [680, 575], [680, 495], [680, 420], [645, 375], [560, 362], [480, 370], [440, 420], [435, 528], [435, 640], [435, 730], [435, 820]]}
+  ],
+  "patterns": ["UOUOUOUOUOUO"],
+  "steps": [
+    {"shown": [{"after": 5}], "arrow": 0, "caption": "Bring the end back to form the eye, and take it under the standing part."},
+    {"shown": [{"after": 8}], "arrow": 0, "caption": "Turn it back over the standing part, further from the eye."},
+    {"shown": [{"after": 10}], "arrow": 0, "caption": "Bring the end up into the eye from behind, and take it over the standing part again."},
+    {"shown": ["all"], "caption": "Tuck it through its own wrap: under the first part of the wrap and over the second. Draw the eye to size, then haul on the end to lock it."}
+  ]
+}

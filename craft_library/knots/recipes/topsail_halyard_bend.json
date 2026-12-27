@@ -1,0 +1,20 @@
+{
+  "name": "topsail_halyard_bend",
+  "craft": "knots",
+  "title": "Topsail halyard bend",
+  "also": ["topsail halliard bend", "gaff topsail halyard bend", "gaff topsail halliard bend", "studding sail halyard bend"],
+  "about": "Bends a line to a spar so that it lies flat and grips harder as it is hauled: three turns round the spar, the end back round the standing part, under all the turns, then over two and under the last. Used on yachts for the gaff topsail. Shown loose, with the turns spread along the spar.",
+  "kind": "hitch",
+  "width": 22,
+  "cords": [
+    {"label": "Spar", "color": "gold", "smooth": false, "points": [[60, 400], [1000, 400]]},
+    {"label": "Rope", "color": "teal", "points": [[300, -20], [300, 80], [300, 180], [300, 250], [300, 320], [300, 400], [300, 480], [300, 540], [306, 592], [350, 620], [394, 592], [400, 540], [400, 480], [400, 400], [400, 320], [400, 270], [406, 243], [445, 215], [484, 243], [490, 270], [490, 320], [490, 400], [490, 480], [490, 540], [496, 592], [535, 620], [574, 592], [580, 540], [580, 480], [580, 400], [580, 320], [580, 270], [586, 243], [625, 215], [664, 243], [670, 270], [670, 320], [670, 400], [670, 480], [670, 540], [676, 592], [715, 620], [754, 592], [760, 540], [760, 480], [760, 400], [760, 320], [758, 230], [735, 150], [680, 112], [600, 105], [450, 105], [300, 105], [220, 115], [180, 160], [178, 230], [195, 290], [240, 318], [300, 320], [400, 320], [490, 320], [580, 320], [670, 320], [760, 320], [820, 325], [860, 350], [872, 400], [860, 450], [820, 475], [760, 480], [670, 480], [580, 480], [490, 480], [400, 480], [300, 480], [220, 480], [130, 480]]}
+  ],
+  "patterns": ["OUOUOUU", "UOUUOOOUUUUOOUUUUOOOUUOUOUOOOOOUO"],
+  "steps": [
+    {"shown": ["all", {"after": 18}], "arrow": 1, "caption": "Take three turns round the spar from left to right: down behind it and up in front, each turn beside the last."},
+    {"shown": ["all", {"after": 21}], "arrow": 1, "caption": "Bring the end back to the left, across in front of the standing part and round behind it."},
+    {"shown": ["all", {"after": 26}], "arrow": 1, "caption": "Lead it to the right between the spar and the turns: under the front of all three."},
+    {"shown": ["all", "all"], "caption": "Turn back to the left over the spar and along it: over the front of two turns, and under the last. Push the turns together and haul tight."}
+  ]
+}

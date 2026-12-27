@@ -1,0 +1,20 @@
+{
+  "name": "pitcher_knot",
+  "craft": "knots",
+  "title": "Pitcher knot",
+  "also": ["single pitcher knot", "tom fool's knot", "tom fool knot", "tomfool knot", "handcuff knot", "hobble knot", "conjurer's knot"],
+  "about": "Two loops that draw to any size from one small middle knot: slipped over the neck of a jug whose handle has broken, the loops make two new handles. Made by hand from two rings of the cord, the second laid half over the first: the inner side of each is pulled out through the other. Old books call it Tom Fool's knot; newer ones keep that name for a close relative and call this one the handcuff knot. Shown loose and flat.",
+  "kind": "loop",
+  "width": 22,
+  "cords": [
+    {"label": "Cord", "color": "teal", "points": [[470, 800], [480, 700], [510, 615], [550, 560], [600, 515], [680, 475], [790, 455], [920, 470], [1040, 470], [1090, 400], [1040, 330], [920, 330], [790, 345], [690, 335], [600, 300], [530, 255], [460, 240], [410, 270], [395, 345], [393, 400], [395, 455], [400, 530], [430, 590], [510, 615], [600, 620], [690, 615], [770, 590], [800, 530], [805, 455], [807, 400], [805, 345], [790, 270], [740, 240], [670, 255], [600, 300], [510, 335], [410, 345], [280, 330], [160, 330], [110, 400], [160, 470], [280, 470], [410, 455], [520, 475], [600, 515], [650, 560], [690, 615], [720, 700], [730, 800]]}
+  ],
+  "patterns": ["UUOOUOOOUUUOUUOO"],
+  "steps": [
+    {"shown": [{"after": 6}], "arrow": 0, "caption": "Lay a long loop out to the right and bring the cord back to the middle."},
+    {"shown": [{"after": 9}], "arrow": 0, "caption": "Turn the cord down on the left and back to the right along the bottom, over its own start: the first ring."},
+    {"shown": [{"after": 12}], "arrow": 0, "caption": "Bring it up on the right, under both sides of the long loop, and round to the left over it: the second ring, half over the first."},
+    {"shown": [{"after": 14}], "arrow": 0, "caption": "Lay the second long loop out to the left, under the side of the first ring both going out and coming back."},
+    {"shown": ["all"], "caption": "Bring the end back over the first loop and out over the bottom. Pull the two long loops to size, then draw the middle tight."}
+  ]
+}

@@ -239,6 +239,95 @@ def test_refusal_and_limits_end_the_run_with_a_reason(tmp_path):
     assert not result["ok"] and "3 rounds" in result["error"]
 
 
+def notes_to(client):
+    """The notes from the app in the last request a ScriptedClient got."""
+    return [b["text"] for m in client.calls[-1][1]["messages"] if m["role"] == "user"
+            for b in m["content"] if b.get("type") == "text" and b["text"].startswith("Note from the app")]
+
+
+def test_claude_reads_the_conversation_so_far_from_its_cache(tmp_path):
+    """Every round sends everything back: on Claude the request asks for the whole of it to be cached."""
+    client = ScriptedClient(bracelet_script())
+    agent.Agent(client, tmp_path, model="claude-sonnet-5-5").run("bracelet")
+    assert len(client.calls) == 5
+    assert all(params["cache_control"] == {"type": "ephemeral"} for _, params in client.calls)
+    client = ScriptedClient(bracelet_script())
+    agent.Agent(client, tmp_path, model="gpt-6.1-terra").run("bracelet")
+    assert not any("cache_control" in params for _, params in client.calls)  # Claude's own setting
+
+
+def test_the_model_hears_that_a_limit_is_near_and_can_finish(tmp_path):
+    search = [reply(tool(f"t{i}", "search_samples", text="ring")) for i in range(5)]
+    client = ScriptedClient(search + [reply(text("A ring, not colored yet."), stop="end_turn")])
+    result = agent.Agent(client, tmp_path, model="claude-haiku-5-5", max_rounds=6).run("x")
+    assert result["ok"]
+    near, last = notes_to(client)  # once when three are left, and at the last one
+    assert "3 more answers are left" in near and "last answer" in last
+    told = [len([b for m in params["messages"][1:] if m["role"] == "user" for b in m["content"] if b["type"] == "text"])
+            for _, params in client.calls]
+    assert told == [0, 0, 0, 1, 1, 2]
+    # Far from every limit nothing is said; near the money limit it is said once.
+    client = ScriptedClient(bracelet_script())
+    agent.Agent(client, tmp_path, model="claude-sonnet-5-5").run("bracelet")
+    assert notes_to(client) == []
+    client = ScriptedClient(bracelet_script())
+    one = (1000 * 2 + 200 * 10) / 1e6
+    agent.Agent(client, tmp_path, model="claude-sonnet-5-5", max_cost=5 * one).run("bracelet")
+    assert [n for n in notes_to(client) if "most of the money" in n] == notes_to(client) != []
+
+
+def test_an_answer_that_ran_out_of_room_is_asked_for_once_more(tmp_path):
+    cut = reply(text("I will now"), tool("t0", "make_mxn"), stop="max_tokens")
+    client = ScriptedClient([cut] + bracelet_script())
+    events = []
+    result = agent.Agent(client, tmp_path, model="claude-sonnet-5-5", on_event=events.append).run("bracelet")
+    assert result["ok"] and len(client.calls) == 6
+    assert [m["role"] for m in client.calls[1][1]["messages"]] == ["user"]  # the half answer is not sent back
+    assert "ran out of room" in notes_to(client)[0]
+    assert "I will now" not in [e.get("text") for e in events]
+    # Twice: the request ends and says so.
+    client = ScriptedClient([cut, cut])
+    result = agent.Agent(client, tmp_path, model="claude-sonnet-5-5").run("bracelet")
+    assert not result["ok"] and "ran out of room" in result["error"] and len(client.calls) == 2
+
+
+@pytest.mark.parametrize("stop", ["max_tokens", "pause_turn"])
+def test_nothing_more_is_asked_once_the_money_limit_is_passed(tmp_path, stop):
+    """Asking again after a cut answer, or resuming a long search, is one more paid call."""
+    one = (1000 * 2 + 200 * 10) / 1e6
+    made = reply(tool("t1", "make_mxn", m=5, n=3))
+    for limit, calls in ((1.5 * one, 2), (10 * one, 3)):
+        client = ScriptedClient([made, reply(text("I will now"), stop=stop), reply(text("Done."), stop="end_turn")])
+        result = agent.Agent(client, tmp_path, model="claude-sonnet-5-5", max_cost=limit).run("bracelet")
+        assert len(client.calls) == calls and result["project"]  # what was made is kept
+        assert result["ok"] is (calls == 3)
+        assert result["error"] == (None if calls == 3 else f"Stopped at the ${limit:.2f} limit for one request.")
+
+
+def test_a_design_made_before_the_api_failed_is_handed_over(tmp_path):
+    class Fails(ScriptedClient):
+        def _create_beta(self, **params):
+            if not self.replies:
+                raise ValueError("overloaded")
+            return super()._create_beta(**params)
+
+    events = []
+    runner = agent.Agent(Fails(bracelet_script()[:2]), tmp_path, model="claude-sonnet-5-5", on_event=events.append)
+    with pytest.raises(ValueError, match="overloaded"):
+        runner.run("bracelet")
+    done = runner.fail("the API is busy")
+    assert events[-1] == done and done["type"] == "done"
+    assert not done["ok"] and done["error"] == "the API is busy" and "5×3" in done["text"]
+    assert len(project.describe(project.read(done["project"]))["sets"]) == 8
+    assert runner.fail("again") is None  # one 'done' for a request
+    # Nothing made, or only the person's own canvas: nothing to hand over.
+    for start in (None, project.read(ROOT / "knot_samples/links/json/hopf_link.json")):
+        runner = agent.Agent(Fails([]), tmp_path / "none", model="claude-sonnet-5-5")
+        with pytest.raises(ValueError, match="overloaded"):
+            runner.run("bracelet", start=start)
+        assert runner.fail("the API is busy") is None
+
+
 def test_start_design_is_loaded_and_described(tmp_path):
     start = project.read(ROOT / "knot_samples/links/json/hopf_link.json")
     client = ScriptedClient([reply(tool("t1", "describe")), reply(text("Two linked rings."), stop="end_turn")])
@@ -1527,7 +1616,7 @@ def fake_api(monkeypatch, request):
                                         "cache_creation_input_tokens": 0, "cache_read_input_tokens": 900,
                                         "server_tool_use": {"web_search_requests": searches}},
                               **reply}).encode()
-            self.send_response(200)
+            self.send_response(reply.get("status", 200))
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(out)))
             self.end_headers()
@@ -1585,8 +1674,9 @@ def test_the_panel_runs_the_agent_in_the_background_and_opens_its_design(window,
     # The next message is guessed while the agent works (from the request at once, again once
     # it says what it does), then from the answer: small calls without tools.
     guesses = [g["body"]["messages"][0]["content"] for g in fake_api.guesses]
-    assert 2 <= len(guesses) <= 3 and "the assistant is still working on it" in guesses[0]
-    assert "The assistant answered:" in guesses[-1] and "teal vertical ribbons" in guesses[-1]
+    assert 2 <= len(guesses) <= 3 and any("the assistant is still working on it" in g for g in guesses)
+    from_answer = [g for g in guesses if "still working on it" not in g]  # they may arrive in any order
+    assert len(from_answer) == 1 and "teal vertical ribbons" in from_answer[0]
     assert panel.prompt_edit.placeholderText() == "show me the steps" and not panel.prompt_edit.waiting
     # The search is priced in: 3 replies of tokens plus one $0.01 search, and the guesses.
     assert len(fake_api) == 3
@@ -3335,8 +3425,10 @@ def test_the_agent_guesses_the_next_message_while_it_works(tmp_path):
     assert kinds[-1] == "done" and done["suggestion"] == "make it in teal and gold"
     # Guessed from the request, again once it said what it does, and from the answer: three calls.
     assert len(client.guesses) == 3
-    assert "still working on it" in client.guesses[0] and "A 3×5 Turk's head." in client.guesses[0]
-    assert "A 5×3 bracelet first." in client.guesses[1] and "The assistant answered:" in client.guesses[2]
+    # (they run side by side, and may arrive in any order)
+    working = [g for g in client.guesses if "still working on it" in g]
+    assert len(working) == 2 and all("A 3×5 Turk's head." in g for g in working)
+    assert len([g for g in working if "A 5×3 bracelet first." in g]) == 1
     # The early guess reached the box before the answer: a 'suggestion' event before 'done'.
     early = [e for e in events if e["type"] == "suggestion"]
     assert early and early[0]["suggestions"] == ["make it in teal and gold"] and kinds.index("suggestion") < len(kinds) - 1
@@ -3345,6 +3437,83 @@ def test_the_agent_guesses_the_next_message_while_it_works(tmp_path):
     client = GuessingClient([reply(text("Done."), stop="end_turn")])
     agent.Agent(client, tmp_path, model="claude-haiku-5-5", suggest=True).run("x")
     assert len(client.guesses) == 1
+
+
+def test_the_design_goes_out_before_the_next_message_is_guessed(tmp_path):
+    order = []
+
+    class Client(GuessingClient):
+        def _create(self, **params):
+            if "tools" not in params:
+                order.append("guess")
+            return super()._create(**params)
+        _create_beta = _create
+
+    client = Client([reply(tool("t1", "make_mxn", m=5, n=3)), reply(text("A bracelet."), stop="end_turn")])
+    events = []
+    done = agent.Agent(client, tmp_path, model="claude-haiku-5-5", suggest=True,
+                       on_event=lambda e: (events.append(e), order.append(e["type"]))).run("a bracelet")
+    assert order.index("design") < order.index("guess") < order.index("done")
+    design = next(e for e in events if e["type"] == "design")
+    assert design["project"] == done["project"] and Path(design["project"]).is_file()
+    # Nothing to open: no 'design' event.
+    events.clear()
+    agent.Agent(GuessingClient([reply(text("Hello."), stop="end_turn")]), tmp_path / "none", model="claude-haiku-5-5",
+                suggest=True, on_event=events.append).run("hello")
+    assert "design" not in [e["type"] for e in events]
+
+
+@pytest.mark.parametrize("mode", ["auto", "ask"])
+def test_the_panel_opens_the_design_before_the_request_ends_and_once(window, monkeypatch, tmp_path, mode):
+    from PyQt5.QtWidgets import QApplication
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    panel = window.agent_panel
+    panel.set_mode(mode)
+    opened = []
+    panel.design_ready.connect(opened.append)
+    design = tmp_path / "design.json"
+    design.write_text((ROOT / "knot_samples/links/json/hopf_link.json").read_text(), encoding="utf-8")
+    made = {"project": str(design), "png": None}
+    seen = []
+    finished = panel.finished
+    cards = lambda: [e for e in panel.entries if e["kind"] == "design"]
+    before = len(cards())
+    monkeypatch.setattr(panel, "finished", lambda: (seen.append((len(opened), len(cards()) - before)), finished()))
+    handle = panel.handle_event
+
+    def handle_and_settle(event):
+        handle(event)
+        QApplication.processEvents()  # the app goes on between two events of the agent
+
+    monkeypatch.setattr(panel, "handle_event", handle_and_settle)
+    run_events(panel, [{"type": "text", "text": "Two linked rings."}, {"type": "design", **made},
+                       {"type": "done", "ok": True, "error": None, "cost": 0.01, "model": "claude-sonnet-5-5",
+                        **made}], tmp_path)
+    expected = (1, 0) if mode == "auto" else (0, 1)
+    assert seen == [expected]  # opened (or its card shown) while the agent still ran
+    assert (len(opened), len(cards()) - before) == expected  # and not again at the end
+    assert panel.run_files[0].endswith("two_linked_rings.json") and panel.history[-1]["design"] == "two_linked_rings.json"
+    # The next request's design is its own: opened at its end when no 'design' event came.
+    run_events(panel, [{"type": "done", "ok": True, "error": None, "cost": 0.01, "model": "claude-sonnet-5-5",
+                        **made}], tmp_path, prompt="again")
+    assert (len(opened), len(cards()) - before) == (2 * expected[0], 2 * expected[1])
+    panel.set_mode("auto")
+
+
+@pytest.mark.parametrize("fake_api", [[
+    {"content": [{"type": "text", "text": "A ring."},
+                 {"type": "tool_use", "id": "t1", "name": "make_turks_head", "input": {"leads": 3, "bights": 5}}],
+     "stop_reason": "tool_use"},
+    {"content": [], "status": 400}]], indirect=True)
+def test_the_command_hands_over_the_design_when_the_api_fails(fake_api, tmp_path):
+    env = dict(os.environ, APPDATA=str(tmp_path), HOME=str(tmp_path), ANTHROPIC_API_KEY="sk-ant-test-key")
+    result = subprocess.run([sys.executable, "-m", "openstrand", "agent", "a ring", "--json-events", "--model",
+                             "claude-sonnet-5-5", "--out-dir", str(tmp_path / "out")], cwd=ROOT, env=env,
+                            capture_output=True, text=True, timeout=120)
+    events = [json.loads(line) for line in result.stdout.splitlines()]
+    assert result.returncode == 1 and events[-1]["type"] == "done", result.stderr
+    assert "API returned 400" in events[-1]["error"]
+    assert Path(events[-1]["project"]).is_file() and events[-1]["changed"]
 
 
 def test_the_box_shows_growing_dots_until_the_agent_guesses(window, tmp_path):

@@ -510,7 +510,7 @@ def cmd_agent(args):
     # The agent turned off in the app (Settings > Models): this command does nothing at all,
     # before any package is loaded, any key read or any model looked up.
     providers.check_allowed(None)
-    anthropic = _anthropic()
+    _anthropic()  # here, or an error that says how to install it
     from . import agent
     catalog_problem, adopted, catalog = None, False, {}
     try:  # the models Settings > Models offers: the built-in ones and what Refresh models found
@@ -579,8 +579,24 @@ def cmd_agent(args):
                          on_event=lambda e: agent.print_events(e, args.json_events, out=events),
                          quiet=lambda: quiet(not args.verbose), log=log)
     try:
+        result = _run_agent(runner, args, provider, model, agent_settings, start)
+    except ValueError as e:
+        # The API failed. A design made before that is handed over with the error, not lost.
+        result = runner.fail(str(e))
+        if result is None:
+            raise
+
+    if not result['ok']:
+        raise SystemExit(1)  # the 'done' event already said why
+
+
+def _run_agent(runner, args, provider, model, agent_settings, start):
+    """runner's 'done' event; what the provider's API refused is a ValueError that says what to do."""
+    import anthropic
+    from . import providers
+    try:
         history = json.loads(Path(args.history).read_text(encoding='utf-8')) if args.history else None
-        result = runner.run(args.prompt, images=args.image or [], start=start, history=history)
+        return runner.run(args.prompt, images=args.image or [], start=start, history=history)
     except (anthropic.AuthenticationError, anthropic.PermissionDeniedError):
         raise ValueError(f'the {provider.name} API key was refused: check it in Settings > Models') from None
     except anthropic.APIConnectionError as e:
@@ -598,9 +614,6 @@ def cmd_agent(args):
                              'Settings > Models') from None
         _model_gone(agent_settings, provider, model, e.status_code, e.message)
         raise ValueError(str(e)) from None
-
-    if not result['ok']:
-        raise SystemExit(1)  # the 'done' event already said why
 
 
 def cmd_skills(args):

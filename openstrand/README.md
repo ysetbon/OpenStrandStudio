@@ -163,7 +163,9 @@ python -m openstrand agent "make the gold ribbons red" --start designs/bracelet.
 - Runs on the model you pick with `--model` (an id or an alias), with your own
   key for its provider, from the provider's environment variable or the key
   saved in the app under Settings > Models. You pay the provider for what it
-  uses; each run prints its cost and stops at `--max-cost` (default $2.00).
+  uses; each run prints its cost and stops at `--max-cost` (default $2.00). Near that limit,
+  or the limit of 24 rounds, the model is told to finish what it has. When the API fails after
+  a design was made, the `done` event still carries that design, with the error.
 
   | `--model` | model | provider, API | key |
   |---|---|---|---|

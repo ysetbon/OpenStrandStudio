@@ -4345,7 +4345,10 @@
     "weaver's knot",
     "becket bend",
     "weaver's bend",
-    "common bend"
+    "common bend",
+    "flag bend",
+    "simple bend",
+    "weaver knot"
    ],
    "about": "Joins two cords, also of different thickness or stiffness: the thicker one makes the bight.",
    "file": "steps/l_sheet_bend/4.json.gz",
@@ -4407,7 +4410,11 @@
     "magic knot",
     "English knot",
     "Englishman's knot",
-    "angler's knot"
+    "angler's knot",
+    "waterman's knot",
+    "halibut knot",
+    "angler knot",
+    "waterman knot"
    ],
    "about": "Joins two cords or yarns: the end of each is tied in an overhand knot round the other cord, and the two knots slide together and lock.",
    "file": "steps/l_fisherman_s_knot/5.json.gz",
@@ -4479,7 +4486,10 @@
     "cobra knot",
     "Solomon bar",
     "Portuguese sinnet",
-    "macrame flat knot"
+    "macrame flat knot",
+    "cobra stitch",
+    "square knot macrame",
+    "macrame knot"
    ],
    "about": "The basic macrame knot: two working cords tied round two filler cords, in two halves, the second the mirror image of the first.",
    "file": "steps/l_macrame_square_knot/5.json.gz",

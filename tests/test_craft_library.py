@@ -310,10 +310,16 @@ def test_a_name_with_other_spaces_is_still_that_name(asked, name):
     assert "bowline" not in [e["name"] for e in library.search("bow")]
 
 
-def test_every_knot_the_agent_can_tie_is_found_by_each_of_its_names():
-    lost = [other for key, title, *_ in bends.library() for other in (key.replace("_", " "), title)
-            if not library.search(other)]
-    assert lost == []
+def test_every_knot_the_agent_can_tie_is_found_by_its_names():
+    """By its title: that knot first. By its other names: that knot or one of the same name."""
+    named = lambda text: "".join(w for w in library.words(text) if w not in ("knot", "s"))
+    for source in (bends, tying):
+        for key, title, *_ in source.library():
+            found = library.search(title)
+            assert found and named(found[0]["title"]) == named(title), title
+            entry = found[0]
+            for other in (key.replace("_", " "), *source.LIBRARY[key]["aliases"]):
+                assert entry in library.search(other), f"{other}: not {title}"
 
 
 def test_a_design_name_the_pattern_script_does_not_know_is_an_error(capsys):

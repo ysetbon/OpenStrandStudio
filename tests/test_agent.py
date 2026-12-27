@@ -862,6 +862,7 @@ def unfolded(panel):
 def run_events(panel, events, tmp_path, prompt="two linked rings"):
     """Feed a finished run through the panel as the agent process would."""
     panel.out_dir, panel.prompt, panel.shown_prompt = str(tmp_path), prompt, prompt  # as send() sets them
+    panel.run_design = None  # or the design of the test before is still this request's
     panel.run_cost, panel.total_before, panel.run_texts = 0.0, 0.0, []
     panel.run_mode = panel.mode
     panel.done_event = None

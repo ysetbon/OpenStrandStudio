@@ -27,7 +27,7 @@ class AppBridge(TabActions, StrandActions, MaskActions, LayerActions, GroupActio
                 raise BridgeError('plan mode is on: the agent may look at tabs but not change them')
             session = self.session(args.get('tab_id')) if spec.tab else None
             self.check(spec, args, session)
-            if spec.change and mode == 'ask':
+            if spec.change and (mode == 'ask' or spec.always and getattr(self, spec.always)(args, session)):
                 if spec.ask:
                     return self.ok(call_id, getattr(self, spec.ask)(args, session))
                 self.pending[call_id] = call

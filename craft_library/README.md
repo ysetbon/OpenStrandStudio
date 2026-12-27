@@ -1,8 +1,9 @@
 # Craft library
 
 Ready-made designs by craft (boondoggle, macrame, Chinese knotting, knitting,
-crochet, knots, knot theory), found by any name people use for them. `catalog.json` is the
-whole library: one entry per design.
+crochet, knots, knot theory, Turk's heads, links, Celtic knots,
+symbols), found by any name people use for them. `catalog.json` is the whole
+library: one entry per design.
 
 **The app never reads this folder.** The `openstrand` command and the agent
 read it (`openstrand/library.py`). The Samples page of the app's settings shows
@@ -108,6 +109,19 @@ is the same pieces of lace before they were made. With both loops pulled out str
 square knot, which the tests check. The same script makes two knots Wikipedia describes beside it:
 the granny bow (the wrap taken the other way round, so every crossing of the second half is turned
 over and its core is a granny knot) and the slipped reef knot or half bow (one loop only).
+
+## The fabrics, the Celtic panels and the rings
+
+The knitted fabrics (stockinette, its reverse, garter, 1x1 rib, seed stitch), the Celtic plaits,
+the trinity knot and the infinity symbol come from `scripts/build_pattern_samples.py`. Each is a
+formula: a stitch crosses the loop it is pulled through four times, one way for a knit stitch and the
+other way for a purl, and a fabric only says which stitches are which. The script checks each project
+and prints its `patterns`. A new fabric is one line in its `FABRICS`, a new panel one line in `PANELS`.
+
+Links and most of the Turk's heads are the published files of `knot_samples/`, listed here so
+that people's names for them find them ("wedding rings", "woggle", "coaster", "Star of David").
+A `{"make": ...}` entry (MxN stitch, Turk's head, heart) stands for a tool that takes a size or a
+color: it has no design of its own on the Samples page.
 
 ## Adding a design
 

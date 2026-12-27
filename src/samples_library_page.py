@@ -65,6 +65,7 @@ ENGLISH = {
     'samples_shelf_boondoggle': 'Boondoggle',
     'samples_shelf_yarn': 'Knitting & crochet',
     'samples_shelf_theory': 'Knot table',
+    'samples_shelf_celtic': 'Celtic & symbols',
     'samples_shelf_links': 'Links',
     'samples_shelf_turks': "Turk's heads",
 }

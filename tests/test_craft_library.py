@@ -68,7 +68,7 @@ def test_every_entry_can_be_made(entry):
         assert bends.find(value) or tying.find(value), f'tie does not know "{value}"'
         return
     if kind == "make":
-        assert value in ("mxn", "turks_head")
+        assert value in ("mxn", "turks_head", "heart")
         return
     data, _, _ = generators.sample(entry["name"])
     assert data["strands"]
@@ -134,6 +134,24 @@ def test_the_bows_are_the_knots_they_say(name, core, steps):
     assert identify.summary(data).startswith(core)
     made = library.steps_of(BY_NAME[name])
     assert len(made) == steps and "not knotted on its own" in identify.summary(made[-1][1], unknown=True)
+
+
+def test_the_fabrics_are_knit_and_purl_where_they_say():
+    """Each fabric's file is the one its formula draws, and stockinette and its reverse are
+    the two sides of one cloth: every crossing the other way round."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    try:
+        import build_pattern_samples as fabrics
+    finally:
+        sys.path.remove(str(ROOT / "scripts"))
+    for name in fabrics.FABRICS:
+        assert [c["pattern"] for c in fabrics.fabric(name)["cords"]] == BY_NAME[name]["patterns"], name
+    turned = str.maketrans("OU", "UO")
+    assert [p.translate(turned) for p in BY_NAME["stockinette_stitch"]["patterns"]] \
+        == BY_NAME["reverse_stockinette_stitch"]["patterns"]
+    for name, (p, q) in fabrics.PANELS.items():
+        (pattern,) = BY_NAME[name]["patterns"]
+        assert len(pattern) == 2 * (2 * p * q - p - q) and not re.search("OO|UU", pattern), name
 
 
 # ------------------------------------------------------------- the recipes
@@ -239,9 +257,47 @@ def test_a_step_can_stop_after_a_number_of_crossings():
     ("three-twist knot", "prime_knot_5_2"),
     ("stevedore", "stevedore knot"),               # by its rope name: the knot tied in a rope
     ("figure eight knot", "figure-eight knot"),
+    ("reefknot", "square knot"),
+    ("mat", "carrick_mat"),                        # not every "mathematics"
+    ("coaster", "carrick_mat"),
+    ("Turk's head", "turks_head_any_size"),
+    ("turks head 3x5", "woggle"),
+    ("heart", "ribbon_heart"),
+    ("infinity", "infinity_symbol"),
+    ("celtic trinity knot", "trinity_knot"),
+    ("borromean rings", "link_borromean"),
+    ("star of david", "link_interlaced_triangles"),
+    ("friendship bracelet", "double_half_hitch"),
+    ("purl fabric", "reverse_stockinette_stitch"),
+    ("ribbing", "rib_1x1"),
+    ("琵琶结", "pipa_knot"),                        # a name in its own script
 ])
 def test_search_finds_a_design_by_the_names_people_use(asked, name):
     assert library.search(asked)[0]["name"] == name
+
+
+@pytest.mark.parametrize("asked, name", [("bow line", "bowline"), ("bow line knot", "bowline"),
+                                         ("squareknot", "square knot"), ("sheetbend", "sheet bend")])
+def test_a_name_with_other_spaces_is_still_that_name(asked, name):
+    assert library.search(asked)[0]["name"] == name
+    assert "bowline" not in [e["name"] for e in library.search("bow")]
+
+
+def test_every_knot_the_agent_can_tie_is_found_by_each_of_its_names():
+    lost = [other for key, title, *_ in bends.library() for other in (key.replace("_", " "), title)
+            if not library.search(other)]
+    assert lost == []
+
+
+def test_a_design_name_the_pattern_script_does_not_know_is_an_error(capsys):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    try:
+        import build_pattern_samples as patterns
+    finally:
+        sys.path.remove(str(ROOT / "scripts"))
+    with pytest.raises(SystemExit) as stopped:
+        patterns.main(["--only", "celtic_plait_2x3", "celtic_plait_2X3"])
+    assert stopped.value.code == 2 and "celtic_plait_2X3" in capsys.readouterr().err
 
 
 def test_search_by_craft_lists_that_craft():
@@ -252,6 +308,22 @@ def test_search_by_craft_lists_that_craft():
         "phoenix_tail_knot", "pipa_knot"}
     assert {e["name"] for e in library.search("crochet")} == {"slip_knot", "crochet_chain_stitch"}
     assert library.search("knitting swatch") == [] and library.search("4x3 bracelet") == []
+
+
+@pytest.mark.parametrize("asked", ["monkey's fist", "double crochet", "?", "\u05e7\u05e9\u05e8 \u05de\u05e8\u05d5\u05d1\u05e2"])
+def test_a_request_the_library_does_not_have_finds_nothing(asked):
+    """Not all of it (a name in Hebrew was no words at all, so every entry came back), and
+    not something else under that name."""
+    assert library.search(asked) == []
+
+
+def test_what_shares_a_word_is_offered_as_that_and_not_as_a_match(tmp_path):
+    assert [(word, e["name"]) for word, e in library.near("double crochet")] == [
+        ("crochet", "crochet_chain_stitch"), ("crochet", "slip_knot")]
+    assert library.near("monkey's fist") == []
+    summary, text = agent.Workspace(tmp_path).run("search_samples", {"text": "double crochet"})
+    assert "0 samples" in summary and "nothing matches" in text
+    assert text.index("Not what was asked") < text.index("crochet_chain_stitch")
 
 
 def test_a_match_ends_with_the_call_that_makes_it():
@@ -293,8 +365,11 @@ def test_the_samples_command_lists_entries_then_files(capsys):
     assert main(["samples", "boondoggle"]) in (0, None)
     out = capsys.readouterr().out.splitlines()
     assert out[0].startswith("box_stitch · boondoggle · Box stitch") and out[0].endswith("make mxn --m 1 --n 1")
-    assert main(["samples", "hopf"]) in (0, None)
-    assert capsys.readouterr().out.splitlines() == ["hopf_link"]
+    assert main(["samples", "hopf"]) in (0, None)  # the published file, listed by its entry only
+    out = capsys.readouterr().out.splitlines()
+    assert len(out) == 1 and out[0].startswith("link_hopf · links · Hopf link")
+    assert main(["samples", "mxn_rh_1x"]) in (0, None)
+    assert "mxn_rh_1x1" in capsys.readouterr().out.splitlines()
 
 
 def test_the_agent_looks_designs_up_in_the_library(tmp_path):
@@ -302,7 +377,9 @@ def test_the_agent_looks_designs_up_in_the_library(tmp_path):
     _, found = workspace.run("search_samples", {"text": "scoubidou"})
     assert "box_stitch · boondoggle" in found and "get it: make_mxn m=1, n=1" in found
     _, found = workspace.run("search_samples", {"text": "turks"})
-    assert "Published files" in found and "turks_head_3x5" in found
+    assert "woggle · turk's heads" in found and "get it: make_turks_head with the size asked for" in found
+    _, found = workspace.run("search_samples", {"text": "mxn_rh"})
+    assert "Published files" in found and "mxn_rh_1x1" in found
     _, crafts = workspace.run("search_samples", {"text": ""})
     assert "chinese knotting:" in crafts and "mxn_lh_1x1" in crafts
     _, nothing = workspace.run("search_samples", {"text": "zzzz"})

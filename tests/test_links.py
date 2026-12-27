@@ -97,15 +97,14 @@ def test_only_pictures_are_downloaded(site, tmp_path, monkeypatch):
     assert sorted(p.name for p in (tmp_path / "out").iterdir()) == ["link_1.png", "link_2.jpg"]
 
 
-def test_a_model_without_web_tools_sees_the_picture_a_link_points_to(site, tmp_path):
-    """Gemini has no web tools: the picture at the link is downloaded and sent as a reference
+def test_a_model_sees_the_picture_a_link_points_to(site, tmp_path):
+    """Web tools read pages, not pictures: the picture at the link is downloaded and sent as a reference
     image, after the attached ones, and the request says which link it came from. The panel
     hears of it as a Reading step with the picture."""
     events = []
     client = ScriptedClient([reply(text("A prusik hitch."), stop="end_turn")])
     attached = picture(tmp_path / "mine.png")
     runner = agent.Agent(client, tmp_path / "run", model="gemini-4-neon", on_event=events.append)
-    assert runner.web is False
     runner.run(f"{site}/knot.png can you draw me this in a new tab?", images=[attached])
     content = client.calls[0][1]["messages"][0]["content"]
     assert [b["type"] for b in content] == ["image", "image", "text"]
@@ -119,23 +118,24 @@ def test_a_model_without_web_tools_sees_the_picture_a_link_points_to(site, tmp_p
 
 
 def test_a_link_that_gives_no_picture_is_said_to_the_model_and_the_person(site, tmp_path):
-    """Without web tools a page link cannot be read: the model is told not to pretend it saw
-    it, and a note tells the person to attach the picture. With web tools (Claude) the page
-    is left to web_fetch and nothing is added."""
+    """A model that opens no pages (DeepSeek searches only) cannot read a page link: the model is told not to pretend it saw
+    it, and a note tells the person to attach the picture. One that opens pages (Claude,
+    Gemini) is left to read it and nothing is added."""
     events = []
     client = ScriptedClient([reply(text("Which knot?"), stop="end_turn")])
-    agent.Agent(client, tmp_path / "a", model="gemini-4-neon", on_event=events.append).run(f"draw {site}/page")
+    agent.Agent(client, tmp_path / "a", model="deepseek-flash", on_event=events.append).run(f"draw {site}/page")
     content = client.calls[0][1]["messages"][0]["content"]
     assert [b["type"] for b in content] == ["text"]
     assert "could not be used (it is a web page" in content[0]["text"] and "Image button" in content[0]["text"]
     assert any(e["type"] == "note" and "attach it with the Image button" in e["text"] for e in events)
 
-    events = []
-    client = ScriptedClient([reply(text("Reading it."), stop="end_turn")])
-    agent.Agent(client, tmp_path / "b", model="claude-sonnet-5-5", on_event=events.append).run(f"draw {site}/page")
-    content = client.calls[0][1]["messages"][0]["content"]
-    assert content[-1]["text"] == f"draw {site}/page"  # web_fetch reads it
-    assert not any(e["type"] == "note" for e in events)
+    for model in ("claude-sonnet-5-5", "gemini-4-neon"):
+        events = []
+        client = ScriptedClient([reply(text("Reading it."), stop="end_turn")])
+        agent.Agent(client, tmp_path / model, model=model, on_event=events.append).run(f"draw {site}/page")
+        content = client.calls[0][1]["messages"][0]["content"]
+        assert content[-1]["text"] == f"draw {site}/page"  # its own page reader reads it
+        assert not any(e["type"] == "note" for e in events)
 
     # A request with no link is sent as it was.
     client = ScriptedClient([reply(text("A knot."), stop="end_turn")])

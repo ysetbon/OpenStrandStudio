@@ -30,6 +30,7 @@ so it opens the same whatever the person's own Settings are.
     ], "arrows": [{"points": [[700, 300], [780, 240], [860, 300]]}]}
 """
 import ast
+import difflib
 import itertools
 import math
 import operator
@@ -67,6 +68,14 @@ ARROW_TOLERANCE = 3.0       # px an arrow's curve may stray from its points
 ARROW_SETTINGS = dict(arrow_line_width=7.0, arrow_head_length=30.0, arrow_head_width=26.0,
                       arrow_head_stroke_width=2)
 
+# Every key a design, a cord and an arrow may have. One that is none of these changes nothing,
+# so the report names it: "colour" gave a teal cord and no word about it.
+CORD_KEYS = ('points', 'smooth', 'closed', 'x', 'y', 't0', 't1', 'steps', 'shape', 'center', 'radius', 'rx', 'ry',
+             'sides', 'rounding', 'rotation', 'size', 'leads', 'bights', 'inner', 'outer', 'tool', 'from', 'to',
+             'color', 'second_color', 'width', 'label', 'tucked', 'pattern', 'heights', 'height')
+ARROW_KEYS = ('points', 'smooth', 'color', 'label')
+DESIGN_KEYS = ('name', 'weave', 'cords', 'arrows')
+
 _FUNCTIONS = {
     'sin': math.sin, 'cos': math.cos, 'tan': math.tan, 'asin': math.asin, 'acos': math.acos,
     'atan': math.atan, 'atan2': math.atan2, 'sinh': math.sinh, 'cosh': math.cosh, 'tanh': math.tanh,
@@ -82,6 +91,23 @@ _UNARY = {ast.USub: operator.neg, ast.UAdd: operator.pos}
 
 class DrawError(ValueError):
     """A design that cannot be drawn; the message says what to change."""
+
+
+def unknown_keys(spec):
+    """A line for each key of the design that draw does not know, with the key it looks like."""
+    lines = []
+
+    def look(given, known, where):
+        for key in given if isinstance(given, dict) else ():
+            if key not in known and not str(key).startswith('_'):
+                close = difflib.get_close_matches(str(key), known, n=1, cutoff=0.6)
+                lines.append(f'warning: {where} has "{key}", which is not a key of it, so it did nothing'
+                             + (f': use "{close[0]}"' if close else ''))
+    look(spec, DESIGN_KEYS, 'the design')
+    for kind, known in (('cord', CORD_KEYS), ('arrow', ARROW_KEYS)):
+        for k, item in enumerate(spec.get(kind + 's') or [], start=1):
+            look(item, known, f'{kind} {k}')
+    return lines
 
 
 # ------------------------------------------------------------------ math
@@ -528,7 +554,7 @@ def build(spec, mask_check=True, progress=None):
     if arrows:
         data['project_settings'].update(ARROW_SETTINGS)
     data['design_crossings'] = design_crossings(scene)
-    text = report(scene, time.monotonic() - started, shallow)
+    text = '\n'.join(unknown_keys(spec) + [report(scene, time.monotonic() - started, shallow)])
     if arrows:
         text += f'\n{len(arrows)} arrow{"s" if len(arrows) != 1 else ""} drawn on top (arrows are never woven)'
     if mask_check and any(cord.get('heights') is not None for cord in scene.cords):

@@ -5,6 +5,7 @@ import contextlib
 import dataclasses
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -127,8 +128,9 @@ def test_grok_runs_the_agent_loop_on_the_responses_api(tmp_path, server):
     assert body["model"] == "grok-4.7" and body["store"] is False and body["include"] == ["reasoning.encrypted_content"]
     assert body["reasoning"]["effort"] == "xhigh" and "OpenStrand Studio" in body["instructions"]
     assert body["input"] == [{"role": "user", "content": [{"type": "input_text", "text": "which knots can you tie?"}]}]
+    assert body["tools"].pop() == {"type": "web_search"}  # xAI's own search, beside the agent's tools
     names = {t["name"] for t in body["tools"]}
-    assert "knot_library" in names and "web_search" not in names  # Anthropic's server tools: Claude only
+    assert "knot_library" in names and "web_search" not in names
     assert all(t["type"] == "function" and "parameters" in t for t in body["tools"])
     # The second request: the reasoning and the call sent back as they came, then the tool's output.
     items = second["body"]["input"]
@@ -199,8 +201,12 @@ def test_kimi_deepseek_and_qwen_use_their_anthropic_compatible_endpoints(model, 
     body = sent["body"]
     assert body["model"] == model and "output_config" not in body
     assert body["thinking"] == {"type": "enabled", "budget_tokens": 8000}
-    assert body["tools"] and all("input_schema" in t for t in body["tools"])  # no Anthropic server tools
-    assert runner.web is False
+    # DeepSeek's endpoint runs web_search itself. Kimi's and Qwen's have none: there it is a tool of
+    # the agent's, offered when the client can ask the provider's other API (this one cannot).
+    own = [t for t in body["tools"] if "input_schema" not in t]
+    assert own == ([providers.WEB_SEARCH] if model == "deepseek-flash" else [])
+    assert runner.web is (model == "deepseek-flash")
+    assert (real.searcher is not None) is (model != "deepseek-flash")
 
 
 def compat_answer(model):
@@ -307,6 +313,213 @@ def gemini_answer(parts, finish="STOP", usage=None):
             "modelVersion": "gemini-4-neon", "responseId": "r1"}
 
 
+# ------------------------------------------------------- web search, every model
+def test_every_offered_model_has_a_web_search():
+    for model in providers.BUILTIN.values():
+        assert agent.web_tools(model.id), model.id
+        p = providers.PROVIDERS[model.provider]
+        assert all(providers.host_of(u) == providers.host_of(p.base_url) for u in p.search_urls)  # the key stays home
+        assert bool(p.search_urls) is (p.web == "ask")
+
+
+def searches_of(events):
+    return [(e["type"], e["name"], e.get("query"), [p["url"] for p in e.get("pages", [])]) for e in events
+            if e["type"] in ("search", "search_result")]
+
+
+def test_gpt_searches_the_web_and_the_search_goes_back_counted_and_shown(tmp_path, server):
+    search = {"type": "web_search_call", "id": "ws_1", "status": "completed",
+              "action": {"type": "search", "query": "zeppelin bend"}}
+    opened = {"type": "web_search_call", "id": "ws_2", "status": "completed",
+              "action": {"type": "open_page", "url": "https://example.org/zeppelin"}}
+    usage = {"input_tokens": 100, "output_tokens": 10}
+    server.answers[:] = [
+        (200, {"status": "completed", "usage": usage, "output": [search, opened, {
+            "type": "function_call", "id": "fc", "call_id": "c1", "name": "knot_library", "arguments": "{}"}]}),
+        (200, {"status": "completed", "usage": usage, "output": [{"type": "message", "content": [
+            {"type": "output_text", "text": "Two loops.", "annotations": [
+                {"type": "url_citation", "url": "https://example.org/zeppelin", "title": "Zeppelin"}]}]}]})]
+    events = []
+    client = providers.ResponsesClient(local("openai", server, "/v1"), "sk-test")
+    runner = agent.Agent(client, tmp_path, model="gpt-6.1-terra", on_event=events.append)
+    done = runner.run("what is a zeppelin bend?")
+    assert done["ok"] and {"type": "web_search"} in server.seen[0]["body"]["tools"]
+    assert server.seen[1]["body"]["input"][1:3] == [search, opened]
+    assert searches_of(events) == [("search", "web_search", "zeppelin bend", []), ("search_result", "web_search", None, []),
+                                   ("search", "web_fetch", "https://example.org/zeppelin", []),
+                                   ("search_result", "web_fetch", None, ["https://example.org/zeppelin"])]
+    assert done["cost"] == pytest.approx((200 * 1 + 20 * 5) / 1e6 + 0.01, abs=1e-4)  # opening a page is free
+    system = server.seen[0]["body"]["instructions"]
+    assert "search the web and read a good page" in system and "web_fetch" not in system
+
+
+def test_gemini_searches_are_counted_and_its_pages_shown(server):
+    call = {"toolCall": {"id": "t1", "toolType": "GOOGLE_SEARCH_WEB", "args": {"queries": ["box stitch", "gimp"]}},
+            "thoughtSignature": "s"}
+    done = {"toolResponse": {"id": "t1", "toolType": "GOOGLE_SEARCH_WEB", "response": {}}}
+    function = {"functionCall": {"id": "f1", "name": "render", "args": {}}}
+    message = providers.gemini_message(gemini_answer([call, done, function], usage={
+        "promptTokenCount": 10, "toolUsePromptTokenCount": 90, "candidatesTokenCount": 1}), "gemini-4-neon")
+    assert message.usage.server_tool_use.web_search_requests == 2 and message.usage.input_tokens == 100
+    assert message.content[0].input == {"query": "box stitch · gimp"} and message.stop_reason == "tool_use"
+    assert message.content[-1].items == [call, done, function]  # sent back as they came
+    answer = gemini_answer([{"text": "A square stitch."}])
+    answer["candidates"][0].update(
+        groundingMetadata={"webSearchQueries": ["box stitch"], "groundingChunks": [
+            {"web": {"uri": "https://example.org/a", "title": "Box stitch"}}]},
+        urlContextMetadata={"urlMetadata": [
+            {"retrievedUrl": "https://example.org/b", "urlRetrievalStatus": "URL_RETRIEVAL_STATUS_SUCCESS"},
+            {"retrievedUrl": "https://example.org/c", "urlRetrievalStatus": "URL_RETRIEVAL_STATUS_ERROR"}]})
+    message = providers.gemini_message(answer, "gemini-4-neon")
+    pages = [p for b in message.content if b.type.endswith("tool_result") for p in agent.pages_of(b.content)]
+    assert pages == [{"title": "Box stitch", "url": "https://example.org/a"},
+                     {"title": "https://example.org/b", "url": "https://example.org/b"}]
+
+
+def answered(output, **more):
+    return dict({"status": "completed", "usage": {}, "output": output}, **more)
+
+
+SEARCH = {"type": "web_search_call", "action": {"type": "search", "query": "box stitch"}}
+OPENED = {"type": "web_search_call", "action": {"type": "open_page", "url": "https://example.org/a"}}
+
+
+def test_only_the_searches_a_provider_charges_for_are_paid():
+    paid = lambda data, model: providers.responses_message(data, model).usage.server_tool_use.web_search_requests
+    both = [SEARCH, OPENED]
+    assert paid(answered(both), "gpt-6.1-terra") == 1
+    assert paid(answered(both + [SEARCH], tool_usage={"web_search": {"num_requests": 1}}), "gpt-6.1-terra") == 1
+    assert paid(answered(both, tool_usage={"web_search": {"num_requests": 0}}), "gpt-6.1-terra") == 0
+    assert paid(answered(both), "grok-4.7") == 2  # it does not say: counted whole
+
+
+def test_the_pages_cited_stay_when_the_last_step_opened_one():
+    said = {"type": "message", "content": [{"type": "output_text", "text": "x", "annotations": [
+        {"type": "url_citation", "url": "https://example.org/a", "title": "Page A"},
+        {"type": "url_citation", "url": "https://example.org/b", "title": "Page B"}]}]}
+    pages = lambda output: [[p["title"] for p in agent.pages_of(b.content)] for b in
+                            providers.responses_message(answered(output), "gpt-6.1-terra").content
+                            if b.type.endswith("tool_result")]
+    assert pages([SEARCH, OPENED, said]) == [["Page A", "Page B"], ["Page A"]]
+    assert pages([OPENED, said]) == [["Page A", "Page B"]]
+    assert pages([SEARCH, OPENED]) == [[], ["https://example.org/a"]]
+
+
+SUGGESTIONS = """<style>.chip { display: inline-block; }</style><div class="container"><svg><path d="M0"/></svg>
+<div class="carousel"><a class="chip" href="https://vertexaisearch.cloud.google.com/x?a=1&amp;b=2">box
+ stitch &amp; gimp</a><a class="chip" href="javascript:alert(1)">no</a></div></div>"""
+
+
+def test_the_searches_google_offers_come_with_its_answer():
+    answer = gemini_answer([{"text": "A square stitch."}])
+    answer["candidates"][0]["groundingMetadata"] = {
+        "webSearchQueries": ["box stitch"], "searchEntryPoint": {"renderedContent": SUGGESTIONS}}
+    events = []
+    runner = agent.Agent(object(), ".", model="gemini-4-neon", on_event=events.append)
+    for block in providers.gemini_message(answer, "gemini-4-neon").content:
+        runner.report(block)
+    (found,) = [e for e in events if e["type"] == "search_result"]
+    assert found["suggestions"] == [{"title": "box stitch & gimp",
+                                     "url": "https://vertexaisearch.cloud.google.com/x?a=1&b=2"}]
+
+
+def test_kimi_is_asked_to_name_the_pages_it_found(server):
+    found = answered([{"type": "web_search_call", "action": {
+        "type": "search", "query": "pipa", "sources": [{"type": "url", "url": "https://example.org/pipa"}]}},
+        {"type": "message", "content": [{"type": "output_text", "text": "Four wraps."}]}])
+    search = lambda key, model: providers.WebSearcher(dataclasses.replace(
+        local(key, server), search_urls=(server.url,)), "k", model).search("pipa")
+    server.answers[:] = [(200, found), (200, found), (400, {"error": {"message": "unknown field include"}}), (200, found)]
+    message = search("moonshot", "kimi-k3.1-pro")
+    assert [p["url"] for b in message.content if b.type.endswith("tool_result")
+            for p in agent.pages_of(b.content)] == ["https://example.org/pipa"]
+    search("qwen", "qwen3.8-max")
+    search("moonshot", "kimi-k3.1-pro")  # an address that does not know it is asked without
+    assert [s["body"].get("include") for s in server.seen] == [["web_search_call.action.sources"], None,
+                                                               ["web_search_call.action.sources"], None]
+
+
+@pytest.mark.parametrize("model, client, refusal, good", [
+    ("gemini-4-neon", lambda s: providers.GeminiClient(local("google", s), "k"),
+     "Built-in tools ({google_search}) and Function Calling cannot be combined in the same request.",
+     gemini_answer([{"text": "ok"}])),
+    ("grok-4.7", lambda s: providers.ResponsesClient(local("xai", s), "k"), "tool type web_search is not enabled",
+     {"status": "completed", "output": [{"type": "message", "content": [{"type": "output_text", "text": "ok"}]}]})])
+def test_an_api_that_refuses_its_web_search_is_asked_again_without_it(model, client, refusal, good, tmp_path, server):
+    server.answers[:] = [(400, {"error": {"message": refusal}}), (200, good)]
+    events = []
+    runner = agent.Agent(client(server), tmp_path, model=model, on_event=events.append)
+    assert runner.run("hi")["ok"] and runner.web is False and len(server.seen) == 2
+    assert not re.search("web_search|googleSearch|toolConfig", json.dumps(server.seen[1]["body"]["tools"]))
+    assert [e for e in events if e["type"] == "note" and "continuing without it" in e["text"]
+            and "Anthropic" not in e["text"]]
+
+
+def compat_reply(model, content, stop):
+    status, body = compat_answer(model)
+    return status, dict(body, content=content, stop_reason=stop)
+
+
+@pytest.mark.parametrize("model", ["kimi-k3.1-pro", "qwen3.8-max"])
+def test_kimi_and_qwen_search_through_their_other_api(model, server, tmp_path, monkeypatch):
+    pytest.importorskip("anthropic")
+    monkeypatch.setenv("OPENSTRAND_TEST_API", server.url)
+    ask = [{"type": "tool_use", "id": "tu1", "name": "web_search", "input": {"query": "pipa knot"}}]
+    found = {"status": "completed", "usage": {"input_tokens": 1000, "output_tokens": 100}, "output": [
+        {"type": "web_search_call", "id": "w", "action": {"type": "search", "query": "pipa knot"}},
+        {"type": "message", "content": [{"type": "output_text", "text": "Four figure-eight wraps.", "annotations": [
+            {"type": "url_citation", "url": "https://example.org/pipa", "title": "Pipa"}]}]}]}
+    server.answers[:] = [compat_reply(model, ask, "tool_use"), (200, found),
+                         compat_reply(model, [{"type": "text", "text": "Done."}], "end_turn"),
+                         ]
+    events = []
+    runner = agent.Agent(providers.client_for(model, "sk-key"), tmp_path, model=model, on_event=events.append)
+    done = runner.run("tell me of the pipa knot, my secret project")
+    assert done["ok"] and [s["path"] for s in server.seen] == ["/v1/messages", "/responses", "/v1/messages"]
+    searched = server.seen[1]
+    assert searched["headers"]["authorization"] == "Bearer sk-key" and searched["body"]["tools"] == [{"type": "web_search"}]
+    assert "pipa knot" in searched["body"]["input"] and "secret project" not in json.dumps(searched["body"])
+    result = server.seen[2]["body"]["messages"][-1]["content"][0]
+    assert result["tool_use_id"] == "tu1" and "Four figure-eight wraps." in json.dumps(result["content"])
+    assert searches_of(events) == [("search", "web_search", "pipa knot", []),
+                                   ("search_result", "web_search", None, ["https://example.org/pipa"])]
+    price = providers.provider_of(model).search_price
+    assert runner.searches == 1 and runner.cost == pytest.approx(
+        price + (1020 * agent.PRICES[model][0] + 106 * agent.PRICES[model][1]) / 1e6)
+
+
+def test_a_search_that_fails_does_not_end_the_request_and_qwen_tries_its_second_address(server, tmp_path):
+    p = dataclasses.replace(local("qwen", server), search_urls=(server.url + "/one", server.url + "/two"))
+    searcher = providers.WebSearcher(p, "k", "qwen3.8-max")
+    good = {"status": "completed", "output": [{"type": "message", "content": [{"type": "output_text", "text": "yes"}]}]}
+    server.answers[:] = [(404, {"error": {"message": "Not Found"}}), (400, {"error": {"message": "unknown field store"}}),
+                         (200, good), (200, good)]
+    assert searcher.search("a") and searcher.search("b")
+    assert [s["path"] for s in server.seen] == ["/one/responses"] + ["/two/responses"] * 3
+    assert "store" in server.seen[1]["body"] and "store" not in server.seen[2]["body"]
+    events = []
+    client = type("Client", (), {"searcher": searcher})()
+    runner = agent.Agent(client, tmp_path, model="qwen3.8-max", on_event=events.append)
+    block = type("Block", (), {"id": "t", "name": "web_search", "input": {"query": "x"}})()
+    server.answers[:] = [(500, {"error": {"message": "busy"}})]
+    result = runner.tool(block)
+    assert result["is_error"] and "work with what you know" in result["content"] and events[-1]["ok"] is False
+    runner.asked_web = agent.MAX_ASKED
+    assert "the most there are" in runner.tool(block)["content"]
+
+
+def test_no_search_is_paid_for_once_the_money_limit_is_passed(server, tmp_path):
+    searcher = providers.WebSearcher(dataclasses.replace(local("qwen", server), search_urls=(server.url,)), "k",
+                                     "qwen3.8-max")
+    runner = agent.Agent(type("Client", (), {"searcher": searcher})(), tmp_path, model="qwen3.8-max", max_cost=0.5)
+    block = type("Block", (), {"id": "t", "name": "web_search", "input": {"query": "x"}})()
+    server.answers[:] = [(200, answered([{"type": "message", "content": [{"type": "output_text", "text": "yes"}]}]))]
+    assert runner.tool(block)["content"] == "yes"
+    runner.cost = 0.51  # the answer that asked for the next one took it past the limit
+    result = runner.tool(block)
+    assert result["is_error"] and "$0.50 limit" in result["content"] and len(server.seen) == 1
+
+
 @pytest.mark.parametrize("model", ["gemini-4-neon", "gemini-4-carbon", "gemini-4-argon", "gemini-4-hydrogen"])
 def test_gemini_4_runs_the_agent_loop_on_the_gemini_api(model, tmp_path, server):
     server.answers[:] = [
@@ -333,10 +546,12 @@ def test_gemini_4_runs_the_agent_loop_on_the_gemini_api(model, tmp_path, server)
     assert body["generationConfig"]["thinkingConfig"] == {"includeThoughts": True, "thinkingLevel": "high"}
     # Its thinking counts against its output limit: room for that as well as the answer.
     assert body["generationConfig"]["maxOutputTokens"] == providers.GEMINI_OUTPUT > 20000
-    (declarations,) = body["tools"]
+    declarations, *web = body["tools"]
     names = {f["name"] for f in declarations["functionDeclarations"]}
-    assert "knot_library" in names and "web_search" not in names  # Anthropic's server tools: Claude only
-    assert runner.web is False
+    assert "knot_library" in names and "web_search" not in names
+    # Google's own search and page reader; beside functions the API wants the flag.
+    assert web == [{"googleSearch": {}}, {"urlContext": {}}]
+    assert body["toolConfig"] == {"includeServerSideToolInvocations": True} and runner.web is True
     # The second request: the model's parts back as they came (its thought signature with them),
     # then the tool's output as a function response naming the call.
     contents = second["body"]["contents"]

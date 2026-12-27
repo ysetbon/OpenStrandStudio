@@ -1,7 +1,7 @@
 """Links to pictures in a request: downloaded before the model is asked, so a
 picture pasted as its address (a browser's "Copy image address") reaches the
-model as a reference image, whatever the model. Only Claude has web tools
-(agent.WEB_TOOLS); for any other model a link was just words.
+model as a reference image, whatever the model: the web tools read pages, not
+pictures, and not every provider's opens a page (Provider.reads_pages).
 
 Only http and https, only PNG, JPEG, GIF and WebP (told by the file's first
 bytes, not by what the server says), at most MAX_BYTES, within TIMEOUT.

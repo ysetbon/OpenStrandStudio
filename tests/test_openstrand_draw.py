@@ -133,6 +133,19 @@ def test_drawn_rings_link_and_load_cleanly():
     assert check.problems(data) == []
 
 
+def test_a_key_draw_does_not_know_is_named_in_the_report():
+    """"colour" gave a teal cord and no word about it."""
+    rings = [{"shape": "circle", "center": [480, 400], "radius": 170, "colour": "gold", "widht": 30},
+             {"shape": "circle", "center": [720, 400], "radius": 170, "color": "red"}]
+    lines = draw.build({"cords": rings, "title": "rings"})[1].splitlines()
+    assert lines[0].startswith('warning: the design has "title"')
+    assert '"colour"' in lines[1] and 'use "color"' in lines[1] and 'use "width"' in lines[2]
+    from openstrand import agent
+    assert set(agent.CORD["properties"]) <= set(draw.CORD_KEYS)
+    del rings[0]["colour"], rings[0]["widht"]
+    assert "not a key" not in draw.build({"cords": rings})[1]
+
+
 def test_shallow_crossings_are_reported():
     _, report = draw.build({"cords": [
         {"shape": "heart", "center": [600, 400], "size": 460, "color": "crimson"},

@@ -1,6 +1,10 @@
 # OpenStrand guide
 
-What a designer needs to know to turn a request into `openstrand` commands.
+What a designer needs to know to turn a request into designs. Commands are written as
+`openstrand` takes them; in the app's agent the tool of the same name does it: `make turks_head`
+is make_turks_head, `make mxn` make_mxn, `make heart` make_heart, `make sample` load_sample,
+`samples` search_samples, `tie` tie_knot, `draw` draw_design, `draw-steps` draw_steps,
+`make-steps` make_steps, `masks` check_masks. An option such as `--leads 3` is the argument leads.
 
 ## Projects
 
@@ -32,9 +36,13 @@ A ring knot woven in a round, as on a sailor's mat or a bracelet.
 - Known names: trefoil = 2 leads x 3 bights; figure-eight = 3 x 2;
   cinquefoil = 2 x 5; Carrick mat = 3 x 4.
 - Published sizes copy instantly: 2x3, 3x2, 2x5, 2x7, 3x4, 3x5, 4x3, 4x5.
-  Other sizes are fitted from scratch (a minute or two).
-- `--width` (cord width, px) and `--inner` (inner radius, px; outer is 290)
-  change the look. Thin cords suit many bights.
+  Other sizes are fitted from scratch, in 2 to 20 seconds; the cord is as thick as the
+  ring has room for. The tightest (7 leads, and 6x13) can come out with a warning where
+  two parts touch: say so, or offer a size with fewer leads or more bights.
+- On the command line `--width` (cord width, px) and `--inner` (inner radius, px;
+  outer is 290) change the look.
+- 3x4 is the Carrick mat (a mat, a coaster), 3x5 the scouts' woggle; many bights
+  make a bracelet.
 
 ## MxN stitches (`make mxn`)
 
@@ -67,36 +75,25 @@ that one. Search before you draw anything.
   MxN stitch. Box or square stitch = 1x1 (two strings); brick stitch = 2x1
   (three strings); any other size is `make mxn`. Starting a box stitch, with
   steps: `tie "box stitch start"`.
-- **Macrame**, each with its tying steps (`tie`): lark's head knot (cow
-  hitch) and its reverse, vertical lark's head; half hitch, double half hitch
-  (clove hitch), diagonal, vertical and reverse double half hitch, half hitch
-  spiral, alternating half hitch chain; half knot, square knot (cobra knot),
-  square knot sennit, half knot spiral, alternating square knots, switch
-  knot; Josephine knot (Carrick bend); two-strand twist and three- to
-  seven-strand braids.
-- **Chinese knotting**, with steps: double coin knot, Pan Chang (mystic or
-  endless knot, Lydia Chen's two-loop pan chang, step by step) and the 2x2
-  mystic knot, good luck knot (also tied by
-  crowning, step by step), chrysanthemum knot, five-sided good luck knot,
-  cloverleaf knot (the site's square cloverleaf) and hexagonal cloverleaf
-  (round brocade), cross knot, double connection knot, sauvastika knot,
-  stellar knot, snake knot, phoenix tail knot, pipa knot (琵琶结, step by step). (The sample
+- **Macrame**, each with its tying steps: lark's head, half hitch, double half
+  hitch (clove hitch; the knot of friendship bracelets), half and square knots,
+  their sennits and spirals, Josephine knot, braids of three to seven strands.
+- **Chinese knotting**, with steps: double coin, Pan Chang (mystic, endless),
+  good luck, cloverleaf, cross, snake, phoenix tail, pipa and more. (The sample
   `chinese_cloverleaf` is the cloverleaf finished, as a closed cord.)
-- **Knitting**: the magic knot that joins two yarns, with tying steps, and
-  the knit stitch, step by step.
+- **Knitting**: fabrics as seen from the right side, every loop over and under
+  as in the cloth: stockinette, reverse stockinette (the purl side), garter,
+  1x1 rib, seed stitch. The knit stitch step by step, and the magic knot that
+  joins two yarns. No steps for the purl stitch.
 - **Crochet**: the slip knot every piece starts from, and the chain stitch,
   step by step. Other stitches: say so, then draw them.
-- **Knots**: every knot `tie` makes, by all its names, and with steps:
-  two half hitches, round turn and two half hitches, buntline hitch, timber
-  hitch, rolling hitch; surgeon's knot, water knot (ring bend), figure-eight
-  bend (Flemish bend), overhand bend; overhand loop, double overhand loop
-  (surgeon's loop), figure-eight loop, running bowline, double bowline,
-  bowline on a bight, noose; sheepshank; clove-hitch relatives: constrictor
-  knot, anchor hitch (fisherman's bend), marlinespike hitch, taut-line hitch,
-  highwayman's hitch, Prusik and Klemheist knots; double sheet bend, thief
-  knot, blood knot, Zeppelin, Hunter's and Ashley bends; Ashley stopper knot;
-  improved clinch, uni and trilene knots (fishing knots, tied to a hook eye);
-  alpine butterfly loop, Portuguese bowline.
+- **Knots**: every knot `tie` makes, by all its names, with steps: stopper
+  knots, bends, loops, hitches, fishing knots, and the shoelace bow, the
+  granny bow and the half bow.
+- **Turk's heads**, **links** (Hopf link, Solomon's knot, Borromean rings, ring
+  chains, the Star of David), **Celtic** (trinity knot, plaited panels) and
+  **symbols** (heart, infinity).
+- **Knot theory**: the knot table from 3_1 to 7_7.
 - Not in the library (say so, then draw with a pattern and check): Albright
   knot, Palomar knot, angler's loop, farmer's loop, button knot, plafond
   knot, ocean plait mat.

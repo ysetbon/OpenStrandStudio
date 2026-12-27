@@ -281,6 +281,10 @@ def summary(project, unknown=False):
         if known and known['how'] != 'near':
             name = known['title'][0].lower() + known['title'][1:]   # a loop knot: its ends joined name another
         lines.append(f"cord 1: {c['strands']} strands, {kind}, {c['crossings']} crossings with itself: {name}")
+        if c['knot'] == 'unknot' and not c['closed'] and c['crossings'] >= 3 and not (known and known['how'] != 'near'):
+            lines.append('(pulled by its two ends alone. A loop knot that can be tied without the ends, such as the '
+                         "angler's loop, reads like this when it is right: its loop is what holds it. So for a loop "
+                         'or a hitch this says nothing against the drawing.)')
     else:
         for n, c in enumerate(found, start=1):
             if c['knot'] == 'unknot':

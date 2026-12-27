@@ -525,7 +525,14 @@ def test_agent_saves_the_tab_and_the_view_as_files(tab, tmp_path):
                           ({"path": str(tmp_path / "a.txt")}, "ending in .json")]:
         with pytest.raises(AppError, match=message):
             window_op(tab, "save", **more)
-    window_op(tab, "save", path=str(other), overwrite=True)
+    # Another file is never replaced without the person's yes, in auto mode too.
+    args = {"op": "save", "path": str(other), "overwrite": True, "tab_id": tab.id}
+    for call_id, allowed in ((31, False), (32, True)):
+        assert tab.bridge.handle({"id": call_id, "name": "window_file", "args": args}) is None
+        assert other.read_text(encoding="utf-8") == "{}"
+        card = [e for e in tab.window.agent_panel.entries if e["kind"] == "confirm"][-1]
+        assert "replacing the file there now" in card["what"][2]
+        assert tab.bridge.decide(call_id, allowed)["ok"] is allowed
     assert json.loads(other.read_text(encoding="utf-8"))["type"] == "OpenStrandStudioHistory"
 
 

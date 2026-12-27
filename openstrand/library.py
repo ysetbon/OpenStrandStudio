@@ -38,9 +38,10 @@ class LibraryError(ValueError):
 
 
 def words(text):
-    """Lower-case words without accents or apostrophes: "Turk's Macramé" -> turks, macrame."""
-    plain = unicodedata.normalize('NFKD', str(text)).encode('ascii', 'ignore').decode()
-    return re.findall(r'[a-z0-9]+', plain.lower().replace("'", ''))
+    """Lower-case words without accents or apostrophes: "Turk's Macramé" -> turks, macrame.
+    Words of any script: a request in Hebrew or Chinese is words too, not an empty search."""
+    plain = ''.join(c for c in unicodedata.normalize('NFKD', str(text)) if not unicodedata.combining(c))
+    return re.findall(r'[^\W_]+', re.sub("['\u2019\u02bc]", '', plain.lower()))
 
 
 def read_catalog(path=CATALOG):
@@ -96,10 +97,19 @@ def _names(entry):
 
 def _matches(asked, word):
     """Whether a word of the request finds a word of an entry: as part of it, or holding it.
-    A number finds only the same number: the 6 and 1 of "6_1" are not in "ABOK #1763"."""
-    if asked.isdigit():
-        return asked == word
-    return asked in word or (len(word) > 3 and word in asked)
+    A number finds only the same number: the 6 and 1 of "6_1" are not in "ABOK #1763". So does
+    a word of up to three letters ("mat" is not in "mathematics", nor "bow" in "bowline"), and
+    a word most entries share is not looked for inside another: "reefknot" is not every knot."""
+    if asked == word or word == asked + 's':
+        return True
+    if asked.isdigit() or len(asked) <= 3 and asked.isascii():
+        return False
+    return asked in word or (len(word) > 3 and word not in _COMMON and word in asked)
+
+
+def _written_together(asked, entry):
+    """Whether a word is a name of the entry, or the start of one, without its spaces: "reefknot"."""
+    return len(asked) > 4 and any(''.join(name).startswith(asked) for name in _names(entry))
 
 
 def _numbers(asked):
@@ -123,8 +133,8 @@ def search(text):
     gives all."""
     asked = [w for w in words(text) if w not in _ASIDE]
     telling = [w for w in asked if w not in _COMMON] or asked
-    if not telling:
-        return entries()
+    if not telling:  # "" or "make a design"; but "?" or a picture of a knot names nothing
+        return entries() if words(text) or not str(text).strip() else []
     together = _numbers(asked)
     found = []
     for position, entry in enumerate(entries()):
@@ -132,18 +142,39 @@ def search(text):
         if not all(any(_holds(name, run) for name in _names(entry)) for run in together):
             continue
         groups = _texts(entry)
+        # A name written with other spaces is that name, though "bow" alone does not find a bowline.
+        joined = [''.join(name) for name in _names(entry)]
+        respaced = ''.join(asked) in joined or ''.join(telling) in joined
         score = 0
         for word in telling:
-            weights = [weight for weight, group in zip((4, 3, 1), groups) if any(_matches(word, w) for w in group)]
+            looked = groups[:2] if word.isdigit() else groups  # "17 crossings" is not a design's name
+            weights = [weight for weight, group in zip((4, 3, 1), looked) if any(_matches(word, w) for w in group)]
+            if not weights and (respaced or _written_together(word, entry)):
+                weights = [4]
             if not weights:
                 break
             score += max(weights)
         else:
             # "square stitch" is the box stitch, not the square knot: the whole name, and
             # the common word (knot, stitch) asked for, settle it.
-            score += 20 * (asked in _names(entry)) + sum(w in groups[0] + groups[1] for w in asked if w in _COMMON)
+            whole = asked in _names(entry) or ''.join(asked) in joined
+            score += 20 * whole + sum(w in groups[0] + groups[1] for w in asked if w in _COMMON)
             found.append((-score, position, entry))
     return [entry for _, _, entry in sorted(found, key=lambda f: f[:2])]
+
+
+def near(text, most=5):
+    """For a request nothing matches: the entries whose names hold one of its telling words, and
+    that word: [(word, entry)], those of its first words first. "double crochet" has no entry,
+    but crochet has two. A word many entries share ("double") says nothing: it is left out."""
+    asked = [w for w in dict.fromkeys(words(text)) if w not in _ASIDE | _COMMON and not w.isdigit()]
+    out, taken = [], set()
+    for word in asked:
+        found = [e for e in search(word) if any(_matches(word, w) for n in _names(e) + [words(e['craft'])] for w in n)]
+        if len(found) <= 12 or any(word == w for e in found[:1] for w in words(e['craft'])):
+            out += [(word, e) for e in found if e['name'] not in taken]
+            taken |= {e['name'] for e in found}
+    return out[:most]
 
 
 def find(name):
@@ -171,7 +202,8 @@ def how(entry, cli=False):
                 else f'make_turks_head leads={value["leads"]}, bights={value["bights"]}')
     if kind == 'tie':
         return f'tie "{value}"' if cli else f'tie_knot knot="{value}" (with its tying steps)'
-    return f'make {value} with the size asked for' if cli else f'make_{value} with the size asked for'
+    size = '' if value == 'heart' else ' with the size asked for'
+    return f'make {value}{size}' if cli else f'make_{value}{size}'
 
 
 def line(entry, cli=False):

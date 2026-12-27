@@ -176,6 +176,13 @@ def test_arrows_are_no_part_of_the_knot_or_of_a_design_shown_bit_by_bit():
 
 
 # ------------------------------------------------------------------- steps
+def test_only_a_key_an_arrow_does_not_have_is_named_as_one():
+    arrow = {"points": [[300, 300], [380, 200], [500, 180]], "smooth": False}
+    unknown = lambda **more: [w for w in draw.build({"cords": [LOOP], "arrows": [dict(arrow, **more)]})[1].splitlines()
+                              if "did nothing" in w or "smooth" in w]
+    assert unknown() == [] and "smoth" in "".join(unknown(smoth=True))
+
+
 def two_steps():
     return [{"title": "A loop", "cords": [LOOP]},
             {"title": "Hook through it", "keep": ["Loop"], "cords": [HOOK], "arrows": [ARROW]}]
@@ -300,6 +307,7 @@ def test_the_guides_slip_knot_is_one_and_not_an_overhand_knot():
             s["type"] == "MaskedStrand" and set(steps.mask_parts(s["layer_name"], sorted(yarn))) <= yarn)])
     assert len(yarn_only["strands"]) > len(yarn)  # the yarn's own masks come with it
     assert "would slip free" in identify.summary(yarn_only)
+    assert "says nothing against the drawing" in identify.summary(yarn_only)   # a loop can be right and read so
     assert "cord 1: " in identify.summary(made[-1]["data"]) and \
         "not knotted on its own" in identify.summary(made[-1]["data"]).splitlines()[0]
     last = made[-1]["data"]

@@ -853,11 +853,11 @@ def test_a_file_saved_right_after_the_shadow_switch_keeps_the_switch(tab, after_
             layers(tab, "end_style", [name], side="end", value=value)
         if after_undo:
             undo(tab)
-        for shadows in (False, True, False):
+        for turn, shadows in enumerate((False, True, False)):
             window_op(tab, "shadow", value=shadows)
             assert window.canvas.shadow_enabled == shadows
             steps = (tab.steps(), tab.top())
-            loaded = reload(tab, save(tab, f"shadows-{shadows}.json"))
+            loaded = reload(tab, save(tab, f"shadows-{turn}.json"))
             assert (loaded.steps(), loaded.top()) == steps  # no step added, no Redo lost
             assert loaded.canvas.shadow_enabled == shadows
             assert window.toggle_shadow_button.isChecked() == shadows

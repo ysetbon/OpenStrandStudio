@@ -234,7 +234,7 @@ def test_a_sample_never_replaces_the_work_on_the_canvas(window, monkeypatch):
     assert window.load_project_file(str(ROOT / "src" / "samples" / "overhand_knot.json"))
     mine = sorted(s.layer_name for s in window.canvas.strands)
     first = tm.get_active().id
-    item = window.settings_dialog.samples_widget.library.by_id["k_hopf_link"]
+    item = window.settings_dialog.samples_widget.library.by_id["l_link_hopf"]
     assert window.open_samples_in_tabs([(item["path"], "Hopf link")]) == 1
     assert [tm.title_for(t) for t in tm.tabs] == ["overhand_knot", "Hopf link"]
     assert window.tab_edge.isVisible(), "the new tab is shown, not hidden away"

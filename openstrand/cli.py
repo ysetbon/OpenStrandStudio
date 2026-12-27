@@ -150,6 +150,22 @@ def cmd_draw_steps(args):
     print(storyboard.summary(made))
 
 
+def cmd_make_steps(args):
+    """openstrand make-steps: a design as tying steps, as the agent's make_steps makes them."""
+    from . import render, steps
+    data = project.read(args.file)
+    out = Path(args.out_dir or '.')
+    with quiet(not args.verbose):
+        made = steps.make(data, count=args.count, arrows=not args.no_arrows)
+        paths = [project.write(step, out / f'step_{n}.json') for n, (_, step) in enumerate(made, start=1)]
+        sheet = None if args.no_sheet else render.step_sheet([step for _, step in made], [t for t, _ in made],
+                                                             out / 'steps.png')
+    for path, (title, step) in zip(paths, made):
+        print(f'wrote {path} · {title} · {project.summary(step)}')
+    if sheet:
+        print(f'rendered {sheet} · all {len(made)} steps side by side')
+
+
 def cmd_tie(args):
     from . import bends, tying
     if args.list:
@@ -549,10 +565,7 @@ def cmd_agent(args):
     out_dir.mkdir(parents=True, exist_ok=True)
     from .debuglog import Log
     log = Log(out_dir / 'agent.log', to_stderr=args.log)
-    # Web search and fetch are Anthropic's server tools: another provider's model has none,
-    # whatever the setting (agent.Agent turns them off the same way).
-    web = not args.no_web and provider.api == 'anthropic'
-    log(f'agent starts: model {model}, effort {args.effort}, web {web}, plan {args.plan}, '
+    log(f'agent starts: model {model}, effort {args.effort}, web {not args.no_web}, plan {args.plan}, '
         f'app {args.app}, max ${args.max_cost:.2f}, folder {out_dir.resolve()}')
     log(f'python {sys.version.split()[0]} on {sys.platform}, {sys.executable}')
     for line in _model_notes(model, found, catalog_problem, adopted):
@@ -710,6 +723,14 @@ def build_parser():
     steps.add_argument('--out-dir', help='folder for step_1.json, step_2.json, ... and steps.png (default: here)')
     steps.add_argument('--no-sheet', action='store_true', help='do not render steps.png, the picture of all steps')
 
+    made = command('make-steps', 'turn a design into steps: the cord drawn further in each, with an arrow on '
+                                 'its working end', cmd_make_steps)
+    made.add_argument('file')
+    made.add_argument('--count', type=int, help='how many steps, 2 to 20 (default: one per strand, at most six)')
+    made.add_argument('--no-arrows', action='store_true', help='no arrow on the working end')
+    made.add_argument('--out-dir', help='folder for step_1.json, step_2.json, ... and steps.png (default: here)')
+    made.add_argument('--no-sheet', action='store_true', help='do not render steps.png, the picture of all steps')
+
     tie = command('tie', 'tying steps for a knot, each checked to be that knot: stopper knots simulated with a '
                          'real cord, bends and loop knots from a checked drawing', cmd_tie)
     tie.add_argument('knot', nargs='?', help='a library knot, e.g. figure-eight, bowline, "square knot" (see --list)')
@@ -823,6 +844,9 @@ def main(argv=None):
         args.func(args)
     except ValueError as e:
         print(f'error: {e}', file=sys.stderr)
+        return 1
+    except OSError as e:  # a folder where a file is wanted, no permission, a full disk
+        print(f'error: {e.filename or args.command}: {e.strerror or e}', file=sys.stderr)
         return 1
     except SystemExit as e:
         if isinstance(e.code, str):

@@ -28,6 +28,10 @@ def build(workspace, entry):
         workspace.run('tie_knot', {'knot': value})
     elif kind == 'make' and value == 'mxn':  # a stitch of any size: pictured as a 3 x 3
         workspace.run('make_mxn', {'m': 3, 'n': 3})
+    elif kind == 'make' and value == 'turks_head':  # a ring of any size: pictured as 5 by 8
+        workspace.run('make_turks_head', {'leads': 5, 'bights': 8})
+    elif kind == 'make':
+        workspace.run(f'make_{value}', {})
     else:
         workspace.run('load_sample', {'name': entry['name']})
 

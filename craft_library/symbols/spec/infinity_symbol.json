@@ -1,0 +1,15 @@
+{
+ "name": "infinity symbol",
+ "cords": [
+  {
+   "label": "Infinity",
+   "color": "blue",
+   "width": 40,
+   "closed": true,
+   "x": "600 + 330*sin(t)",
+   "y": "400 + 190*sin(2*t)",
+   "t0": 0,
+   "t1": "2*pi"
+  }
+ ]
+}

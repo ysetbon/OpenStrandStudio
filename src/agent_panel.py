@@ -1256,6 +1256,7 @@ class AgentPanel(QWidget):
         self.last_mode = self.mode
         self.run_mode = self.mode
         self.run_texts = []
+        self.offered = []  # Google's searches to show under the next text of the agent
         self.run_files = (None, None)  # the design this request made, and its picture (in out_dir)
         self.share_asked = False  # whether to share with the developer: asked once while the app runs
         self.shared_event = None  # the request last shared (or asked about): each one goes once
@@ -1874,9 +1875,9 @@ class AgentPanel(QWidget):
         self.follow_end = True  # a new request: show it, and what the agent does with it
         self.add_entry({'kind': 'user', 'text': text, 'images': list(images)})
 
-    def add_agent(self, text):
+    def add_agent(self, text, offered=()):
         self.close_group()
-        self.add_entry({'kind': 'agent', 'text': text})
+        self.add_entry({'kind': 'agent', 'text': text, 'offered': list(offered)})
 
     def add_note(self, text, color=None):
         self.add_entry({'kind': 'note', 'text': text, 'color': color})
@@ -1970,7 +1971,7 @@ class AgentPanel(QWidget):
             return out
         if kind == 'agent':
             return (f'<p style="margin:5px 0;"><span style="color:{ACCENT}; font-size:9px;">●</span>&nbsp; '
-                    f'{lines(e["text"])}</p>')
+                    f'{lines(e["text"])}{self.offered_html(e, c)}</p>')
         if kind == 'note':
             return f'<p style="margin:4px 0; color:{e.get("color") or c["muted"]};">{esc(e["text"])}</p>'
         if kind == 'html':
@@ -2078,6 +2079,13 @@ class AgentPanel(QWidget):
             return text.format(**step.get('numbers', {}))
         except (KeyError, IndexError, ValueError):
             return text
+
+    def offered_html(self, entry, c):
+        """Google's own searches for an answer it grounded, which it asks to keep in view with the
+        answer: under its text, not in the folded steps."""
+        links = ' · '.join(f'<a href="{html.escape(s["url"])}" style="color:{c["muted"]};">{html.escape(s["title"])}</a>'
+                           for s in entry.get('offered') or [])
+        return f'<br><span style="color:{c["muted"]};">Google Search: {links}</span>' if links else ''
 
     def step_html(self, i, j, step, c):
         t = lambda key: _tr(self.language, key)
@@ -2640,7 +2648,7 @@ class AgentPanel(QWidget):
         # What this request has cost so far; the total keeps counting from
         # everything earlier requests cost, saved in claude.json.
         self.run_cost, self.total_before = 0.0, agent_settings.load()['spent']
-        self.run_mode, self.run_texts, self.run_files = self.mode, [], (None, None)
+        self.run_mode, self.run_texts, self.run_files, self.offered = self.mode, [], (None, None), []
         names = ', '.join(os.path.basename(path) for path in self.image_paths)
         self.add_user((shown or prompt) + (f'  [{names}]' if names else ''), images=self.image_paths)
         if typed:
@@ -2745,7 +2753,8 @@ class AgentPanel(QWidget):
         elif kind == 'text':
             text = event.get('text', '')
             self.run_texts.append(text)
-            self.add_agent(text)
+            self.add_agent(text, self.offered)
+            self.offered = []
             self.working.set_label(t('agent_working'), 'working')
             self.working.nudge()
         elif kind == 'thinking':
@@ -2765,6 +2774,8 @@ class AgentPanel(QWidget):
             step = self.last_web_step()
             if step is not None:
                 step['pages'] = [p for p in event.get('pages') or [] if isinstance(p, dict) and p.get('url')]
+                offered = [s for s in event.get('suggestions') or [] if isinstance(s, dict) and s.get('url')]
+                self.offered += [s for s in offered if s not in self.offered]
             # A picture the agent downloaded from a link in the request: shown under the
             # request with the attached ones, since the model sees it the same way.
             image = event.get('image')
@@ -3828,7 +3839,7 @@ class AgentSettingsPage(QWidget):
         self.effort_hint.setText(t('agent_effort_hint'))
         self.session_limit_label.setText(t('agent_session_limit_label'))
         self.web_check.setText(t('agent_web_label'))
-        self.web_hint.setText(t('agent_web_hint') + ' ' + t('models_web_claude_only'))
+        self.web_hint.setText(t('agent_web_hint') + ' ' + t('models_web_own'))
         self.limit_label.setText(t('agent_limit_label'))
         self.web_check.blockSignals(True)
         self.web_check.setChecked(saved['web'])

@@ -33,6 +33,7 @@ python -m openstrand render designs/bracelet.json --out designs/bracelet.png
 | `make heart` | A ribbon heart from one cord (fitted, a few seconds). |
 | `make sample NAME` | A ready-made design from `knot_samples/` or `mxn_samples/`, or a craft library entry by any of its names. |
 | `draw SPEC` | Your own design from cords given as points, x(t)/y(t) curves, shapes or tools (a hook, a needle); woven over and under, alternating, as each cord's `pattern` says (O or U at every crossing it passes) or by the cords' heights, with a report of every crossing and each cord's crossings in order; `arrows` on top. See `.claude/skills/openstrand-designer/drawing.md`. |
+| `make-steps FILE` | Turn a design into steps: the cord drawn further in each, with an arrow on its working end. `--count` (2 to 20), `--no-arrows`; writes `step_N.json` and `steps.png` into `--out-dir`. |
 | `draw-steps SPEC` | A tutorial whose pictures differ from step to step (a crochet stitch, a slip knot on a hook, a knot shown stage by stage): every step its own drawing, all in one design. A step lists the cords that are new or moved, `keep` for those that stay, tools as cords (`hook`, `needle`, `stick`: a straight stick with a shaped tip, woven like a cord) and `arrows` (the move to make: on top, never woven; in the app a hidden strand showing its full arrow). Writes `step_N.json` and `steps.png`, all the steps side by side. See "Steps drawn one by one" in `drawing.md`. |
 | `tie KNOT` | Tying steps for a knot, one project per step, every step checked to be that knot (`invariants.py`, `identify.py`). A stopper knot in one cord is worked out by simulating a real cord (`simulate.py`): laid move by move with an arrow on the working end, drawn up, then pulled tight. A knot that joins cords or makes a loop (square knot, sheet bend, fisherman's knot, bowline, macrame square knot...) comes from a checked drawing (`bends.py`), shown loose. `--list` for the library; `--path FILE` for any other knot in one cord. |
 | `identify FILE` | Which knot a project shows, read from its strands, masks and layers the way the app draws them (erase boxes included): the ready-made knot it is, crossing for crossing, or which crossings differ; each cord's pattern and its own knot; and how every two cords cross. |
@@ -228,8 +229,14 @@ python -m openstrand agent "make the gold ribbons red" --start designs/bracelet.
   same list (`providers.use_catalog`). A provider that fails keeps what it
   offered last time. If the saved model is no longer offered, it moves to that
   provider's first model (the button's status says so).
-- Web search and fetch (Claude models only: they are Anthropic's server
-  tools) are on (`--no-web` turns them off); each search costs about $0.01.
+- Web search is on for every model (`--no-web` turns it off). Each uses its own
+  provider's search with the same key: Claude's web search and fetch, the
+  `web_search` tool of OpenAI, xAI and DeepSeek, Google Search and URL context on
+  Gemini. Kimi's and Qwen's endpoints for the agent have none, so there `web_search`
+  asks the provider's Responses API, sending only the question. A search costs up
+  to about $0.014 (DeepSeek's is free) beside the tokens of what it found. Kimi,
+  DeepSeek and Qwen search but do not open an address you give. An API that
+  refuses the tool is asked again without it, and the panel says so.
   The model thinks at `--effort high` by default (a thinking budget on the
   Anthropic-compatible endpoints, reasoning effort on the Responses API, a
   thinking level on the Gemini API: low, medium or high, where xhigh and max are high).

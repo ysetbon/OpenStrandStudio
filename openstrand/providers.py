@@ -37,6 +37,7 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field, replace
+from html.parser import HTMLParser
 from types import SimpleNamespace
 from urllib.parse import quote, urlsplit
 
@@ -165,12 +166,14 @@ def _wants_web(params):
     return any(str(t.get('type') or '').startswith('web_search') for t in params.get('tools') or [])
 
 
-def _searched(number, query, pages, name='web_search'):
-    """A search another API ran, as the blocks Claude's web search gives: what was asked, what was found."""
+def _searched(number, query, pages, name='web_search', suggestions=()):
+    """A search another API ran, as the blocks Claude's web search gives: what was asked, what was found.
+    suggestions: Google's own searches to offer beside the answer, [(text, address)]."""
     found = [{'type': 'web_search_result', 'title': title or url, 'url': url} for url, title in pages.items()]
     asked = {'url': query} if name == 'web_fetch' else {'query': query}
     return [SimpleNamespace(type='server_tool_use', id=f'web_{number}', name=name, input=asked),
-            SimpleNamespace(type=f'{name}_tool_result', tool_use_id=f'web_{number}', content=found)]
+            SimpleNamespace(type=f'{name}_tool_result', tool_use_id=f'web_{number}', content=found,
+                            suggestions=[{'title': text, 'url': url} for text, url in suggestions])]
 
 
 def resolve(name):
@@ -567,23 +570,28 @@ def _cited(item):
 
 def responses_message(data, model):
     """A Responses API answer as an Anthropic-style message."""
-    content, calls, searches = [], False, 0
+    content, calls, searches, opened = [], False, 0, 0
     output = data.get('output') or []
     cited = {}
     for item in output:
         cited.update(_cited(item) if item.get('type') == 'message' else {})
-    last = max((n for n, item in enumerate(output) if item.get('type') == 'web_search_call'), default=-1)
+    web = {n: bool((item.get('action') or {}).get('url')) for n, item in enumerate(output)
+           if item.get('type') == 'web_search_call'}  # {its place: whether it opened a page}
+    last = max((n for n in web if not web[n]), default=max(web, default=-1))
     for number, item in enumerate(output):
         kind = item.get('type')
         if kind == 'web_search_call':
             searches += 1
             action = item.get('action') or {}
             page = action.get('url') or ''
+            opened += web[number]
             query = action.get('query') or ' · '.join(action.get('queries') or []) or page
             found = {s['url']: '' for s in action.get('sources') or [] if s.get('url')}
+            if page:
+                found = {page: cited.get(page) or ''}
             if number == last:  # which search found a cited page is not said: they show under the last
-                found = {**cited, **{url: title for url, title in found.items() if url not in cited}}
-            content += _searched(searches, query, {page: ''} if page else found, 'web_fetch' if page else 'web_search')
+                found = {**(found if page else {}), **cited, **{u: t for u, t in found.items() if u not in cited}}
+            content += _searched(searches, query, found, 'web_fetch' if page else 'web_search')
         elif kind == 'reasoning':
             summary = '\n'.join(s.get('text', '') for s in item.get('summary') or [] if s.get('text'))
             if summary.strip():
@@ -611,12 +619,18 @@ def responses_message(data, model):
         stop = 'end_turn'
     usage = data.get('usage') or {}
     cached = (usage.get('input_tokens_details') or {}).get('cached_tokens') or 0
+    # What is paid for: OpenAI says how many, and does not charge for opening a page. The others are
+    # counted whole, so the money limit is never passed.
+    paid = ((data.get('tool_usage') or {}).get('web_search') or {}).get('num_requests')
+    if not isinstance(paid, int):
+        known = MODELS.get(model) or BUILTIN.get(model)
+        paid = searches - (opened if known and known.provider == 'openai' else 0)
     return SimpleNamespace(
         id=data.get('id'), model=data.get('model', model), role='assistant', content=content, stop_reason=stop,
         usage=SimpleNamespace(input_tokens=max(0, (usage.get('input_tokens') or 0) - cached),
                               output_tokens=usage.get('output_tokens') or 0, cache_read_input_tokens=cached,
                               cache_creation_input_tokens=0,
-                              server_tool_use=SimpleNamespace(web_search_requests=searches)))
+                              server_tool_use=SimpleNamespace(web_search_requests=paid)))
 
 
 class ResponsesClient:
@@ -781,6 +795,31 @@ def gemini_request(params, model, thinking_level=None):
     return request
 
 
+class _Suggestions(HTMLParser):
+    """The links of Google's Search Suggestions, which its terms ask to show with a grounded answer:
+    searchEntryPoint's HTML is made for a web view, so its links are read out of it, unchanged."""
+
+    def __init__(self, page):
+        super().__init__()
+        self.links, self.url, self.text = [], None, ''
+        self.feed(page)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'a':
+            self.url, self.text = dict(attrs).get('href') or '', ''
+
+    def handle_data(self, data):
+        self.text += data
+
+    def handle_endtag(self, tag):
+        if tag == 'a' and self.url:
+            text = ' '.join(self.text.split())
+            if text and self.url.startswith('https://'):
+                self.links.append((text, self.url))
+            self.url = None
+
+
 def _gemini_searches(candidate, parts):
     """(the searches as blocks, how many were made) of a Gemini answer."""
     grounding = candidate.get('groundingMetadata') or {}
@@ -797,7 +836,8 @@ def _gemini_searches(candidate, parts):
         web = chunk.get('web') or {}
         if web.get('uri'):
             pages[web['uri']] = web.get('title') or ''
-    blocks = _searched(1, ' · '.join(map(str, queries)), pages) if queries else []
+    offered = _Suggestions(str((grounding.get('searchEntryPoint') or {}).get('renderedContent') or '')).links
+    blocks = _searched(1, ' · '.join(map(str, queries)), pages, suggestions=offered) if queries else []
     read = {u['retrievedUrl']: '' for u in (candidate.get('urlContextMetadata') or {}).get('urlMetadata') or []
             if u.get('retrievedUrl') and str(u.get('urlRetrievalStatus') or '').endswith('SUCCESS')}
     for number, url in enumerate(read, 2):
@@ -952,6 +992,8 @@ class WebSearcher:
         """The answer, as an Anthropic-style message. Raises ProviderError."""
         body = {'model': self.model, 'input': SEARCH_ASK.format(query=query), 'tools': [{'type': 'web_search'}],
                 'store': False}
+        if self.clients[0].provider.key == 'moonshot':  # Kimi names the pages it found only when asked to
+            body['include'] = ['web_search_call.action.sources']
         while True:
             client = self.clients[0]
             try:
@@ -965,6 +1007,8 @@ class WebSearcher:
                 self.clients.pop(0)  # not at this address: the next one
             elif status == 400 and 'store' in body and 'store' in message.lower():
                 body.pop('store')
+            elif status == 400 and 'include' in body and 'include' in message.lower():
+                body.pop('include')
             else:
                 raise ProviderError(client.provider.name, status, message)
 

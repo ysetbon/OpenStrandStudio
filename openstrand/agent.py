@@ -1196,7 +1196,8 @@ class Agent:
             found = len(content) if isinstance(content, list) else None
             self.on_event({'type': 'search_result', 'name': kind.replace('_tool_result', ''),
                            'ok': error is None, 'error': error, 'results': found,
-                           'pages': pages_of(content) if error is None else []})
+                           'pages': pages_of(content) if error is None else [],
+                           'suggestions': pages_of(getattr(block, 'suggestions', None) or [])})
 
     def pictures_from_links(self, prompt, images):
         """Download the pictures the request links to (a browser's "Copy image address"),
@@ -1683,6 +1684,8 @@ def print_events(event, as_json=False, out=None):
     elif kind == 'search_result':
         found = f"{event['results']} results" if event['results'] is not None else 'done'
         print_(f"  {'✓' if event['ok'] else '✗'} {event['name']}: {found if event['ok'] else event['error']}")
+        for s in event.get('suggestions') or []:  # Google asks for its searches to be shown with the answer
+            print_(f"    Google Search: {s['title']} {s['url']}")
     elif kind == 'note':
         print_(f"note: {event['text']}")
     elif kind == 'skill':

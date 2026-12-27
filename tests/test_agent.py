@@ -3880,6 +3880,20 @@ def test_a_web_search_row_names_the_pages_it_found(window):
     panel.entries.clear()
 
 
+def test_the_searches_google_offers_stay_in_view_with_the_answer(window):
+    panel = window.agent_panel
+    panel.entries.clear()
+    offered = [{"title": "box stitch", "url": "https://example.org/s?a=1&b=2"}]
+    panel.handle_event({"type": "search", "name": "web_search", "query": "box stitch"})
+    panel.handle_event({"type": "search_result", "name": "web_search", "ok": True, "pages": [], "suggestions": offered})
+    panel.handle_event({"type": "text", "text": "A square stitch."})
+    panel.handle_event({"type": "text", "text": "Done."})
+    assert "Google Search: box stitch" in panel.transcript.toPlainText()  # with the steps still folded
+    assert 'href="https://example.org/s?a=1&amp;b=2"' in panel.transcript.toHtml()
+    assert [len(e.get("offered") or []) for e in panel.entries if e["kind"] == "agent"] == [1, 0]
+    panel.entries.clear()
+
+
 def test_a_tab_tool_names_the_tab_by_its_title(window):
     panel = window.agent_panel
     manager = window.tab_manager

@@ -276,6 +276,30 @@ def test_search_finds_a_design_by_the_names_people_use(asked, name):
     assert library.search(asked)[0]["name"] == name
 
 
+@pytest.mark.parametrize("asked, name", [("bow line", "bowline"), ("bow line knot", "bowline"),
+                                         ("squareknot", "square knot"), ("sheetbend", "sheet bend")])
+def test_a_name_with_other_spaces_is_still_that_name(asked, name):
+    assert library.search(asked)[0]["name"] == name
+    assert "bowline" not in [e["name"] for e in library.search("bow")]
+
+
+def test_every_knot_the_agent_can_tie_is_found_by_each_of_its_names():
+    lost = [other for key, title, *_ in bends.library() for other in (key.replace("_", " "), title)
+            if not library.search(other)]
+    assert lost == []
+
+
+def test_a_design_name_the_pattern_script_does_not_know_is_an_error(capsys):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    try:
+        import build_pattern_samples as patterns
+    finally:
+        sys.path.remove(str(ROOT / "scripts"))
+    with pytest.raises(SystemExit) as stopped:
+        patterns.main(["--only", "celtic_plait_2x3", "celtic_plait_2X3"])
+    assert stopped.value.code == 2 and "celtic_plait_2X3" in capsys.readouterr().err
+
+
 def test_search_by_craft_lists_that_craft():
     assert {e["name"] for e in library.search("chinese knot")} == {
         "chinese_cloverleaf", "cloverleaf_knot", "cross_knot", "double_coin_knot", "good_luck_knot", "pan_chang_knot",

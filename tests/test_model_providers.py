@@ -348,7 +348,7 @@ def test_gpt_searches_the_web_and_the_search_goes_back_counted_and_shown(tmp_pat
     assert searches_of(events) == [("search", "web_search", "zeppelin bend", []), ("search_result", "web_search", None, []),
                                    ("search", "web_fetch", "https://example.org/zeppelin", []),
                                    ("search_result", "web_fetch", None, ["https://example.org/zeppelin"])]
-    assert done["cost"] == pytest.approx((200 * 1 + 20 * 5) / 1e6 + 2 * 0.01, abs=1e-4)
+    assert done["cost"] == pytest.approx((200 * 1 + 20 * 5) / 1e6 + 0.01, abs=1e-4)  # opening a page is free
     system = server.seen[0]["body"]["instructions"]
     assert "search the web and read a good page" in system and "web_fetch" not in system
 
@@ -374,6 +374,69 @@ def test_gemini_searches_are_counted_and_its_pages_shown(server):
     pages = [p for b in message.content if b.type.endswith("tool_result") for p in agent.pages_of(b.content)]
     assert pages == [{"title": "Box stitch", "url": "https://example.org/a"},
                      {"title": "https://example.org/b", "url": "https://example.org/b"}]
+
+
+def answered(output, **more):
+    return dict({"status": "completed", "usage": {}, "output": output}, **more)
+
+
+SEARCH = {"type": "web_search_call", "action": {"type": "search", "query": "box stitch"}}
+OPENED = {"type": "web_search_call", "action": {"type": "open_page", "url": "https://example.org/a"}}
+
+
+def test_only_the_searches_a_provider_charges_for_are_paid():
+    paid = lambda data, model: providers.responses_message(data, model).usage.server_tool_use.web_search_requests
+    both = [SEARCH, OPENED]
+    assert paid(answered(both), "gpt-6.1-terra") == 1
+    assert paid(answered(both + [SEARCH], tool_usage={"web_search": {"num_requests": 1}}), "gpt-6.1-terra") == 1
+    assert paid(answered(both, tool_usage={"web_search": {"num_requests": 0}}), "gpt-6.1-terra") == 0
+    assert paid(answered(both), "grok-4.7") == 2  # it does not say: counted whole
+
+
+def test_the_pages_cited_stay_when_the_last_step_opened_one():
+    said = {"type": "message", "content": [{"type": "output_text", "text": "x", "annotations": [
+        {"type": "url_citation", "url": "https://example.org/a", "title": "Page A"},
+        {"type": "url_citation", "url": "https://example.org/b", "title": "Page B"}]}]}
+    pages = lambda output: [[p["title"] for p in agent.pages_of(b.content)] for b in
+                            providers.responses_message(answered(output), "gpt-6.1-terra").content
+                            if b.type.endswith("tool_result")]
+    assert pages([SEARCH, OPENED, said]) == [["Page A", "Page B"], ["Page A"]]
+    assert pages([OPENED, said]) == [["Page A", "Page B"]]
+    assert pages([SEARCH, OPENED]) == [[], ["https://example.org/a"]]
+
+
+SUGGESTIONS = """<style>.chip { display: inline-block; }</style><div class="container"><svg><path d="M0"/></svg>
+<div class="carousel"><a class="chip" href="https://vertexaisearch.cloud.google.com/x?a=1&amp;b=2">box
+ stitch &amp; gimp</a><a class="chip" href="javascript:alert(1)">no</a></div></div>"""
+
+
+def test_the_searches_google_offers_come_with_its_answer():
+    answer = gemini_answer([{"text": "A square stitch."}])
+    answer["candidates"][0]["groundingMetadata"] = {
+        "webSearchQueries": ["box stitch"], "searchEntryPoint": {"renderedContent": SUGGESTIONS}}
+    events = []
+    runner = agent.Agent(object(), ".", model="gemini-4-neon", on_event=events.append)
+    for block in providers.gemini_message(answer, "gemini-4-neon").content:
+        runner.report(block)
+    (found,) = [e for e in events if e["type"] == "search_result"]
+    assert found["suggestions"] == [{"title": "box stitch & gimp",
+                                     "url": "https://vertexaisearch.cloud.google.com/x?a=1&b=2"}]
+
+
+def test_kimi_is_asked_to_name_the_pages_it_found(server):
+    found = answered([{"type": "web_search_call", "action": {
+        "type": "search", "query": "pipa", "sources": [{"type": "url", "url": "https://example.org/pipa"}]}},
+        {"type": "message", "content": [{"type": "output_text", "text": "Four wraps."}]}])
+    search = lambda key, model: providers.WebSearcher(dataclasses.replace(
+        local(key, server), search_urls=(server.url,)), "k", model).search("pipa")
+    server.answers[:] = [(200, found), (200, found), (400, {"error": {"message": "unknown field include"}}), (200, found)]
+    message = search("moonshot", "kimi-k3.1-pro")
+    assert [p["url"] for b in message.content if b.type.endswith("tool_result")
+            for p in agent.pages_of(b.content)] == ["https://example.org/pipa"]
+    search("qwen", "qwen3.8-max")
+    search("moonshot", "kimi-k3.1-pro")  # an address that does not know it is asked without
+    assert [s["body"].get("include") for s in server.seen] == [["web_search_call.action.sources"], None,
+                                                               ["web_search_call.action.sources"], None]
 
 
 @pytest.mark.parametrize("model, client, refusal, good", [

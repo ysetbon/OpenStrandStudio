@@ -20,6 +20,7 @@ _TURKS_SAMPLE_NAMES = {(2, 3): 'trefoil_3_1', (3, 2): 'figure_eight_4_1', (2, 5)
                        (2, 7): 'septafoil_7_1', (3, 4): 'carrick_mat_3x4', (3, 5): 'turks_head_3x5',
                        (4, 3): 'turks_head_4x3', (4, 5): 'turks_head_4x5'}
 TURKS_OUTER = 290
+TURKS_THINNEST = 10  # the thinnest cord chosen when no width is given
 
 
 _APP = None
@@ -74,6 +75,13 @@ def _ring_room(leads, bights, inner):
     return min(along(a, b) / (reach(a) + reach(b)) for a, b in zip(passes, passes[1:]))
 
 
+def _no_room(width):
+    """What to say of a hole that leaves no ring for a cord this wide."""
+    most = TURKS_OUTER - width - 1
+    return (f'--inner must be between 1 and {most:g}' if most >= 1 else
+            f'a cord {width:g} px wide leaves no room for the hole: use a thinner --width')
+
+
 def turks_head(leads, bights, color, width=None, inner=None):
     """A Turk's head ring knot woven over and under: leads turns, bights loops on the rim."""
     if not (2 <= leads <= 7 and 2 <= bights <= 13):
@@ -92,6 +100,8 @@ def turks_head(leads, bights, color, width=None, inner=None):
         data, _, _ = sample(name)
         edit.recolor(data, {1: color})
         return data, [], name
+    if inner is not None and not 0 < inner < TURKS_OUTER - (width or TURKS_THINNEST):
+        raise ValueError(_no_room(width or TURKS_THINNEST))
     if inner is not None and width is not None:
         shapes = [(inner, width)]
     elif sample_inner:
@@ -104,12 +114,15 @@ def turks_head(leads, bights, color, width=None, inner=None):
         shapes = []
         for wider, share, most in ((0, 1.0, 30), (20, 0.9, 24), (40, 0.8, 20), (0, 0.6, 14), (30, 0.6, 12)):
             r = inner if inner is not None else tightest + wider
-            w = width or max(10, min(most, round(_ring_room(leads, bights, r) * share - 8)))
+            w = width or max(TURKS_THINNEST, min(most, round(_ring_room(leads, bights, r) * share - 8)))
             if (r, w) not in shapes:
                 shapes.append((r, w))
-    for inner, width in shapes:
-        if not 0 < inner < TURKS_OUTER - width:
-            raise ValueError(f'--inner must be between 1 and {TURKS_OUTER - width - 1:g}')
+    # A wider hole tried in case leaves no ring for a thick cord: that one is left out, not the design.
+    fitting = [(r, w) for r, w in shapes if 0 < r < TURKS_OUTER - w]
+    if not fitting:
+        raise ValueError(_no_room(shapes[0][1]) if inner is not None else
+                         f'a cord {width:g} px wide leaves no room for the hole: use a thinner --width')
+    shapes = fitting
     application()
     import generate_creative_samples as g
     from generate_knot_samples import turks_head as ring

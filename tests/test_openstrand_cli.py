@@ -132,6 +132,32 @@ def test_a_turks_head_of_any_size_comes_out_clean(leads, bights):
     assert len(pattern) == 2 * bights * (leads - 1) and "OO" not in pattern and "UU" not in pattern
 
 
+def test_a_turks_head_with_a_hole_or_cord_that_does_not_fit_says_so():
+    from openstrand import generators
+    for inner, width in ((300, None), (0, None), (-5, 20), (285, None), (260, 40)):
+        with pytest.raises(ValueError, match="--inner must be between 1 and"):
+            generators.turks_head(3, 7, colors.NAMES["teal"], width=width, inner=inner)
+    with pytest.raises(ValueError, match="thinner --width"):
+        generators.turks_head(3, 7, colors.NAMES["teal"], width=300)
+
+
+def test_a_wider_hole_that_does_not_fit_does_not_stop_the_ones_that_do(monkeypatch):
+    """2x13 with a cord 40 px wide tries a hole of 210 first; 250 leaves it no ring."""
+    from openstrand import generators
+    from openstrand.generators import application
+    application()
+    import generate_knot_samples
+    tried = []
+    ring = generate_knot_samples.turks_head
+    monkeypatch.setattr(generate_knot_samples, "turks_head",
+                        lambda leads, bights, inner, outer: tried.append(inner) or ring(leads, bights, inner, outer))
+    try:
+        generators.turks_head(2, 13, colors.NAMES["teal"], width=40)
+    except ValueError as e:
+        assert "the fitter cannot build" in str(e)
+    assert tried and all(r < generators.TURKS_OUTER - 40 for r in tried)
+
+
 def test_render_draws_the_project_with_the_real_canvas(tmp_path):
     out = tmp_path / "hopf.png"
     code, stdout, err = run("render", str(ROOT / "knot_samples/links/json/hopf_link.json"), "--out", str(out))

@@ -1303,7 +1303,9 @@ class Agent:
                          f'{getattr(usage, "cache_read_input_tokens", 0) or 0} cached / '
                          f'{getattr(usage, "output_tokens", 0) or 0} out tokens, request so far ${self.cost:.3f}; '
                          f'{", ".join(parts) or "empty"}')
-                if response.stop_reason == 'max_tokens' and not self.cut_short and messages[-1]['role'] == 'user':
+                spent = f'Stopped at the ${self.max_cost:.2f} limit for one request.' if self.cost > self.max_cost else ''
+                if (response.stop_reason == 'max_tokens' and not spent and not self.cut_short
+                        and messages[-1]['role'] == 'user'):
                     # Its thinking took the room, or one call was too long. Asked once more,
                     # without the half answer: a tool call cut in the middle cannot go back.
                     self.cut_short = True
@@ -1322,8 +1324,10 @@ class Agent:
                 if response.stop_reason == 'refusal':
                     return self.finish(said, error=f'{self.label} declined this request.')
                 if response.stop_reason == 'max_tokens':
-                    return self.finish(said, error=f'{self.label} ran out of room for its answer.')
+                    return self.finish(said, error=spent or f'{self.label} ran out of room for its answer.')
                 if response.stop_reason == 'pause_turn':
+                    if spent:
+                        return self.finish(said, error=spent)
                     continue  # a long server-side search: send the turn back to resume it
                 if response.stop_reason != 'tool_use':
                     return self.finish(said)

@@ -310,6 +310,19 @@ def test_an_answer_that_ran_out_of_room_is_asked_for_once_more(tmp_path):
     assert not result["ok"] and "ran out of room" in result["error"] and len(client.calls) == 2
 
 
+@pytest.mark.parametrize("stop", ["max_tokens", "pause_turn"])
+def test_nothing_more_is_asked_once_the_money_limit_is_passed(tmp_path, stop):
+    """Asking again after a cut answer, or resuming a long search, is one more paid call."""
+    one = (1000 * 2 + 200 * 10) / 1e6
+    made = reply(tool("t1", "make_mxn", m=5, n=3))
+    for limit, calls in ((1.5 * one, 2), (10 * one, 3)):
+        client = ScriptedClient([made, reply(text("I will now"), stop=stop), reply(text("Done."), stop="end_turn")])
+        result = agent.Agent(client, tmp_path, model="claude-sonnet-5-5", max_cost=limit).run("bracelet")
+        assert len(client.calls) == calls and result["project"]  # what was made is kept
+        assert result["ok"] is (calls == 3)
+        assert result["error"] == (None if calls == 3 else f"Stopped at the ${limit:.2f} limit for one request.")
+
+
 def test_a_design_made_before_the_api_failed_is_handed_over(tmp_path):
     class Fails(ScriptedClient):
         def _create_beta(self, **params):
@@ -1711,8 +1724,8 @@ def test_the_panel_runs_the_agent_in_the_background_and_opens_its_design(window,
     # The next message is guessed while the agent works (from the request at once, again once
     # it says what it does), then from the answer: small calls without tools.
     guesses = [g["body"]["messages"][0]["content"] for g in fake_api.guesses]
-    assert 2 <= len(guesses) <= 3 and "the assistant is still working on it" in guesses[0]
-    from_answer = [g for g in guesses if "still working on it" not in g]  # an early one may arrive after it
+    assert 2 <= len(guesses) <= 3 and any("the assistant is still working on it" in g for g in guesses)
+    from_answer = [g for g in guesses if "still working on it" not in g]  # they may arrive in any order
     assert len(from_answer) == 1 and "teal vertical ribbons" in from_answer[0]
     assert panel.prompt_edit.placeholderText() == "show me the steps" and not panel.prompt_edit.waiting
     # The search is priced in: 3 replies of tokens plus one $0.01 search, and the guesses.
@@ -3462,10 +3475,10 @@ def test_the_agent_guesses_the_next_message_while_it_works(tmp_path):
     assert kinds[-1] == "done" and done["suggestion"] == "make it in teal and gold"
     # Guessed from the request, again once it said what it does, and from the answer: three calls.
     assert len(client.guesses) == 3
-    assert "still working on it" in client.guesses[0] and "A 3×5 Turk's head." in client.guesses[0]
-    # (the last two run side by side, in either order)
-    from_answer = [g for g in client.guesses if "still working on it" not in g]
-    assert len(from_answer) == 1 and any("A 5×3 bracelet first." in g for g in client.guesses if g not in from_answer)
+    # (they run side by side, and may arrive in any order)
+    working = [g for g in client.guesses if "still working on it" in g]
+    assert len(working) == 2 and all("A 3×5 Turk's head." in g for g in working)
+    assert len([g for g in working if "A 5×3 bracelet first." in g]) == 1
     # The early guess reached the box before the answer: a 'suggestion' event before 'done'.
     early = [e for e in events if e["type"] == "suggestion"]
     assert early and early[0]["suggestions"] == ["make it in teal and gold"] and kinds.index("suggestion") < len(kinds) - 1

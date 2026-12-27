@@ -73,7 +73,7 @@ ARROW_SETTINGS = dict(arrow_line_width=7.0, arrow_head_length=30.0, arrow_head_w
 CORD_KEYS = ('points', 'smooth', 'closed', 'x', 'y', 't0', 't1', 'steps', 'shape', 'center', 'radius', 'rx', 'ry',
              'sides', 'rounding', 'rotation', 'size', 'leads', 'bights', 'inner', 'outer', 'tool', 'from', 'to',
              'color', 'second_color', 'width', 'label', 'tucked', 'pattern', 'heights', 'height')
-ARROW_KEYS = ('points', 'color', 'label')
+ARROW_KEYS = ('points', 'smooth', 'color', 'label')
 DESIGN_KEYS = ('name', 'weave', 'cords', 'arrows')
 
 _FUNCTIONS = {

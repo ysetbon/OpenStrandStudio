@@ -176,6 +176,13 @@ def test_arrows_are_no_part_of_the_knot_or_of_a_design_shown_bit_by_bit():
 
 
 # ------------------------------------------------------------------- steps
+def test_only_a_key_an_arrow_does_not_have_is_named_as_one():
+    arrow = {"points": [[300, 300], [380, 200], [500, 180]], "smooth": False}
+    unknown = lambda **more: [w for w in draw.build({"cords": [LOOP], "arrows": [dict(arrow, **more)]})[1].splitlines()
+                              if "did nothing" in w or "smooth" in w]
+    assert unknown() == [] and "smoth" in "".join(unknown(smoth=True))
+
+
 def two_steps():
     return [{"title": "A loop", "cords": [LOOP]},
             {"title": "Hook through it", "keep": ["Loop"], "cords": [HOOK], "arrows": [ARROW]}]

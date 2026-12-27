@@ -142,11 +142,14 @@ def search(text):
         if not all(any(_holds(name, run) for name in _names(entry)) for run in together):
             continue
         groups = _texts(entry)
+        # A name written with other spaces is that name, though "bow" alone does not find a bowline.
+        joined = [''.join(name) for name in _names(entry)]
+        respaced = ''.join(asked) in joined or ''.join(telling) in joined
         score = 0
         for word in telling:
             looked = groups[:2] if word.isdigit() else groups  # "17 crossings" is not a design's name
             weights = [weight for weight, group in zip((4, 3, 1), looked) if any(_matches(word, w) for w in group)]
-            if not weights and _written_together(word, entry):
+            if not weights and (respaced or _written_together(word, entry)):
                 weights = [4]
             if not weights:
                 break
@@ -154,7 +157,7 @@ def search(text):
         else:
             # "square stitch" is the box stitch, not the square knot: the whole name, and
             # the common word (knot, stitch) asked for, settle it.
-            whole = asked in _names(entry) or ''.join(asked) in [''.join(name) for name in _names(entry)]
+            whole = asked in _names(entry) or ''.join(asked) in joined
             score += 20 * whole + sum(w in groups[0] + groups[1] for w in asked if w in _COMMON)
             found.append((-score, position, entry))
     return [entry for _, _, entry in sorted(found, key=lambda f: f[:2])]

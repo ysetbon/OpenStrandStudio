@@ -124,7 +124,7 @@ DESIGNS = {'trinity_knot': ('celtic', trinity), **{n: ('knitting', fabric) for n
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--only', nargs='*', help='the designs to draw (default: all)')
+    parser.add_argument('--only', nargs='*', choices=sorted(DESIGNS), metavar='NAME', help='the designs to draw (default: all)')
     args = parser.parse_args(argv)
     from openstrand import check, draw, identify, invariants, masks, project, render
     from openstrand.cli import quiet
